@@ -76,6 +76,7 @@ const DERIVED_TABLES = [
   'martinlukkt_trade_actions',
   'x_image_readings',
   'x_positions',
+  'sam_swing_trades',
 ];
 
 /**

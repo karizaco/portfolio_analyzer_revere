@@ -4,7 +4,7 @@
  * The X (x.com) source CLI. See docs/x-source-plan.md.
  *
  *   init                         create the tables and folders
- *   add --handle H [--profile P] [--person K] [--since YYYY-MM-DD] [--replies self|none] [--kinds setups,positions]
+ *   add --handle H [--profile P] [--display-name NAME] [--person K] [--since YYYY-MM-DD] [--replies self|none] [--kinds setups,positions]
  *   list
  *   status --handle H [--json]
  *
@@ -196,6 +196,7 @@ async function main() {
       const account = registry.addAccount(catalogDb, {
         handle: String(args.handle),
         profile: args.profile ? String(args.profile) : undefined,
+        displayName: args['display-name'] ? String(args['display-name']) : undefined,
         personKey: args.person ? String(args.person) : undefined,
         backfillSince: args.since ? String(args.since) : undefined,
         includeReplies: args.replies ? String(args.replies) : undefined,

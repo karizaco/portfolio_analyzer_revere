@@ -1521,6 +1521,33 @@ CREATE INDEX IF NOT EXISTS idx_x_positions_snapshot ON x_positions(snapshot_post
 CREATE INDEX IF NOT EXISTS idx_x_positions_ticker
     ON x_positions(account_id, ticker, as_of_date);
 
+
+-- Sam Swing Trades public closed-trade log --------------------------------
+--
+-- One row per published closed trade. return_pct is the site's per-trade
+-- return, net of commissions; it is not an account return. The site does not
+-- publish position size or entry/exit prices in its all-trades table.
+CREATE TABLE IF NOT EXISTS sam_swing_trades (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    trade_id TEXT NOT NULL UNIQUE,
+    ticker TEXT NOT NULL,
+    sold_date TEXT NOT NULL,
+    return_pct REAL NOT NULL,
+    held_trading_days INTEGER NOT NULL CHECK (held_trading_days >= 0),
+    trade_url TEXT NOT NULL UNIQUE,
+    source_page_url TEXT NOT NULL,
+    first_observed_at TEXT NOT NULL,
+    evidence_text TEXT NOT NULL,
+    parser_version TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_sam_swing_trades_sold_date
+    ON sam_swing_trades(sold_date, ticker);
+
+CREATE INDEX IF NOT EXISTS idx_sam_swing_trades_ticker
+    ON sam_swing_trades(ticker, sold_date);
+
 -- Clement (cletibals) caption-derived posts and ideas.
 CREATE TABLE IF NOT EXISTS clement_posts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
