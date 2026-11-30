@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { parseTradesPage, SOURCE_PAGE_URL } = require('../src/samSwingTrades/parser');
+const { parseTradeDetailsPage, parseTradesPage, SOURCE_PAGE_URL } = require('../src/samSwingTrades/parser');
 const { saveTrades } = require('../src/samSwingTrades/store');
 const { attachDerived, DERIVED_DB_PATH } = require('../src/db/derivedStore');
 
@@ -38,8 +38,15 @@ function mergeTrades(existing, incoming) {
   for (const row of incoming) {
     const previous = byId.get(String(row.trade_id));
     byId.set(String(row.trade_id), {
+      ...(previous || {}),
       ...row,
       first_observed_at: previous ? previous.first_observed_at : row.first_observed_at,
+      bought_date: row.detail_verified ? row.bought_date : ((previous && previous.bought_date) || row.bought_date || ''),
+      detail_verified: row.detail_verified || Boolean(previous && previous.detail_verified),
+      detail_evidence: row.detail_verified ? row.detail_evidence : ((previous && previous.detail_evidence) || row.detail_evidence || ''),
+      detail_parser_version: row.detail_verified
+        ? row.detail_parser_version
+        : ((previous && previous.detail_parser_version) || row.detail_parser_version || ''),
     });
   }
   return [...byId.values()].sort((a, b) => b.sold_date.localeCompare(a.sold_date)
@@ -68,6 +75,41 @@ async function fetchTradesPage() {
   return response.text();
 }
 
+async function fetchTradeDetails(trade) {
+  const response = await fetch(trade.trade_url, {
+    headers: { 'user-agent': 'portfolio-analyzer/1.0 (public-trade-log import)', accept: 'text/html' },
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!response.ok) throw new Error('trade page returned HTTP ' + response.status);
+  const type = String(response.headers.get('content-type') || '');
+  if (!type.includes('text/html')) throw new Error('unexpected trade-page content type: ' + type);
+  return parseTradeDetailsPage(await response.text(), trade);
+}
+
+async function enrichTradeDetails(trades, options = {}) {
+  const concurrency = Math.max(1, Math.min(3, Number(options.concurrency) || 3));
+  const queue = trades.map((trade, index) => ({ trade, index }))
+    .filter(({ trade }) => !trade.detail_verified && !trade.bought_date);
+  const result = [...trades];
+  const failures = [];
+  let next = 0;
+  async function worker() {
+    while (next < queue.length) {
+      const current = queue[next];
+      next += 1;
+      try {
+        // The small worker pool keeps this public-site enrichment bounded.
+        // eslint-disable-next-line no-await-in-loop
+        result[current.index] = await fetchTradeDetails(current.trade);
+      } catch (error) {
+        failures.push({ trade_id: current.trade.trade_id, url: current.trade.trade_url, error: error.message });
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(concurrency, queue.length) }, () => worker()));
+  return { trades: result, attempted: queue.length, failures };
+}
+
 function importArchiveOnly() {
   const trades = readArchive(ARCHIVE_PATH);
   if (!trades.length) throw new Error('archive is empty: ' + ARCHIVE_PATH);
@@ -80,20 +122,28 @@ function importArchiveOnly() {
   }
 }
 
-async function syncFromWeb() {
+async function syncFromWeb(options = {}) {
   const page = await fetchTradesPage();
   const observedAt = new Date().toISOString().slice(0, 10);
   const fetched = parseTradesPage(page, { observedAt });
-  const merged = mergeTrades(readArchive(ARCHIVE_PATH), fetched);
+  const existing = readArchive(ARCHIVE_PATH);
+  let merged = mergeTrades(existing, fetched);
+  const detailResult = options.includeDetails === false
+    ? { trades: merged, attempted: 0, failures: [] }
+    : await enrichTradeDetails(merged);
+  merged = mergeTrades(merged, detailResult.trades);
   const archiveChanged = writeArchive(ARCHIVE_PATH, merged);
   const db = openCatalog();
   try {
-    const result = saveTrades(db, fetched);
+    const result = saveTrades(db, merged);
     console.log(JSON.stringify({
       mode: 'web-sync',
       source: SOURCE_PAGE_URL,
       page_rows: fetched.length,
       archive_rows: merged.length,
+      detail_pages_attempted: detailResult.attempted,
+      detail_pages_failed: detailResult.failures.length,
+      detail_failures: detailResult.failures.slice(0, 5),
       archive_changed: archiveChanged,
       database: result,
     }, null, 2));
@@ -104,7 +154,7 @@ async function syncFromWeb() {
 
 async function main() {
   if (process.argv.includes('--import-archive')) importArchiveOnly();
-  else await syncFromWeb();
+  else await syncFromWeb({ includeDetails: !process.argv.includes('--skip-details') });
 }
 
 main().catch((error) => {

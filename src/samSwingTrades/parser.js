@@ -1,7 +1,8 @@
 'use strict';
 
 const SOURCE_PAGE_URL = 'https://samswingtrades.com/trades/';
-const PARSER_VERSION = 'sam-swing-trades-table-v1';
+const PARSER_VERSION = 'sam-swing-trades-table-v2';
+const DETAIL_PARSER_VERSION = 'sam-swing-trades-detail-v1';
 
 const MONTHS = {
   jan: '01', feb: '02', mar: '03', apr: '04', may: '05', jun: '06',
@@ -31,9 +32,9 @@ function cellText(html) {
 
 function parseDate(value) {
   const match = String(value || '').trim().match(/^([A-Za-z]{3})\w*\s+(\d{1,2}),\s*(\d{4})$/);
-  if (!match) throw new Error('unrecognized sold date: ' + value);
+  if (!match) throw new Error('unrecognized trade date: ' + value);
   const month = MONTHS[match[1].slice(0, 3).toLowerCase()];
-  if (!month) throw new Error('unrecognized sold month: ' + value);
+  if (!month) throw new Error('unrecognized trade month: ' + value);
   return match[3] + '-' + month + '-' + match[2].padStart(2, '0');
 }
 
@@ -93,4 +94,37 @@ function parseTradesPage(html, options = {}) {
   return trades;
 }
 
-module.exports = { PARSER_VERSION, SOURCE_PAGE_URL, parseTradesPage };
+function parseTradeDetailsPage(html, trade) {
+  const text = cellText(html);
+  const boughtMatch = text.match(/\bBought\s+([A-Za-z]{3,9}\s+\d{1,2},\s*\d{4})\b/i);
+  const soldMatch = text.match(/\bSold\s+([A-Za-z]{3,9}\s+\d{1,2},\s*\d{4})\b/i);
+  const heldMatch = text.match(/\bDays\s+held\s*\(trading\)\s*(\d+)\b/i);
+  if (!boughtMatch || !soldMatch || !heldMatch) {
+    throw new Error('trade detail page is missing a labelled buy, sell, or held-days field: ' + trade.trade_url);
+  }
+
+  const boughtDate = parseDate(boughtMatch[1]);
+  const soldDate = parseDate(soldMatch[1]);
+  const heldTradingDays = Number(heldMatch[1]);
+  if (soldDate !== trade.sold_date) throw new Error('detail sold date disagrees with all-trades row: ' + trade.trade_url);
+  if (heldTradingDays !== Number(trade.held_trading_days)) {
+    throw new Error('detail held-days value disagrees with all-trades row: ' + trade.trade_url);
+  }
+  if (boughtDate > soldDate) throw new Error('detail bought date is after sold date: ' + trade.trade_url);
+
+  return {
+    ...trade,
+    bought_date: boughtDate,
+    detail_verified: true,
+    detail_evidence: `Bought ${boughtMatch[1]} | Sold ${soldMatch[1]} | ${heldTradingDays} trading days`,
+    detail_parser_version: DETAIL_PARSER_VERSION,
+  };
+}
+
+module.exports = {
+  DETAIL_PARSER_VERSION,
+  PARSER_VERSION,
+  SOURCE_PAGE_URL,
+  parseTradeDetailsPage,
+  parseTradesPage,
+};

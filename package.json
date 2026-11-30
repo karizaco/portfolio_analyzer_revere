@@ -14,6 +14,7 @@
     "whiteboard:extract": "node src/index.js extract-whiteboard",
     "performance": "node src/index.js performance",
     "report": "node src/index.js report",
+    "retail:report": "node tools/buildRetailTraderDashboard.js",
     "video:init": "node tools/runWhiteboardWorker.js init",
     "video:status": "node tools/runWhiteboardWorker.js status",
     "video:catalog": "node tools/runWhiteboardWorker.js catalog",
