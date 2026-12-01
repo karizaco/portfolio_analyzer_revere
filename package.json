@@ -163,6 +163,8 @@
     "discord:monoszon:readings": "node tools/buildDiscordMonoszonReadings.js",
     "discord:monoszon:outcomes": "node tools/analyzeDiscordMonoszon.js",
     "discord:hariseldon:positions": "node tools/buildDiscordHariSeldonPositions.js",
+    "discord:sleepers": "node tools/buildDiscordSleepers.js",
+    "discord:rdt-live": "node tools/buildDiscordLiveTrades.js",
     "discord:martinklass:readings": "node tools/buildDiscordMartinKlassReadings.js",
     "discord:martinklass:outcomes": "node tools/analyzeDiscordMartinKlass.js",
     "discord:hariseldon:options": "node tools/analyzeDiscordHariSeldonOptions.js",
