@@ -30,7 +30,12 @@ const assert = require('node:assert/strict');
 
 const {
   cleanSymbolToken,
+  clusterLooksLikeDetailCard,
+  clusterLooksLikePanelContinuation,
   clusterRows,
+  isAcceptablePanelSymbol,
+  panelScaleForFrame,
+  symbolsFromCluster,
   columnsFromHeader,
   joinSymbolPieces,
   looksNumeric,
@@ -142,16 +147,48 @@ test('symbolFromWords prefers a lexicon join over stray pieces', () => {
 });
 
 test('resolveSymbolToken cleans OCR junk against the lexicon', () => {
-  const lexicon = new Set(['US02', 'TIP', 'DELL', 'IWM', 'VAL', 'IXIC', 'DIA', 'ARKK', 'US01Y', 'MU']);
+  const lexicon = new Set(['US02', 'TIP', 'DELL', 'IWM', 'VAL', 'IXIC', 'DIA', 'ARKK', 'US01Y', 'MU', 'GME', 'XAUL', 'XAUUS', 'XAGU', 'XAUJ']);
   assert.equal(cleanSymbolToken('ARKK-'), 'ARKK');
   assert.equal(ocrNormalizeSymbol('USO2'), 'US02');
   assert.equal(resolveSymbolToken('USO2', lexicon), 'US02');
   assert.equal(resolveSymbolToken('ITIP', lexicon), 'TIP');
+  assert.equal(resolveSymbolToken('ITIPe', lexicon), 'TIP');
+  assert.equal(resolveSymbolToken('ITIP e', lexicon), 'TIP');
   assert.equal(resolveSymbolToken('YDELL', lexicon), 'DELL');
   assert.equal(resolveSymbolToken('VALE', lexicon), 'VAL');
   assert.equal(resolveSymbolToken('IXICP', lexicon), 'IXIC');
   assert.equal(resolveSymbolToken('US0D1Y', lexicon), 'US01Y');
+  // IWM OCR as wMe must not become GME; map the known damaged form to IWM.
+  assert.equal(resolveSymbolToken('wMe', lexicon), 'IWM');
+  assert.equal(resolveSymbolToken('WM', lexicon), 'IWM');
+  assert.equal(resolveSymbolToken('IWM', lexicon), 'IWM');
+  // Gold row XAUUe is XAUL, not the false friend XAUUS.
+  assert.equal(resolveSymbolToken('XAUUe', lexicon), 'XAUL');
+  assert.equal(resolveSymbolToken('XAUUS', lexicon), 'XAUUS');
+  // Bond OCR junk must not collapse into unrelated short tickers.
+  assert.equal(resolveSymbolToken('USOT', new Set(['US01','US02','SOL','UCO','SSO'])), 'USOT');
+  assert.notEqual(resolveSymbolToken('USOT', new Set(['US01','US02','SOL','UCO','SSO'])), 'SOL');
+  assert.equal(resolveSymbolToken('USQ2', new Set(['US02','US01','SOL'])), 'US02');
   assert.equal(symbolFromWords([{ text: 'USO2' }], lexicon), 'US02');
   assert.equal(symbolFromWords([{ text: 'YDELL' }], lexicon), 'DELL');
+  assert.equal(symbolFromWords([{ text: 'ITIP e' }], lexicon), 'TIP');
 });
 
+
+test('detail-card detection stops the holdings list', () => {
+  assert.equal(clusterLooksLikeDetailCard({ words: [{ text: "DAY'S RANGE" }] }), true);
+  assert.equal(clusterLooksLikeDetailCard({ words: [{ text: 'Broadcom Inc.' }] }), true);
+  assert.equal(clusterLooksLikeDetailCard({ words: [{ text: '83.93 (11.52%) CLOSED' }] }), true);
+  assert.equal(clusterLooksLikeDetailCard({ words: [{ text: 'COMMODITIES & BONDS' }] }), false);
+  assert.equal(clusterLooksLikePanelContinuation({ words: [{ text: 'COMMODITIES' }, { text: 'BONDS' }] }, null, [], new Set()), true);
+});
+
+test('panel symbols respect the lexicon allow-list and multi-ticker bands', () => {
+  const lexicon = new Set(['BTCUS', 'ETHUS', 'IWM', 'NB', 'VOLUME']);
+  assert.equal(panelScaleForFrame({ height: 720 }), 6);
+  assert.equal(panelScaleForFrame({ height: 1080 }), 4);
+  assert.deepEqual(symbolsFromCluster([{ text: 'BTCUS' }, { text: 'ETHUS' }], lexicon), ['BTCUS', 'ETHUS']);
+  assert.equal(isAcceptablePanelSymbol('VOLUME', new Set(['IWM'])), false);
+  assert.equal(isAcceptablePanelSymbol('IWM', lexicon), true);
+  assert.equal(isAcceptablePanelSymbol('AR', lexicon), false);
+});

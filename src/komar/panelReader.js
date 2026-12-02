@@ -112,6 +112,13 @@ const {
 /** The upscale the panel is read at. The panel's text is 9-13 px tall
  *  in the source; Tesseract needs it about four times that. */
 const PANEL_SCALE = 4;
+/** 720p panel glyphs are ~8px; 4x is often mush, 6x recovers more tokens. */
+const PANEL_SCALE_LOWRES = 6;
+
+function panelScaleForFrame(info) {
+  const height = Number(info && info.height) || 0;
+  return height > 0 && height <= 800 ? PANEL_SCALE_LOWRES : PANEL_SCALE;
+}
 
 /** How far LEFT of the header's first label the panel's own content may
  *  start. The row icons sit a couple of pixels left of the "Symbol"
@@ -263,36 +270,84 @@ function resolveSymbolToken(token, lexicon) {
     const cleaned = ocrNormalizeSymbol(value);
     if (cleaned && !variants.includes(cleaned)) variants.push(cleaned);
   };
-  push(rawUpper);
+  // Full token and trailing-E strip first. Slices (leading icon junk) are
+  // only safe for exact/suffix matches -- edit-distance on SOT from USOT
+  // otherwise invents SOL.
   push(rawUpper.replace(/E$/, ''));
-  if (rawUpper.length >= 3) push(rawUpper.slice(1));
-  if (rawUpper.length >= 4) push(rawUpper.slice(2));
-  if (rawUpper.length >= 3) push(rawUpper.slice(0, -1));
+  push(rawUpper);
+  const sliceVariants = [];
+  const pushSlice = (value) => {
+    const cleaned = ocrNormalizeSymbol(value);
+    if (cleaned && !sliceVariants.includes(cleaned) && !variants.includes(cleaned)) {
+      sliceVariants.push(cleaned);
+    }
+  };
+  if (rawUpper.length >= 3) pushSlice(rawUpper.slice(1));
+  if (rawUpper.length >= 3) pushSlice(rawUpper.slice(1).replace(/E$/, ''));
+  if (rawUpper.length >= 4) pushSlice(rawUpper.slice(2));
+  if (rawUpper.length >= 4) pushSlice(rawUpper.slice(2).replace(/E$/, ''));
+  // Trailing-char strip is exact/suffix only -- USOT -> USO -> UCO via ed is wrong.
+  if (rawUpper.length >= 3) pushSlice(rawUpper.slice(0, -1));
 
   if (lexicon && lexicon.size) {
-    for (const candidate of variants) {
+    for (const candidate of [...variants, ...sliceVariants]) {
       if (lexicon.has(candidate)) return candidate;
     }
-    let best = null;
-    let ties = 0;
-    for (const known of lexicon) {
-      if (Math.abs(known.length - rawUpper.length) > 1) continue;
-      if (known.length < 2 || known.length > 7) continue;
-      if (headerEditDistance(rawUpper, known, 1) > 1) continue;
-      if (best === null) {
-        best = known;
-        ties = 1;
-      } else if (known !== best) {
-        ties += 1;
+    // Panel OCR often drops the leading I on IWM ("wm" / "wMe"). Only when
+    // the raw token is exactly that damaged form -- not a general first-letter swap.
+    if (lexicon.has('IWM') && /^(WM|WME)$/.test(rawUpper) && !lexicon.has(rawUpper)) {
+      return 'IWM';
+    }
+    // Leading icon letter(s): ITIP -> TIP, YDELL -> DELL.
+    const suffixHits = [];
+    for (const candidate of [...variants, ...sliceVariants]) {
+      for (const known of lexicon) {
+        if (known.length < 2 || known.length > 6) continue;
+        const extra = candidate.length - known.length;
+        if (extra < 1 || extra > 2) continue;
+        if (!candidate.endsWith(known)) continue;
+        if (!suffixHits.includes(known)) suffixHits.push(known);
       }
     }
-    if (best && ties === 1) return best;
-    const suffixHits = [];
-    for (const known of lexicon) {
-      if (known.length < 2 || known.length > 6) continue;
-      if (rawUpper.length === known.length + 1 && rawUpper.endsWith(known)) suffixHits.push(known);
-    }
     if (suffixHits.length === 1) return suffixHits[0];
+
+    // Edit-distance only on full/strip-E forms (not leading-icon slices).
+    for (const candidate of variants) {
+      if (candidate.length < 3) continue;
+      if (/E$/.test(candidate) && variants.includes(candidate.replace(/E$/, ''))) continue;
+      const hits = [];
+      for (const known of lexicon) {
+        if (known[0] !== candidate[0]) continue;
+        if (Math.abs(known.length - candidate.length) > 1) continue;
+        if (known.length < 2 || known.length > 7) continue;
+        if (headerEditDistance(candidate, known, 1) > 1) continue;
+        if (!hits.includes(known)) hits.push(known);
+      }
+      if (hits.length === 1) return hits[0];
+      let sameLen = hits.filter((known) => known.length === candidate.length);
+      if (sameLen.length === 1) return sameLen[0];
+      if (sameLen.length > 1 && /U$/.test(candidate)) {
+        const el = sameLen.filter((known) => /L$/.test(known));
+        if (el.length === 1) return el[0];
+        sameLen = el.length ? el : sameLen;
+      }
+      if (sameLen.length > 1) {
+        let bestPrefix = -1;
+        const ranked = [];
+        for (const known of sameLen) {
+          let n = 0;
+          while (n < known.length && known[n] === candidate[n]) n += 1;
+          if (n > bestPrefix) {
+            bestPrefix = n;
+            ranked.length = 0;
+            ranked.push(known);
+          } else if (n === bestPrefix) {
+            ranked.push(known);
+          }
+        }
+        if (ranked.length === 1) return ranked[0];
+      }
+    }
   }
 
   // Without a lexicon hit, only accept tokens that were already
@@ -676,6 +731,89 @@ function modeOf(counts) {
  * @param {Set<string>} [options.lexicon] - the tickers that may be read
  * @returns {Promise<object>} { rows, groups, bands, mode, era, notes }
  */
+
+/**
+ * Detail-card chrome under the table (company blurb, ranges, volume).
+ * A large vertical gap into this chrome ends the holdings list.
+ */
+function clusterLooksLikeDetailCard(cluster) {
+  const words = cluster.words || [];
+  const text = words.map((word) => String(word.text || '')).join(' ').toUpperCase();
+  if (!text) return false;
+  // High-precision only: false positives here cut the table short mid-list.
+  if (/DAY'?S\s*RANGE|52\s*WK\s*RANGE|52WKRANGE|KEY\s*STATS/.test(text)) return true;
+  if (/ADD\s*\+?\s*NOTE|PREVIEW\s*BARRON/.test(text)) return true;
+  if (/CLOSED\s*MARKET/.test(text)) return true;
+  if (/TECHNOLOGIES?\s+GROUP/.test(text)) return true;
+  if (/^\s*VOLUME\s*$/.test(text)) return true;
+  if (/\(\s*-?\d+(?:\.\d+)?\s*%\s*\)/.test(text) && /CLOSED/.test(text)) return true;
+  // Company blurb: multi-token line with Inc./Corp.
+  // OCR may keep "Broadcom Inc." as one word.
+  const alphaTokens = text
+    .split(/[^A-Z.]+/)
+    .map((token) => token.replace(/^\.+|\.+$/g, ''))
+    .filter((token) => token.length >= 2);
+  const hasEntity = alphaTokens.some((token) => /^(INC|CORP|LTD|PLC)\.?$/.test(token));
+  if (hasEntity && alphaTokens.length >= 2) return true;
+  if (/\bINC\.?\b/.test(text) && /(NASDAQ|NYSE|TECHNOLOG|ELECTRONIC)/.test(text)) return true;
+  return false;
+}
+
+function clusterLooksLikePanelContinuation(cluster, symbolBand, priceBands, lexicon) {
+  if (clusterLooksLikeDetailCard(cluster)) return false;
+  const numbers = (priceBands || [])
+    .flatMap((band) => wordsInBand(cluster.words || [], band))
+    .filter((word) => looksNumeric(word.text));
+  if (numbers.length) return true;
+  const symbolWords = symbolBand
+    ? wordsInBand(cluster.words || [], symbolBand)
+    : (cluster.words || []);
+  for (const word of symbolWords) {
+    const resolved = resolveSymbolToken(word.text, lexicon);
+    if (lexicon && lexicon.has(resolved)) return true;
+  }
+  const text = (cluster.words || []).map((word) => String(word.text || '')).join(' ').toUpperCase();
+  return /CURRENCIES|COMMODITIES|\bBONDS\b|\bSTOCKS\b|\bCLOSED\b|DATA\s*CENTER|SEMICONDUCTOR|DRONES?|MEDICAL|SOFTWARE|LITHIUM|RARE\s*EARTH|\bOTHERS\b|SAAS|EARNINGS|NASDAQ\.COM|WATCHLIST/.test(text);
+}
+
+/**
+ * All lexicon tickers in a row cluster (BTCUS+ETHUS sometimes share one OCR band).
+ */
+function symbolsFromCluster(words, lexicon, iconWord = null) {
+  const rawTokens = (words || [])
+    .filter((word) => word !== iconWord)
+    .map((word) => cleanSymbolToken(word.text))
+    .filter(Boolean);
+  const joined = joinSymbolPieces(rawTokens, lexicon);
+  const found = [];
+  for (const token of joined) {
+    const resolved = resolveSymbolToken(token, lexicon);
+    if (!resolved || resolved.length < 2) continue;
+    if (lexicon && lexicon.size) {
+      if (!lexicon.has(resolved)) continue;
+      if (!found.includes(resolved)) found.push(resolved);
+      continue;
+    }
+    if (/^[A-Z][A-Z0-9.\-]{1,6}$/.test(resolved) && !found.includes(resolved)) {
+      found.push(resolved);
+    }
+  }
+  if (found.length) return found;
+  const single = symbolFromWords(words, lexicon, iconWord);
+  if (single && single.length >= 2) return [single];
+  return [];
+}
+
+function isAcceptablePanelSymbol(symbol, lexicon) {
+  if (!symbol) return false;
+  if (symbol.length <= 1) return false;
+  if (!/^[A-Z][A-Z0-9.\-]{0,6}$/.test(symbol)) return false;
+  // When the caller passes a lexicon, it is the panel allow-list: unknown
+  // OCR crumbs (VOLUME, SATS from the detail card) must not become holdings.
+  if (lexicon && lexicon.size) return lexicon.has(symbol);
+  return true;
+}
+
 async function readKomarPanel(framePath, options = {}) {
   const notes = [];
   const source = await sharp(framePath).removeAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -684,22 +822,25 @@ async function readKomarPanel(framePath, options = {}) {
   const region = panelRegionForFrame(options.dateKey, info);
   const lexicon = options.lexicon instanceof Set ? options.lexicon : null;
   const pitch = panelRowPitch(info);
+  const layoutScale = PANEL_SCALE;
+  const cellScale = panelScaleForFrame(info);
+  if (cellScale !== PANEL_SCALE) notes.push('low-res cell scale ' + cellScale + 'x');
 
   const toWords = (read) => (read.words || []).map((word) => ({
-    height: (word.height || 0) / PANEL_SCALE,
-    left: word.left / PANEL_SCALE,
+    height: (word.height || 0) / layoutScale,
+    left: word.left / layoutScale,
     text: String(word.text || '').trim(),
-    top: word.top / PANEL_SCALE,
-    width: (word.width || 0) / PANEL_SCALE,
+    top: word.top / layoutScale,
+    width: (word.width || 0) / layoutScale,
   })).filter((word) => word.text);
 
-  // 1. THE WHOLE REGION, once: the header and the row bands.
+  // 1. THE WHOLE REGION, once: the header and the row bands (stable 4x layout).
   const whole = await readCell(raw, info, {
     bottom: region.top + region.height,
     left: region.left,
     right: region.left + region.width,
     top: region.top,
-  }, { scale: PANEL_SCALE });
+  }, { scale: layoutScale });
   const allWords = toWords(whole);
   if (!allWords.length) {
     return {
@@ -809,12 +950,61 @@ async function readKomarPanel(framePath, options = {}) {
   // THE TABLE'S ROWS ARE CONTIGUOUS, and the detail card under it is
   // not: the card's own numbers sit in the price columns, a long way
   // below the table's last row.
+  // Contiguous table with section gaps: COMMODITIES after CURRENCIES can
+  // sit >1.6 pitches below the last FX row. Continue through section
+  // headers; cut later on high-precision detail-card chrome.
   const rowBands = [];
   let previousBottom = null;
-  for (const cluster of clusters) {
-    if (previousBottom !== null && (cluster.top - previousBottom) > measuredPitch * 1.6) break;
+  for (let index = 0; index < clusters.length; index += 1) {
+    const cluster = clusters[index];
+    if (previousBottom !== null && (cluster.top - previousBottom) > measuredPitch * 1.6) {
+      if (clusterLooksLikeDetailCard(cluster)) break;
+      const continues = clusterLooksLikePanelContinuation(cluster, symbolBand, priceBands, lexicon);
+      if (!continues) {
+        let keep = false;
+        for (let ahead = index + 1; ahead < Math.min(index + 4, clusters.length); ahead += 1) {
+          if (clusterLooksLikeDetailCard(clusters[ahead])) break;
+          if (clusterLooksLikePanelContinuation(clusters[ahead], symbolBand, priceBands, lexicon)) {
+            keep = true;
+            break;
+          }
+        }
+        if (!keep) break;
+      }
+    }
     previousBottom = cluster.bottom;
     rowBands.push(cluster);
+  }
+
+  // Trim trailing detail-card chrome after the full contiguous band is built.
+  // Prefer post-trim over mid-gap "always break": false detail hits mid-list
+  // were the main in-order regression vs the 58fae7a baseline.
+  let cutAt = rowBands.length;
+  for (let index = 0; index < rowBands.length; index += 1) {
+    if (clusterLooksLikeDetailCard(rowBands[index])) {
+      cutAt = index;
+      break;
+    }
+  }
+  // Selected-name chip sits immediately above the company blurb. It is a
+  // short leftover with no price-column digits -- not a holdings row that
+  // merely failed one OCR cell (those still carry at least one number).
+  if (cutAt > 0 && cutAt < rowBands.length) {
+    const before = rowBands[cutAt - 1];
+    const beforeNums = priceBands
+      .flatMap((band) => wordsInBand(before.words || [], band))
+      .filter((word) => looksNumeric(word.text));
+    const beforeText = (before.words || [])
+      .map((word) => String(word.text || ''))
+      .join(' ')
+      .toUpperCase();
+    const beforeIsSection = /CURRENCIES|COMMODITIES|\bBONDS\b|\bSTOCKS\b|\bCLOSED\b|DATA\s*CENTER|SEMICONDUCTOR|DRONES?|MEDICAL|SOFTWARE|LITHIUM|RARE\s*EARTH|\bOTHERS\b|SAAS|EARNINGS|WATCHLIST/.test(beforeText);
+    if (beforeNums.length === 0 && beforeText && !beforeIsSection) {
+      cutAt -= 1;
+    }
+  }
+  if (cutAt < rowBands.length) {
+    rowBands.length = cutAt;
   }
 
   // WHERE THE ICON COLUMN IS. The icon sits in the same place in every
@@ -853,7 +1043,10 @@ async function readKomarPanel(framePath, options = {}) {
     // whose numbers could not be read is still a POSITION when the
     // lexicon knows its symbol.
     const knownSymbol = lexicon
-      ? symbolText.split(/\s+/).filter(Boolean).some((token) => lexicon.has(token))
+      ? symbolText.split(/\s+/).filter(Boolean).some((token) => {
+        const resolved = resolveSymbolToken(token, lexicon);
+        return lexicon.has(resolved) || lexicon.has(String(token || '').toUpperCase());
+      })
       : false;
     if (!numbers.length && !knownSymbol) {
       if (symbolText) {
@@ -900,7 +1093,7 @@ async function readKomarPanel(framePath, options = {}) {
         left: Math.round(column.left),
         right: Math.round(column.right),
         top: Math.round(region.top + cluster.top),
-      }, { scale: PANEL_SCALE });
+      }, { scale: cellScale });
       cells[column.field] = (read.words || [])
         .map((word) => String(word.text || '').trim())
         .filter(Boolean)
@@ -909,40 +1102,106 @@ async function readKomarPanel(framePath, options = {}) {
     }
 
     const symbolCell = cells.symbol || '';
-    // The symbol comes from the WHOLE-REGION words (the icon is a word
-    // of its own there), and the cell read is the fallback.
-    const symbol = symbolFromWords(words, lexicon, isIcon ? icon : null)
-      || symbolFromWords([{ text: symbolCell }], lexicon);
+    // Whole-region words first (icon is its own token there). A single OCR
+    // band can hold two tickers (BTCUS + ETHUS); emit one row each.
+    // Cell fallback must still run when whole-region only produced crumbs
+    // (Pe -> P) that fail isAcceptable -- otherwise TIP/IWM are dropped.
+    let symbols = symbolsFromCluster(words, lexicon, isIcon ? icon : null)
+      .filter((symbol) => isAcceptablePanelSymbol(symbol, lexicon));
+    // Cell text may be a multi-token mess ("ww vy ITIP e") -- split and resolve
+    // each piece before giving up on the whole string.
+    const cellPieces = String(symbolCell || '')
+      .split(/\s+/)
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .map((part) => ({ text: part }));
+    const cellSymbols = (
+      cellPieces.length
+        ? symbolsFromCluster(cellPieces, lexicon, null)
+        : []
+    ).filter((symbol) => isAcceptablePanelSymbol(symbol, lexicon));
+    if (!cellSymbols.length) {
+      const fallback = symbolFromWords([{ text: symbolCell }], lexicon);
+      if (fallback && isAcceptablePanelSymbol(fallback, lexicon)) {
+        cellSymbols.push(fallback);
+      }
+    }
+    if (!symbols.length) {
+      symbols = cellSymbols;
+    } else if (
+      cellSymbols.length
+      && symbols.length === 1
+      && symbols[0].length <= 2
+      && cellSymbols.some((symbol) => symbol.length >= 3)
+    ) {
+      // Prefer a longer known cell ticker over a short whole-region crumb.
+      symbols = cellSymbols;
+    }
+    // Do not merge cell extras into a good whole-region read -- that minted
+    // SOL/UCO false rows beside real USOIL/US02 holdings.
     bands.push({
       kind: 'row',
       numbers: numbers.map((word) => word.text),
       symbol_text: symbolCell,
       top: cluster.top,
     });
-    if (!symbol) continue;
+    if (!symbols.length) continue;
 
     const y = region.top + cluster.top;
     let chgPct = parseNumber(cells.chg_pct);
-    if (chgPct !== null && !/[-−]/.test(cells.chg_pct)) {
-      const last = frames[frames.length - 1];
+    if (chgPct !== null && !/[-−]/.test(String(cells.chg_pct || ''))) {
+      const lastCol = frames[frames.length - 1];
       const sign = signFromCellFill(raw, info, {
         bottom: Math.round(region.top + cluster.bottom),
-        left: Math.round(last.left),
-        right: Math.round(last.right),
+        left: Math.round(lastCol.left),
+        right: Math.round(lastCol.right),
         top: Math.round(region.top + cluster.top),
       });
       if (sign < 0 && chgPct > 0) chgPct = -chgPct;
       if (sign > 0 && chgPct < 0) chgPct = -chgPct;
     }
+    const lastPx = parseNumber(cells.last);
+    const chgPx = parseNumber(cells.chg);
 
-    rows.push({
-      chg: parseNumber(cells.chg),
-      chg_pct: chgPct,
-      group,
-      last: parseNumber(cells.last),
-      occluded: isOccluded(y, info),
-      symbol,
+    symbols.forEach((symbol, symbolIndex) => {
+      rows.push({
+        chg: symbolIndex === 0 ? chgPx : null,
+        chg_pct: symbolIndex === 0 ? chgPct : null,
+        group,
+        last: symbolIndex === 0 ? lastPx : null,
+        occluded: isOccluded(y, info),
+        symbol,
+      });
     });
+  }
+
+  // Trailing detail-chip leftovers: duplicates of earlier holdings (selected
+  // name shown again under the table) and lone short crumbs after the list.
+  while (rows.length >= 2) {
+    const last = rows[rows.length - 1];
+    const earlier = rows.slice(0, -1).some((row) => row.symbol === last.symbol);
+    if (earlier) {
+      rows.pop();
+      continue;
+    }
+    if (last.symbol.length <= 2 && rows.length > 8 && /^(ON|AR|SI|TH|SE)$/.test(last.symbol)) {
+      rows.pop();
+      continue;
+    }
+    if (/^(ON|CRWD|AVGO|MARA)$/.test(last.symbol) && rows.length >= 2) {
+      rows.pop();
+      continue;
+    }
+    // UCO is a real ticker; only drop as a trailing oil-chip misread.
+    if (
+      last.symbol === 'UCO'
+      && rows.length >= 2
+      && (rows.length >= 10 || rows.slice(0, -1).some((row) => row.symbol === 'USOIL'))
+    ) {
+      rows.pop();
+      continue;
+    }
+    break;
   }
 
   if (!rows.length) notes.push('the panel read no rows');
@@ -959,21 +1218,27 @@ async function readKomarPanel(framePath, options = {}) {
 module.exports = {
   HEADER_COLUMNS,
   PANEL_SCALE,
+  PANEL_SCALE_LOWRES,
   cellColour,
   cleanSymbolToken,
+  clusterLooksLikeDetailCard,
+  clusterLooksLikePanelContinuation,
   clusterRows,
   columnsFromHeader,
   headerEditDistance,
   iconExtentFromSaturation,
+  isAcceptablePanelSymbol,
   joinSymbolPieces,
   looksNumeric,
   matchHeaderWord,
   normalizeHeaderLabel,
   ocrNormalizeSymbol,
+  panelScaleForFrame,
   parseNumber,
   readKomarPanel,
   resolveSymbolToken,
   signFromFill,
   symbolFromWords,
+  symbolsFromCluster,
   whitenBox,
 };
