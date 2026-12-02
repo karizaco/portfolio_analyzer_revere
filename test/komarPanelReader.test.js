@@ -184,6 +184,14 @@ test('resolveSymbolToken cleans OCR junk against the lexicon', () => {
   assert.equal(resolveSymbolToken('oxre', new Set(['OXY','DXY'])), 'OXY');
   assert.notEqual(resolveSymbolToken('ase', new Set(['SE','AAPL'])), 'SE');
   assert.notEqual(resolveSymbolToken('OXR', new Set(['ON','OXY'])), 'ON');
+  assert.equal(resolveSymbolToken('CRWLe', new Set(['CRWI','CRWV'])), 'CRWI');
+  assert.equal(resolveSymbolToken('ccie', new Set(['CCI','CCJ'])), 'CCJ');
+  assert.equal(resolveSymbolToken('CCI', new Set(['CCI','CCJ'])), 'CCI');
+  assert.equal(resolveSymbolToken('RHNe', new Set(['RHM'])), 'RHM');
+  assert.equal(resolveSymbolToken('ose', new Set(['QS','SE'])), 'QS');
+  assert.equal(resolveSymbolToken('wNe', new Set(['IWN','IWM'])), 'IWN');
+  assert.equal(resolveSymbolToken('rc', new Set(['FIG'])), 'FIG');
+
 
   // Bond OCR junk must not collapse into unrelated short tickers.
   assert.equal(resolveSymbolToken('USOT', new Set(['US01','US02','SOL','UCO','SSO'])), 'US01');

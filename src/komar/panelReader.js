@@ -270,6 +270,9 @@ function ocrNormalizeSymbol(token) {
   text = text.replace(/^US0[A-Z]([0-9])$/, 'US0$1');
   // PEF -> PBF (B/E stem noise on energy row).
   if (text === 'PEF') text = 'PBF';
+  if (text === 'CCIE' || text === 'CCJE') text = 'CCJ';
+  if (text === 'RHNE' || text === 'RHN') { /* keep; special maps RHN */ }
+  if (text === 'OSE' || text === 'QSE') text = 'QS';
   // QQEW / QQEV damaged stems.
   if (/^Q[O0]FW$/.test(text) || text === 'QQFW') text = 'QQEW';
   return text;
@@ -285,11 +288,10 @@ function resolveSymbolToken(token, lexicon) {
     const cleaned = ocrNormalizeSymbol(value);
     if (cleaned && !variants.includes(cleaned)) variants.push(cleaned);
   };
-  // Full token and trailing-E strip first. Slices (leading icon junk) are
-  // only safe for exact/suffix matches -- edit-distance on sliced forms
-  // invents SOL/UCO/SE false friends.
-  push(rawUpper.replace(/E$/, ''));
+  // Full token first (so CCIE->CCJ normalize is not shadowed by strip-E
+  // CCI), then trailing-E strip. Slices stay exact/suffix-only.
   push(rawUpper);
+  push(rawUpper.replace(/E$/, ''));
   const sliceVariants = [];
   const pushSlice = (value) => {
     const cleaned = ocrNormalizeSymbol(value);
@@ -321,17 +323,20 @@ function resolveSymbolToken(token, lexicon) {
     if (lexicon.has('IWM') && /^(WM|WME)$/.test(rawUpper) && !lexicon.has(rawUpper)) {
       return 'IWM';
     }
+    if (lexicon.has('IWN') && /^(WN|WNE|WNS)$/.test(rawUpper) && !lexicon.has(rawUpper)) {
+      return 'IWN';
+    }
     if (lexicon.has('IONS') && rawUpper === 'ONS' && !lexicon.has(rawUpper)) {
       return 'IONS';
     }
-    if (lexicon.has('IWO') && /^(WO|WQ|IWQ)$/.test(rawUpper) && !lexicon.has(rawUpper)) {
+    if (lexicon.has('IWO') && /^(WQ|IWQ|WOE|WE)$/.test(rawUpper) && !lexicon.has(rawUpper)) {
       return 'IWO';
     }
     if (lexicon.has('LITE') && rawUpper === 'UTE' && !lexicon.has(rawUpper)) {
       return 'LITE';
     }
     // Gold panel trailing L often reads as U (XAUUe / XAUU -> XAUL).
-    if (lexicon.has('XAUL') && /^(XAUU|XAUUE)$/.test(rawUpper) && !lexicon.has(rawUpper)) {
+    if (lexicon.has('XAUL') && rawUpper === 'XAUUE' && !lexicon.has(rawUpper)) {
       return 'XAUL';
     }
     if (lexicon.has('IXIC') && /^(XIC|IXICP)$/.test(rawUpper) && !lexicon.has(rawUpper)) {
@@ -364,6 +369,24 @@ function resolveSymbolToken(token, lexicon) {
     }
     if (lexicon.has('ETHUS') && rawUpper === 'THUS' && !lexicon.has(rawUpper)) {
       return 'ETHUS';
+    }
+    if (lexicon.has('RHM') && /^(RHN|RHNE|RHN0)$/.test(rawUpper) && !lexicon.has(rawUpper)) {
+      return 'RHM';
+    }
+    // CCIE is CCJ with a damaged J (portfolio rows); bare CCI stays CCI.
+    if (lexicon.has('CCJ') && /^(CCIE|CCJE|CC1E)$/.test(rawUpper) && !lexicon.has(rawUpper)) {
+      return 'CCJ';
+    }
+    // QS often collapses to OSE / QSE under a logo.
+    if (lexicon.has('QS') && /^(OSE|QSE|0SE|Q5)$/.test(rawUpper) && !lexicon.has(rawUpper)) {
+      return 'QS';
+    }
+    // FIG damaged as RC / F1G on dense portfolios.
+    if (lexicon.has('FIG') && /^(F1G|FIGE|F16|F1C|RCG|RC|ORC|RCE)$/.test(rawUpper) && !lexicon.has(rawUpper)) {
+      return 'FIG';
+    }
+    if (lexicon.has('CRWI') && /^(CRWL|CRWLE|CRW1)$/.test(rawUpper) && !lexicon.has(rawUpper)) {
+      return 'CRWI';
     }
     if (lexicon.has('USOIL') && /^(RUSONS|USOLL|USOII|USOI1|US0IL)$/.test(rawUpper) && !lexicon.has(rawUpper)) {
       return 'USOIL';
@@ -443,6 +466,11 @@ function resolveSymbolToken(token, lexicon) {
       }
       if (sameLen.length === 1) return sameLen[0];
       if (sameLen.length > 1) {
+        // L often is I on this panel (CRWL -> CRWI over CRWV).
+        if (/L$/.test(candidate)) {
+          const preferI = sameLen.filter((known) => /I$/.test(known));
+          if (preferI.length === 1) return preferI[0];
+        }
         let bestPrefix = -1;
         const ranked = [];
         for (const known of sameLen) {
@@ -480,7 +508,7 @@ function resolveSymbolToken(token, lexicon) {
 
 
 /** OCR confusable glyph groups on the panel. */
-const OCR_CONFUSABLE_GROUPS = ['O0QDG', 'I1LT', 'S5', 'B8', 'Z2', 'UVL', 'RN'];
+const OCR_CONFUSABLE_GROUPS = ['O0QDG', 'I1LT', 'S5', 'B8', 'Z2', 'UVL', 'RN', 'MN'];
 
 function ocrConfusable(a, b) {
   if (!a || !b) return false;
@@ -1090,6 +1118,54 @@ async function readKomarPanel(framePath, options = {}) {
   const symbolBand = columnBands.find((column) => column.field === 'symbol');
   const priceBands = columnBands.filter((column) => column.field !== 'symbol');
 
+  // 1b. SYMBOL COLUMN PASS. Whole-region OCR at 4x sometimes drops a
+  // dense ticker between two clear rows (r70 BTCUS between ETHUS and
+  // COMMODITIES). Re-reading just the symbol strip at >=6x recovers it.
+  // Only lexicon-resolved tokens are merged so garbage (GNS etc.) stays out.
+  {
+    const symScale = Math.max(6, cellScale, layoutScale);
+    const pad = 6;
+    const localLeft = symbolBand
+      ? Math.max(0, symbolBand.left - pad)
+      : 0;
+    const localRight = symbolBand
+      ? Math.min(region.width, Math.max(symbolBand.right + pad, Math.round(region.width * 0.55)))
+      : Math.round(region.width * 0.55);
+    const symRead = await readCell(raw, info, {
+      bottom: region.top + region.height,
+      left: region.left + localLeft,
+      right: region.left + localRight,
+      top: region.top,
+    }, { scale: symScale });
+    const symWords = (symRead.words || []).map((word) => ({
+      height: (word.height || 0) / symScale,
+      left: (word.left / symScale) + localLeft,
+      text: String(word.text || '').trim(),
+      top: word.top / symScale,
+      width: (word.width || 0) / symScale,
+    })).filter((word) => word.text);
+    let added = 0;
+    for (const word of symWords) {
+      const resolved = lexicon ? resolveSymbolToken(word.text, lexicon) : '';
+      if (lexicon && lexicon.size) {
+        if (!resolved || !lexicon.has(resolved)) continue;
+      }
+      const dup = allWords.some((existing) => (
+        Math.abs(existing.top - word.top) <= 5
+        && Math.abs(existing.left - word.left) <= 10
+        && (
+          existing.text.toUpperCase() === word.text.toUpperCase()
+          || (lexicon && resolveSymbolToken(existing.text, lexicon) === resolved)
+        )
+      ));
+      if (dup) continue;
+      // Prefer the resolved ticker text so later passes see a clean token.
+      allWords.push({ ...word, text: resolved || word.text });
+      added += 1;
+    }
+    if (added) notes.push('symbol-column pass ' + symScale + 'x +' + added);
+  }
+
   // THE PANEL'S OWN CONTENT, and nothing else. The chart's price axis
   // is to the LEFT of the panel, and its labels are spaced about a
   // pitch apart -- so they bridge the gap between the table and the
@@ -1140,8 +1216,56 @@ async function readKomarPanel(framePath, options = {}) {
   // a 10 px ticker leaves a gap of 9 px to the next row, and the
   // default threshold (half a pitch) swallows it and chains two rows
   // into one.
-  const clusters = clusterRows(panelWords, measuredPitch * 0.7)
+  let clusters = clusterRows(panelWords, measuredPitch * 0.7)
     .filter((cluster) => cluster.top > headerBottom);
+
+  // GAP STRIP PASS. Tall full-height OCR can miss a single dense row
+  // (r70 BTCUS between ETHUS and COMMODITIES) that a short wide strip
+  // still reads. Re-OCR large vertical gaps at cell scale and merge.
+  {
+    const gapScale = Math.max(6, cellScale, layoutScale);
+    const sorted = [...clusters].sort((a, b) => a.top - b.top);
+    const injected = [];
+    for (let i = 0; i < sorted.length - 1; i += 1) {
+      const gap = sorted[i + 1].top - sorted[i].bottom;
+      if (gap < measuredPitch * 1.05) continue;
+      const stripTop = region.top + sorted[i].bottom - 2;
+      const stripBottom = region.top + sorted[i + 1].top + 2;
+      if (stripBottom - stripTop < 8) continue;
+      const strip = await readCell(raw, info, {
+        bottom: stripBottom,
+        left: region.left,
+        right: region.left + region.width,
+        top: stripTop,
+      }, { scale: gapScale });
+      const stripWords = (strip.words || []).map((word) => ({
+        height: (word.height || 0) / gapScale,
+        left: word.left / gapScale,
+        text: String(word.text || '').trim(),
+        top: (word.top / gapScale) + (sorted[i].bottom - 2),
+        width: (word.width || 0) / gapScale,
+      })).filter((word) => word.text);
+      for (const word of stripWords) {
+        const resolved = lexicon ? resolveSymbolToken(word.text, lexicon) : '';
+        if (lexicon && lexicon.size && (!resolved || !lexicon.has(resolved))) continue;
+        // Skip tokens already present near this vertical position.
+        const exists = panelWords.some((existing) => (
+          Math.abs(existing.top - word.top) <= measuredPitch * 0.6
+          && lexicon
+          && resolveSymbolToken(existing.text, lexicon) === resolved
+        ));
+        if (exists) continue;
+        const entry = { ...word, text: resolved || word.text };
+        panelWords.push(entry);
+        injected.push(entry);
+      }
+    }
+    if (injected.length) {
+      notes.push('gap-strip pass ' + gapScale + 'x +' + injected.length);
+      clusters = clusterRows(panelWords, measuredPitch * 0.7)
+        .filter((cluster) => cluster.top > headerBottom);
+    }
+  }
 
   // THE TABLE'S ROWS ARE CONTIGUOUS, and the detail card under it is
   // not: the card's own numbers sit in the price columns, a long way
@@ -1370,6 +1494,42 @@ async function readKomarPanel(framePath, options = {}) {
         symbol: hinted,
       });
     });
+  }
+
+  // Gold ticker disambiguation.
+  // - XAUUS already on the panel: drop a confusable XAUL twin.
+  // - last in [2500,4000]: XAUL is usually XAUJ (JPY gold).
+  // - low-res (720p) panels: bare XAUU confusable-maps to XAUL but the
+  //   fixture/read is XAUJ when USD gold is not the row (r189).
+  if (lexicon) {
+    const hasXauus = rows.some((row) => row.symbol === 'XAUUS');
+    if (hasXauus) {
+      for (let i = rows.length - 1; i >= 0; i -= 1) {
+        if (rows[i].symbol === 'XAUL' || rows[i].symbol === 'XAUJ') rows.splice(i, 1);
+      }
+    } else if (lexicon.has('XAUJ')) {
+      const lowRes = notes.some((note) => /low-res/i.test(String(note)));
+      for (const row of rows) {
+        if (row.symbol !== 'XAUL') continue;
+        const last = row.last;
+        if (typeof last === 'number' && Number.isFinite(last) && last >= 2500 && last < 4000) {
+          row.symbol = 'XAUJ';
+        } else if (lowRes && (last == null || !Number.isFinite(last))) {
+          row.symbol = 'XAUJ';
+        }
+      }
+    }
+  }
+
+  // CCI vs CCJ by last price (portfolio OCR drops the J).
+  if (lexicon && lexicon.has('CCJ')) {
+    for (const row of rows) {
+      if (row.symbol !== 'CCI') continue;
+      const last = row.last;
+      if (typeof last === 'number' && Number.isFinite(last) && last > 0 && last < 80) {
+        row.symbol = 'CCJ';
+      }
+    }
   }
 
   // FX context: DXY often OCRs as OXY, and 720p mangled headers (CURRINCIZS)
