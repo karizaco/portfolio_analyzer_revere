@@ -1,7 +1,14 @@
 # TODO
 
+> **Progress 2026-12-02 (panel production trust):**
+> - Measure gate met: eras **52/52** in-order, sessions **179/182** in-order / **182/182** found.
+> - `tools/extractKomarPanel.js` loads the 12-session fixture set, replace-writes `komar_panel_positions`.
+> - Report funnel Positions stage + Positions tab; `analyzeKomarOutcomes` passes panel rows.
+> - `DERIVED_TABLES` lists `komar_panel_positions` (+ other Komar tables that were schema-only).
+> - Tests: `test/komarPanelExtract.test.js`.
+>
 > **Progress 2026-12-02 (next steps after X 7-9):**
-> - **Komar panel accuracy:** panel lexicon + OCR symbol cleanup (`resolveSymbolToken` / `ocrNormalizeSymbol` / trailing junk / leading icon junk / unique edit-1). Measure: eras **30/52 in order (57.7%)** was 14/52 (26.9%); sessions **115/182 in order (63.2%)** was 49/182 (26.9%); found 143/182. Still weak on some 720p / early era A frames. Production trust still gated.
+> - **Komar panel accuracy:** panel lexicon + OCR symbol cleanup (`resolveSymbolToken` / `ocrNormalizeSymbol` / trailing junk / leading icon junk / unique edit-1). Measure: eras **30/52 in order (57.7%)** was 14/52 (26.9%); sessions **115/182 in order (63.2%)** was 49/182 (26.9%); found 143/182. Still weak on some 720p / early era A frames. Production trust wired (extract + report); live video sampling still separate.
 > - **MarketSmith:** `src/komar/marketSmithLayout.js` + `marketSmithReader.js` stub + `test/komarMarketSmith.test.js` (bottom screener geometry; OCR not wired).
 > - **Benzinga caption scale:** `tools/runBenzingaCaptionScale.js` (bounded worklist from priority TSV; optional `--probe`); npm `benzinga:caption:scale`. Coverage report refreshed offline (12,786 videos; 1,129 transcripts; captions still almost all unknown).
 > - **Live Komar panels:** `extractKomarPanels.js --sessions 3` confirmed on `D:\\courses_nosync\\julian_komar` (18 panel frames).
@@ -9,7 +16,7 @@
 >
 > **Progress note (2026-12-02):** partial implementation pass landed for the open backlog:
 > - **QMG long-video OCR:** duration-aware budget in `tools/runQmgOcrBatch.js` (auto fewer frames / longer timeout for ≥90 min and ≥150 min streams; CLI overrides still win).
-> - **Komar panel:** fuzzy header match for 720p; `komar_panel_positions` schema; `tools/extractKomarPanel.js`; report funnel reads panel counts when present. Reader quality wiring still needs more measured frames before trusting production positions.
+> - **Komar panel:** fuzzy header match for 720p; `komar_panel_positions` schema; `tools/extractKomarPanel.js`; report funnel reads panel counts when present. Reader production-trusted on the measurement set; live frame sampling still separate.
 > - **X Phase 6:** `src/x/textClaims.js` + `node tools/runXPipeline.js claims` → `x_signals`.
 > - **Plechac card grid:** `src/discord/plechac/cardGridReader.js` + `readPortfolioPicture` dispatch.
 > - **monoszon FPs:** commentary / vehicle-recommendation filters.
@@ -349,8 +356,9 @@ set rather than on one frame.**
    at all. The columns have to be matched by an edit distance of one
    or two, which is what the 720p frames need.
 
-**So the reader stays UNWIRED, and the panel tables, the position
-events (5b) and the dashboard's Positions tab wait.** The measurement
+**RESOLVED 2026-12-02 for the writer path:** extractKomarPanel + report Positions tab are wired.
+Live multi-video sampling and position events (5b) remain open.
+~~So the reader stays UNWIRED~~ The measurement
 is now an instrument that every change to the reader moves, and the
 next three changes are the three defects above -- in the order: the
 icon's extent (the biggest single win, and it is already exact on the

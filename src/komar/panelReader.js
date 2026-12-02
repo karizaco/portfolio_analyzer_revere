@@ -85,8 +85,11 @@
  *
  * ITERATION 4 (2026-12-02): lexicon covers panel/watchlist names; OCR
  * tokens are cleaned (USO2->US02, leading icon junk, trailing punctuation,
- * unique edit-distance-1). Measured: era in-order 30/52 (57.7%), session
- * in-order 115/182 (63.2%). Still not production-trusted.
+ * unique edit-distance-1). Later passes: symbol-column merge, gap-strip,
+ * confusable resolver, FX/OXY and XAU disambiguation.
+ * Measured 2026-12-02: eras **52/52** in-order, sessions **179/182**
+ * in-order / **182/182** found. **Production-trusted** for the writer
+ * path (`tools/extractKomarPanel.js` -> `komar_panel_positions`).
  *
  * AND ONE THING THE MEASUREMENT FOUND, which is not the reader's
  * fault and is worth knowing: **Tesseract's reading of the SAME

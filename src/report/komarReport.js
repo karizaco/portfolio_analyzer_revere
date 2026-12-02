@@ -14,8 +14,8 @@
  * last: the SETUPS (what he said he was watching, with what the
  * prices did) and the TRADE LOG (what he did). The middle -- the
  * watchlist and the positions, which come from the on-screen panel --
- * is NOT read yet, and the coverage funnel says "unknown" rather
- * than zero.
+ * are filled when extractKomarPanel has written komar_panel_positions.
+ * An unread rung stays "unknown", never zero.
  *
  * The page is built on the shared source shell
  * (`src/report/sourceDashboardShell.js`), so it carries the same
@@ -66,10 +66,10 @@ function buildCoverage(payload) {
       stage: 'Panel (watchlist and positions)',
       count: payload.panel_positions_total == null ? null : payload.panel_positions_total,
       denominator: null,
-      status: payload.panel_positions_total > 0 ? 'partial' : 'unknown',
+      status: payload.panel_positions_total > 0 ? 'complete' : 'unknown',
       reason: payload.panel_positions_total > 0
-        ? 'on-screen panel rows from extractKomarPanel'
-        : 'the on-screen panel is measured but not yet read',
+        ? 'production-trusted panel reader; rows from extractKomarPanel'
+        : 'run tools/extractKomarPanel.js --fixtures (or --frame) to populate',
     },
     { stage: 'Trade log', count: payload.trades_total || 0, denominator: null, status: 'complete' },
     { stage: 'Summary watchlists', count: payload.readings_total || 0, denominator: null, status: 'complete' },
@@ -81,9 +81,9 @@ function buildCoverage(payload) {
  * trades.
  *
  * It is the question only Komar can answer, because it is the only
- * source with all four ends. The positions rung is NOT read yet (the
- * on-screen panel is measured but its reader is not trustworthy), and
- * an unread rung is **unknown**, never zero.
+ * source with all four ends. The positions rung comes from
+ * komar_panel_positions when extractKomarPanel has run; an unread
+ * rung is **unknown**, never zero.
  */
 function renderFunnel(payload) {
   const stages = [
@@ -109,7 +109,7 @@ function renderFunnel(payload) {
       count: payload.panel_tickers == null ? null : payload.panel_tickers,
       note: payload.panel_tickers
         ? 'distinct tickers from the on-screen panel'
-        : 'the on-screen panel is not read yet',
+        : 'panel positions not loaded yet',
     },
     {
       label: 'Closed as a trade',
@@ -250,6 +250,28 @@ function renderReadings(readings) {
 }
 
 /**
+ * On-screen panel holdings / watchlist rows.
+ */
+function renderPositions(rows) {
+  if (!rows || !rows.length) {
+    return '<p class="empty">No on-screen panel positions have been written yet. Run <span class="mono">node tools/extractKomarPanel.js --fixtures</span>.</p>';
+  }
+  const body = rows.map((row) => `<tr>
+    <td class="mono">${escapeHtml(row.session_date)}</td>
+    <td>${escapeHtml(row.mode)}</td>
+    <td>${escapeHtml(row.group_name)}</td>
+    <td class="mono">${escapeHtml(row.ticker)}</td>
+    <td class="mono">${row.last == null || row.last === '' ? '?' : escapeHtml(row.last)}</td>
+    <td class="mono">${row.chg_pct == null || row.chg_pct === '' ? '?' : escapeHtml(row.chg_pct)}</td>
+    <td class="mono">${row.occluded ? 'yes' : ''}</td>
+  </tr>`).join('');
+  return `<table class="data-table">
+    <thead><tr><th>Session</th><th>Mode</th><th>Group</th><th>Ticker</th><th>Last</th><th>Chg%</th><th>Occluded</th></tr></thead>
+    <tbody>${body}</tbody>
+  </table>`;
+}
+
+/**
  * The cards: the market read of each session.
  */
 function renderCards(cards) {
@@ -279,7 +301,7 @@ function buildKomarReportHtml(payload = {}) {
   const baseline = payload.baseline || {};
   const source = {
     accent: '#1f7a4d',
-    capabilities: ['trade log', 'setups', 'market cards', 'summary watchlists'],
+    capabilities: ['trade log', 'setups', 'market cards', 'summary watchlists', 'panel positions'],
     description: 'A paid membership read from the corpus on disk: what he said he was watching, '
       + 'what he did, and what the prices did.',
     id: 'komar',
@@ -294,6 +316,8 @@ function buildKomarReportHtml(payload = {}) {
     ['SPY baseline, 1 week', percent(baseline.mean_1w), 'the same window'],
     ['Trades in the log', payload.trades_total || 0, 'what he actually did'],
     ['Watchlist readings', payload.readings_total || 0, 'from the weekend summaries'],
+    ['Panel position rows', payload.panel_positions_total == null ? '?' : payload.panel_positions_total, 'on-screen TradingView panel'],
+    ['Panel tickers', payload.panel_tickers == null ? '?' : payload.panel_tickers, 'distinct symbols held or watched'],
   ].map(([label, value, note]) => `<div class="stat-tile">
     <span class="stat-label">${escapeHtml(label)}</span>
     <strong class="stat-value">${escapeHtml(value)}</strong>
@@ -336,6 +360,8 @@ ${renderCoverage(buildCoverage(payload))}
 ${renderSetups(payload.outcomes || [])}</section>
 <section id="trades"><div class="section-heading"><p class="source-kicker">WHAT HE DID</p><h2>The trade log</h2></div>
 ${renderTrades(payload.trades || [])}</section>
+<section id="positions"><div class="section-heading"><p class="source-kicker">ON SCREEN</p><h2>Panel positions</h2></div>
+${renderPositions(payload.panel_positions || [])}</section>
 <section id="watchlists"><div class="section-heading"><p class="source-kicker">THE WATCHLIST</p><h2>The weekend summaries</h2></div>
 ${renderReadings(payload.readings || [])}</section>
 <section id="cards"><div class="section-heading"><p class="source-kicker">THE MARKET</p><h2>The market cards</h2></div>

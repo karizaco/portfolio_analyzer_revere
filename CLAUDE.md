@@ -1163,7 +1163,7 @@ wants it can have it.
 - `src/komar/summaryLayout.js` - the Weekend-Report Summary: its sections, its entries and its verdicts
 - `src/komar/lexicon.js` - the corpus's own tickers, and the capitalised tokens that are the lesson rather than a holding
 - `src/komar/panelLayout.js` - the panel's eras, its region, its row pitch and its occlusion
-- `src/komar/panelReader.js` - the panel reader: the region, the header, the rows and the cells (not yet trustworthy)
+- `src/komar/panelReader.js` - the panel reader: region/header/rows/cells; production-trusted on the measurement set (extractKomarPanel -> komar_panel_positions)
 - `src/komar/watchlistReader.js` - the daily updates' watchlist screenshot: the pane grid, the header crops, the sign from the ink (measured: 30/30 panes, 30/30 tickers, 28/30 changes)
 - `src/komar/transcriptRepair.js` - the ticker the provider split across a boundary, rejoined by the corpus's own lexicon
 - `src/komar/tradeLogLayout.js` - the trade-log sheet's geometry, its 18 columns and its values

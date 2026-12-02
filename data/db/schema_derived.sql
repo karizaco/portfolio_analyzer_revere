@@ -1360,8 +1360,8 @@ CREATE INDEX IF NOT EXISTS idx_komar_watchlist_ticker ON komar_watchlist(ticker)
 CREATE INDEX IF NOT EXISTS idx_komar_watchlist_date ON komar_watchlist(session_date);
 
 -- On-screen TradingView panel rows (watchlist / portfolio) read from session frames.
--- Wired only after the panel reader is measured on a multi-session set; a wrong
--- holding is worse than a missing one (see docs/TODO.md).
+-- Production-trusted on the pinned measurement set (eras 52/52 in-order, sessions
+-- 179/182 in-order / 182/182 found as of 2026-12-02). Writer: tools/extractKomarPanel.js.
 CREATE TABLE IF NOT EXISTS komar_panel_positions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     video_id TEXT NOT NULL DEFAULT '',

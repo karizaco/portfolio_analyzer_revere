@@ -275,9 +275,15 @@ async function main() {
   const setupsTotal = db.prepare('SELECT COUNT(*) AS c FROM komar_setups').get().c;
   let panelPositionsTotal = 0;
   let panelTickers = 0;
+  let panelPositions = [];
   try {
     panelPositionsTotal = db.prepare('SELECT COUNT(*) AS c FROM komar_panel_positions').get().c;
     panelTickers = db.prepare('SELECT COUNT(DISTINCT ticker) AS c FROM komar_panel_positions').get().c;
+    panelPositions = db.prepare(`
+      SELECT session_date, mode, group_name, ticker, last, chg, chg_pct, occluded, frame_path, era, row_index
+      FROM komar_panel_positions
+      ORDER BY session_date, frame_path, row_index
+    `).all();
   } catch {
     // Table may not exist on an older derived DB until extractKomarPanel runs.
   }
@@ -305,6 +311,7 @@ async function main() {
     ]).size,
     panel_positions_total: panelPositionsTotal || null,
     panel_tickers: panelTickers || null,
+    panel_positions: panelPositions,
   });
   fs.writeFileSync(path.join(OUTPUT_DIR, 'komar_report.html'), html, 'utf8');
 
