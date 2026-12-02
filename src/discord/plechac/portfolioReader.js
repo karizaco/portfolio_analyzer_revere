@@ -1,6 +1,7 @@
 'use strict';
 
 const { canonicalBrokerLine, marketTickerOf } = require('./symbols');
+const { readCardGrid } = require('./cardGridReader');
 
 /**
  * The XTB positions table, read out of a broker screenshot.
@@ -678,6 +679,47 @@ function mergeInto(rows, position, source, picture) {
   return rows;
 }
 
+
+
+/**
+ * Read one portfolio picture: try the XTB positions table first, then the
+ * card-grid layout used for the main book screenshots.
+ *
+ * @param {object} ocr
+ * @returns {{kind: string, positions: object[], notes: string[], weight_sum?: number|null}}
+ */
+function readPortfolioPicture(ocr) {
+  const table = readPositionsTable(ocr);
+  const tablePositions = table && (table.positions || table.rows || []);
+  if (Array.isArray(tablePositions) && tablePositions.length >= 3) {
+    return {
+      kind: 'positions_table',
+      positions: tablePositions,
+      notes: (table && table.notes) || [],
+      weight_sum: table && table.weight_sum != null ? table.weight_sum : null,
+    };
+  }
+  const grid = readCardGrid(ocr);
+  if (grid.positions.length >= 3) {
+    return {
+      kind: 'card_grid',
+      positions: grid.positions,
+      notes: grid.notes || [],
+      weight_sum: grid.weight_sum,
+    };
+  }
+  return {
+    kind: 'none',
+    positions: [],
+    notes: [
+      ...((table && table.notes) || []),
+      ...(grid.notes || []),
+      'no supported portfolio layout',
+    ],
+    weight_sum: null,
+  };
+}
+
 module.exports = {
   HEADER_COLUMNS,
   bandRows,
@@ -689,5 +731,8 @@ module.exports = {
   parseCellNumber,
   parseNumber,
   parsePercent,
+  readCardGrid,
+  readPortfolioPicture,
   readPositionsTable,
 };
+

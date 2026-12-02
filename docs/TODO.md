@@ -1,9 +1,14 @@
 # TODO
 
-The open items that are not blocked on an answer from the user, and not
-blocked on the corpus. Each one says what is known, what is not, and
-what a fix would look like -- so that a later session can pick it up
-without re-deriving the measurement.
+> **Progress note (2026-12-02):** partial implementation pass landed for the open backlog:
+> - **QMG long-video OCR:** duration-aware budget in `tools/runQmgOcrBatch.js` (auto fewer frames / longer timeout for ≥90 min and ≥150 min streams; CLI overrides still win).
+> - **Komar panel:** fuzzy header match for 720p; `komar_panel_positions` schema; `tools/extractKomarPanel.js`; report funnel reads panel counts when present. Reader quality wiring still needs more measured frames before trusting production positions.
+> - **X Phase 6:** `src/x/textClaims.js` + `node tools/runXPipeline.js claims` → `x_signals`.
+> - **Plechac card grid:** `src/discord/plechac/cardGridReader.js` + `readPortfolioPicture` dispatch.
+> - **monoszon FPs:** commentary / vehicle-recommendation filters.
+> - **EasyOCR default:** chart-stream parser defaults to EasyOCR unless `--ocr-engine` is explicit.
+>
+> Still open: MarketSmith panel, full X Phases 7–9, FundedMind/Benzinga scale, live video frame sampling for Komar panels, ticker-strip screenshots.
 
 ## The Komar source
 

@@ -31,6 +31,7 @@
  *   vision --handle H --budget-usd N --yes [--limit N] [--provider minimax|anthropic] [--model M]
  *                                                       vision reading of portfolio/position screenshots (MiniMax by
  *                                                       default: MiniMax-M3.1-Flash, or --model MiniMax-M3)
+ *   claims --handle H [--limit N] [--dry-run] [--json]  extract text claims (Phase 6) into x_signals
  *
  * Credentials come from .env (never printed): X_BEARER_TOKEN for the API,
  * X_AUTH_TOKEN + X_CT0 (the session cookies) for the browser, and
@@ -451,6 +452,92 @@ async function main() {
     if (command === 'rebuild-index') {
       const result = rebuildIndex();
       console.log(`[x] rebuilt the index from the archive: ${result.posts} posts`);
+      return;
+    }
+
+
+    if (command === 'claims') {
+      const account = requireAccount(catalogDb, args);
+      // eslint-disable-next-line global-require
+      const { extractClaimsFromPost, PARSER_VERSION } = require('../src/x/textClaims');
+      // eslint-disable-next-line global-require
+      const { loadSevcikLexicon } = require('../src/sevcik/lexicon');
+      // eslint-disable-next-line global-require
+      const { ENGLISH_SYMBOL_STOPLIST, findEnglishCompanyNames } = require('../src/t3live/englishNames');
+      // eslint-disable-next-line global-require
+      const { attachDerived, ensureDerivedSchema, derivedPathFor } = require('../src/db/derivedStore');
+      attachDerived(catalogDb);
+      ensureDerivedSchema(derivedPathFor(catalogDb));
+
+      const indexDb = openIndex();
+      let posts = [];
+      try {
+        if (!account.user_id) fail(`@${account.handle} has no user_id yet. Run lookup first.`);
+        const limit = args.limit ? Math.max(1, Number(args.limit)) : 0;
+        const sql = `SELECT post_id AS id, post_id, created_at, text, handle
+                     FROM x_posts WHERE user_id = ? ORDER BY created_at DESC`
+          + (limit ? ` LIMIT ${limit}` : '');
+        posts = indexDb.prepare(sql).all(account.user_id);
+      } finally {
+        indexDb.close();
+      }
+
+      const lexicon = loadSevcikLexicon();
+      const claims = [];
+      for (const post of posts) {
+        claims.push(...extractClaimsFromPost(post, {
+          lexicon,
+          handle: account.handle,
+          symbolStoplist: ENGLISH_SYMBOL_STOPLIST,
+          nameFinderFn: findEnglishCompanyNames,
+        }));
+      }
+
+      if (!args['dry-run'] && !args.dryRun && claims.length) {
+        const stmt = catalogDb.prepare(`
+          INSERT INTO x_signals (
+            account_id, handle, post_id, posted_at, as_of_date, ticker, bias, action,
+            confidence, claim_kind, evidence_text, evidence_index, parser_version
+          ) VALUES (
+            @account_id, @handle, @post_id, @posted_at, @as_of_date, @ticker, @bias, @action,
+            @confidence, @claim_kind, @evidence_text, @evidence_index, @parser_version
+          )
+          ON CONFLICT(post_id, ticker, bias, claim_kind, evidence_index, parser_version) DO UPDATE SET
+            evidence_text = excluded.evidence_text,
+            confidence = excluded.confidence,
+            action = excluded.action
+        `);
+        const tx = catalogDb.transaction((rows) => {
+          for (const row of rows) {
+            stmt.run({
+              account_id: account.account_id || '',
+              handle: row.handle || account.handle,
+              post_id: row.post_id,
+              posted_at: row.posted_at || '',
+              as_of_date: row.as_of_date || '',
+              ticker: row.ticker,
+              bias: row.bias || '',
+              action: row.action || '',
+              confidence: String(row.confidence ?? ''),
+              claim_kind: row.claim_kind || 'forward',
+              evidence_text: row.evidence_text || '',
+              evidence_index: row.evidence_index || 0,
+              parser_version: row.parser_version || PARSER_VERSION,
+            });
+          }
+        });
+        tx(claims);
+      }
+
+      if (args.json) console.log(JSON.stringify({ handle: account.handle, posts: posts.length, claims }, null, 2));
+      else {
+        console.log(`@${account.handle}: ${claims.length} claim(s) from ${posts.length} post(s) [${PARSER_VERSION}]`
+          + `${args['dry-run'] || args.dryRun ? ' (dry-run)' : ''}`);
+        for (const row of claims.slice(0, 20)) {
+          console.log(`  ${row.as_of_date || '?'}  ${row.ticker.padEnd(6)}  ${String(row.bias).padEnd(8)}  ${(row.evidence_text || '').slice(0, 80)}`);
+        }
+        if (claims.length > 20) console.log(`  ... and ${claims.length - 20} more`);
+      }
       return;
     }
 

@@ -1359,6 +1359,39 @@ CREATE INDEX IF NOT EXISTS idx_komar_watchlist_ticker ON komar_watchlist(ticker)
 
 CREATE INDEX IF NOT EXISTS idx_komar_watchlist_date ON komar_watchlist(session_date);
 
+-- On-screen TradingView panel rows (watchlist / portfolio) read from session frames.
+-- Wired only after the panel reader is measured on a multi-session set; a wrong
+-- holding is worse than a missing one (see docs/TODO.md).
+CREATE TABLE IF NOT EXISTS komar_panel_positions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    video_id TEXT NOT NULL DEFAULT '',
+    session_date TEXT NOT NULL DEFAULT '',
+    frame_path TEXT NOT NULL DEFAULT '',
+    frame_ts REAL,
+    era TEXT NOT NULL DEFAULT '',
+    mode TEXT NOT NULL DEFAULT '',
+    row_index INTEGER NOT NULL DEFAULT 0,
+    group_name TEXT NOT NULL DEFAULT '',
+    ticker TEXT NOT NULL,
+    last REAL,
+    chg REAL,
+    chg_pct REAL,
+    occluded INTEGER NOT NULL DEFAULT 0,
+    parser_version TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(video_id, frame_path, row_index, ticker)
+);
+
+CREATE INDEX IF NOT EXISTS idx_komar_panel_positions_video
+    ON komar_panel_positions(video_id);
+
+CREATE INDEX IF NOT EXISTS idx_komar_panel_positions_date
+    ON komar_panel_positions(session_date);
+
+CREATE INDEX IF NOT EXISTS idx_komar_panel_positions_ticker
+    ON komar_panel_positions(ticker);
+
+
 
 
 -- FundedMind session setups (paired from trade_signals)
@@ -1527,6 +1560,31 @@ CREATE INDEX IF NOT EXISTS idx_x_positions_ticker
 -- One row per published closed trade. return_pct is the site's per-trade
 -- return, net of commissions; it is not an account return. The site does not
 -- publish position size or entry/exit prices in its all-trades table.
+
+-- Text claims from X posts (Phase 6). Written by tools/runXPipeline.js claims.
+CREATE TABLE IF NOT EXISTS x_signals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    account_id TEXT NOT NULL DEFAULT '',
+    handle TEXT NOT NULL DEFAULT '',
+    post_id TEXT NOT NULL,
+    posted_at TEXT NOT NULL DEFAULT '',
+    as_of_date TEXT NOT NULL DEFAULT '',
+    ticker TEXT NOT NULL,
+    bias TEXT NOT NULL DEFAULT '',
+    action TEXT NOT NULL DEFAULT '',
+    confidence TEXT NOT NULL DEFAULT '',
+    claim_kind TEXT NOT NULL DEFAULT 'forward',
+    evidence_text TEXT NOT NULL DEFAULT '',
+    evidence_index INTEGER NOT NULL DEFAULT 0,
+    parser_version TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(post_id, ticker, bias, claim_kind, evidence_index, parser_version)
+);
+
+CREATE INDEX IF NOT EXISTS idx_x_signals_handle ON x_signals(handle);
+CREATE INDEX IF NOT EXISTS idx_x_signals_ticker ON x_signals(ticker);
+CREATE INDEX IF NOT EXISTS idx_x_signals_date ON x_signals(as_of_date);
+
 CREATE TABLE IF NOT EXISTS sam_swing_trades (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     trade_id TEXT NOT NULL UNIQUE,

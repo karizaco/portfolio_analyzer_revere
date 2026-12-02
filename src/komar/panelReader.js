@@ -275,20 +275,94 @@ function parseNumber(text) {
  * @param {object[]} words
  * @returns {Array<{field: string, left: number, right: number}>}
  */
+function normalizeHeaderLabel(text) {
+  return String(text || '').toLowerCase().replace(/[^a-z%]/g, '');
+}
+
+/**
+ * Edit distance with an early exit above `cap`.
+ * 720p headers drop letters ("Symbo" for "Symbol"); exact match finds none.
+ */
+function headerEditDistance(left, right, cap = 2) {
+  const a = String(left || '');
+  const b = String(right || '');
+  if (Math.abs(a.length - b.length) > cap) return cap + 1;
+  const rows = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+  for (let i = 0; i <= a.length; i += 1) rows[i][0] = i;
+  for (let j = 0; j <= b.length; j += 1) rows[0][j] = j;
+  for (let i = 1; i <= a.length; i += 1) {
+    let rowMin = rows[i][0];
+    for (let j = 1; j <= b.length; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      rows[i][j] = Math.min(rows[i - 1][j] + 1, rows[i][j - 1] + 1, rows[i - 1][j - 1] + cost);
+      if (rows[i][j] < rowMin) rowMin = rows[i][j];
+    }
+    if (rowMin > cap) return cap + 1;
+  }
+  return rows[a.length][b.length];
+}
+
+/**
+ * Match a header word to a column label: exact first, then near (edit <= 2
+ * for labels of length >= 4, edit <= 1 for short ones like "chg").
+ */
+function matchHeaderWord(words, label) {
+  const want = normalizeHeaderLabel(label);
+  if (!want) return null;
+  const exact = words.find((candidate) => normalizeHeaderLabel(candidate.text) === want);
+  if (exact) return exact;
+  const otherLabels = new Set(
+    HEADER_COLUMNS.map((column) => normalizeHeaderLabel(column.label)).filter((entry) => entry && entry !== want)
+  );
+  const limit = want.length >= 4 ? 2 : 1;
+  let best = null;
+  let bestDistance = limit + 1;
+  let ties = 0;
+  for (const candidate of words) {
+    const got = normalizeHeaderLabel(candidate.text);
+    if (!got || Math.abs(got.length - want.length) > limit) continue;
+    // Never near-match a word that is already an exact label for another column.
+    if (otherLabels.has(got)) continue;
+    const distance = headerEditDistance(got, want, limit);
+    if (distance < bestDistance) {
+      best = candidate;
+      bestDistance = distance;
+      ties = 1;
+    } else if (distance === bestDistance) {
+      ties += 1;
+    }
+  }
+  return ties === 1 && bestDistance <= limit ? best : null;
+}
+
 function columnsFromHeader(words) {
+  // Two passes: exact matches first so a short label like "chg" cannot
+  // steal the word "Chg%" that belongs to chg_pct. Near matches fill gaps.
+  const used = new Set();
   const found = [];
-  for (const column of HEADER_COLUMNS) {
-    const word = words.find((candidate) => (
-      String(candidate.text || '').toLowerCase().replace(/[^a-z%]/g, '') === column.label
-    ));
-    if (!word) continue;
+  const push = (column, word) => {
+    if (!word || used.has(word)) return;
+    used.add(word);
     found.push({
       field: column.field,
       left: word.left,
       right: word.left + (word.width || 0),
     });
+  };
+  for (const column of HEADER_COLUMNS) {
+    const want = normalizeHeaderLabel(column.label);
+    const exact = words.find((candidate) => (
+      !used.has(candidate) && normalizeHeaderLabel(candidate.text) === want
+    ));
+    push(column, exact || null);
   }
-  return found;
+  for (const column of HEADER_COLUMNS) {
+    if (found.some((entry) => entry.field === column.field)) continue;
+    const remaining = words.filter((word) => !used.has(word));
+    push(column, matchHeaderWord(remaining, column.label));
+  }
+  // Keep left-to-right order for callers that depend on column geometry.
+  return found.sort((a, b) => a.left - b.left);
 }
 
 /**
@@ -715,7 +789,10 @@ module.exports = {
   cellColour,
   clusterRows,
   columnsFromHeader,
+  headerEditDistance,
   looksNumeric,
+  matchHeaderWord,
+  normalizeHeaderLabel,
   parseNumber,
   readKomarPanel,
   signFromFill,

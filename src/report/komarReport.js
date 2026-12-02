@@ -64,10 +64,12 @@ function buildCoverage(payload) {
     { stage: 'Setups scored against prices', count: outcomes.filter((row) => row.hit_1w !== null).length, denominator: outcomes.length, status: 'partial' },
     {
       stage: 'Panel (watchlist and positions)',
-      count: null,
+      count: payload.panel_positions_total == null ? null : payload.panel_positions_total,
       denominator: null,
-      status: 'unknown',
-      reason: 'the on-screen panel is measured but not yet read',
+      status: payload.panel_positions_total > 0 ? 'partial' : 'unknown',
+      reason: payload.panel_positions_total > 0
+        ? 'on-screen panel rows from extractKomarPanel'
+        : 'the on-screen panel is measured but not yet read',
     },
     { stage: 'Trade log', count: payload.trades_total || 0, denominator: null, status: 'complete' },
     { stage: 'Summary watchlists', count: payload.readings_total || 0, denominator: null, status: 'complete' },
@@ -104,8 +106,10 @@ function renderFunnel(payload) {
     },
     {
       label: 'Held as a position',
-      count: null,
-      note: 'the on-screen panel is not read yet',
+      count: payload.panel_tickers == null ? null : payload.panel_tickers,
+      note: payload.panel_tickers
+        ? 'distinct tickers from the on-screen panel'
+        : 'the on-screen panel is not read yet',
     },
     {
       label: 'Closed as a trade',

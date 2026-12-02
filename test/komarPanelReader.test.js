@@ -32,6 +32,7 @@ const {
   clusterRows,
   columnsFromHeader,
   looksNumeric,
+  matchHeaderWord,
   parseNumber,
   symbolFromWords,
 } = require('../src/komar/panelReader');
@@ -71,6 +72,19 @@ test('the header says "Symbol", not "Sym", and the columns come from it', () => 
   assert.deepEqual(columns.map((column) => column.field), ['symbol', 'last', 'chg_pct']);
   assert.equal(columns[0].left, 54);
 });
+
+test('a near header match recovers dropped letters on 720p', () => {
+  // Tesseract drops a letter on short 720p labels ("Symbo", "Chg").
+  const columns = columnsFromHeader([
+    { left: 54, text: 'Symbo', width: 48 },
+    { left: 141, text: 'Last', width: 30 },
+    { left: 233, text: 'Chg', width: 35 },
+  ]);
+  assert.deepEqual(columns.map((column) => column.field), ['symbol', 'last', 'chg']);
+  assert.equal(matchHeaderWord([{ text: 'Symbo' }], 'symbol').text, 'Symbo');
+  assert.equal(matchHeaderWord([{ text: 'Market' }], 'symbol'), null);
+});
+
 
 test('the rows are clusters, and a row\'s words do not share a top', () => {
   const clusters = clusterRows([

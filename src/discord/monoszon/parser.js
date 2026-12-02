@@ -485,6 +485,48 @@ function levelOf(sentence, subjectIndex) {
  * @param {string} [context.postedAt]
  * @returns {object[]} the readings, one per (subject, stance, kind) in the message
  */
+
+/**
+ * Commentary that NAMES a ticker is not a call on it.
+ * Measured false positives (docs/TODO.md): post-market prints, "kolik kusu
+ * akcie MSFT musel nekdo nakoupit", vehicle recommendations ("pouzijte SPY").
+ */
+const COMMENTARY_PATTERNS = [
+  /\bnetu(?:š|s)ím\b/iu,
+  /\bnekdo\b/iu,
+  /\bněkdo\b/iu,
+  /\bmusel\b/iu,
+  /\bvyhnal\b/iu,
+  /\bcenu nahoru\b/iu,
+  /\bpost[- ]?market\b/iu,
+];
+
+/** "use SPY / use this vehicle" recommendations without a directional call. */
+const VEHICLE_PATTERNS = [
+  /\bpoužijte\b/iu,
+  /\bpouzijte\b/iu,
+  /\bpoužít\b/iu,
+  /\bpouzit\b/iu,
+  /\bsi můžete koupit\b/iu,
+  /\bsi muzete koupit\b/iu,
+];
+
+/**
+ * True when the sentence is commentary or a vehicle tip, not a scorable call.
+ * @param {string} sentence
+ * @returns {boolean}
+ */
+function isNonCallSentence(sentence) {
+  const s = String(sentence || '');
+  if (!s.trim()) return true;
+  if (VEHICLE_PATTERNS.some((pattern) => pattern.test(s))) return true;
+  // Commentary needs a ticker-ish token nearby AND a commentary cue.
+  if (COMMENTARY_PATTERNS.some((pattern) => pattern.test(s))) {
+    if (/\b[A-Z]{2,5}\b/.test(s) || /\bakcie\b/iu.test(s)) return true;
+  }
+  return false;
+}
+
 function parseMessage(text, context = {}) {
   const source = String(text || '');
   if (!source.trim()) return [];
@@ -493,6 +535,7 @@ function parseMessage(text, context = {}) {
   const seen = new Set();
 
   for (const sentence of sentences) {
+    if (isNonCallSentence(sentence)) continue;
     const directions = findDirections(sentence);
     if (!directions.length) continue;
 
@@ -558,8 +601,11 @@ module.exports = {
   PRESENT_WORDS,
   REGIME_AFTER,
   STRONG_WORDS,
+  COMMENTARY_PATTERNS,
+  VEHICLE_PATTERNS,
   claimKindOf,
   findDirections,
+  isNonCallSentence,
   findWords,
   horizonOf,
   levelOf,

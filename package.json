@@ -118,6 +118,8 @@
     "oconnell:catalog": "node tools/catalogOconnell.js",
     "oconnell:positions": "node tools/extractOconnellPositions.js",
     "oconnell:setups": "node tools/extractOconnellSetups.js",
+    "komar:panel": "node tools/extractKomarPanel.js --fixtures",
+    "x:claims": "node tools/runXPipeline.js claims",
     "oconnell:outcomes": "node tools/analyzeOconnellOutcomes.js",
     "oconnell:aggregate": "node tools/aggregateOconnellSignals.js",
     "oconnell:report": "node tools/aggregateOconnellSignals.js",

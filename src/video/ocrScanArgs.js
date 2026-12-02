@@ -55,7 +55,7 @@ function printHelp() {
     '  --batch-count <n>          Number of frames in the batch (default 5)',
     '  --batch-window <seconds>   Window around the center timestamp (default 4)',
     '  --batch-time <seconds>     Override the center timestamp for batch snapshots (skips the best-scoring frame search). Use when you know the exact timestamp where the position list is visible.',
-    '  --ocr-engine <name>        OCR engine: tesseract (default) | easyocr. EasyOCR reads QMG position lists much more accurately (~95% recall vs ~25%) at the cost of ~60s/frame vs ~1-2s. Only applies to chart-stream parser mode.',
+    '  --ocr-engine <name>        OCR engine: tesseract | easyocr. Default is easyocr when --chart-stream-parser (or chart_stream profile) is set; tesseract otherwise. EasyOCR reads QMG position lists much more accurately (~95% recall vs ~25%) at the cost of ~60s/frame vs ~1-2s.',
     '  --top-candidates <n>       Include the top N candidate timestamps in the result, default 5',
     '  --keep-frames              Keep sampled intermediate frames',
     '  --keep-ocr-crops           Keep the cropped position-list panel PNGs that get fed to the OCR engine (under ocr_probe/crops/). Lets OCR settings be re-benchmarked without a full re-scan.',
@@ -337,6 +337,7 @@ function parseArgs(argv, overrides = {}) {
         break;
       case '--ocr-engine':
         options.ocrEngine = String(nextValue);
+        options.ocrEngineExplicit = true;
         index += 1;
         break;
       case '--keep-frames':
@@ -455,6 +456,14 @@ function parseArgs(argv, overrides = {}) {
 
   if (!['tesseract', 'easyocr'].includes(options.ocrEngine)) {
     throw new Error(`Unsupported OCR engine: ${options.ocrEngine}. Use 'tesseract' or 'easyocr'.`);
+  }
+
+  // Chart-stream production path defaults to EasyOCR when the user did not
+  // name an engine. Tesseract remains the default for whiteboard / other
+  // profiles, and an explicit `--ocr-engine tesseract` still wins.
+  if ((options.chartStreamParser || options.prefilterProfile === 'chart_stream')
+    && !options.ocrEngineExplicit) {
+    options.ocrEngine = 'easyocr';
   }
 
   if (!Number.isFinite(options.temporalDecay) || options.temporalDecay < 0) {
