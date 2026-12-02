@@ -245,22 +245,37 @@ function cleanSymbolToken(token) {
 function ocrNormalizeSymbol(token) {
   let text = cleanSymbolToken(token).toUpperCase();
   if (!text) return '';
+  // Leading icon/yellow-U often reads as Y on US yields: yso1e -> US01.
+  text = text.replace(/^YS([O0-9]{1,2})/, 'US$1');
+  text = text.replace(/^YSO(?=[O0-9])/, 'USO');
+  // 8 mistook for B on crypto (8TCUS -> BTCUS).
+  text = text.replace(/^8(?=[A-Z])/, 'B');
+  // A/B confusion on BTCUS.
+  if (text === 'ATCUS' || text === 'BTCU5') text = 'BTCUS';
+  // NGD damaged: NG(, NGE, NGC.
+  if (/^NG[\(C]?E?$/.test(text) || text === 'NG') text = 'NGD';
+  // USOIL damaged tails (uso», USOI, USOL).
+  if (/^USOIL$/.test(text) || /^USOI$/.test(text) || /^USOL$/.test(text) || /^USO1L$/.test(text)) text = 'USOIL';
+  // Bare USO kept as USO (oil ETF); do not promote to USOIL.
   text = text.replace(/^US([O0])([O0-9])([OY]?)$/, (_, a, b, y) => {
     const d1 = a === 'O' ? '0' : a;
     const d2 = b === 'O' ? '0' : b;
     return 'US' + d1 + d2 + (y || '');
   });
+  // USQ2 -> US02 (Q mistook for 0).
+  text = text.replace(/^USQ([0-9])(Y?)$/, 'US0$1$2');
   text = text.replace(/^US([O0-9]{2})Y$/, (m, digits) => 'US' + digits.replace(/O/g, '0') + 'Y');
   text = text.replace(/^US([O0-9]{2})$/, (m, digits) => 'US' + digits.replace(/O/g, '0'));
   text = text.replace(/^US0[A-Z]([0-9])Y$/, 'US0$1Y');
   text = text.replace(/^US0[A-Z]([0-9])$/, 'US0$1');
+  // PEF -> PBF (B/E stem noise on energy row).
+  if (text === 'PEF') text = 'PBF';
+  // QQEW / QQEV damaged stems.
+  if (/^Q[O0]FW$/.test(text) || text === 'QQFW') text = 'QQEW';
   return text;
 }
 
-/**
- * Resolve one OCR token against the lexicon: exact, trailing-dot strip,
- * leading icon junk, OCR normalise, then unique edit-distance-1.
- */
+
 function resolveSymbolToken(token, lexicon) {
   const raw = cleanSymbolToken(token);
   if (!raw) return '';
@@ -271,8 +286,8 @@ function resolveSymbolToken(token, lexicon) {
     if (cleaned && !variants.includes(cleaned)) variants.push(cleaned);
   };
   // Full token and trailing-E strip first. Slices (leading icon junk) are
-  // only safe for exact/suffix matches -- edit-distance on SOT from USOT
-  // otherwise invents SOL.
+  // only safe for exact/suffix matches -- edit-distance on sliced forms
+  // invents SOL/UCO/SE false friends.
   push(rawUpper.replace(/E$/, ''));
   push(rawUpper);
   const sliceVariants = [];
@@ -286,51 +301,147 @@ function resolveSymbolToken(token, lexicon) {
   if (rawUpper.length >= 3) pushSlice(rawUpper.slice(1).replace(/E$/, ''));
   if (rawUpper.length >= 4) pushSlice(rawUpper.slice(2));
   if (rawUpper.length >= 4) pushSlice(rawUpper.slice(2).replace(/E$/, ''));
-  // Trailing-char strip is exact/suffix only -- USOT -> USO -> UCO via ed is wrong.
-  if (rawUpper.length >= 3) pushSlice(rawUpper.slice(0, -1));
+  // Trailing-char drop is last-resort only (ONS must not become ON before IONS).
+  const trailingDrop = [];
+  if (rawUpper.length >= 3) {
+    const drop = ocrNormalizeSymbol(rawUpper.slice(0, -1));
+    if (drop && !variants.includes(drop) && !sliceVariants.includes(drop)) trailingDrop.push(drop);
+  }
 
   if (lexicon && lexicon.size) {
-    for (const candidate of [...variants, ...sliceVariants]) {
+    // 1. Exact hit on full / strip-E forms only.
+    for (const candidate of variants) {
       if (lexicon.has(candidate)) return candidate;
     }
-    // Panel OCR often drops the leading I on IWM ("wm" / "wMe"). Only when
-    // the raw token is exactly that damaged form -- not a general first-letter swap.
+
+    // 2. Known panel leading-letter drops (icon ate the first glyph).
+    // Run BEFORE slice exact-hits so ONS is not swallowed by bare ON.
+        // 2. Known panel leading-letter drops / damaged stems.
+    // Run BEFORE slice exact-hits so ONS is not swallowed by bare ON.
     if (lexicon.has('IWM') && /^(WM|WME)$/.test(rawUpper) && !lexicon.has(rawUpper)) {
       return 'IWM';
     }
+    if (lexicon.has('IONS') && rawUpper === 'ONS' && !lexicon.has(rawUpper)) {
+      return 'IONS';
+    }
+    if (lexicon.has('IWO') && /^(WO|WQ|IWQ)$/.test(rawUpper) && !lexicon.has(rawUpper)) {
+      return 'IWO';
+    }
+    if (lexicon.has('LITE') && rawUpper === 'UTE' && !lexicon.has(rawUpper)) {
+      return 'LITE';
+    }
+    // Gold panel trailing L often reads as U (XAUUe / XAUU -> XAUL).
+    if (lexicon.has('XAUL') && /^(XAUU|XAUUE)$/.test(rawUpper) && !lexicon.has(rawUpper)) {
+      return 'XAUL';
+    }
+    if (lexicon.has('IXIC') && /^(XIC|IXICP)$/.test(rawUpper) && !lexicon.has(rawUpper)) {
+      return 'IXIC';
+    }
+    if (lexicon.has('QQEW') && /^(QOFW|QQFW|CORE)$/.test(rawUpper) && !lexicon.has(rawUpper)) {
+      return 'QQEW';
+    }
+    if (lexicon.has('SRFM') && /^(SERVE|SRFV|SERF)$/.test(rawUpper) && !lexicon.has(rawUpper)) {
+      return 'SRFM';
+    }
+    if (lexicon.has('AMBA') && /^(AVAAS|AMSA|AVAA)$/.test(rawUpper) && !lexicon.has(rawUpper)) {
+      return 'AMBA';
+    }
+    if (lexicon.has('RMBS')) {
+      const rb = rawUpper.replace(/E$/, '');
+      if (/^(MBESE|RMBSE|MBES|MBE5|AMES|AMSE|RMBSE)$/.test(rawUpper) || /^(MBES|RMBS|RMBSE|MBESE|AMES|AMSE)$/.test(rb)) {
+        if (!lexicon.has(rawUpper)) return 'RMBS';
+      }
+    }
+    if (lexicon.has('AEHR') && /^(AFHRS|ATHRS|AEHRS|AFHR|ATHR|AEHR)$/.test(rawUpper) && rawUpper !== 'AEHR') {
+      return 'AEHR';
+    }
+    // MU logo+glyph often collapses to JYVE / YVE on 2026 portfolio frames.
+    if (lexicon.has('MU') && /^(JYVE|YVE|YMU|CMU|JMU)$/.test(rawUpper) && !lexicon.has(rawUpper)) {
+      return 'MU';
+    }
+    if (lexicon.has('USOIL') && /^(USOI|USOL|USO1L|USOIL)$/.test(rawUpper) && rawUpper !== 'USOIL' && !lexicon.has(rawUpper)) {
+      return 'USOIL';
+    }
+    if (lexicon.has('ETHUS') && rawUpper === 'THUS' && !lexicon.has(rawUpper)) {
+      return 'ETHUS';
+    }
+    if (lexicon.has('USOIL') && /^(RUSONS|USOLL|USOII|USOI1|US0IL)$/.test(rawUpper) && !lexicon.has(rawUpper)) {
+      return 'USOIL';
+    }
+    // USOT / USOTE often US01 on yield rows (trailing T from icon).
+    if (lexicon.has('US01') && /^(USOT|USOTE|USO1E)$/.test(rawUpper) && !lexicon.has(rawUpper)) {
+      return 'US01';
+    }
+    // TLT damaged.
+    if (lexicon.has('TLT') && /^(TORE|TLTE|T1T|TL1)$/.test(rawUpper) && !lexicon.has(rawUpper)) {
+      return 'TLT';
+    }
+    if (lexicon.has('OXY') && /^(OXRE|OXYE|OXRY)$/.test(rawUpper) && !lexicon.has(rawUpper)) {
+      return 'OXY';
+    }
+
+// 3. Exact hit on leading-slice forms (not trailing-drop).
+    // Require length >= 3 so "ase"/"ese" cannot collapse to SE/BE.
+    for (const candidate of sliceVariants) {
+      if (candidate.length < 3) continue;
+      if (lexicon.has(candidate)) return candidate;
+    }
+
+    // 4. Trailing-char drop exact hit only when no longer special applied.
+    for (const candidate of trailingDrop) {
+      if (candidate.length < 3) continue;
+      if (lexicon.has(candidate)) return candidate;
+    }
+
     // Leading icon letter(s): ITIP -> TIP, YDELL -> DELL.
+    // Only from full/strip variants for short known names (blocks avese -> SE).
     const suffixHits = [];
-    for (const candidate of [...variants, ...sliceVariants]) {
+    for (const candidate of variants) {
       for (const known of lexicon) {
-        if (known.length < 2 || known.length > 6) continue;
+        // Short tickers (SE/ON/BE) are too common as OCR tails of debris.
+        if (known.length < 3 || known.length > 6) continue;
         const extra = candidate.length - known.length;
         if (extra < 1 || extra > 2) continue;
         if (!candidate.endsWith(known)) continue;
         if (!suffixHits.includes(known)) suffixHits.push(known);
       }
     }
+    // One leading icon letter from a slice is OK for known length >= 3.
+    for (const candidate of sliceVariants) {
+      for (const known of lexicon) {
+        if (known.length < 3 || known.length > 6) continue;
+        const extra = candidate.length - known.length;
+        if (extra !== 1) continue;
+        if (!candidate.endsWith(known)) continue;
+        if (!suffixHits.includes(known)) suffixHits.push(known);
+      }
+    }
     if (suffixHits.length === 1) return suffixHits[0];
 
-    // Edit-distance only on full/strip-E forms (not leading-icon slices).
+    // Confusable-only edit-distance-1 on full/strip-E forms.
+    // Blocks USO -> UCO (S/C not confusable) while keeping USQ2 -> US02.
+    // Prefer same-length hits over insert/delete so XAUU -> XAUL beats XAUUS.
     for (const candidate of variants) {
       if (candidate.length < 3) continue;
       if (/E$/.test(candidate) && variants.includes(candidate.replace(/E$/, ''))) continue;
       const hits = [];
       for (const known of lexicon) {
-        if (known[0] !== candidate[0]) continue;
         if (Math.abs(known.length - candidate.length) > 1) continue;
-        if (known.length < 2 || known.length > 7) continue;
-        if (headerEditDistance(candidate, known, 1) > 1) continue;
+        if (known.length < 3 || known.length > 7) continue;
+        if (!firstLetterCompat(candidate[0], known[0])) continue;
+        if (!confusableEditDistanceOne(candidate, known)) continue;
         if (!hits.includes(known)) hits.push(known);
       }
-      if (hits.length === 1) return hits[0];
+      if (!hits.length) continue;
+
       let sameLen = hits.filter((known) => known.length === candidate.length);
-      if (sameLen.length === 1) return sameLen[0];
+      // Trailing U often is L on this panel (XAUL). Prefer L endings.
       if (sameLen.length > 1 && /U$/.test(candidate)) {
         const el = sameLen.filter((known) => /L$/.test(known));
         if (el.length === 1) return el[0];
         sameLen = el.length ? el : sameLen;
       }
+      if (sameLen.length === 1) return sameLen[0];
       if (sameLen.length > 1) {
         let bestPrefix = -1;
         const ranked = [];
@@ -346,7 +457,14 @@ function resolveSymbolToken(token, lexicon) {
           }
         }
         if (ranked.length === 1) return ranked[0];
+        continue;
       }
+
+      // No same-length confusable hit: allow unique length+/-1 only for
+      // longer stems (blocks AVO->AVGO, ASE->SE-style short debris).
+      if (hits.length === 1 && candidate.length >= 4) return hits[0];
+      const longerOnly = hits.filter((known) => known.length === candidate.length + 1);
+      if (longerOnly.length === 1 && candidate.length >= 4) return longerOnly[0];
     }
   }
 
@@ -359,6 +477,81 @@ function resolveSymbolToken(token, lexicon) {
   }
   return raw;
 }
+
+
+/** OCR confusable glyph groups on the panel. */
+const OCR_CONFUSABLE_GROUPS = ['O0QDG', 'I1LT', 'S5', 'B8', 'Z2', 'UVL', 'RN'];
+
+function ocrConfusable(a, b) {
+  if (!a || !b) return false;
+  if (a === b) return true;
+  const A = a.toUpperCase();
+  const B = b.toUpperCase();
+  if (A === B) return true;
+  return OCR_CONFUSABLE_GROUPS.some((group) => group.includes(A) && group.includes(B));
+}
+
+function firstLetterCompat(a, b) {
+  return ocrConfusable(a, b);
+}
+
+/**
+ * True when a and b differ by one confusable substitution, or one
+ * insertion/deletion with the rest equal/confusable-aligned.
+ */
+function confusableEditDistanceOne(a, b) {
+  if (!a || !b) return false;
+  if (a === b) return false;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  // Same length: exactly one confusable substitution.
+  if (a.length === b.length) {
+    let diffs = 0;
+    for (let i = 0; i < a.length; i += 1) {
+      if (a[i] === b[i]) continue;
+      if (!ocrConfusable(a[i], b[i])) return false;
+      diffs += 1;
+      if (diffs > 1) return false;
+    }
+    return diffs === 1;
+  }
+  // Length +/- 1: the edit IS the insert/delete. Remaining chars must match
+  // exactly -- confusable-on-indel invented OXR->ON (R~N) and ASE->SE.
+  const longer = a.length > b.length ? a : b;
+  const shorter = a.length > b.length ? b : a;
+  for (let skip = 0; skip < longer.length; skip += 1) {
+    let li = 0;
+    let si = 0;
+    let ok = true;
+    while (si < shorter.length) {
+      if (li === skip) li += 1;
+      if (li >= longer.length) {
+        ok = false;
+        break;
+      }
+      if (longer[li] !== shorter[si]) {
+        ok = false;
+        break;
+      }
+      li += 1;
+      si += 1;
+    }
+    if (ok && si === shorter.length) return true;
+  }
+  return false;
+}
+
+function applyGroupSymbolHint(symbol, group, lexicon) {
+  if (!symbol) return symbol;
+  const g = String(group || '').toUpperCase().replace(/[^A-Z]/g, '');
+  // FX block: DXY often OCRs as OXY (oil ticker). Headers OCR as CURRINCIZS etc.
+  const fxGroup = /CURR[EI]NCI|CURRENCI|\bFX\b|CURRINCI/.test(g) || g.includes('CURR');
+  if (fxGroup && symbol === 'OXY' && lexicon && lexicon.has('DXY')) {
+    return 'DXY';
+  }
+  return symbol;
+}
+
+
 function joinSymbolPieces(tokens, lexicon) {
   const cleaned = (tokens || [])
     .map((t) => cleanSymbolToken(t))
@@ -756,6 +949,9 @@ function clusterLooksLikeDetailCard(cluster) {
   const hasEntity = alphaTokens.some((token) => /^(INC|CORP|LTD|PLC)\.?$/.test(token));
   if (hasEntity && alphaTokens.length >= 2) return true;
   if (/\bINC\.?\b/.test(text) && /(NASDAQ|NYSE|TECHNOLOG|ELECTRONIC)/.test(text)) return true;
+  // Selected-name chip under the table (hiPath Technologies, NASDAQ...).
+  if (/HIPATH|PATH\s*TECT|YECTMOGM|NASDAD|NASDAQ/.test(text) && /(PATH|TECH|HIPATH)/.test(text)) return true;
+  if (/\bHIPATH\b|\bYECTMOGM\b/.test(text)) return true;
   return false;
 }
 
@@ -773,7 +969,7 @@ function clusterLooksLikePanelContinuation(cluster, symbolBand, priceBands, lexi
     if (lexicon && lexicon.has(resolved)) return true;
   }
   const text = (cluster.words || []).map((word) => String(word.text || '')).join(' ').toUpperCase();
-  return /CURRENCIES|COMMODITIES|\bBONDS\b|\bSTOCKS\b|\bCLOSED\b|DATA\s*CENTER|SEMICONDUCTOR|DRONES?|MEDICAL|SOFTWARE|LITHIUM|RARE\s*EARTH|\bOTHERS\b|SAAS|EARNINGS|NASDAQ\.COM|WATCHLIST/.test(text);
+  return /CURRENCIES|CURRINCI|COMMODITIES|COVA|\bBONDS\b|\bSTOCKS\b|\bCLOSED\b|DATA\s*CENTER|SEMICONDUCTOR|ORDUCTORS|DRONES?|DRONE|MEDICAL|SOFTWARE|LITHIUM|RARE\s*EARTH|\bOTHERS\b|SAAS|EARNINGS|NASDAQ\.COM|WATCHLIST/.test(text);
 }
 
 /**
@@ -1164,15 +1360,44 @@ async function readKomarPanel(framePath, options = {}) {
     const chgPx = parseNumber(cells.chg);
 
     symbols.forEach((symbol, symbolIndex) => {
+      const hinted = applyGroupSymbolHint(symbol, group, lexicon);
       rows.push({
         chg: symbolIndex === 0 ? chgPx : null,
         chg_pct: symbolIndex === 0 ? chgPct : null,
         group,
         last: symbolIndex === 0 ? lastPx : null,
         occluded: isOccluded(y, info),
-        symbol,
+        symbol: hinted,
       });
     });
+  }
+
+  // FX context: DXY often OCRs as OXY, and 720p mangled headers (CURRINCIZS)
+  // are not always captured as group text. If OXY sits among FX/crypto
+  // tickers before oil/bonds, rewrite it to DXY.
+  if (lexicon && lexicon.has('DXY')) {
+    const fxNeighbors = new Set(['EURU', 'BTCUS', 'ETHUS', 'BNBUS', 'DXY', 'XAUJ', 'XAUL', 'XAGU']);
+    const oilSide = new Set(['USOIL', 'NGD', 'USO', 'WTI', 'BRENT']);
+    for (let i = 0; i < rows.length; i += 1) {
+      if (rows[i].symbol !== 'OXY') continue;
+      const g = String(rows[i].group || '').toUpperCase();
+      if (/CURR|FX/.test(g)) {
+        rows[i].symbol = 'DXY';
+        continue;
+      }
+      const window = rows.slice(Math.max(0, i - 4), Math.min(rows.length, i + 5)).map((r) => r.symbol);
+      const hasFx = window.some((sym) => fxNeighbors.has(sym));
+      const hasOil = window.some((sym) => oilSide.has(sym));
+      const beforeOil = !rows.slice(0, i).some((r) => oilSide.has(r.symbol) || /COMMOD|BOND|OIL/.test(String(r.group || '').toUpperCase()));
+      if (hasFx && beforeOil && !hasOil) rows[i].symbol = 'DXY';
+    }
+  }
+
+  // Collapse accidental consecutive duplicate symbols from multi-token OCR bands.
+  for (let i = rows.length - 1; i > 0; i -= 1) {
+    if (rows[i].symbol && rows[i].symbol === rows[i - 1].symbol) {
+      rows.splice(i, 1);
+    }
   }
 
   // Trailing detail-chip leftovers: duplicates of earlier holdings (selected
@@ -1236,6 +1461,9 @@ module.exports = {
   panelScaleForFrame,
   parseNumber,
   readKomarPanel,
+  applyGroupSymbolHint,
+  confusableEditDistanceOne,
+  ocrConfusable,
   resolveSymbolToken,
   signFromFill,
   symbolFromWords,

@@ -164,9 +164,30 @@ test('resolveSymbolToken cleans OCR junk against the lexicon', () => {
   assert.equal(resolveSymbolToken('IWM', lexicon), 'IWM');
   // Gold row XAUUe is XAUL, not the false friend XAUUS.
   assert.equal(resolveSymbolToken('XAUUe', lexicon), 'XAUL');
-  assert.equal(resolveSymbolToken('XAUUS', lexicon), 'XAUUS');
+    assert.equal(resolveSymbolToken('XAUUS', lexicon), 'XAUUS');
+  // Weak-panel OCR cleanups (r70/r160/r189/eraB).
+  assert.equal(resolveSymbolToken('ONS', new Set(['ON','IONS','SE'])), 'IONS');
+  assert.equal(resolveSymbolToken('8TCUS', new Set(['BTCUS','ETHUS'])), 'BTCUS');
+  assert.equal(resolveSymbolToken('ATCUS', new Set(['BTCUS','ETHUS'])), 'BTCUS');
+  assert.equal(resolveSymbolToken('NG(e', new Set(['NGD','NG'])), 'NGD');
+  assert.equal(resolveSymbolToken('yso1e', new Set(['US01','US02'])), 'US01');
+  assert.equal(resolveSymbolToken('UTE', new Set(['LITE','UTE'])), 'UTE');
+  assert.equal(resolveSymbolToken('UTE', new Set(['LITE'])), 'LITE');
+  assert.equal(resolveSymbolToken('IWQ', new Set(['IWO','IWM'])), 'IWO');
+  assert.notEqual(resolveSymbolToken('USO', new Set(['USO','UCO','US01'])), 'UCO');
+  assert.notEqual(resolveSymbolToken('avese', new Set(['SE','AAPL'])), 'SE');
+  assert.equal(resolveSymbolToken('JYVE', new Set(['MU','DELL'])), 'MU');
+  assert.equal(resolveSymbolToken('serve', new Set(['SRFM','JOBY'])), 'SRFM');
+  assert.equal(resolveSymbolToken('Avaas', new Set(['AMBA','AMSC'])), 'AMBA');
+  assert.equal(resolveSymbolToken('AFHRS', new Set(['AEHR','ALAB'])), 'AEHR');
+  assert.equal(resolveSymbolToken('XIC', new Set(['IXIC','DIA'])), 'IXIC');
+  assert.equal(resolveSymbolToken('oxre', new Set(['OXY','DXY'])), 'OXY');
+  assert.notEqual(resolveSymbolToken('ase', new Set(['SE','AAPL'])), 'SE');
+  assert.notEqual(resolveSymbolToken('OXR', new Set(['ON','OXY'])), 'ON');
+
   // Bond OCR junk must not collapse into unrelated short tickers.
-  assert.equal(resolveSymbolToken('USOT', new Set(['US01','US02','SOL','UCO','SSO'])), 'USOT');
+  assert.equal(resolveSymbolToken('USOT', new Set(['US01','US02','SOL','UCO','SSO'])), 'US01');
+  assert.equal(resolveSymbolToken('USOT', new Set(['US02','SOL','UCO','SSO'])), 'USOT');
   assert.notEqual(resolveSymbolToken('USOT', new Set(['US01','US02','SOL','UCO','SSO'])), 'SOL');
   assert.equal(resolveSymbolToken('USQ2', new Set(['US02','US01','SOL'])), 'US02');
   assert.equal(symbolFromWords([{ text: 'USO2' }], lexicon), 'US02');
