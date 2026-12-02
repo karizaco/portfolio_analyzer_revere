@@ -15,7 +15,10 @@ const KIND_DEFAULT_TICKER = {
 // Measured on Veselovský SK desks: index/Nasdaq is the unnamed default product.
 function hostDefaultTicker(title) {
   const host = hostFromTitle(title || '');
+  // Measured desk defaults when the host omits the product name.
   if (/Veselovsk/i.test(host)) return 'NAS100';
+  if (/Oliver/i.test(host)) return 'NAS100';
+  if (/Sunita/i.test(host)) return 'XAUUSD';
   return '';
 }
 

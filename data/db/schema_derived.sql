@@ -1711,3 +1711,101 @@ CREATE TABLE IF NOT EXISTS clement_theme_stats (
     last_date TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- X trade actions (Phase 7)
+CREATE TABLE IF NOT EXISTS x_trade_actions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    parser_version TEXT NOT NULL,
+    account_id TEXT NOT NULL DEFAULT '',
+    handle TEXT NOT NULL DEFAULT '',
+    post_id TEXT NOT NULL,
+    as_of_date TEXT NOT NULL DEFAULT '',
+    ticker TEXT NOT NULL,
+    action TEXT NOT NULL,
+    side TEXT NOT NULL DEFAULT 'long',
+    price REAL,
+    size_pct REAL,
+    evidence_text TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(post_id, ticker, action, parser_version)
+);
+
+CREATE INDEX IF NOT EXISTS idx_x_trade_actions_handle ON x_trade_actions(handle);
+CREATE INDEX IF NOT EXISTS idx_x_trade_actions_ticker ON x_trade_actions(ticker);
+
+-- X position episodes (Phase 7)
+CREATE TABLE IF NOT EXISTS x_episodes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    parser_version TEXT NOT NULL,
+    account_id TEXT NOT NULL DEFAULT '',
+    handle TEXT NOT NULL DEFAULT '',
+    ticker TEXT NOT NULL,
+    side TEXT NOT NULL DEFAULT 'long',
+    entry_date TEXT NOT NULL DEFAULT '',
+    exit_date TEXT NOT NULL DEFAULT '',
+    entry_weight REAL,
+    exit_weight REAL,
+    entry_price REAL,
+    exit_price REAL,
+    source TEXT NOT NULL DEFAULT '',
+    evidence_json TEXT NOT NULL DEFAULT '[]',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_x_episodes_handle ON x_episodes(handle);
+CREATE INDEX IF NOT EXISTS idx_x_episodes_ticker ON x_episodes(ticker);
+
+-- X setups lifecycle (Phase 8)
+CREATE TABLE IF NOT EXISTS x_setups (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    parser_version TEXT NOT NULL,
+    account_id TEXT NOT NULL DEFAULT '',
+    handle TEXT NOT NULL DEFAULT '',
+    post_id TEXT NOT NULL,
+    as_of_date TEXT NOT NULL DEFAULT '',
+    ticker TEXT NOT NULL,
+    bias TEXT NOT NULL DEFAULT '',
+    side TEXT NOT NULL DEFAULT 'long',
+    trigger_price REAL,
+    stop_price REAL,
+    target_price REAL,
+    pattern TEXT NOT NULL DEFAULT '',
+    timeframe TEXT NOT NULL DEFAULT '',
+    state TEXT NOT NULL DEFAULT 'open',
+    final_state TEXT NOT NULL DEFAULT 'open',
+    triggered_at TEXT NOT NULL DEFAULT '',
+    closed_at TEXT NOT NULL DEFAULT '',
+    evidence_text TEXT NOT NULL DEFAULT '',
+    history_json TEXT NOT NULL DEFAULT '[]',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(post_id, ticker, parser_version)
+);
+
+CREATE INDEX IF NOT EXISTS idx_x_setups_handle ON x_setups(handle);
+CREATE INDEX IF NOT EXISTS idx_x_setups_ticker ON x_setups(ticker);
+
+-- X claim outcomes (Phase 9)
+CREATE TABLE IF NOT EXISTS x_outcomes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    parser_version TEXT NOT NULL,
+    handle TEXT NOT NULL DEFAULT '',
+    post_id TEXT NOT NULL DEFAULT '',
+    as_of_date TEXT NOT NULL DEFAULT '',
+    ticker TEXT NOT NULL,
+    bias TEXT NOT NULL DEFAULT '',
+    claim_kind TEXT NOT NULL DEFAULT 'forward',
+    return_1w REAL,
+    return_1m REAL,
+    hit_1w INTEGER,
+    hit_1m INTEGER,
+    spy_return_1w REAL,
+    spy_return_1m REAL,
+    excess_return_1w REAL,
+    excess_return_1m REAL,
+    live_vs_backfill TEXT NOT NULL DEFAULT '',
+    evidence_text TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(post_id, ticker, bias, parser_version)
+);
+
+CREATE INDEX IF NOT EXISTS idx_x_outcomes_handle ON x_outcomes(handle);

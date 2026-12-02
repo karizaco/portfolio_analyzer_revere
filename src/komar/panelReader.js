@@ -167,6 +167,85 @@ function looksNumeric(text) {
  * @param {{left: number, top: number, right: number, bottom: number}} rect
  * @returns {Buffer}
  */
+
+/**
+ * Saturated-pixel extent of the row ICON in a symbol-column band.
+ * Per-row colour blob; used when OCR does not emit an icon word (common on 720p).
+ *
+ * @param {Buffer} raw
+ * @param {{width:number,height:number,channels:number}} info
+ * @param {{left:number,top:number,right:number,bottom:number}} searchRect frame coords
+ * @returns {{left:number,top:number,right:number,bottom:number}|null}
+ */
+function iconExtentFromSaturation(raw, info, searchRect) {
+  const left = Math.max(0, Math.floor(searchRect.left));
+  const right = Math.min(info.width - 1, Math.floor(searchRect.right));
+  const top = Math.max(0, Math.floor(searchRect.top));
+  const bottom = Math.min(info.height - 1, Math.floor(searchRect.bottom));
+  if (right <= left || bottom <= top) return null;
+  let minX = right;
+  let maxX = left;
+  let minY = bottom;
+  let maxY = top;
+  let count = 0;
+  for (let y = top; y <= bottom; y += 1) {
+    for (let x = left; x <= right; x += 1) {
+      const offset = (y * info.width + x) * info.channels;
+      const r = raw[offset];
+      const g = raw[offset + 1];
+      const b = raw[offset + 2];
+      const sat = Math.max(r, g, b) - Math.min(r, g, b);
+      if (sat <= SATURATION_MIN) continue;
+      count += 1;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+  }
+  if (count < 8) return null;
+  const width = maxX - minX + 1;
+  const height = maxY - minY + 1;
+  if (width < 3 || height < 3) return null;
+  if (width > (right - left) * 0.55) return null;
+  return { left: minX, top: minY, right: maxX, bottom: maxY };
+}
+
+/**
+ * Join OCR pieces that together form a known ticker (720p splits "CRWD" into "CR"+"WD").
+ *
+ * @param {string[]} tokens
+ * @param {Set<string>|null} lexicon
+ * @returns {string[]}
+ */
+function joinSymbolPieces(tokens, lexicon) {
+  const cleaned = (tokens || [])
+    .map((t) => String(t || '').replace(/[^A-Za-z0-9.\-]/g, ''))
+    .filter(Boolean);
+  if (cleaned.length < 2) return cleaned;
+  if (!lexicon || !lexicon.size) return cleaned;
+  const out = [];
+  let i = 0;
+  while (i < cleaned.length) {
+    let merged = null;
+    for (let n = 3; n >= 2; n -= 1) {
+      if (i + n > cleaned.length) continue;
+      const candidate = cleaned.slice(i, i + n).join('');
+      if (lexicon.has(candidate)) {
+        merged = candidate;
+        i += n;
+        break;
+      }
+    }
+    if (merged) {
+      out.push(merged);
+      continue;
+    }
+    out.push(cleaned[i]);
+    i += 1;
+  }
+  return out;
+}
 function whitenBox(raw, info, rect) {
   const out = Buffer.from(raw);
   const left = Math.max(0, Math.floor(rect.left));
@@ -431,10 +510,12 @@ function wordsInBand(words, band) {
  * @returns {string}
  */
 function symbolFromWords(words, lexicon, iconWord = null) {
-  const candidates = words
+  const rawTokens = words
     .filter((word) => word !== iconWord)
     .map((word) => String(word.text || '').replace(/[^A-Za-z0-9.\-]/g, ''))
-    .filter(Boolean)
+    .filter(Boolean);
+  const joined = joinSymbolPieces(rawTokens, lexicon);
+  const candidates = joined
     .map((token) => {
       if (lexicon && lexicon.has(token)) return token;
       const stripped = token.replace(/e$/, '');
@@ -711,14 +792,24 @@ async function readKomarPanel(framePath, options = {}) {
       && iconLeft !== null
       && Math.abs(icon.left - iconLeft) <= ICON_TOLERANCE
       && words.length > 1;
-    const masked = isIcon
-      ? whitenBox(raw, info, {
+    let maskRect = null;
+    if (isIcon) {
+      maskRect = {
         bottom: region.top + icon.top + (icon.height || 0) + 2,
         left: region.left + icon.left - 1,
         right: region.left + icon.left + (icon.width || 0) + 1,
         top: region.top + icon.top - 2,
-      })
-      : raw;
+      };
+    } else if (symbolBand) {
+      const searchRight = symbolBand.left + Math.max(18, (symbolBand.right - symbolBand.left) * 0.35);
+      maskRect = iconExtentFromSaturation(raw, info, {
+        bottom: Math.round(region.top + cluster.bottom),
+        left: Math.round(symbolBand.left - 2),
+        right: Math.round(searchRight),
+        top: Math.round(region.top + cluster.top),
+      });
+    }
+    const masked = maskRect ? whitenBox(raw, info, maskRect) : raw;
 
     const cells = {};
     for (const column of frames) {
@@ -796,6 +887,8 @@ module.exports = {
   parseNumber,
   readKomarPanel,
   signFromFill,
+  iconExtentFromSaturation,
+  joinSymbolPieces,
   symbolFromWords,
   whitenBox,
 };

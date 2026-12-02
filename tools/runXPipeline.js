@@ -541,6 +541,214 @@ async function main() {
       return;
     }
 
+
+    if (command === 'positions') {
+      // eslint-disable-next-line global-require
+      require('./x_pipeline/buildPositions').main();
+      return;
+    }
+
+    if (command === 'setups') {
+      const account = requireAccount(catalogDb, args);
+      // eslint-disable-next-line global-require
+      const { openIndex } = require('../src/x/indexStore');
+      // eslint-disable-next-line global-require
+      const { loadSevcikLexicon } = require('../src/sevcik/lexicon');
+      // eslint-disable-next-line global-require
+      const { ENGLISH_SYMBOL_STOPLIST } = require('../src/t3live/englishNames');
+      // eslint-disable-next-line global-require
+      const { extractSetupsFromPosts } = require('../src/x/setups');
+      // eslint-disable-next-line global-require
+      const { linkSetupLifecycles } = require('../src/x/setupLifecycle');
+      // eslint-disable-next-line global-require
+      const { attachDerived } = require('../src/db/derivedStore');
+      attachDerived(catalogDb);
+      catalogDb.exec(require('node:fs').readFileSync(require('node:path').join(ROOT, 'data/db/schema_derived.sql'), 'utf8'));
+      const indexDb = openIndex();
+      let posts = [];
+      try {
+        const limit = args.limit ? Number(args.limit) : 0;
+        const sql = `SELECT post_id AS id, post_id, created_at, text, handle,
+                            in_reply_to_post_id, quoted_post_id
+                     FROM x_posts WHERE user_id = ? ORDER BY created_at DESC`
+          + (limit ? ` LIMIT ${limit}` : '');
+        posts = indexDb.prepare(sql).all(account.user_id);
+      } finally { indexDb.close(); }
+      const lexicon = loadSevcikLexicon();
+      for (const w of ENGLISH_SYMBOL_STOPLIST || []) lexicon.delete(w);
+      const rawSetups = extractSetupsFromPosts(posts, { lexicon, handle: account.handle });
+      const setups = linkSetupLifecycles(rawSetups, posts);
+      if (!args['dry-run'] && !args.dryRun && setups.length) {
+        const stmt = catalogDb.prepare(`
+          INSERT INTO x_setups (
+            parser_version, account_id, handle, post_id, as_of_date, ticker, bias, side,
+            trigger_price, stop_price, target_price, pattern, timeframe, state, final_state,
+            triggered_at, closed_at, evidence_text, history_json
+          ) VALUES (
+            @parser_version, @account_id, @handle, @post_id, @as_of_date, @ticker, @bias, @side,
+            @trigger_price, @stop_price, @target_price, @pattern, @timeframe, @state, @final_state,
+            @triggered_at, @closed_at, @evidence_text, @history_json
+          )
+          ON CONFLICT(post_id, ticker, parser_version) DO UPDATE SET
+            state = excluded.state,
+            final_state = excluded.final_state,
+            history_json = excluded.history_json,
+            evidence_text = excluded.evidence_text
+        `);
+        const tx = catalogDb.transaction((rows) => {
+          for (const row of rows) {
+            stmt.run({
+              parser_version: row.parser_version || 'x-setups-1',
+              account_id: account.account_id || '',
+              handle: account.handle,
+              post_id: row.post_id,
+              as_of_date: row.as_of_date || '',
+              ticker: row.ticker,
+              bias: row.bias || '',
+              side: row.side || 'long',
+              trigger_price: row.trigger_price,
+              stop_price: row.stop_price,
+              target_price: row.target_price,
+              pattern: row.pattern || '',
+              timeframe: row.timeframe || '',
+              state: row.state || 'open',
+              final_state: row.final_state || row.state || 'open',
+              triggered_at: row.triggered_at || '',
+              closed_at: row.closed_at || '',
+              evidence_text: row.evidence_text || '',
+              history_json: JSON.stringify(row.history || []),
+            });
+          }
+        });
+        tx(setups);
+      }
+      if (args.json) console.log(JSON.stringify({ handle: account.handle, posts: posts.length, setups }, null, 2));
+      else {
+        console.log(`@${account.handle}: ${setups.length} setup(s) from ${posts.length} post(s)`
+          + `${args['dry-run'] || args.dryRun ? ' (dry-run)' : ''}`);
+        for (const row of setups.slice(0, 15)) {
+          console.log(`  ${row.as_of_date || '?'}  ${row.ticker.padEnd(6)}  ${String(row.bias).padEnd(8)}  ${row.final_state || row.state}  ${(row.evidence_text || '').slice(0, 60)}`);
+        }
+      }
+      return;
+    }
+
+    if (command === 'outcomes') {
+      const account = requireAccount(catalogDb, args);
+      // eslint-disable-next-line global-require
+      const { attachDerived } = require('../src/db/derivedStore');
+      // eslint-disable-next-line global-require
+      const { scoreClaims, aggregateByHandle } = require('../src/x/outcomes');
+      // eslint-disable-next-line global-require
+      const { loadCachedCloses } = require('../src/discord/priceCache');
+      attachDerived(catalogDb);
+      catalogDb.exec(require('node:fs').readFileSync(require('node:path').join(ROOT, 'data/db/schema_derived.sql'), 'utf8'));
+      const claims = catalogDb.prepare(
+        'SELECT * FROM x_signals WHERE handle = ? ORDER BY as_of_date DESC LIMIT ?'
+      ).all(account.handle, args.limit ? Number(args.limit) : 5000);
+      let priceAt = () => null;
+      try {
+        const path = require('node:path');
+        const cacheDir = path.join(ROOT, 'data', 'price_cache', 'yahoo');
+        const tickers = [...new Set(claims.map((c) => String(c.ticker || '').toUpperCase()).filter(Boolean))];
+        tickers.push('SPY');
+        const cache = loadCachedCloses(tickers, cacheDir);
+        priceAt = (ticker, date) => {
+          const series = cache.get(String(ticker || '').toUpperCase());
+          if (!series || !date) return null;
+          return series.get(String(date).slice(0, 10)) ?? null;
+        };
+      } catch (_) {
+        // Outcomes still run; unpriced rows stay null.
+      }
+      const outcomes = scoreClaims(claims, priceAt);
+      const byHandle = aggregateByHandle(outcomes);
+      if (!args['dry-run'] && !args.dryRun && outcomes.length) {
+        const stmt = catalogDb.prepare(`
+          INSERT INTO x_outcomes (
+            parser_version, handle, post_id, as_of_date, ticker, bias, claim_kind,
+            return_1w, return_1m, hit_1w, hit_1m, spy_return_1w, spy_return_1m,
+            excess_return_1w, excess_return_1m, live_vs_backfill, evidence_text
+          ) VALUES (
+            @parser_version, @handle, @post_id, @as_of_date, @ticker, @bias, @claim_kind,
+            @return_1w, @return_1m, @hit_1w, @hit_1m, @spy_return_1w, @spy_return_1m,
+            @excess_return_1w, @excess_return_1m, @live_vs_backfill, @evidence_text
+          )
+          ON CONFLICT(post_id, ticker, bias, parser_version) DO UPDATE SET
+            return_1w = excluded.return_1w,
+            return_1m = excluded.return_1m,
+            hit_1w = excluded.hit_1w,
+            hit_1m = excluded.hit_1m
+        `);
+        const tx = catalogDb.transaction((rows) => {
+          for (const row of rows) {
+            stmt.run({
+              parser_version: row.parser_version || 'x-outcomes-1',
+              handle: account.handle,
+              post_id: row.post_id || '',
+              as_of_date: row.event_date || row.as_of_date || '',
+              ticker: row.ticker || '',
+              bias: row.bias || '',
+              claim_kind: row.claim_kind || 'forward',
+              return_1w: row.return_1w,
+              return_1m: row.return_1m,
+              hit_1w: row.hit_1w,
+              hit_1m: row.hit_1m,
+              spy_return_1w: row.spy_return_1w,
+              spy_return_1m: row.spy_return_1m,
+              excess_return_1w: row.excess_return_1w,
+              excess_return_1m: row.excess_return_1m,
+              live_vs_backfill: row.live_vs_backfill || '',
+              evidence_text: row.evidence_text || '',
+            });
+          }
+        });
+        tx(outcomes);
+      }
+      if (args.json) console.log(JSON.stringify({ handle: account.handle, claims: claims.length, outcomes, byHandle }, null, 2));
+      else {
+        console.log(`@${account.handle}: ${outcomes.length} outcome(s) from ${claims.length} claim(s)`);
+        for (const row of byHandle) {
+          console.log(`  summary n=${row.n}`);
+        }
+      }
+      return;
+    }
+
+    if (command === 'report') {
+      // eslint-disable-next-line global-require
+      const { attachDerived } = require('../src/db/derivedStore');
+      // eslint-disable-next-line global-require
+      const { buildXReportPayload, renderXReportHtml } = require('../src/report/xReport');
+      attachDerived(catalogDb);
+      catalogDb.exec(require('node:fs').readFileSync(require('node:path').join(ROOT, 'data/db/schema_derived.sql'), 'utf8'));
+      const handle = args.handle ? String(args.handle).replace(/^@/, '') : '';
+      const where = handle ? 'WHERE handle = ?' : '';
+      const params = handle ? [handle] : [];
+      const q = (table) => {
+        try {
+          return catalogDb.prepare(`SELECT * FROM ${table} ${where} ORDER BY 1 DESC LIMIT 5000`).all(...params);
+        } catch (_) { return []; }
+      };
+      const payload = buildXReportPayload({
+        accounts: handle
+          ? [registry.getAccount(catalogDb, handle)].filter(Boolean)
+          : registry.listAccounts(catalogDb),
+        claims: q('x_signals'),
+        setups: q('x_setups'),
+        positions: q('x_positions'),
+        episodes: q('x_episodes'),
+        outcomes: q('x_outcomes'),
+      });
+      if (args.html) {
+        const file = String(args.html);
+        require('node:fs').writeFileSync(file, renderXReportHtml(payload));
+        console.log(`wrote ${file}`);
+      }
+      if (args.json || !args.html) console.log(args.json ? JSON.stringify(payload, null, 2) : renderXReportHtml(payload).slice(0, 500) + '...\n(use --json or --html FILE)');
+      return;
+    }
+
     if (command === 'media' || command === 'ocr' || command === 'vision') {
       // eslint-disable-next-line global-require
       const images = require('../src/x/images/runImages');

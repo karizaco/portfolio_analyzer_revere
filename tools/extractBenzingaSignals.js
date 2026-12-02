@@ -50,6 +50,7 @@ const { DatabaseSync } = require('node:sqlite');
 const { attachDerived } = require('../src/db/derivedStore');
 
 const { loadSevcikLexicon } = require('../src/sevcik/lexicon');
+const { filterBenzingaNames } = require('../src/benzinga/confirmedNames');
 const { extractSignals } = require('../src/sevcik/signalExtractor');
 const { findEnglishCompanyNames, ENGLISH_SYMBOL_STOPLIST } = require('../src/t3live/englishNames');
 const { BENZINGA_CHANNEL } = require('../src/benzinga/channel');
@@ -208,7 +209,7 @@ function main() {
         // futures ("ES", "NQ"), which are market positions and not
         // holdings. The pilot published both as tickers.
         symbolStoplist: benzingaSymbolStoplist(ENGLISH_SYMBOL_STOPLIST),
-        nameFinderFn: findEnglishCompanyNames,
+        nameFinderFn: (text, opts) => filterBenzingaNames(findEnglishCompanyNames(text, opts)),
         videoId: video.video_id,
         transcriptId: video.transcript_id,
       });

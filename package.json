@@ -172,7 +172,14 @@
     "discord:hariseldon:options": "node tools/analyzeDiscordHariSeldonOptions.js",
     "discord:entryrule": "node tools/measureEntryRule.js",
     "discord:plechac:heatmap": "node tools/parsePlechacPortfolios.js",
-    "qmg:table:sweep": "node tools/runQmgPositionTableSweep.js"
+    "qmg:table:sweep": "node tools/runQmgPositionTableSweep.js",
+    "x:positions": "node tools/runXPipeline.js positions",
+    "x:setups": "node tools/runXPipeline.js setups",
+    "x:outcomes": "node tools/runXPipeline.js outcomes",
+    "x:report": "node tools/runXPipeline.js report",
+    "benzinga:coverage": "node tools/reportBenzingaCoverage.js",
+    "fundedmind:scorecard": "node tools/fundedmindScorecard.js",
+    "komar:panel:measure": "node tools/measureKomarPanel.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.11.0",

@@ -8,7 +8,16 @@
 > - **monoszon FPs:** commentary / vehicle-recommendation filters.
 > - **EasyOCR default:** chart-stream parser defaults to EasyOCR unless `--ocr-engine` is explicit.
 >
-> Still open: MarketSmith panel, full X Phases 7–9, FundedMind/Benzinga scale, live video frame sampling for Komar panels, ticker-strip screenshots.
+> Still open after this pass: MarketSmith panel, Benzinga caption scale beyond pilot, live Komar panel frames, FundedMind full catalog refresh.
+>
+> **Progress 2026-12-02 (P2 + Komar + X 7-9):**
+> - **FundedMind:** expanded host aliases; desk default tickers (Oliver->NAS100, Sunita->XAUUSD).
+> - **Benzinga:** confirmedNames reject list + filter on extract path; optional config/benzinga_confirmed_names.csv.
+> - **Komar panel:** per-row saturated icon extent; joinSymbolPieces for split OCR tickers.
+> - **X Phases 7-9:** shared src/positions/episodes.js; x positions/actions/setups/lifecycle/outcomes; xReport; CLI positions|setups|outcomes|report; schema tables.
+> - npm: x:positions, x:setups, x:outcomes, x:report, benzinga:coverage, fundedmind:scorecard.
+>
+> Previously still open: MarketSmith panel, full X Phases 7–9, FundedMind/Benzinga scale, live video frame sampling for Komar panels, ticker-strip screenshots.
 
 ## The Komar source
 

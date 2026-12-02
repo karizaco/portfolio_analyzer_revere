@@ -1,0 +1,210 @@
+﻿'use strict';
+
+/**
+ * Build X positions + episodes into derived tables (Phase 7.3).
+ *
+ *   node tools/x_pipeline/buildPositions.js --handle H [--limit N] [--dry-run] [--json]
+ */
+
+const fs = require('node:fs');
+const path = require('node:path');
+const { DatabaseSync } = require('node:sqlite');
+const { loadEnv } = require('../../src/transcript/loadEnv');
+const registry = require('../../src/x/registry');
+const { openIndex, DEFAULT_INDEX_PATH } = require('../../src/x/indexStore');
+const { loadSevcikLexicon } = require('../../src/sevcik/lexicon');
+const { ENGLISH_SYMBOL_STOPLIST } = require('../../src/t3live/englishNames');
+const { parseHoldingsFromPost, snapshotsFromPositions } = require('../../src/x/positions');
+const { parseTradePost } = require('../../src/x/tradeActions');
+const { episodesFromSnapshots, episodesFromActions, priceEpisode } = require('../../src/positions/episodes');
+const { attachDerived } = require('../../src/db/derivedStore');
+
+loadEnv();
+
+const ROOT = path.resolve(__dirname, '../..');
+
+function parseArgs(argv) {
+  const out = { _: [] };
+  for (let i = 0; i < argv.length; i += 1) {
+    const a = argv[i];
+    if (a.startsWith('--')) {
+      const key = a.slice(2);
+      const next = argv[i + 1];
+      if (!next || next.startsWith('--')) out[key] = true;
+      else { out[key] = next; i += 1; }
+    } else out._.push(a);
+  }
+  return out;
+}
+
+function main() {
+  const args = parseArgs(process.argv.slice(2));
+  if (!args.handle) {
+    console.error('Usage: node tools/x_pipeline/buildPositions.js --handle H [--limit N] [--dry-run] [--json]');
+    process.exit(1);
+  }
+  const catalogDb = registry.openCatalog();
+  attachDerived(catalogDb);
+  const schema = fs.readFileSync(path.join(ROOT, 'data/db/schema_derived.sql'), 'utf8');
+  catalogDb.exec(schema);
+
+  const account = registry.getAccount(catalogDb, String(args.handle));
+  if (!account) {
+    console.error('Handle not registered: @' + args.handle);
+    process.exit(1);
+  }
+  const indexDb = openIndex();
+  let posts = [];
+  try {
+    const limit = args.limit ? Number(args.limit) : 0;
+    const sql = `SELECT post_id AS id, post_id, created_at, text, handle,
+                        in_reply_to_post_id, quoted_post_id
+                 FROM x_posts WHERE user_id = ? ORDER BY created_at DESC`
+      + (limit ? ` LIMIT ${limit}` : '');
+    posts = indexDb.prepare(sql).all(account.user_id);
+  } finally {
+    indexDb.close();
+  }
+
+  const lexicon = loadSevcikLexicon();
+  // Drop common stoplist noise from holdings parse
+  for (const word of ENGLISH_SYMBOL_STOPLIST || []) lexicon.delete(word);
+
+  const positions = [];
+  const actions = [];
+  for (const post of posts) {
+    positions.push(...parseHoldingsFromPost(post, {
+      lexicon, handle: account.handle, accountId: account.account_id,
+    }));
+    actions.push(...parseTradePost(post, { lexicon, handle: account.handle }));
+  }
+
+  const snapshots = snapshotsFromPositions(positions);
+  const snapEpisodes = episodesFromSnapshots(snapshots, {
+    accountVibe: '__none__',
+    includeVibe: false,
+  });
+  const actionEpisodes = episodesFromActions(actions.map((a) => ({
+    ...a,
+    account: account.handle,
+  })), { account: account.handle });
+
+  const episodes = [...snapEpisodes, ...actionEpisodes];
+
+  if (!args['dry-run'] && !args.dryRun) {
+    const posStmt = catalogDb.prepare(`
+      INSERT INTO x_positions (
+        parser_version, account_id, handle, snapshot_post_id, as_of_date, as_of_basis,
+        source, account_label, side, ticker, weight_pct, shares, avg_cost, market_value,
+        gain_pct, snapshot_complete, row_verified, verify_detail, image_md5, evidence_text
+      ) VALUES (
+        @parser_version, @account_id, @handle, @snapshot_post_id, @as_of_date, @as_of_basis,
+        @source, @account_label, @side, @ticker, @weight_pct, @shares, @avg_cost, @market_value,
+        @gain_pct, @snapshot_complete, @row_verified, @verify_detail, @image_md5, @evidence_text
+      )
+    `);
+    const actStmt = catalogDb.prepare(`
+      INSERT INTO x_trade_actions (
+        parser_version, account_id, handle, post_id, as_of_date, ticker, action, side,
+        price, size_pct, evidence_text
+      ) VALUES (
+        @parser_version, @account_id, @handle, @post_id, @as_of_date, @ticker, @action, @side,
+        @price, @size_pct, @evidence_text
+      )
+      ON CONFLICT(post_id, ticker, action, parser_version) DO UPDATE SET
+        evidence_text = excluded.evidence_text
+    `);
+    const epStmt = catalogDb.prepare(`
+      INSERT INTO x_episodes (
+        parser_version, account_id, handle, ticker, side, entry_date, exit_date,
+        entry_weight, exit_weight, entry_price, exit_price, source, evidence_json
+      ) VALUES (
+        @parser_version, @account_id, @handle, @ticker, @side, @entry_date, @exit_date,
+        @entry_weight, @exit_weight, @entry_price, @exit_price, @source, @evidence_json
+      )
+    `);
+
+    const tx = catalogDb.transaction(() => {
+      catalogDb.prepare('DELETE FROM x_positions WHERE handle = ?').run(account.handle);
+      catalogDb.prepare('DELETE FROM x_trade_actions WHERE handle = ?').run(account.handle);
+      catalogDb.prepare('DELETE FROM x_episodes WHERE handle = ?').run(account.handle);
+      for (const row of positions) {
+        posStmt.run({
+          parser_version: row.parser_version,
+          account_id: account.account_id || '',
+          handle: account.handle,
+          snapshot_post_id: row.snapshot_post_id,
+          as_of_date: row.as_of_date,
+          as_of_basis: row.as_of_basis,
+          source: row.source,
+          account_label: row.account_label || '',
+          side: row.side,
+          ticker: row.ticker,
+          weight_pct: row.weight_pct,
+          shares: row.shares,
+          avg_cost: row.avg_cost,
+          market_value: row.market_value,
+          gain_pct: row.gain_pct,
+          snapshot_complete: row.snapshot_complete,
+          row_verified: row.row_verified,
+          verify_detail: row.verify_detail,
+          image_md5: row.image_md5,
+          evidence_text: row.evidence_text,
+        });
+      }
+      for (const row of actions) {
+        actStmt.run({
+          parser_version: row.parser_version,
+          account_id: account.account_id || '',
+          handle: account.handle,
+          post_id: row.post_id,
+          as_of_date: row.as_of_date,
+          ticker: row.ticker,
+          action: row.action,
+          side: row.side || 'long',
+          price: row.price,
+          size_pct: row.size_pct,
+          evidence_text: row.evidence_text,
+        });
+      }
+      for (const row of episodes) {
+        epStmt.run({
+          parser_version: 'x-episodes-1',
+          account_id: account.account_id || '',
+          handle: account.handle,
+          ticker: row.ticker,
+          side: row.side || 'long',
+          entry_date: row.entry_date || '',
+          exit_date: row.exit_date || '',
+          entry_weight: row.entry_weight != null ? row.entry_weight : null,
+          exit_weight: row.exit_weight != null ? row.exit_weight : null,
+          entry_price: row.entry_price != null ? row.entry_price : null,
+          exit_price: row.exit_price != null ? row.exit_price : null,
+          source: row.actions ? 'actions' : 'snapshots',
+          evidence_json: JSON.stringify(row.actions || row.source_post_ids || []),
+        });
+      }
+    });
+    tx();
+  }
+
+  const result = {
+    handle: account.handle,
+    posts: posts.length,
+    positions: positions.length,
+    actions: actions.length,
+    episodes: episodes.length,
+    dry_run: Boolean(args['dry-run'] || args.dryRun),
+  };
+  if (args.json) console.log(JSON.stringify({ ...result, sample_positions: positions.slice(0, 10), sample_episodes: episodes.slice(0, 10) }, null, 2));
+  else {
+    console.log(`@${account.handle}: ${positions.length} position row(s), ${actions.length} action(s), ${episodes.length} episode(s) from ${posts.length} post(s)`
+      + `${result.dry_run ? ' (dry-run)' : ''}`);
+  }
+  catalogDb.close();
+}
+
+if (require.main === module) main();
+
+module.exports = { main };
+

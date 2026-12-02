@@ -122,6 +122,15 @@ const HOST_ALIASES = Object.freeze([
   { match: /^petr$/i, host: 'Petr Můčka' },
   { match: /^honza$/i, host: 'Honza' },
   { match: /^oliver$/i, host: 'Oliver Pátek' },
+  { match: /^oliver\s+patek$/i, host: 'Oliver Pátek' },
+  { match: /^oliver\s+pátek$/i, host: 'Oliver Pátek' },
+  { match: /^sunita$/i, host: 'Sunita Hakimi' },
+  { match: /^sunita\s+hakimi$/i, host: 'Sunita Hakimi' },
+  { match: /^daniel\s+hvezda$/i, host: 'Daniel Hvězda' },
+  { match: /^daniel\s+hvězda$/i, host: 'Daniel Hvězda' },
+  { match: /^michal\s+veselovsky$/i, host: 'Michal Veselovský' },
+  { match: /^michal\s+veselovský$/i, host: 'Michal Veselovský' },
+  { match: /^veselovsk/i, host: 'Michal Veselovský' },
 ]);
 
 function normalizeHost(name) {

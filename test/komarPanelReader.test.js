@@ -31,6 +31,7 @@ const assert = require('node:assert/strict');
 const {
   clusterRows,
   columnsFromHeader,
+  joinSymbolPieces,
   looksNumeric,
   matchHeaderWord,
   parseNumber,
@@ -117,4 +118,22 @@ test('the lexicon arbitrates when it knows the ticker', () => {
 test('a word that is not ticker-shaped is not a symbol', () => {
   assert.equal(symbolFromWords([{ text: 'Market' }, { text: 'closed' }], null), '');
   assert.equal(symbolFromWords([{ text: '4.2160' }], null), '');
+});
+
+
+test('overlapping OCR pieces join into a known ticker', () => {
+  const lexicon = new Set(['CRWD', 'NBIS']);
+  assert.deepEqual(joinSymbolPieces(['CR', 'WD'], lexicon), ['CRWD']);
+  assert.deepEqual(joinSymbolPieces(['NB', 'IS'], lexicon), ['NBIS']);
+  // Unknown join stays as pieces.
+  assert.deepEqual(joinSymbolPieces(['AB', 'CD'], lexicon), ['AB', 'CD']);
+});
+
+test('symbolFromWords prefers a lexicon join over stray pieces', () => {
+  const lexicon = new Set(['CRWD']);
+  const symbol = symbolFromWords(
+    [{ text: 'CR' }, { text: 'WD' }],
+    lexicon,
+  );
+  assert.equal(symbol, 'CRWD');
 });
