@@ -179,7 +179,10 @@
     "x:report": "node tools/runXPipeline.js report",
     "benzinga:coverage": "node tools/reportBenzingaCoverage.js",
     "fundedmind:scorecard": "node tools/fundedmindScorecard.js",
-    "komar:panel:measure": "node tools/measureKomarPanel.js"
+    "komar:panel:measure": "node tools/measureKomarPanel.js",
+    "benzinga:caption:scale": "node tools/runBenzingaCaptionScale.js",
+    "benzinga:caption:scale:probe": "node tools/runBenzingaCaptionScale.js --limit 10 --probe",
+    "komar:marketsmith:test": "node --test --test-concurrency=4 test/komarMarketSmith.test.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.11.0",

@@ -83,6 +83,11 @@
  *       still a position when the lexicon knows its symbol, so the
  *       lexicon is what tells a header from an unreadable position.
  *
+ * ITERATION 4 (2026-12-02): lexicon covers panel/watchlist names; OCR
+ * tokens are cleaned (USO2->US02, leading icon junk, trailing punctuation,
+ * unique edit-distance-1). Measured: era in-order 30/52 (57.7%), session
+ * in-order 115/182 (63.2%). Still not production-trusted.
+ *
  * AND ONE THING THE MEASUREMENT FOUND, which is not the reader's
  * fault and is worth knowing: **Tesseract's reading of the SAME
  * pixels depends on what the shared worker read before it.** Measured
@@ -218,9 +223,90 @@ function iconExtentFromSaturation(raw, info, searchRect) {
  * @param {Set<string>|null} lexicon
  * @returns {string[]}
  */
+function cleanSymbolToken(token) {
+  // Preserve case: ticker-shape checks require uppercase A-Z only, so
+  // mixed-case OCR debris like "Market" must not become "MARKET".
+  return String(token || '')
+    .replace(/[^A-Za-z0-9.\-]/g, '')
+    .replace(/[.\-]+$/g, '');
+}
+
+/**
+ * OCR confusions common on the panel's bond/FX rows.
+ * USO2 -> US02, US0D1Y -> US01Y, O/0 swaps in short yield codes.
+ */
+function ocrNormalizeSymbol(token) {
+  let text = cleanSymbolToken(token).toUpperCase();
+  if (!text) return '';
+  text = text.replace(/^US([O0])([O0-9])([OY]?)$/, (_, a, b, y) => {
+    const d1 = a === 'O' ? '0' : a;
+    const d2 = b === 'O' ? '0' : b;
+    return 'US' + d1 + d2 + (y || '');
+  });
+  text = text.replace(/^US([O0-9]{2})Y$/, (m, digits) => 'US' + digits.replace(/O/g, '0') + 'Y');
+  text = text.replace(/^US([O0-9]{2})$/, (m, digits) => 'US' + digits.replace(/O/g, '0'));
+  text = text.replace(/^US0[A-Z]([0-9])Y$/, 'US0$1Y');
+  text = text.replace(/^US0[A-Z]([0-9])$/, 'US0$1');
+  return text;
+}
+
+/**
+ * Resolve one OCR token against the lexicon: exact, trailing-dot strip,
+ * leading icon junk, OCR normalise, then unique edit-distance-1.
+ */
+function resolveSymbolToken(token, lexicon) {
+  const raw = cleanSymbolToken(token);
+  if (!raw) return '';
+  const rawUpper = raw.toUpperCase();
+  const variants = [];
+  const push = (value) => {
+    const cleaned = ocrNormalizeSymbol(value);
+    if (cleaned && !variants.includes(cleaned)) variants.push(cleaned);
+  };
+  push(rawUpper);
+  push(rawUpper.replace(/E$/, ''));
+  if (rawUpper.length >= 3) push(rawUpper.slice(1));
+  if (rawUpper.length >= 4) push(rawUpper.slice(2));
+  if (rawUpper.length >= 3) push(rawUpper.slice(0, -1));
+
+  if (lexicon && lexicon.size) {
+    for (const candidate of variants) {
+      if (lexicon.has(candidate)) return candidate;
+    }
+    let best = null;
+    let ties = 0;
+    for (const known of lexicon) {
+      if (Math.abs(known.length - rawUpper.length) > 1) continue;
+      if (known.length < 2 || known.length > 7) continue;
+      if (headerEditDistance(rawUpper, known, 1) > 1) continue;
+      if (best === null) {
+        best = known;
+        ties = 1;
+      } else if (known !== best) {
+        ties += 1;
+      }
+    }
+    if (best && ties === 1) return best;
+    const suffixHits = [];
+    for (const known of lexicon) {
+      if (known.length < 2 || known.length > 6) continue;
+      if (rawUpper.length === known.length + 1 && rawUpper.endsWith(known)) suffixHits.push(known);
+    }
+    if (suffixHits.length === 1) return suffixHits[0];
+  }
+
+  // Without a lexicon hit, only accept tokens that were already
+  // ticker-shaped in the OCR (uppercase). Mixed-case debris like
+  // "Market" must not become "MARKET".
+  if (!/^[A-Z][A-Z0-9.\-]{0,6}$/.test(raw)) return '';
+  for (const candidate of variants) {
+    if (/^[A-Z][A-Z0-9.\-]{0,6}$/.test(candidate)) return candidate;
+  }
+  return raw;
+}
 function joinSymbolPieces(tokens, lexicon) {
   const cleaned = (tokens || [])
-    .map((t) => String(t || '').replace(/[^A-Za-z0-9.\-]/g, ''))
+    .map((t) => cleanSymbolToken(t))
     .filter(Boolean);
   if (cleaned.length < 2) return cleaned;
   if (!lexicon || !lexicon.size) return cleaned;
@@ -231,8 +317,9 @@ function joinSymbolPieces(tokens, lexicon) {
     for (let n = 3; n >= 2; n -= 1) {
       if (i + n > cleaned.length) continue;
       const candidate = cleaned.slice(i, i + n).join('');
-      if (lexicon.has(candidate)) {
-        merged = candidate;
+      const resolved = resolveSymbolToken(candidate, lexicon);
+      if (lexicon.has(resolved) || lexicon.has(candidate)) {
+        merged = lexicon.has(resolved) ? resolved : candidate;
         i += n;
         break;
       }
@@ -512,16 +599,11 @@ function wordsInBand(words, band) {
 function symbolFromWords(words, lexicon, iconWord = null) {
   const rawTokens = words
     .filter((word) => word !== iconWord)
-    .map((word) => String(word.text || '').replace(/[^A-Za-z0-9.\-]/g, ''))
+    .map((word) => cleanSymbolToken(word.text))
     .filter(Boolean);
   const joined = joinSymbolPieces(rawTokens, lexicon);
   const candidates = joined
-    .map((token) => {
-      if (lexicon && lexicon.has(token)) return token;
-      const stripped = token.replace(/e$/, '');
-      if (stripped.length >= 2 && /^[A-Z][A-Z0-9.\-]{0,5}$/.test(stripped)) return stripped;
-      return token;
-    })
+    .map((token) => resolveSymbolToken(token, lexicon))
     .filter((token) => /^[A-Z][A-Z0-9.\-]{0,6}$/.test(token));
   if (!candidates.length) return '';
   if (lexicon) {
@@ -878,17 +960,20 @@ module.exports = {
   HEADER_COLUMNS,
   PANEL_SCALE,
   cellColour,
+  cleanSymbolToken,
   clusterRows,
   columnsFromHeader,
   headerEditDistance,
+  iconExtentFromSaturation,
+  joinSymbolPieces,
   looksNumeric,
   matchHeaderWord,
   normalizeHeaderLabel,
+  ocrNormalizeSymbol,
   parseNumber,
   readKomarPanel,
+  resolveSymbolToken,
   signFromFill,
-  iconExtentFromSaturation,
-  joinSymbolPieces,
   symbolFromWords,
   whitenBox,
 };

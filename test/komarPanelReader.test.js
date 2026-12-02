@@ -29,12 +29,15 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const {
+  cleanSymbolToken,
   clusterRows,
   columnsFromHeader,
   joinSymbolPieces,
   looksNumeric,
   matchHeaderWord,
+  ocrNormalizeSymbol,
   parseNumber,
+  resolveSymbolToken,
   symbolFromWords,
 } = require('../src/komar/panelReader');
 
@@ -137,3 +140,18 @@ test('symbolFromWords prefers a lexicon join over stray pieces', () => {
   );
   assert.equal(symbol, 'CRWD');
 });
+
+test('resolveSymbolToken cleans OCR junk against the lexicon', () => {
+  const lexicon = new Set(['US02', 'TIP', 'DELL', 'IWM', 'VAL', 'IXIC', 'DIA', 'ARKK', 'US01Y', 'MU']);
+  assert.equal(cleanSymbolToken('ARKK-'), 'ARKK');
+  assert.equal(ocrNormalizeSymbol('USO2'), 'US02');
+  assert.equal(resolveSymbolToken('USO2', lexicon), 'US02');
+  assert.equal(resolveSymbolToken('ITIP', lexicon), 'TIP');
+  assert.equal(resolveSymbolToken('YDELL', lexicon), 'DELL');
+  assert.equal(resolveSymbolToken('VALE', lexicon), 'VAL');
+  assert.equal(resolveSymbolToken('IXICP', lexicon), 'IXIC');
+  assert.equal(resolveSymbolToken('US0D1Y', lexicon), 'US01Y');
+  assert.equal(symbolFromWords([{ text: 'USO2' }], lexicon), 'US02');
+  assert.equal(symbolFromWords([{ text: 'YDELL' }], lexicon), 'DELL');
+});
+
