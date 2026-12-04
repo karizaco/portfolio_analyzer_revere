@@ -513,22 +513,36 @@ async function buildCurveRows(sortedSnapshots, positionRows, appliedAdjustments,
     let cashValue = 0;
     let previousSnapshot = null;
 
-    const baselineRows = positionRows.filter((row) => row.portfolio === portfolio
-      && row.entry_origin === 'baseline'
-      && row.entry_date === portfolioSnapshots[0].as_of_date
-      && row.entry_sequence === portfolioSnapshots[0].sequence);
-    const rawBaselineTotal = baselineRows.reduce((sum, row) => sum + Number(row.entry_weight_fraction || 0), 0);
-    for (const row of baselineRows) {
-      const rawWeight = Number(row.entry_weight_fraction || 0);
-      const normalizedWeight = rawBaselineTotal > 0 ? rawWeight / rawBaselineTotal : 0;
-      row.entry_weight_fraction = formatDecimal(normalizedWeight);
-      activePositions.set(buildPositionId(row), {
-        ticker: row.ticker,
-        value: normalizedWeight
-      });
-    }
+    // The baseline lifecycles are created from the FIRST snapshot that has
+    // HOLDINGS (see calculatePerformance), but portfolioSnapshots[0] is the
+    // first snapshot that has holdings OR metrics. A metrics-only snapshot
+    // sorts earlier, the two never matched, and EVERY baseline position was
+    // dropped from the curve: the portfolio started empty, its positions were
+    // worth nothing, and their EXIT events had nothing to close.
+    const firstHoldingsSnapshot = portfolioSnapshots.find((row) => (row[`${portfolioKey}_holdings`] || []).length > 0);
+    const baselineRows = firstHoldingsSnapshot
+      ? positionRows.filter((row) => row.portfolio === portfolio
+        && row.entry_origin === 'baseline'
+        && row.entry_date === firstHoldingsSnapshot.as_of_date
+        && row.entry_sequence === firstHoldingsSnapshot.sequence)
+      : [];
 
     for (const snapshot of portfolioSnapshots) {
+      if (firstHoldingsSnapshot
+        && snapshot.as_of_date === firstHoldingsSnapshot.as_of_date
+        && snapshot.sequence === firstHoldingsSnapshot.sequence) {
+        const rawBaselineTotal = baselineRows.reduce((sum, row) => sum + Number(row.entry_weight_fraction || 0), 0);
+        for (const row of baselineRows) {
+          const rawWeight = Number(row.entry_weight_fraction || 0);
+          const normalizedWeight = rawBaselineTotal > 0 ? rawWeight / rawBaselineTotal : 0;
+          row.entry_weight_fraction = formatDecimal(normalizedWeight);
+          activePositions.set(buildPositionId(row), {
+            ticker: row.ticker,
+            value: normalizedWeight
+          });
+        }
+      }
+
       let missingPriceCount = 0;
       if (previousSnapshot) {
         missingPriceCount = await applyIntervalReturns(
