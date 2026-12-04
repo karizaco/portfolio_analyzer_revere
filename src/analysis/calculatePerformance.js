@@ -513,20 +513,19 @@ async function buildCurveRows(sortedSnapshots, positionRows, appliedAdjustments,
     let cashValue = 0;
     let previousSnapshot = null;
 
-    const baselineRows = positionRows.filter((row) => row.portfolio === portfolio
-      && row.entry_origin === 'baseline'
-      && row.entry_date === portfolioSnapshots[0].as_of_date
-      && row.entry_sequence === portfolioSnapshots[0].sequence);
-    const rawBaselineTotal = baselineRows.reduce((sum, row) => sum + Number(row.entry_weight_fraction || 0), 0);
-    for (const row of baselineRows) {
-      const rawWeight = Number(row.entry_weight_fraction || 0);
-      const normalizedWeight = rawBaselineTotal > 0 ? rawWeight / rawBaselineTotal : 0;
-      row.entry_weight_fraction = formatDecimal(normalizedWeight);
-      activePositions.set(buildPositionId(row), {
-        ticker: row.ticker,
-        value: normalizedWeight
-      });
-    }
+    // The baseline lifecycles are created from the FIRST snapshot that has
+    // HOLDINGS (see calculatePerformance), but portfolioSnapshots[0] is the
+    // first snapshot that has holdings OR metrics. A metrics-only snapshot
+    // sorts earlier, the two never matched, and EVERY baseline position was
+    // dropped from the curve: the portfolio started empty, its positions were
+    // worth nothing, and their EXIT events had nothing to close.
+    const firstHoldingsSnapshot = portfolioSnapshots.find((row) => (row[`${portfolioKey}_holdings`] || []).length > 0);
+    const baselineRows = firstHoldingsSnapshot
+      ? positionRows.filter((row) => row.portfolio === portfolio
+        && row.entry_origin === 'baseline'
+        && row.entry_date === firstHoldingsSnapshot.as_of_date
+        && row.entry_sequence === firstHoldingsSnapshot.sequence)
+      : [];
 
     for (const snapshot of portfolioSnapshots) {
       let missingPriceCount = 0;
@@ -537,6 +536,24 @@ async function buildCurveRows(sortedSnapshots, positionRows, appliedAdjustments,
           snapshot.as_of_date,
           priceProvider
         );
+      }
+
+      // The baseline lifecycles are seeded AFTER the interval returns are
+      // applied: they did not exist during the previous interval, so they must
+      // not earn that interval's return.
+      if (firstHoldingsSnapshot
+        && snapshot.as_of_date === firstHoldingsSnapshot.as_of_date
+        && snapshot.sequence === firstHoldingsSnapshot.sequence) {
+        const rawBaselineTotal = baselineRows.reduce((sum, row) => sum + Number(row.entry_weight_fraction || 0), 0);
+        for (const row of baselineRows) {
+          const rawWeight = Number(row.entry_weight_fraction || 0);
+          const normalizedWeight = rawBaselineTotal > 0 ? rawWeight / rawBaselineTotal : 0;
+          row.entry_weight_fraction = formatDecimal(normalizedWeight);
+          activePositions.set(buildPositionId(row), {
+            ticker: row.ticker,
+            value: normalizedWeight
+          });
+        }
       }
 
       let equityValue = cashValue + sumActiveValues(activePositions);
@@ -653,9 +670,18 @@ async function buildCurveRows(sortedSnapshots, positionRows, appliedAdjustments,
         row.current_weight_fraction = formatDecimal(equityValue > 0 ? positionState.value / equityValue : 0);
       }
 
-      const curveStatus = previousSnapshot ? buildCurveStatus(missingPriceCount) : 'baseline';
-      const pricedPositions = previousSnapshot ? Math.max(activePositions.size - missingPriceCount, 0) : activePositions.size;
-      const unpricedPositions = previousSnapshot ? missingPriceCount : 0;
+      // The first snapshot WITH HOLDINGS is the baseline row: its positions
+      // were not priced over an interval, so they are all "priced" by definition.
+      const isBaselineSnapshot = Boolean(firstHoldingsSnapshot
+        && snapshot.as_of_date === firstHoldingsSnapshot.as_of_date
+        && snapshot.sequence === firstHoldingsSnapshot.sequence);
+      const curveStatus = isBaselineSnapshot
+        ? 'baseline'
+        : (previousSnapshot ? buildCurveStatus(missingPriceCount) : 'baseline');
+      const pricedPositions = isBaselineSnapshot
+        ? activePositions.size
+        : (previousSnapshot ? Math.max(activePositions.size - missingPriceCount, 0) : activePositions.size);
+      const unpricedPositions = isBaselineSnapshot ? 0 : (previousSnapshot ? missingPriceCount : 0);
       const whiteboardObservation = whiteboardLookup.get(buildWhiteboardKey(portfolio, snapshot.as_of_date));
       if (whiteboardObservation) {
         usedWhiteboardKeys.add(buildWhiteboardKey(portfolio, snapshot.as_of_date));
