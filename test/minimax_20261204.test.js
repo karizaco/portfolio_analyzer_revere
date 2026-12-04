@@ -5,24 +5,33 @@ const assert = require('node:assert/strict');
 
 const { calculatePerformance } = require('../src/analysis/calculatePerformance');
 
+const PRICE_BY_DATE = {
+  '2026-01-01': 100,
+  '2026-01-05': 150
+};
+
+function priceForDate(date) {
+  return PRICE_BY_DATE[date] || 100;
+}
+
 function makePriceProvider() {
   return {
     async getPositionPrices(row) {
       const markDate = row.mark_date || row.entry_date;
       return {
-        entryPrice: 100,
+        entryPrice: priceForDate(row.entry_date),
         entryPriceDate: row.entry_date,
         exitPrice: undefined,
         exitPriceDate: undefined,
         markDate,
-        markPrice: 100,
+        markPrice: priceForDate(markDate),
         markPriceDate: markDate,
         priceSource: 'test',
         priceStatus: 'ok'
       };
     },
-    async getPricePoint() {
-      return { price: 100 };
+    async getPricePoint(ticker, date) {
+      return { price: priceForDate(date) };
     }
   };
 }
@@ -68,5 +77,15 @@ test('baseline positions survive a metrics-only snapshot that sorts before the f
     baselineCurve.open_positions,
     1,
     'the baseline position must be carried in the curve at its own snapshot date'
+  );
+  assert.equal(
+    baselineCurve.estimated_equity_index,
+    '1',
+    'the baseline row must not earn the return of the interval before it existed'
+  );
+  assert.equal(
+    baselineCurve.curve_status,
+    'baseline',
+    'the first snapshot with holdings is the baseline curve row'
   );
 });
