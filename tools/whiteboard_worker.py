@@ -2923,6 +2923,13 @@ def infer_channel_from_url(source_url: str) -> str:
     # /streams (src/fundedmind/channel.js). Not in OCR_CHANNELS.
     if '@fundedmind' in lowered:
         return 'fundedmind'
+    # KryptoSpace is a PODCAST (src/kryptospace/channel.js), catalogued from
+    # its RSS feed by tools/catalogKryptospace.js -- not by this worker. It is
+    # recognised here anyway so that its feed or its YouTube mirror can never
+    # fall through to the 'revere' default, which is an OCR channel whose
+    # media the downloader fetches.
+    if 'feed.podbean.com/kryptospace' in lowered or '@kryptospacecz' in lowered:
+        return 'kryptospace'
     return ''
 
 

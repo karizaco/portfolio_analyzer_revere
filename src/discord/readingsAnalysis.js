@@ -76,30 +76,50 @@ function finitePrice(value) {
 }
 
 /**
- * The same call made on SPY, on the same dates.
+ * The same call made on one baseline instrument, on the same dates.
+ *
+ * The SPY columns keep the names every other source already writes
+ * (`spy_return_1w`, `excess_aligned_1w`). Any other baseline is prefixed
+ * (`btc_return_1w`, `btc_excess_aligned_1w`) so it cannot overwrite them.
  *
  * @param {object} row  a scored outcome (mutated)
  * @param {object} provider
  * @param {string} asOfDate
+ * @param {string} symbol
+ * @param {string} prefix  'spy' or another instrument's short name
  */
-async function attachSameCallOnSpy(row, provider, asOfDate) {
+async function attachSameCallOn(row, provider, asOfDate, symbol, prefix) {
   const sign = row.bias === 'bullish' ? 1 : row.bias === 'bearish' ? -1 : 0;
   for (const [h, days] of [['1w', HORIZON_1W_DAYS], ['1m', HORIZON_1M_DAYS]]) {
-    row[`spy_return_${h}`] = null;
-    row[`spy_same_call_hit_${h}`] = null;
-    row[`excess_aligned_${h}`] = null;
+    const returnKey = `${prefix}_return_${h}`;
+    const hitKey = `${prefix}_same_call_hit_${h}`;
+    const excessKey = prefix === 'spy' ? `excess_aligned_${h}` : `${prefix}_excess_aligned_${h}`;
+    row[returnKey] = null;
+    row[hitKey] = null;
+    row[excessKey] = null;
     const ownReturn = row[`return_${h}`];
     if (!sign || !row.event_date || !Number.isFinite(ownReturn)) continue;
     const exitDate = shiftIsoDate(row.event_date, days);
     if (exitDate > asOfDate) continue;
-    const entry = finitePrice((await provider.getPricePoint('SPY', row.event_date)).price);
-    const exit = finitePrice((await provider.getPricePoint('SPY', exitDate)).price);
+    const entry = finitePrice((await provider.getPricePoint(symbol, row.event_date)).price);
+    const exit = finitePrice((await provider.getPricePoint(symbol, exitDate)).price);
     if (!entry || !exit) continue;
-    const spyReturn = exit / entry - 1;
-    row[`spy_return_${h}`] = Number(spyReturn.toFixed(6));
-    row[`spy_same_call_hit_${h}`] = sign * spyReturn > 0;
-    row[`excess_aligned_${h}`] = Number((sign * (ownReturn - spyReturn)).toFixed(6));
+    const baselineReturn = exit / entry - 1;
+    row[returnKey] = Number(baselineReturn.toFixed(6));
+    row[hitKey] = sign * baselineReturn > 0;
+    row[excessKey] = Number((sign * (ownReturn - baselineReturn)).toFixed(6));
   }
+}
+
+/**
+ * The same call made on SPY, on the same dates.
+ *
+ * @param {object} row
+ * @param {object} provider
+ * @param {string} asOfDate
+ */
+function attachSameCallOnSpy(row, provider, asOfDate) {
+  return attachSameCallOn(row, provider, asOfDate, 'SPY', 'spy');
 }
 
 /**
@@ -107,11 +127,15 @@ async function attachSameCallOnSpy(row, provider, asOfDate) {
  *
  * @param {Array<object>} rows
  * @param {string} h
+ * @param {object} [columns]  override the column names; the defaults are SPY's
  * @returns {object}
  */
-function sameCallStats(rows, h) {
-  const scored = rows.filter((row) => (row[`hit_${h}`] === true || row[`hit_${h}`] === false)
-    && Number.isFinite(row[`excess_aligned_${h}`]));
+function sameCallStats(rows, h, columns = {}) {
+  const hitKey = columns.hitKey || `hit_${h}`;
+  const baselineHitKey = columns.baselineHitKey || `spy_same_call_hit_${h}`;
+  const excessKey = columns.excessKey || `excess_aligned_${h}`;
+  const scored = rows.filter((row) => (row[hitKey] === true || row[hitKey] === false)
+    && Number.isFinite(row[excessKey]));
   const n = scored.length;
   if (!n) {
     return {
@@ -123,9 +147,9 @@ function sameCallStats(rows, h) {
       excess_ci95: null,
     };
   }
-  const hits = scored.filter((row) => row[`hit_${h}`] === true).length;
-  const spyHits = scored.filter((row) => row[`spy_same_call_hit_${h}`] === true).length;
-  const excess = scored.map((row) => row[`excess_aligned_${h}`]);
+  const hits = scored.filter((row) => row[hitKey] === true).length;
+  const baselineHits = scored.filter((row) => row[baselineHitKey] === true).length;
+  const excess = scored.map((row) => row[excessKey]);
   const mean = excess.reduce((a, b) => a + b, 0) / n;
   const variance = n > 1 ? excess.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1) : 0;
   const half = 1.96 * Math.sqrt(variance / n);
@@ -133,8 +157,8 @@ function sameCallStats(rows, h) {
   return {
     n,
     hit_rate: round(hits / n, 3),
-    spy_same_call_hit_rate: round(spyHits / n, 3),
-    edge_pp: round((hits - spyHits) / n * 100, 1),
+    spy_same_call_hit_rate: round(baselineHits / n, 3),
+    edge_pp: round((hits - baselineHits) / n * 100, 1),
     mean_excess_aligned: round(mean),
     excess_ci95: [round(mean - half), round(mean + half)],
   };
@@ -148,7 +172,7 @@ function sameCallStats(rows, h) {
  */
 function serializeOutcome(row) {
   const blank = (v) => (v === null || v === undefined ? '' : v);
-  return {
+  const out = {
     ...row,
     entry_price: blank(row.entry_price),
     price_1w: blank(row.price_1w),
@@ -166,6 +190,13 @@ function serializeOutcome(row) {
     hit_1w: row.hit_1w === null ? '' : (row.hit_1w ? 1 : 0),
     hit_1m: row.hit_1m === null ? '' : (row.hit_1m ? 1 : 0),
   };
+  // A baseline added beside SPY (BTC) leaves its hit columns as booleans.
+  // Write them the same way as the SPY columns, so a reader does not have
+  // to tell "true" from "1".
+  for (const key of Object.keys(out)) {
+    if (typeof out[key] === 'boolean') out[key] = out[key] ? 1 : 0;
+  }
+  return out;
 }
 
 /**
@@ -210,6 +241,7 @@ async function analyseReadings(config) {
   const symbols = [...new Set([
     ...scorable.map((row) => yahooSymbolFor(row.proxy_ticker)),
     'SPY',
+    ...(config.extraBaselines || []).map((baseline) => baseline.symbol),
   ].filter(Boolean))];
   console.log(`${logPrefix} forward=${scorable.length} symbols=${symbols.length}`);
   await provider.prefetchTickers(symbols);
@@ -265,6 +297,9 @@ async function analyseReadings(config) {
       ...(config.rowFields ? config.rowFields(reading) : {}),
     };
     await attachSameCallOnSpy(row, provider, asOfDate);
+    for (const baseline of config.extraBaselines || []) {
+      await attachSameCallOn(row, provider, asOfDate, baseline.symbol, baseline.prefix);
+    }
     outcomes.push(row);
   }
 
@@ -323,6 +358,7 @@ module.exports = {
   HORIZON_1M_DAYS,
   HORIZON_1W_DAYS,
   analyseReadings,
+  attachSameCallOn,
   attachSameCallOnSpy,
   finitePrice,
   sameCallStats,

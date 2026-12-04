@@ -182,7 +182,17 @@
     "komar:panel:measure": "node tools/measureKomarPanel.js",
     "benzinga:caption:scale": "node tools/runBenzingaCaptionScale.js",
     "benzinga:caption:scale:probe": "node tools/runBenzingaCaptionScale.js --limit 10 --probe",
-    "komar:marketsmith:test": "node --test --test-concurrency=4 test/komarMarketSmith.test.js"
+    "komar:marketsmith:test": "node --test --test-concurrency=4 test/komarMarketSmith.test.js",
+    "kryptospace:catalog": "node tools/catalogKryptospace.js",
+    "kryptospace:catalog:dry": "node tools/catalogKryptospace.js --dry-run",
+    "kryptospace:youtube": "node tools/matchKryptospaceYoutube.js",
+    "kryptospace:transcripts": "node tools/fetchKryptospaceTranscripts.js",
+    "kryptospace:transcripts:dry": "node tools/fetchKryptospaceTranscripts.js --dry-run",
+    "kryptospace:captions": "node tools/fetchKryptospaceCaptions.js",
+    "kryptospace:captions:dry": "node tools/fetchKryptospaceCaptions.js --dry-run",
+    "kryptospace:claims": "node tools/extractKryptospaceClaims.js",
+    "kryptospace:claims:dry": "node tools/extractKryptospaceClaims.js --dry-run",
+    "kryptospace:outcomes": "node tools/analyzeKryptospaceOutcomes.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.11.0",

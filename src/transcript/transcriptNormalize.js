@@ -172,14 +172,14 @@ function normalizeDeepgram(payload) {
 
   if (utterances.length) {
     return utterances
-      .map((utterance) => ({
+      .map((utterance) => withSpeaker({
         start_sec: round3(Number(utterance.start) || 0),
         end_sec: round3(Number(utterance.end) || 0),
         text: stripVttTags(utterance.transcript || ''),
         confidence: Number.isFinite(Number(utterance.confidence))
           ? Number(utterance.confidence)
           : null,
-      }))
+      }, utterance.speaker))
       .filter((segment) => segment.text);
   }
 
@@ -190,16 +190,39 @@ function normalizeDeepgram(payload) {
 
   const words = alternative.words
     .filter((word) => word && typeof word.word === 'string')
-    .map((word) => ({
+    .map((word) => withSpeaker({
       start_sec: round3(Number(word.start) || 0),
       end_sec: round3(Number(word.end) || 0),
       text: String(word.word).trim(),
       confidence: Number.isFinite(Number(word.confidence)) ? Number(word.confidence) : null,
       punctuated: String(word.punctuated_word || word.word).trim(),
-    }))
+    }, word.speaker))
     .filter((word) => word.text);
 
   return groupWordsIntoSegments(words);
+}
+
+/**
+ * Attach the provider's SPEAKER label to a segment, when there is one.
+ *
+ * Deepgram labels speakers only when it was asked to diarize, and the
+ * label is an anonymous integer per recording (0, 1, 2 ...) -- it says
+ * "the same voice", never WHO. Mapping a label to a person is a
+ * source's own job (see src/kryptospace/speakers.js).
+ *
+ * The key is added ONLY when the provider gave a label. A transcript
+ * that was never diarized keeps exactly the shape it always had, so
+ * nothing that compares segments for equality can see the difference.
+ *
+ * @param {object} segment
+ * @param {*} speaker
+ * @returns {object}
+ */
+function withSpeaker(segment, speaker) {
+  if (speaker === undefined || speaker === null || speaker === '') return segment;
+  const numeric = Number(speaker);
+  segment.speaker = Number.isInteger(numeric) ? numeric : String(speaker);
+  return segment;
 }
 
 /**
@@ -217,26 +240,31 @@ function groupWordsIntoSegments(words) {
     if (!current) return;
     const text = current.parts.join(' ').replace(/\s+/g, ' ').trim();
     if (text) {
-      segments.push({
+      segments.push(withSpeaker({
         start_sec: round3(current.start),
         end_sec: round3(current.end),
         text,
         confidence: current.confidences.length
           ? round3(current.confidences.reduce((sum, value) => sum + value, 0) / current.confidences.length)
           : null,
-      });
+      }, current.speaker));
     }
     current = null;
   };
 
   for (const word of words) {
     const endsSentence = /[.!?]$/.test(word.punctuated);
+    // A change of SPEAKER ends the segment: one segment is one voice, or
+    // a sentence would be attributed to the wrong person. Words without a
+    // speaker label (an undiarized response) never trigger this.
+    if (current && word.speaker !== undefined && word.speaker !== current.speaker) flush();
     if (!current) {
       current = {
         start: word.start_sec,
         end: word.end_sec,
         parts: [word.punctuated],
         confidences: word.confidence === null ? [] : [word.confidence],
+        speaker: word.speaker,
       };
     } else {
       current.parts.push(word.punctuated);
@@ -265,12 +293,12 @@ function normalizeTranscriptJson(payload) {
   if (!body || typeof body !== 'object') return [];
   const segments = Array.isArray(body.segments) ? body.segments : [];
   return segments
-    .map((segment) => ({
+    .map((segment) => withSpeaker({
       start_sec: round3(Number(segment.start_sec ?? segment.start_ts) || 0),
       end_sec: round3(Number(segment.end_sec ?? segment.end_ts) || 0),
       text: stripVttTags(segment.text || ''),
       confidence: Number.isFinite(Number(segment.confidence)) ? Number(segment.confidence) : null,
-    }))
+    }, segment.speaker))
     .filter((segment) => segment.text);
 }
 
@@ -288,7 +316,19 @@ function normalizeTranscript(payload, provider) {
   const body = typeof payload === 'string' ? safeParseJson(payload) : payload;
   if (!body || typeof body !== 'object') return [];
 
-  if (provider === 'deepgram') return normalizeDeepgram(body);
+  // A STORED transcript says `provider: 'deepgram'` and carries the
+  // already-normalized `segments` -- it is not a raw Deepgram response,
+  // so it has no `results`. Sending it to normalizeDeepgram returned an
+  // EMPTY list. Measured 2026-12-03: all 334 Deepgram transcript files on
+  // disk normalized to zero segments through this path, which is the path
+  // `registerDiskTranscripts` and `loadSegments` take. The corpora only
+  // worked because the untracked segments cache still held the rows; on a
+  // fresh clone every one of those transcripts would have produced no
+  // signals, silently. The SHAPE decides, not the label.
+  if (provider === 'deepgram') {
+    if (!body.results && Array.isArray(body.segments)) return normalizeTranscriptJson(body);
+    return normalizeDeepgram(body);
+  }
   if (provider === 'youtube_auto' || provider === 'manual') return normalizeTranscriptJson(body);
 
   // Infer it. A Deepgram response has `results` -- with either utterances

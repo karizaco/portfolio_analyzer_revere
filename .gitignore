@@ -33,6 +33,10 @@ data/video_pipeline/*
 data/video_pipeline/transcripts/*.captions.benzinga.*.vtt
 data/video_pipeline/transcripts/*.captions.martinlukkt.*.vtt
 data/video_pipeline/transcripts/*.captions.fundedmind.*.vtt
+# KryptoSpace: the raw VTT is an intermediate (tools/fetchKryptospaceCaptions.js
+# deletes it after reading). The normalized `<id>.captions.json` IS tracked:
+# it is the fallback transcript, and a re-fetch is not the same file.
+data/video_pipeline/transcripts/*.captions.kryptospace.*.vtt
 data/video_pipeline_*/
 data/video_ocr_probe/
 data/my_videos/

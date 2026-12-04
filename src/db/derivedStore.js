@@ -82,6 +82,10 @@ const DERIVED_TABLES = [
   'x_image_readings',
   'x_positions',
   'sam_swing_trades',
+  'kryptospace_episodes',
+  'kryptospace_speakers',
+  'kryptospace_turns',
+  'kryptospace_claims',
 ];
 
 /**

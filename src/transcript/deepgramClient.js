@@ -169,7 +169,13 @@ function requestParams(overrides = {}) {
     punctuate: 'true',
     utterances: 'true',
     paragraphs: 'false',
-    diarize: 'false',
+    // DIARIZATION IS A PER-CALL CHOICE, and it is OFF by default, so a
+    // caller that says nothing sends the request that was always sent.
+    // A multi-speaker source (a podcast with guests) needs it: with it,
+    // every utterance carries a `speaker` label and an utterance never
+    // spans two voices. The label is anonymous (0, 1, 2 ...); naming the
+    // voice is the source's job.
+    diarize: overrides.diarize ? 'true' : 'false',
   };
 }
 
@@ -260,7 +266,7 @@ async function transcribeAudio(audioPath, options = {}) {
   }
 
   const url = new URL(DEEPGRAM_API_URL);
-  const params = requestParams({ language: options.language });
+  const params = requestParams({ language: options.language, diarize: options.diarize });
   for (const [key, value] of Object.entries(params)) {
     url.searchParams.set(key, value);
   }
@@ -314,11 +320,14 @@ async function transcribeAudio(audioPath, options = {}) {
           await sleep(RETRY_WAIT_MS * (attempt + 1));
           continue;
         }
-        return { ok: false, error: `Deepgram HTTP ${response.status}: ${detail}` };
+        // The STATUS travels with the error, so a caller can tell an
+        // exhausted account (401/402/403 -- stop the whole run) from a
+        // failure that is only this request's.
+        return { ok: false, status: response.status, error: `Deepgram HTTP ${response.status}: ${detail}` };
       }
 
       const payload = await response.json();
-      return { ok: true, payload, language: params.language };
+      return { ok: true, payload, language: params.language, diarize: params.diarize === 'true', model: params.model };
     } catch (error) {
       if (error && error.name === 'AbortError') {
         lastError = 'Deepgram request timed out';

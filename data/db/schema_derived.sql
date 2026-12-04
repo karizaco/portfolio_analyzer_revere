@@ -1809,3 +1809,188 @@ CREATE TABLE IF NOT EXISTS x_outcomes (
 );
 
 CREATE INDEX IF NOT EXISTS idx_x_outcomes_handle ON x_outcomes(handle);
+
+-- KryptoSpace podcast (src/kryptospace/) ------------------------------------
+--
+-- One row per RSS episode. The catalog row (`videos`, channel
+-- 'kryptospace') stays small, because the catalog has a 60 MB budget; the
+-- episode's metadata, its show notes and the state of its two transcript
+-- routes live here.
+--
+-- TWO TRANSCRIPT ROUTES, and both are recorded (the user's rule,
+-- 2026-12-03): Deepgram on the RSS enclosure is the PRIMARY (diarized, so a
+-- call can be attributed to a person), and the YouTube Czech auto-captions
+-- are ALWAYS fetched as well -- they are the fallback when the Deepgram
+-- account is exhausted. `primary_provider` says which one
+-- `video_transcripts` currently holds.
+CREATE TABLE IF NOT EXISTS kryptospace_episodes (
+    video_id TEXT PRIMARY KEY,
+    guid TEXT NOT NULL,
+    episode_number INTEGER,
+    season_number INTEGER,
+    episode_type TEXT NOT NULL DEFAULT '',
+    title TEXT NOT NULL DEFAULT '',
+    link TEXT NOT NULL DEFAULT '',
+    -- The instant (UTC) and the date the PUBLISHER wrote (its own offset).
+    published_at TEXT NOT NULL DEFAULT '',
+    publish_date TEXT NOT NULL DEFAULT '',
+    duration_sec INTEGER,
+    enclosure_url TEXT NOT NULL DEFAULT '',
+    enclosure_bytes INTEGER NOT NULL DEFAULT 0,
+    enclosure_type TEXT NOT NULL DEFAULT '',
+    notes_text TEXT NOT NULL DEFAULT '',
+    notes_links_json TEXT NOT NULL DEFAULT '[]',
+    -- The classification (src/kryptospace/contentFilter.js). Nothing is
+    -- quarantined: a founder interview or a sponsored series is TAGGED.
+    series TEXT NOT NULL DEFAULT '',
+    series_number INTEGER,
+    kind TEXT NOT NULL DEFAULT '',
+    participants_json TEXT NOT NULL DEFAULT '[]',
+    guests_json TEXT NOT NULL DEFAULT '[]',
+    affiliations_json TEXT NOT NULL DEFAULT '[]',
+    sponsor_links_json TEXT NOT NULL DEFAULT '[]',
+    -- The YouTube mirror (src/kryptospace/youtubeMatch.js).
+    youtube_ids_json TEXT NOT NULL DEFAULT '[]',
+    youtube_match TEXT NOT NULL DEFAULT '',
+    -- The Deepgram route.
+    audio_bytes INTEGER,
+    audio_duration_sec REAL,
+    deepgram_status TEXT NOT NULL DEFAULT '',
+    deepgram_error TEXT NOT NULL DEFAULT '',
+    deepgram_path TEXT NOT NULL DEFAULT '',
+    deepgram_segments INTEGER,
+    deepgram_speakers INTEGER,
+    deepgram_model TEXT NOT NULL DEFAULT '',
+    deepgram_at TEXT NOT NULL DEFAULT '',
+    -- The YouTube caption route.
+    caption_status TEXT NOT NULL DEFAULT '',
+    caption_error TEXT NOT NULL DEFAULT '',
+    caption_youtube_id TEXT NOT NULL DEFAULT '',
+    caption_language TEXT NOT NULL DEFAULT '',
+    caption_path TEXT NOT NULL DEFAULT '',
+    caption_segments INTEGER,
+    caption_at TEXT NOT NULL DEFAULT '',
+    -- Which route `video_transcripts` holds: 'deepgram', 'youtube_auto' or ''.
+    primary_provider TEXT NOT NULL DEFAULT '',
+    catalog_run_id INTEGER,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_kryptospace_episodes_date ON kryptospace_episodes(publish_date);
+CREATE INDEX IF NOT EXISTS idx_kryptospace_episodes_series ON kryptospace_episodes(series);
+
+-- Who each diarized voice IS. Deepgram labels voices 0, 1, 2 per
+-- recording and never names them; src/kryptospace/speakers.js names them
+-- from the transcript's own evidence (a self-introduction, the host
+-- addressing a guest by name) and records the evidence. A voice that
+-- cannot be named stays unnamed (person = '') -- its calls are kept but
+-- are not scored to anyone, because every score is PER PERSON.
+CREATE TABLE IF NOT EXISTS kryptospace_speakers (
+    video_id TEXT NOT NULL,
+    speaker_label TEXT NOT NULL,
+    person TEXT NOT NULL DEFAULT '',
+    role TEXT NOT NULL DEFAULT '',
+    method TEXT NOT NULL DEFAULT '',
+    confidence REAL,
+    evidence TEXT NOT NULL DEFAULT '',
+    talk_seconds REAL,
+    segment_count INTEGER,
+    parser_version TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (video_id, speaker_label)
+);
+
+-- Every turn of a KryptoSpace transcript, and who said it
+-- (tools/attributeKryptospaceSpeakers.js). The claims are attributed to a
+-- PERSON through this table, because every score in this source is per
+-- person. A turn nobody can be named for keeps `person = ''` and its
+-- `method` says why: `no_turn_markers` (older captions carry no ">>"),
+-- `unnamed_voice` (a guest the episode's metadata does not name), or
+-- `unattributed` (the model was not sure enough). The text is NOT stored
+-- here -- it is in the tracked transcript, between the two segment indices.
+CREATE TABLE IF NOT EXISTS kryptospace_turns (
+    video_id TEXT NOT NULL,
+    turn_index INTEGER NOT NULL,
+    provider TEXT NOT NULL DEFAULT '',
+    route TEXT NOT NULL DEFAULT '',
+    start_sec REAL,
+    end_sec REAL,
+    segment_start_index INTEGER,
+    segment_end_index INTEGER,
+    speaker_label TEXT NOT NULL DEFAULT '',
+    person TEXT NOT NULL DEFAULT '',
+    method TEXT NOT NULL DEFAULT '',
+    confidence REAL,
+    text_chars INTEGER,
+    parser_version TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (video_id, turn_index)
+);
+
+CREATE INDEX IF NOT EXISTS idx_kryptospace_turns_person ON kryptospace_turns(person);
+
+-- The calls read out of a KryptoSpace transcript, one per
+-- (episode, turn, subject, direction, kind).
+--
+-- A claim carries the TURN it was said in, and the turn carries the person
+-- (kryptospace_turns), so every score downstream is per person. A turn that
+-- could not be attributed has person = '' and its claims are kept and not
+-- scored to anyone.
+--
+-- claim_kind is the scoring gate:
+--   forward        a call about where the price goes        SCORED
+--   position       what the speaker says he holds or does   recorded, not scored
+--                  (measured precision 60 % -- too low to score)
+--   condition      the verb is inside an IF clause          not a call
+--   reported       somebody else's view                     not his call
+--   question       the host asking                          not a call
+--   present        a description of now                     already happened
+--   retrospective  what the price did                       already happened
+--
+-- The evidence is the window the claim was read from, and it is NOT NULL:
+-- a claim that cannot be read back against its words is not a claim.
+CREATE TABLE IF NOT EXISTS kryptospace_claims (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    parser_version TEXT NOT NULL,
+    video_id TEXT NOT NULL,
+    episode_number INTEGER,
+    publish_date TEXT NOT NULL DEFAULT '',
+    turn_index INTEGER NOT NULL,
+    char_index INTEGER NOT NULL DEFAULT 0,
+    provider TEXT NOT NULL DEFAULT '',
+    route TEXT NOT NULL DEFAULT '',
+    -- Who said it, from kryptospace_turns. '' when the turn is unnamed.
+    person TEXT NOT NULL DEFAULT '',
+    attribution_method TEXT NOT NULL DEFAULT '',
+    attribution_confidence REAL,
+    subject TEXT NOT NULL DEFAULT '',
+    subject_form TEXT NOT NULL DEFAULT '',
+    -- window | anaphora. An anaphoric subject was not in the verb's own
+    -- window; it is the last instrument the turn named, and it is scored
+    -- apart because its precision was measured apart.
+    subject_from TEXT NOT NULL DEFAULT 'window',
+    proxy_ticker TEXT NOT NULL DEFAULT '',
+    -- crypto | crypto_market | crypto_sector | stock | market | commodity
+    scope TEXT NOT NULL DEFAULT '',
+    -- bullish | bearish
+    stance TEXT NOT NULL DEFAULT '',
+    claim_kind TEXT NOT NULL DEFAULT '',
+    -- will | may | if | expect | stance | doing | did | now
+    modality TEXT NOT NULL DEFAULT '',
+    negated INTEGER NOT NULL DEFAULT 0,
+    rule TEXT NOT NULL DEFAULT '',
+    direction_word TEXT NOT NULL DEFAULT '',
+    horizon_text TEXT NOT NULL DEFAULT '',
+    level_text TEXT NOT NULL DEFAULT '',
+    certainty TEXT NOT NULL DEFAULT '',
+    evidence_text TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(video_id, turn_index, subject, stance, claim_kind, parser_version)
+);
+
+CREATE INDEX IF NOT EXISTS idx_kryptospace_claims_person
+    ON kryptospace_claims(person, claim_kind);
+
+CREATE INDEX IF NOT EXISTS idx_kryptospace_claims_date
+    ON kryptospace_claims(publish_date, claim_kind);
