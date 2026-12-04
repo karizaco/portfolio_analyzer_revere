@@ -578,6 +578,17 @@ test("the split queries ask only for what is kept: originals without replies, an
   assert.throws(() => browserSearchUrl('x', range, 'everything'), /unknown browser query kind/);
 });
 
+test('originals-only asks for posts that are not replies, and never for a reply search', async () => {
+  const fake = fakeBrowser();
+  const { report, windows } = await crawlWithFake(fake, { queryMode: 'originals' });
+  assert.equal(report.status, 'ok', report.message);
+  assert.ok(windows.length > 0);
+  assert.ok(windows.every((w) => w.query_kind === 'originals'), JSON.stringify(windows.map((w) => w.query_kind)));
+  const queries = fake.visits.map((v) => searchQuery(v.url));
+  assert.ok(queries.length > 0);
+  assert.ok(queries.every((q) => q.includes('-filter:replies') && !q.includes('filter:replies to:')), queries.join(' | '));
+});
+
 test('switching to the split queries retires unfinished all_own windows and never refetches a complete one', async () => {
   const fake = fakeBrowser();
   const { report, windows } = await crawlWithFake(fake, {

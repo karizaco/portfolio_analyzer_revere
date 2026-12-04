@@ -292,14 +292,13 @@ async function crawlBrowserWindows(options) {
   // windows this account has already crawled -- the browser route has no
   // count endpoint, so that is the only estimate there is.
   //
-  // THE QUERY: `all_own` (one search, the default) or `split` (the
-  // originals and the self-replies as two searches, without the replies to
-  // other people that `all_own` fetches only for the importer to drop).
-  // Switching an account to `split` retires its UNFINISHED `all_own`
-  // windows; a COMPLETE `all_own` window still covers its range for both
-  // split kinds, so nothing done is fetched again.
+  // THE QUERY: `all_own` (one search, the default), `originals` (no replies
+  // at all -- the search itself excludes them, so the rate allowance is not
+  // spent on posts the policy would drop), or `split` (originals and the
+  // account's replies to itself).
   const split = options.queryMode === 'split';
-  const kinds = split ? BROWSER_SPLIT_KINDS : [BROWSER_QUERY_KIND];
+  const originalsOnly = options.queryMode === 'originals';
+  const kinds = split ? BROWSER_SPLIT_KINDS : (originalsOnly ? ['originals'] : [BROWSER_QUERY_KIND]);
   if (split) {
     const dropped = registry.dropUnfinishedWindows(catalogDb, account.account_id, 'browser', BROWSER_QUERY_KIND);
     if (dropped) log(`[x-browser] @${account.handle}: ${dropped} unfinished all_own window(s) replaced by the split queries`);

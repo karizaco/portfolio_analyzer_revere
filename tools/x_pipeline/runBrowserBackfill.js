@@ -6,7 +6,7 @@
  *
  *   node tools/x_pipeline/runBrowserBackfill.js --handles chickengenius,BoujeeFinances
  *        [--session-windows 12] [--break-minutes 10] [--concurrency 1] [--headed]
- *        [--since D] [--until D] [--query all|split]
+ *        [--since D] [--until D] [--query all|split|originals]
  *
  * Each SESSION is one `runXPipeline.js crawl --route browser` with a window
  * cap. Between sessions there is a break, and an account is finished when a
@@ -121,7 +121,7 @@ async function main() {
   const raw = parseArgs(process.argv.slice(2));
   if (!raw.handles) {
     console.error('usage: runBrowserBackfill.js --handles a,b,c [--session-windows 12] [--break-minutes 10] '
-      + '[--concurrency 1] [--headed] [--since D] [--until D] [--query all|split]');
+      + '[--concurrency 1] [--headed] [--since D] [--until D] [--query all|split|originals]');
     process.exit(2);
   }
   const args = {
