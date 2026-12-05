@@ -39,11 +39,12 @@
 const SECTION_LOOKBACK_SEGMENTS = 40;
 
 /**
- * The section cues, in the order they are tested.
+ * The section cues. Their array order breaks ties when two cues begin at
+ * the same point in the transcript.
  *
- * The order matters: "sponsor" is tested before "setup", because a
- * sponsor reads setup-like language ("we love this product") and the
- * sponsor's segment must not become a trade idea.
+ * A later cue changes the active section. When cue positions tie,
+ * "sponsor" wins over "setup", because sponsor reads can use setup-like
+ * language ("we love this product").
  */
 const SECTION_CUES = [
   {
@@ -78,19 +79,44 @@ const SECTION_CUES = [
 function sectionAt(segments, index) {
   const list = Array.isArray(segments) ? segments : [];
   if (!list.length) return '';
-  const start = Math.max(0, Math.min(index, list.length - 1) - SECTION_LOOKBACK_SEGMENTS);
-  const window = list.slice(start, Math.min(index, list.length - 1) + 1)
-    .map((segment) => String(segment.text || ''))
-    .join(' ');
+  if (!Number.isInteger(index) || index < 0) return '';
+  return sectionsForSegments(list)[Math.min(index, list.length - 1)] || '';
+}
 
-  for (const { section, pattern } of SECTION_CUES) {
-    if (pattern.test(window)) return section;
+/** Resolve the active section for every segment in one transcript pass. */
+function sectionsForSegments(segments) {
+  const list = Array.isArray(segments) ? segments : [];
+  const compiledCues = SECTION_CUES.map(({ section, pattern }, priority) => ({
+    section,
+    priority,
+    regex: new RegExp(pattern.source, `${pattern.flags.replace(/g/g, '')}g`),
+  }));
+  const sections = [];
+
+  for (let segmentIndex = 0; segmentIndex < list.length; segmentIndex += 1) {
+    const start = Math.max(0, segmentIndex - SECTION_LOOKBACK_SEGMENTS);
+    const window = list.slice(start, segmentIndex + 1)
+      .map((segment) => String(segment.text || ''))
+      .join(' ');
+    let latest = null;
+    for (const cue of compiledCues) {
+      cue.regex.lastIndex = 0;
+      let match;
+      while ((match = cue.regex.exec(window)) !== null) {
+        if (!latest || match.index > latest.index
+          || (match.index === latest.index && cue.priority < latest.priority)) {
+          latest = { section: cue.section, index: match.index, priority: cue.priority };
+        }
+      }
+    }
+    sections.push(latest ? latest.section : '');
   }
-  return '';
+  return sections;
 }
 
 module.exports = {
   SECTION_CUES,
   SECTION_LOOKBACK_SEGMENTS,
   sectionAt,
+  sectionsForSegments,
 };

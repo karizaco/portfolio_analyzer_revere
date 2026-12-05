@@ -71,6 +71,8 @@ const DIRECTION_WORDS = {
 
 const NEGATION = /\b(?:not|isn'?t|is\s+not|aren'?t|no\s+longer|don'?t|do\s+not|didn'?t|did\s+not|never|can'?t|cannot|wouldn'?t|would\s+not|won'?t|will\s+not|haven'?t|have\s+not|hasn'?t|has\s+not|without)\s+(?:\w+\s+){0,3}?(?:bullish|bearish|rally|drop|strength|weakness|bull|bear|up|down)\b/i;
 
+const CLAUSE_BREAK = /(?:[.?!]|[,;]\s+(?:and|but|so|yet|then|while|although|though|because|which|that)\b)/i;
+
 /**
  * The subjects a reading can be about, and the ETF it is scored with.
  *
@@ -202,7 +204,6 @@ function stanceNear(text, subjectAt, options = {}) {
   // conjunction -- ", and yet the S&P 500 was up 40 points" is two
   // clauses, and the "weak" in the first one says nothing about the
   // second.
-  const CLAUSE_BREAK = /(?:[.?!]|[,;]\s+(?:and|but|so|yet|then|while|although|though|because|which|that)\b)/i;
   const sameSentence = options.sameClause
     ? near.filter((entry) => {
       const from = Math.min(entry.at, at);
@@ -239,14 +240,28 @@ function stanceNear(text, subjectAt, options = {}) {
 
   const closest = Math.min(...pool.map((entry) => entry.distance));
   const at_ = pool.filter((entry) => entry.distance === closest);
-  const stances = new Set(at_.map((entry) => entry.stance));
-
-  // A negation reverses the direction it applies to.
-  const negated = NEGATION.test(window);
+  // Negation belongs to the selected direction phrase. A negation attached
+  // to another subject or clause in the same caption must not flip it.
+  const stances = new Set(at_.map((entry) => (
+    directionIsNegated(window, entry)
+      ? (entry.stance === 'bullish' ? 'bearish' : 'bullish')
+      : entry.stance
+  )));
   if (stances.size > 1) return 'mixed';
-  const stance = [...stances][0];
-  if (!negated) return stance;
-  return stance === 'bullish' ? 'bearish' : 'bullish';
+  return [...stances][0];
+}
+
+function directionIsNegated(text, direction) {
+  const start = Math.max(0, direction.at - 60);
+  const before = String(text || '').slice(start, direction.at);
+  const boundary = new RegExp(CLAUSE_BREAK.source, `${CLAUSE_BREAK.flags}g`);
+  let clauseStart = 0;
+  let match;
+  while ((match = boundary.exec(before)) !== null) clauseStart = match.index + match[0].length;
+  const prefix = before.slice(clauseStart);
+  const phrase = `${prefix} ${direction.word}`;
+  if (/\bnot\s+only\b/i.test(phrase)) return false;
+  return NEGATION.test(phrase);
 }
 
 /**
@@ -367,13 +382,12 @@ function extractReadings(segments, options = {}) {
     }
   }
 
-  // One reading per (subject, stance) per video. A show that says "semis
-  // are the leadership" three times says it once, and a reader wants the
-  // stance rather than the repetition -- so the FIRST mention is kept,
-  // with its sentence as the evidence.
+  // Collapse repetition within a section and claim type. The same stance in
+  // a recap and a preview is a historical reading and a forward claim, so
+  // both need to survive for outcome scoring.
   const seen = new Set();
   return readings.filter((reading) => {
-    const key = `${reading.scope}|${reading.subject}|${reading.stance}`;
+    const key = `${reading.scope}|${reading.subject}|${reading.stance}|${reading.claim_kind}|${reading.section}`;
     if (seen.has(key)) return false;
     seen.add(key);
     return true;

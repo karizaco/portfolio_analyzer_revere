@@ -34,7 +34,7 @@ const { DatabaseSync } = require('node:sqlite');
 const { attachDerived } = require('../src/db/derivedStore');
 
 const { extractReadings } = require('../src/benzinga/marketReadings');
-const { sectionAt } = require('../src/benzinga/sections');
+const { sectionsForSegments } = require('../src/benzinga/sections');
 const { BENZINGA_CHANNEL } = require('../src/benzinga/channel');
 const { attachSegments, runExtraction } = require('../src/transcript/extractRunner');
 
@@ -47,10 +47,12 @@ const DB_PATH = path.join(ROOT, 'data', 'video_pipeline', 'state.sqlite');
 // -3: the direction vocabulary accepts a move stated as a PERCENT
 //     ("The SPY was up 0.69%"), which is the same claim as "up 40
 //     points" in a different unit and the form a per-name move takes.
-const PARSER_VERSION = 'benzinga-readings-3';
+// -5: duplicate readings collapse within a claim kind and section, so a recap
+//     cannot suppress a forward reading of the same subject and stance.
+const PARSER_VERSION = 'benzinga-readings-5';
 
 /**
- * THE STANCE RULES, by name. Measured against a hand-labelled sample of
+ * THE STANCE RULES, by name. The historical stance measurement was made against a hand-labelled sample of
  * 40 readings on 2026-11-13 (30 correct, 10 wrong after the vocabulary
  * gained "up 40 points"):
  *
@@ -163,18 +165,21 @@ function main() {
     // The readings have their OWN table. The default writer would wipe
     // the video's trade_signals rows, which are a different artifact.
     replace: replaceReadings,
-    extract: (segments, video) => extractReadings(segments, {
-      videoId: video.video_id,
-      transcriptId: video.transcript_id,
-      // The section is read for the segment a reading is in: a show
-      // moves from the recap to the preview, and a reading in the recap
-      // is history while one in the preview is a prediction.
-      sectionAt: (index) => sectionAt(segments, index),
-      parserVersion: PARSER_VERSION,
-      // THE STANCE RULE, so it can be measured rather than argued.
-      // `--stance-rule shipped` is the behaviour that shipped.
-      stanceOptions: stanceOptions,
-    }),
+    extract: (segments, video) => {
+      const sections = sectionsForSegments(segments);
+      return extractReadings(segments, {
+        videoId: video.video_id,
+        transcriptId: video.transcript_id,
+        // The section is read for the segment a reading is in: a show
+        // moves from the recap to the preview, and a reading in the recap
+        // is history while one in the preview is a prediction.
+        sectionAt: (index) => sections[index] || '',
+        parserVersion: PARSER_VERSION,
+        // THE STANCE RULE, so it can be measured rather than argued.
+        // `--stance-rule shipped` is the behaviour that shipped.
+        stanceOptions: stanceOptions,
+      });
+    },
     onVideo: (video, signals, segments) => {
       perVideo.push({
         video_id: video.video_id,

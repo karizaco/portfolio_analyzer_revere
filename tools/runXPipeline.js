@@ -560,7 +560,10 @@ async function main() {
       // eslint-disable-next-line global-require
       const { extractSetupsFromPosts } = require('../src/x/setups');
       // eslint-disable-next-line global-require
-      const { linkSetupLifecycles } = require('../src/x/setupLifecycle');
+      const {
+        PARSER_VERSION: SETUP_LIFECYCLE_PARSER_VERSION,
+        linkSetupLifecycles,
+      } = require('../src/x/setupLifecycle');
       // eslint-disable-next-line global-require
       const { attachDerived } = require('../src/db/derivedStore');
       attachDerived(catalogDb);
@@ -579,7 +582,7 @@ async function main() {
       for (const w of ENGLISH_SYMBOL_STOPLIST || []) lexicon.delete(w);
       const rawSetups = extractSetupsFromPosts(posts, { lexicon, handle: account.handle });
       const setups = linkSetupLifecycles(rawSetups, posts);
-      if (!args['dry-run'] && !args.dryRun && setups.length) {
+      if (!args['dry-run'] && !args.dryRun) {
         const stmt = catalogDb.prepare(`
           INSERT INTO x_setups (
             parser_version, account_id, handle, post_id, as_of_date, ticker, bias, side,
@@ -596,17 +599,30 @@ async function main() {
             history_json = excluded.history_json,
             evidence_text = excluded.evidence_text
         `);
-        const tx = catalogDb.transaction((rows) => {
-          for (const row of rows) {
+        const hasLimit = Number(args.limit) > 0;
+        const deleteAccount = catalogDb.prepare('DELETE FROM x_setups WHERE handle = ?');
+        const deletePost = catalogDb.prepare('DELETE FROM x_setups WHERE handle = ? AND post_id = ?');
+        const tx = catalogDb.transaction(() => {
+          if (!hasLimit) {
+            // A full rebuild replaces every parser generation and removes
+            // setups that the current parser no longer recognizes.
+            deleteAccount.run(account.handle);
+          } else {
+            // A limited run only owns the posts it actually reprocessed.
+            for (const postId of new Set(posts.map((post) => String(post.post_id || '')))) {
+              if (postId) deletePost.run(account.handle, postId);
+            }
+          }
+          for (const row of setups) {
             stmt.run({
-              parser_version: row.parser_version || 'x-setups-1',
+              parser_version: row.parser_version || SETUP_LIFECYCLE_PARSER_VERSION,
               account_id: account.account_id || '',
               handle: account.handle,
               post_id: row.post_id,
               as_of_date: row.as_of_date || '',
               ticker: row.ticker,
               bias: row.bias || '',
-              side: row.side || 'long',
+              side: row.side || '',
               trigger_price: row.trigger_price,
               stop_price: row.stop_price,
               target_price: row.target_price,
@@ -621,7 +637,7 @@ async function main() {
             });
           }
         });
-        tx(setups);
+        tx();
       }
       if (args.json) console.log(JSON.stringify({ handle: account.handle, posts: posts.length, setups }, null, 2));
       else {
@@ -644,9 +660,10 @@ async function main() {
       const { loadCachedCloses } = require('../src/discord/priceCache');
       attachDerived(catalogDb);
       catalogDb.exec(require('node:fs').readFileSync(require('node:path').join(ROOT, 'data/db/schema_derived.sql'), 'utf8'));
+      const outcomeLimit = Number(args.limit) > 0 ? ` LIMIT ${Math.floor(Number(args.limit))}` : '';
       const claims = catalogDb.prepare(
-        'SELECT * FROM x_signals WHERE handle = ? ORDER BY as_of_date DESC LIMIT ?'
-      ).all(account.handle, args.limit ? Number(args.limit) : 5000);
+        `SELECT * FROM x_signals WHERE handle = ? ORDER BY as_of_date DESC${outcomeLimit}`
+      ).all(account.handle);
       let priceAt = () => null;
       try {
         const path = require('node:path');
@@ -664,7 +681,8 @@ async function main() {
       }
       const outcomes = scoreClaims(claims, priceAt);
       const byHandle = aggregateByHandle(outcomes);
-      if (!args['dry-run'] && !args.dryRun && outcomes.length) {
+      if (!args['dry-run'] && !args.dryRun) {
+        const { PARSER_VERSION: X_OUTCOMES_PARSER_VERSION } = require('../src/x/outcomes');
         const stmt = catalogDb.prepare(`
           INSERT INTO x_outcomes (
             parser_version, handle, post_id, as_of_date, ticker, bias, claim_kind,
@@ -681,10 +699,22 @@ async function main() {
             hit_1w = excluded.hit_1w,
             hit_1m = excluded.hit_1m
         `);
-        const tx = catalogDb.transaction((rows) => {
-          for (const row of rows) {
+        const hasLimit = Number(args.limit) > 0;
+        const deleteAccount = catalogDb.prepare('DELETE FROM x_outcomes WHERE handle = ?');
+        const deletePost = catalogDb.prepare('DELETE FROM x_outcomes WHERE handle = ? AND post_id = ?');
+        const tx = catalogDb.transaction(() => {
+          if (!hasLimit) {
+            // Outcomes are derived and fully reproducible from x_signals.
+            // Replacing the account also drops stale parser generations.
+            deleteAccount.run(account.handle);
+          } else {
+            for (const postId of new Set(claims.map((claim) => String(claim.post_id || '')))) {
+              if (postId) deletePost.run(account.handle, postId);
+            }
+          }
+          for (const row of outcomes) {
             stmt.run({
-              parser_version: row.parser_version || 'x-outcomes-1',
+              parser_version: row.parser_version || X_OUTCOMES_PARSER_VERSION,
               handle: account.handle,
               post_id: row.post_id || '',
               as_of_date: row.event_date || row.as_of_date || '',
@@ -704,7 +734,7 @@ async function main() {
             });
           }
         });
-        tx(outcomes);
+        tx();
       }
       if (args.json) console.log(JSON.stringify({ handle: account.handle, claims: claims.length, outcomes, byHandle }, null, 2));
       else {

@@ -14,9 +14,14 @@ const registry = require('../../src/x/registry');
 const { openIndex, DEFAULT_INDEX_PATH } = require('../../src/x/indexStore');
 const { loadSevcikLexicon } = require('../../src/sevcik/lexicon');
 const { ENGLISH_SYMBOL_STOPLIST } = require('../../src/t3live/englishNames');
-const { parseHoldingsFromPost, snapshotsFromPositions } = require('../../src/x/positions');
+const {
+  EPISODES_PARSER_VERSION,
+  parseHoldingsFromPost,
+  snapshotsFromPositions,
+  episodesFromPartialSnapshots,
+} = require('../../src/x/positions');
 const { parseTradePost } = require('../../src/x/tradeActions');
-const { episodesFromSnapshots, episodesFromActions, priceEpisode } = require('../../src/positions/episodes');
+const { episodesFromSnapshots, episodesFromActions } = require('../../src/positions/episodes');
 const { attachDerived } = require('../../src/db/derivedStore');
 
 loadEnv();
@@ -54,9 +59,12 @@ function main() {
     process.exit(1);
   }
   const indexDb = openIndex();
+  const requestedLimit = Number(args.limit);
+  const limit = Number.isFinite(requestedLimit) && requestedLimit > 0
+    ? Math.floor(requestedLimit)
+    : 0;
   let posts = [];
   try {
-    const limit = args.limit ? Number(args.limit) : 0;
     const sql = `SELECT post_id AS id, post_id, created_at, text, handle,
                         in_reply_to_post_id, quoted_post_id
                  FROM x_posts WHERE user_id = ? ORDER BY created_at DESC`
@@ -79,17 +87,56 @@ function main() {
     actions.push(...parseTradePost(post, { lexicon, handle: account.handle }));
   }
 
-  const snapshots = snapshotsFromPositions(positions);
-  const snapEpisodes = episodesFromSnapshots(snapshots, {
+  const processedPostIds = new Set(posts.map((post) => String(post.post_id || post.id || '')).filter(Boolean));
+  const storedPositions = catalogDb.prepare('SELECT * FROM x_positions WHERE handle = ?').all(account.handle);
+  const retainedPositions = storedPositions.filter((row) => (
+    row.source !== 'text_list'
+    || (limit > 0 && !processedPostIds.has(String(row.snapshot_post_id || '')))
+  ));
+  // Vision rows only count when OCR corroborated that row. Keep unverified
+  // evidence in x_positions for review, but do not use it to create episodes.
+  const allPositions = [
+    ...retainedPositions.filter((row) => Number(row.row_verified) === 1),
+    ...positions,
+  ];
+
+  const storedActions = catalogDb.prepare('SELECT * FROM x_trade_actions WHERE handle = ?').all(account.handle);
+  const retainedActions = limit > 0
+    ? storedActions.filter((row) => !processedPostIds.has(String(row.post_id || '')))
+    : [];
+  const allActions = [...retainedActions, ...actions];
+
+  const snapshots = snapshotsFromPositions(allPositions);
+  const completeSnapshots = snapshots.filter((snapshot) => snapshot.snapshot_complete);
+  const partialSnapshots = snapshots.filter((snapshot) => !snapshot.snapshot_complete);
+  const snapEpisodes = episodesFromSnapshots(completeSnapshots, {
     accountVibe: '__none__',
     includeVibe: false,
   });
-  const actionEpisodes = episodesFromActions(actions.map((a) => ({
+  const chronologicalActions = [...allActions].sort((a, b) => (
+    String(a.posted_at || a.as_of_date || a.session_date || '').localeCompare(String(b.posted_at || b.as_of_date || b.session_date || ''))
+      || String(a.post_id || '').localeCompare(String(b.post_id || ''))
+  ));
+  const actionEpisodes = episodesFromActions(chronologicalActions.map((a) => ({
     ...a,
+    session_date: a.session_date || a.as_of_date,
     account: account.handle,
   })), { account: account.handle });
-
-  const episodes = [...snapEpisodes, ...actionEpisodes];
+  const partialEpisodes = episodesFromPartialSnapshots(partialSnapshots, chronologicalActions);
+  const snapshotEpisodes = [...snapEpisodes, ...partialEpisodes];
+  const actionOnlyEpisodes = actionEpisodes.filter((actionEpisode) => (
+    !snapshotEpisodes.some((snapshotEpisode) => (
+      snapshotEpisode.ticker === actionEpisode.ticker
+      && snapshotEpisode.account === actionEpisode.account
+      && snapshotEpisode.side === actionEpisode.side
+      && snapshotEpisode.entry_date <= (actionEpisode.exit_date || '9999-12-31')
+      && actionEpisode.entry_date <= (snapshotEpisode.exit_date || '9999-12-31')
+    ))
+  ));
+  // A text mention can parse as both a holding and an action ("long TSLA",
+  // "bought TSLA"). Keep the snapshot episode when their lifetimes overlap;
+  // action episodes still capture trades for symbols absent from snapshots.
+  const episodes = [...snapshotEpisodes, ...actionOnlyEpisodes];
 
   if (!args['dry-run'] && !args.dryRun) {
     const posStmt = catalogDb.prepare(`
@@ -125,8 +172,18 @@ function main() {
     `);
 
     const tx = catalogDb.transaction(() => {
-      catalogDb.prepare('DELETE FROM x_positions WHERE handle = ?').run(account.handle);
-      catalogDb.prepare('DELETE FROM x_trade_actions WHERE handle = ?').run(account.handle);
+      if (limit > 0) {
+        const deleteTextPosition = catalogDb.prepare("DELETE FROM x_positions WHERE handle = ? AND source = 'text_list' AND snapshot_post_id = ?");
+        const deleteAction = catalogDb.prepare('DELETE FROM x_trade_actions WHERE handle = ? AND post_id = ?');
+        for (const postId of processedPostIds) {
+          deleteTextPosition.run(account.handle, postId);
+          deleteAction.run(account.handle, postId);
+        }
+      } else {
+        // Text extraction owns only text rows. Image evidence remains intact.
+        catalogDb.prepare("DELETE FROM x_positions WHERE handle = ? AND source = 'text_list'").run(account.handle);
+        catalogDb.prepare('DELETE FROM x_trade_actions WHERE handle = ?').run(account.handle);
+      }
       catalogDb.prepare('DELETE FROM x_episodes WHERE handle = ?').run(account.handle);
       for (const row of positions) {
         posStmt.run({
@@ -169,7 +226,7 @@ function main() {
       }
       for (const row of episodes) {
         epStmt.run({
-          parser_version: 'x-episodes-1',
+          parser_version: EPISODES_PARSER_VERSION,
           account_id: account.account_id || '',
           handle: account.handle,
           ticker: row.ticker,

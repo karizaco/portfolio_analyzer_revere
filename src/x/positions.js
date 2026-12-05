@@ -9,7 +9,8 @@
  * Pure text — no network.
  */
 
-const PARSER_VERSION = 'x-positions-1';
+const PARSER_VERSION = 'x-positions-2';
+const EPISODES_PARSER_VERSION = 'x-episodes-3';
 
 const HOLDINGS_HEADER = /\b(?:portfolio|holdings|positions?|book|exposure)\b\s*[:\-–—]/i;
 const LINE_WEIGHT = /^[\$#]?([A-Z]{1,5})\b(?:\s*[-–—:,]|\s+)*\s*(\d{1,3}(?:\.\d+)?)\s*%/i;
@@ -112,22 +113,94 @@ function snapshotsFromPositions(positions) {
         as_of_date: date,
         positions: [],
         post_id: row.snapshot_post_id || '',
+        post_ids: [],
+        snapshot_complete: false,
       });
     }
-    byDate.get(date).positions.push({
+    const snapshot = byDate.get(date);
+    // One complete source for the day (for example an image portfolio
+    // snapshot) makes the day's merged state complete. An accompanying
+    // partial text mention must not downgrade that evidence.
+    snapshot.snapshot_complete = snapshot.snapshot_complete
+      || row.snapshot_complete === 1
+      || row.snapshot_complete === true;
+    const postId = String(row.snapshot_post_id || '');
+    if (postId && !snapshot.post_ids.includes(postId)) snapshot.post_ids.push(postId);
+    snapshot.positions.push({
       account: row.handle || row.account_label || 'x',
       sub_account: '',
       side: row.side || 'long',
       ticker: row.ticker,
       weight_pct: row.weight_pct == null ? null : row.weight_pct,
       is_new: false,
+      source_post_id: postId,
     });
   }
   return [...byDate.values()].sort((a, b) => a.as_of_date.localeCompare(b.as_of_date));
 }
 
+/**
+ * Build episodes from partial text mentions. An omitted ticker in a later
+ * post is not evidence of an exit, so these episodes remain open until an
+ * explicit action parser reports a close.
+ */
+function episodesFromPartialSnapshots(snapshots, actions = []) {
+  const byPosition = new Map();
+  const ordered = [...(snapshots || [])].sort((a, b) => a.as_of_date.localeCompare(b.as_of_date));
+  for (const snapshot of ordered) {
+    for (const position of snapshot.positions || []) {
+      const account = position.account || 'x';
+      const side = position.side || 'long';
+      const subAccount = position.sub_account || '';
+      const ticker = String(position.ticker || '');
+      if (!ticker) continue;
+      const key = `${account}|${subAccount}|${side}|${ticker}`;
+      if (!byPosition.has(key)) {
+        byPosition.set(key, {
+          account,
+          entry_date: snapshot.as_of_date,
+          exit_date: '',
+          entry_weight: position.weight_pct == null ? null : position.weight_pct,
+          exit_weight: null,
+          is_new: Boolean(position.is_new),
+          left_censored: true,
+          side,
+          sub_account: subAccount,
+          ticker,
+          source_post_ids: [],
+        });
+      }
+      const episode = byPosition.get(key);
+      const postId = String(position.source_post_id || '');
+      if (postId && !episode.source_post_ids.includes(postId)) episode.source_post_ids.push(postId);
+    }
+  }
+
+  // A later explicit exit is evidence of closure. Missing a ticker from a
+  // partial text post is not. Match by account and symbol because exit verbs
+  // do not reliably state whether the closed position was long or short.
+  const exits = [...(actions || [])]
+    .filter((action) => action.action === 'exit' || action.action === 'stop_out')
+    .sort((a, b) => String(a.as_of_date || a.session_date || '').localeCompare(String(b.as_of_date || b.session_date || '')));
+  for (const episode of byPosition.values()) {
+    const close = exits.find((action) => (
+      String(action.ticker || '').toUpperCase() === episode.ticker.toUpperCase()
+      && (!action.handle || action.handle === episode.account)
+      && String(action.as_of_date || action.session_date || '') >= episode.entry_date
+    ));
+    if (!close) continue;
+    episode.exit_date = String(close.as_of_date || close.session_date || '');
+    episode.exit_weight = 0;
+    episode.left_censored = false;
+    episode.close_action = close;
+  }
+  return [...byPosition.values()].sort((a, b) => a.entry_date.localeCompare(b.entry_date));
+}
+
 module.exports = {
   PARSER_VERSION,
+  EPISODES_PARSER_VERSION,
+  episodesFromPartialSnapshots,
   parseHoldingsFromPost,
   parseHoldingsFromPosts,
   snapshotsFromPositions,
