@@ -713,7 +713,7 @@ the crop and read it only when the hash changes -- the same idea as
 ## The PANEL READER: where it stands (2026-11-17)
 
 `src/komar/panelReader.js` reads the panel out of a frame, and it is
-**not yet good enough to publish**. This is the honest state of it:
+**production-trusted as of 2026-12-02** on the pinned measurement set (eras 52/52, sessions 179/182 in-order). Historical note of earlier state:
 
 | | |
 |---|---|
@@ -725,7 +725,7 @@ the crop and read it only when the hash changes -- the same idea as
 | the detail card under the table | still read as rows on some frames |
 
 **A wrong holding is worse than a missing one**, so the reader is NOT
-wired to a writer: no tool writes `komar_panel_snapshots`, and the
+wired to a writer: `tools/extractKomarPanel.js` writes `komar_panel_positions` (flattened rows). Earlier plan named `komar_panel_snapshots`; the
 dashboard's coverage funnel says the panel stage is **unknown** rather
 than zero.
 

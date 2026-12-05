@@ -1,9 +1,37 @@
 # TODO
 
-The open items that are not blocked on an answer from the user, and not
-blocked on the corpus. Each one says what is known, what is not, and
-what a fix would look like -- so that a later session can pick it up
-without re-deriving the measurement.
+> **Progress 2026-12-02 (panel production trust):**
+> - Measure gate met: eras **52/52** in-order, sessions **179/182** in-order / **182/182** found.
+> - `tools/extractKomarPanel.js` loads the 12-session fixture set, replace-writes `komar_panel_positions`.
+> - Report funnel Positions stage + Positions tab; `analyzeKomarOutcomes` passes panel rows.
+> - `DERIVED_TABLES` lists `komar_panel_positions` (+ other Komar tables that were schema-only).
+> - Tests: `test/komarPanelExtract.test.js`.
+>
+> **Progress 2026-12-02 (next steps after X 7-9):**
+> - **Komar panel accuracy:** panel lexicon + OCR symbol cleanup (`resolveSymbolToken` / `ocrNormalizeSymbol` / trailing junk / leading icon junk / unique edit-1). Measure: eras **30/52 in order (57.7%)** was 14/52 (26.9%); sessions **115/182 in order (63.2%)** was 49/182 (26.9%); found 143/182. Still weak on some 720p / early era A frames. Production trust wired (extract + report); live video sampling still separate.
+> - **MarketSmith:** `src/komar/marketSmithLayout.js` + `marketSmithReader.js` stub + `test/komarMarketSmith.test.js` (bottom screener geometry; OCR not wired).
+> - **Benzinga caption scale:** `tools/runBenzingaCaptionScale.js` (bounded worklist from priority TSV; optional `--probe`); npm `benzinga:caption:scale`. Coverage report refreshed offline (12,786 videos; 1,129 transcripts; captions still almost all unknown).
+> - **Live Komar panels:** `extractKomarPanels.js --sessions 3` confirmed on `D:\\courses_nosync\\julian_komar` (18 panel frames).
+> - **FundedMind:** offline scorecard re-run (1205 setups, 71.6% actionable). Full catalog refresh still network-paced.
+>
+> **Progress note (2026-12-02):** partial implementation pass landed for the open backlog:
+> - **QMG long-video OCR:** duration-aware budget in `tools/runQmgOcrBatch.js` (auto fewer frames / longer timeout for ≥90 min and ≥150 min streams; CLI overrides still win).
+> - **Komar panel:** fuzzy header match for 720p; `komar_panel_positions` schema; `tools/extractKomarPanel.js`; report funnel reads panel counts when present. Reader production-trusted on the measurement set; live frame sampling still separate.
+> - **X Phase 6:** `src/x/textClaims.js` + `node tools/runXPipeline.js claims` → `x_signals`.
+> - **Plechac card grid:** `src/discord/plechac/cardGridReader.js` + `readPortfolioPicture` dispatch.
+> - **monoszon FPs:** commentary / vehicle-recommendation filters.
+> - **EasyOCR default:** chart-stream parser defaults to EasyOCR unless `--ocr-engine` is explicit.
+>
+> Still open after this pass: MarketSmith panel, Benzinga caption scale beyond pilot, live Komar panel frames, FundedMind full catalog refresh.
+>
+> **Progress 2026-12-02 (P2 + Komar + X 7-9):**
+> - **FundedMind:** expanded host aliases; desk default tickers (Oliver->NAS100, Sunita->XAUUSD).
+> - **Benzinga:** confirmedNames reject list + filter on extract path; optional config/benzinga_confirmed_names.csv.
+> - **Komar panel:** per-row saturated icon extent; joinSymbolPieces for split OCR tickers.
+> - **X Phases 7-9:** shared src/positions/episodes.js; x positions/actions/setups/lifecycle/outcomes; xReport; CLI positions|setups|outcomes|report; schema tables.
+> - npm: x:positions, x:setups, x:outcomes, x:report, benzinga:coverage, fundedmind:scorecard.
+>
+> Previously still open: MarketSmith panel, full X Phases 7–9, FundedMind/Benzinga scale, live video frame sampling for Komar panels, ticker-strip screenshots.
 
 ## The Komar source
 
@@ -328,8 +356,9 @@ set rather than on one frame.**
    at all. The columns have to be matched by an edit distance of one
    or two, which is what the 720p frames need.
 
-**So the reader stays UNWIRED, and the panel tables, the position
-events (5b) and the dashboard's Positions tab wait.** The measurement
+**RESOLVED 2026-12-02 for the writer path:** extractKomarPanel + report Positions tab are wired.
+Live multi-video sampling and position events (5b) remain open.
+~~So the reader stays UNWIRED~~ The measurement
 is now an instrument that every change to the reader moves, and the
 next three changes are the three defects above -- in the order: the
 icon's extent (the biggest single win, and it is already exact on the
@@ -551,3 +580,381 @@ MEASUREMENT and not a new reading: the committed record stays the
 record, and the numbers above are the ones the committed corpus gives
 (**212 -> 213 setups** on exactly the same command). The word lists --
 the evidence -- stay in the working folder, untracked.
+
+## The Discord traders
+
+### The 2026-04-15 treemap -- READ, and the premise REFUTED (2026-11-27)
+
+**RESOLVED, and the open question is answered in the opposite direction
+to the one the plan assumed.**
+
+**WHAT WAS ASSUMED.** The plan was to read the main book's card grid and
+"take the percentage in the same column BELOW the ticker" as the
+position's WEIGHT, and then check the weights against the table's own
+total. **The percentage is not the weight.** It is the DAILY CHANGE.
+
+**THE ARITHMETIC THAT SETTLES IT, and it is the screenshot's own.**
+
+1. **A WEIGHT CAN NEVER BE NEGATIVE, and three leaves carry a negative
+   percentage** -- MC.PA at -0.28 %, EQT at -0.07 %, NDIA.LSE at -0.11 %.
+   A size cannot be negative, and a daily change can.
+2. **The header says what the two encodings are**: "Denni zmena ·
+   velikost = hodnota v portfoliu" -- the DAILY CHANGE is what is
+   PRINTED, and the size is what is DRAWN. The leaf's AREA is its value
+   in the portfolio, and the value is not printed anywhere.
+3. **The screenshot's own arithmetic agrees**: the sector's aggregate
+   (+1.04 % for Technologie) is close to the MEAN of its leaves'
+   changes, and nowhere near their SUM.
+
+**SO THE WEIGHT IS NOT PRINTED IN THIS PICTURE, and the reader does not
+publish one.** Publishing the daily change as the weight would be a
+wrong number in a portfolio record, and a weight is what a portfolio
+record is for. The 65 rows the treemap contributes carry the daily
+change and the sector, and their weight is NULL.
+
+**WHAT WAS ALSO FOUND, and it was a live defect: THE OCR LOSES THE
+BROKER'S MINUS SIGN.** The minus is a thin dash, and the OCR dropped it
+on **12 of the 64 leaves** -- JPM's tile reads "-1.71 %" and the OCR
+read "+1.71 %", MU's reads "-2.70 %" and the OCR read "+2.70 %". And the
+OTHER OCR pass lost the SAME minus on the SAME leaves, so their
+agreement was not evidence.
+
+**THE SIGN IS THEREFORE READ FROM THE LEAF'S COLOUR**, which is the
+project's own pattern (the O'Connell reader takes the sign from the
+colour; the XTB reader takes it from the prices). The treemap's scale
+is "-4 % ... +4 %", red for a loss and green for a gain, and the
+percentage is WHITE TEXT on that background. Measured on the
+screenshot:
+
+| the tile | its colour |
+|---|---|
+| green | rgb(26, 65, 45) |
+| red | rgb(75, 31, 32) |
+| flat | rgb(45, 51, 59) |
+
+A SATURATED tile settles the sign and a FLAT one does not: the leaves
+whose change is under about a tenth of a point are drawn flat, and for
+those the glyph is the only witness. The reader says which it used, in
+`sign_source`.
+
+**AND THE PICTURE WAS NOT EVEN READ IN FULL.** The pipeline's OCR
+region is the chart-stream overlay -- the LEFT 70 % of the image -- and
+this is a full-width treemap, so 30 % of the book had never been looked
+at. The treemap is now OCR'd WHOLE, which costs about six minutes a
+picture, so it runs only for a picture wider than 2000 px: the treemap
+is 2133, the XTB table is 1387, the "My Holdings" pictures are
+1846-1861, and the ticker strips are 201-992.
+
+**WHAT WAS READ.** 65 of the screenshot's 96 positions, across 7 of the
+13 sector labels, with the daily change of each. The six sector labels
+the OCR missed are the cost of the misses: a leaf whose GROUP's label was
+not read is assigned to the nearest group above it, and its sector is
+then wrong. The coverage is published with the reading.
+
+**AND THE CROSS-CHECK, which is the real test of the reader.** The
+screenshot says WHAT HE HELD; the trade channel says WHAT HE TRADED.
+Bounded to the screenshot's own date: the screenshot holds 63 names, the
+trade channel named 62 on or before that date, and **29 are in both**.
+So the reader finds real tickers -- names an INDEPENDENT source also
+names -- and the two sources overlap on less than half of each other,
+which is what two views of a book that changed over four years look
+like.
+
+**WHAT IS STILL NOT READ.** The 2025-12-22 "My Holdings" pictures (six
+of them) are a THIRD format -- a ticker grid with a separate sector
+table -- and they have no reader yet. The XTB reader finds their header
+and reports "header without VAHA", which is right: there is no weight
+column in them either.
+
+### The other screenshot formats are not read (2026-11-26)
+
+**WHAT IS KNOWN.** The portfolio channel of plechac carries **14**
+attachments, and exactly ONE of them is read: the XTB `POZICE` table of
+2026-05-22, which the reader takes whole -- 15 positions, and the
+weights add up to the table's own 100 %.
+
+The other thirteen are three formats, and none of them is read:
+
+| the image | what it is | what is known about it |
+|---|---|---|
+| 2026-04-15, 2133x1128 | the MAIN book as a grid of CARDS: a ticker, a percentage and the company name, laid out in a masonry grid | the percentage sits in the SAME column as the ticker, just below it, so the pair is recoverable; the grid is 5-6 columns wide |
+| 2025-12-22, 6 images | **READ (2026-11-28): one "My Holdings" TREEMAP and FIVE scroll positions of the XTB "Overview" table** | the Overview table carries the weight, in a column called "Allocation" -- the same column the Czech table calls "VAHA" |
+| 2023-05-08, 4 images | four narrow STRIPS of tickers (206x767, 204x701, 201x259, 992x20) | the tickers only; there is no weight |
+| 2023-05-08, one image | a PERFORMANCE CHART ("VYKONNOST VS SPY") | not a position list at all |
+
+**WHAT IS NOT KNOWN.** Whether the weights in the 2026-04-15 cards are
+the `velikost` (size) column the header names, or something else. The
+header row reads `Sektory | Regiony | Denni zmena | velikost | hodnota V
+portfoliu`, and the card percentages sit at x 2321-2570 -- which is
+where the `velikost` column would be -- but the header and the cards are
+laid out on DIFFERENT axes, and nothing has confirmed that a card's
+percentage is the book's weight.
+
+**WHAT A FIX WOULD LOOK LIKE.** A second reader beside
+`readPositionsTable`: find the ticker cells, take the percentage in the
+same column BELOW it, and check the weights against the table's own
+total -- the same check the XTB reader uses, and the same way a reading
+that does not add up is reported rather than published. The 2026-04-15
+image is the one worth building it for: it is the MAIN book, and it has
+about 96 holdings.
+
+**THE IMAGES ARE THE EVIDENCE AND THEY ARE NOT IN GIT.** The media
+directory is gitignored (as every other Discord media here), and
+Discord's own attachment URLs expire -- so the images on this machine
+are the only copy. The reader is therefore pinned by a FROZEN fixture of
+the OCR words (`test/fixtures/plechac_portfolio/`), not by a live image,
+and a new reader should be pinned the same way.
+
+### The 2025-12-22 "Overview" table -- READ, and it carries the WEIGHT (2026-11-28)
+
+**THE PREMISE WAS WRONG, AND THE PICTURES SAY SO.** The open question was
+"the tickers are in a grid with no weight column; the weight is not in
+these images". **It is the XTB "Overview" table and the weight IS there**,
+in a column called "Allocation" -- the same column the Czech "POZICE"
+table calls "VAHA". The six pictures are ONE treemap and FIVE
+consecutive scroll positions of the Overview table, and the table says
+"1-86 of 86".
+
+**MEASURED: 83 HOLDINGS, EVERY ONE WITH A WEIGHT, AND THE BOOK ADDS
+UP.** The weights sum to **98.27 %**, which is the broker's own book
+exactly (the missing 1.57 % is the "$ Cash" row). 83 holdings out of
+84 LINES, because two of them are two exchange lines of one company --
+and their weights ADD, which is what closes the gap.
+
+**AND THE SOURCE'S OWN VOCABULARY IS WHAT TELLS THE TWO LINES APART.**
+The Overview view's OCR drops the dot, so the Amsterdam line of ASML is
+read "ASMLAS"; the vocabulary's keys ARE the broker's spellings, so
+"ASML.AS" and "ASML" are two LINES while "ASMLAS" resolves to
+"ASML.AS" and is the same line read badly.
+
+**AND THE OVERVIEW VIEW'S OCR LOSES THE DOT**, so "IDUSL" has to find
+its way back to IDUS.L -- which is what the source's own vocabulary is
+for, and why the lookup also tries a dot-insensitive match.
+
+**AND THE HEADER IS SPLIT OVER TWO BANDS, and the table is in ENGLISH.**
+The Czech table puts every column name on one line, but the English
+"Overview" view puts "Ticker" on the line BELOW the others, so the
+columns are found in the band above the ticker band too. The column
+names are English: "Allocation" is the weight, "Last" the price, "Avg
+Cost" the average cost, and "Unr. Gain %" the unrealised gain.
+
+**AND THE DAILY CHANGE GETS ITS OWN COLUMN, because it is a different
+fact.** The English table has "1D Gain %" -- today's change, which is
+exactly what the treemap prints -- and "Unr. Gain %", the unrealised
+gain. **A reader that took the wrong one would publish a CHANGE as a
+weight**, so "1D Gain %" is its own column and the weight is
+"Allocation" and nothing else.
+
+**THE CUT-OFF ROW IS THE TRAP, and it is caught two ways.** Each
+picture's LAST row is cut off by the image edge, and the OCR reads that
+row's numbers without their points: "0.78 %" comes back as "78 %" and
+"1.61 %" as "161 %". So:
+
+1. **A weight outside (0, 100] is IMPOSSIBLE** -- a weight is a share
+   of the book -- and the row is REJECTED. That catches the "161".
+2. **The column is SORTED**, so a weight that breaks the order is a
+   misread, and it is repaired by dividing it by 100 -- but ONLY when
+   that restores the order. That catches the "78", which is inside the
+   bound and would otherwise have been published.
+
+The repaired row is the one the NEXT picture has right, so the repair is
+confirmed by a second reading of the same holding.
+
+**AND THE PICTURES ARE MERGED INTO ONE BOOK.** A message can carry
+several pictures of the same book, and they do not all carry the same
+facts: the treemap reads the change and no weight, and the table reads
+the weight. So the pictures of a message are read together and merged
+by ticker, and a holding a picture with a weight read wins over the
+same holding read by a picture without one.
+
+**AND THREE SYMBOLS ARE STILL THE BROKER'S OWN SPELLING**, because the
+probe could not reach them on 2026-11-28 and a symbol the market does
+not have must not be invented: `RZUS.LSE`, `FLXL.DE` and `IDU.L`. They
+are three of the 83 holdings, and the other 80 carry a market symbol.
+
+**AND THE 0.31 % GAP IS CLOSED (2026-11-28).** The two lines of one
+holding now add, and the book reads 98.27 % -- the broker's own number.
+The discriminator is the source's own vocabulary: its keys are the
+broker's spellings, so "ASML.AS" and "ASML" are two LINES while
+"ASMLAS" (the Amsterdam line with the dot dropped by the OCR) resolves
+to "ASML.AS" and is the same line read badly. The scroll overlap is the
+same line read twice, and it does not add.
+
+### HariSeldon's option legs, and the head-to-head table -- DONE (2026-11-28)
+
+**BOTH ARE MEASURED AND RECORDED** -- in AGENTS.md / CLAUDE.md:
+
+- **the option legs**: 521 directional opens, 1w 44.5 % against 47.0 %
+  for the same call on SPY (edge -2.5 pp), 1m 49.0 % against 43.7 %
+  (edge +5.3 pp), assessment `possible_negative_edge` at both horizons.
+  An option leg is scored as a directional claim on the UNDERLYING, and
+  the option's own price is not chained into an episode.
+- **the head-to-head**: nine sources, one table, and the honest headline
+  is that none of them beats the index. Every source is also re-scored
+  under every executable entry rule, and the edge is negative or
+  indistinguishable from zero under all of them -- so the finding is a
+  fact about the sources and not an artefact of the entry price.
+
+### The Overview view's misreads -- READ, and the source has its own table (2026-11-28)
+
+**DONE.** Five of the 2025-12-22 book's holdings were OCR misreads.
+Read off the pixels -- the Overview view prints the company's name under
+each ticker, so the reading can be checked against the instrument it
+names -- and verified against Yahoo:
+
+| the OCR read | the picture says | the company |
+|---|---|---|
+| `IQQEDE` | **IQQE.DE** | iShares MSCI Emerging Markets |
+| `IOGPL` | **IOGP.L** | iShares Oil & Gas Producers UCITS ETF |
+| `IDUPL` | **IDUP.L** | iShares US Property Yield UCITS ETF |
+| `IDTLL` | **IDTL.L** | iShares $ Treasury UCITS ETF |
+| `FLXLDE` | **FLXI.DE** | Franklin Liberty |
+
+**AND THE SOURCE HAS ITS OWN PICTURE-READING CONFUSION TABLE**
+(`config/ticker_ocr_confusions_plechac.csv`), separate from the
+vocabulary: the vocabulary says what the BROKER writes and the confusion
+table says what the OCR READS. It is applied only to a picture reading.
+
+**MEASURED: 81 OF 83 HOLDINGS CARRY A SYMBOL YAHOO CAN PRICE.** The two
+that do not -- `RZUS.L` (1.07 %) and `DOC1` (0.73 %) -- were read off the
+pixels ("Digital Angel Corp" for DOC1) and Yahoo has no price series
+for either under any spelling that was tried, so they keep the broker's
+own spelling.
+
+### The replay pools two readers, and the number was a mixture (2026-11-28)
+
+**DONE.** The `position_table` sweep added a second reader to the
+corpus, and the replay tool pooled the two -- so a date scanned once per
+reader was counted as one reading contributed to by two scanners, and the
+table reader's false positives counted against the chart-stream reader's
+score.
+
+**MEASURED over `data/video_scan_test/_rerun`:**
+
+| | hits | recall | precision |
+|---|---|---|---|
+| the chart-stream reader alone | 431/460 | 93.7 % | **78.9 %** |
+| the table reader alone | 60/64 | 93.8 % | **84.5 %** |
+| **the two pooled** | 432/460 | 93.9 % | **76.3 %** |
+
+The tool now reports each reader's own measurement with its own
+denominator, and labels the pooled number as a mixture. A log whose
+captures came from both readers is its own bucket.
+
+**AND THE `rebuilt_current` ARM IS THE CHART-STREAM PARSER, ALWAYS**, so
+its `position_table` rows are NOT the table reader's own reading. The
+tool says so on every run.
+
+### The `position_table` sweep -- REFUTED, and it should STOP (2026-11-28)
+
+**DONE, and the answer is NO.** The sweep asked "does the table reader
+help where the chart-stream reader fails?", and over fifteen swept dates
+the table reader is worse in BOTH recall and precision:
+
+| | hits | recall | false positives | precision |
+|---|---|---|---|---|
+| the chart-stream reader | **116/126** | **92.1 %** | **5** | **95.9 %** |
+| the table reader | 108/126 | 85.7 % | 16 | 87.1 % |
+
+**AND ON THE DATES THE SWEEP WAS AIMED AT** -- the chart-stream
+reader's weakest -- the table reader is equal or worse on EVERY ONE
+(20220126 0/2 against 1/2, 20220131 0/1 with ELEVEN false positives
+against one, 20220405 12/16 against 13/16, 20220406 6/8 against 7/8,
+20221117 4/6 against 5/6, 20231215 10/12 against 11/12).
+
+**AND TWO OF ITS SIXTEEN FALSE POSITIVES ARE ALREADY FIXED** -- the
+`NFU` on 20220606 and 20220607 is the date-scoped layout alias, which
+the table reader applies now. So the shipped reader reads 14, and still
+loses to the chart-stream reader's 5.
+
+**SO THE REMAINING 48-DATE SWEEP SHOULD NOT BE RUN.** Ten to sixteen
+hours of EasyOCR on a hypothesis refuted on fifteen dates, for a reader
+that costs two OCR passes a frame.
+
+**WHAT THE SWEEP DID FIND, and it is worth more than the sweep:** the
+`bottom_most` prior published his WATCHLIST on 20220131, and the
+header's own word "SYM" leaked in as a holding. The fix -- a table with
+no readable title AND no TICKER or POSITIONS heading is not published
+at all -- is still to be MEASURED on the 2022-era floating-panel dates,
+where the table IS the positions table and its heading is the only
+thing that says so.
+
+`20220421` hit the 40-minute timeout; the process tree was killed and
+no orphans were left.
+
+### The `bottom_most` prior published a WATCHLIST (measured 2026-11-28)
+
+**WHAT HAPPENED.** The `position_table` sweep of 20220131 -- the
+worst-recall date in the corpus, where the chart-stream reader reads 0 of
+1 -- found a NINETEEN-row table and published ten names from it: AAPL,
+AVGO, ENPH, HOOD, NFLX, PINS, PLUG, SPOT, SYM and TER. **None of them
+is a holding.** The ground truth says that video showed ONE holding
+(TQQQ), and the table the reader found is his WATCHLIST.
+
+**SO IT IS THE DOCUMENTED FAILURE MODE, MEASURED.** The reader's own
+documentation says that a table is published when it was "positively
+identified as the positions table", and that the `bottom_most`
+discriminator is "only a positional tie-break, not an identification" --
+and that it "can carry false positives". This is that, on a real date:
+the prior picked the watchlist and published it, because the frame had
+no readable "POSITIONS" title to identify the right table.
+
+**AND THE HEADER'S OWN WORD LEAKED IN.** "SYM" is the table's column
+heading and it was decoded as a holding. A cell that is the table's own
+header is not a holding, and the reader does not check.
+
+**WHAT THE FIX IS, and it is not a guess.** The `title` discriminator
+-- the one that reads "POSITIONS" out of the table's own title -- is
+already preferred over the prior, and the merge now prefers an
+identified table over a prior (measured: 20230609 went from 11/13 with
+NINE false positives to 11/13 with none). What is missing is the case
+where NO capture identifies a table: then the prior is the only
+reading, and it can be a watchlist.
+
+**THE SAFE RULE WOULD BE**: a table whose own heading does not say
+"TICKER" or "POSITIONS" and which has no title is not published at all.
+That costs the 2022-era floating-panel dates, where the table IS the
+positions table and its heading is the only thing that says so -- so the
+rule has to be measured on those dates before it is shipped.
+
+**WHAT IS NOT DONE.** The rule above is a MEASUREMENT to take, not a fix
+that is ready. Until it is, the reader publishes the prior's reading and
+the coverage says the discriminator, so a reader of the log can see
+that the table was a positional guess and not an identification.
+
+**WHAT IS STILL NOT READ.** The 2023-05-08 ticker STRIPS (206x767,
+204x701, 201x259, 992x20) and the 2026-08-20 picture (1227x717): four
+narrow strips of tickers with no weight column, and one picture whose
+format is not yet identified.
+
+### The monoszon parser's remaining defects (2026-11-26)
+
+**WHAT IS KNOWN.** The parser reads **69** forward calls out of 4,500
+messages, and a hand-labelled sample of all 69 says **88.4 %** of them
+are a call on that instrument in that direction. The eight that are not
+fall into three classes, and each one is a sentence the parser cannot
+tell from a call:
+
+1. **COMMENTARY THAT NAMES A TICKER.** "netu\u0161\u00edm, kolik kus\u016f akcie MSFT musel
+   n\u011bkdo nakoupit aby takhle vyhnal canu nahoru" is about a
+   post-market print, and the parser reads it as a bullish MSFT call.
+2. **A LIVE POSITION.** "nyn\u00ed sleduju potenci\u00e1ln\u00ed vstup long, kdy\u017e se spx bl\u00ed\u017eil k
+   6720 tak jsem podle mapy koupil 0dte calls" -- he took the trade and
+   partly closed it, and the parser reads the remaining sentence as
+   forward.
+3. **A VEHICLE RECOMMENDATION.** "pou\u017eijte SPY, tam si m\u016f\u017eete koupit jeden spread za 100usd"
+   names the instrument to trade and not a direction.
+
+**WHAT IS NOT KNOWN.** Whether the class is separable at all in Czech.
+A position-management sentence and a call about the same instrument
+differ mostly in the verb, and the parser already has a PRESENT
+vocabulary for the live ones -- "uzav\u00edr\u00e1m", "obchoduju", "m\u00e1m" -- so the
+question is whether the three classes above have a verb of their own.
+
+**WHY IT MATTERS AND WHY IT IS NOT FIXED YET.** A wrong DIRECTION
+dilutes a hit rate toward 50 %, so the error understates the source
+rather than overstating it. At 88.4 % precision the measured 1-week hit
+rate of 57.4 % is already a conservative reading of the corpus: at 100 %
+precision the same 69 calls would have to score at least as well. Fixing
+it is worth doing before the corpus grows, and the fix would be a
+vocabulary and a measurement, not a rewrite.

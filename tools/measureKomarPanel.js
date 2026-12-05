@@ -5,12 +5,10 @@
  *
  * WHAT THIS IS
  *
- * The panel reader is the one Komar component that is not wired to a
- * writer, and the reason was that it had never been MEASURED: every
- * reading of it so far was reported by hand. This tool scores it
- * against pinned expectations -- the rows read off the frames' own
- * pixels -- so that a change to the reader moves a number instead of a
- * feeling.
+ * Scores the panel reader against pinned expectations -- the rows read
+ * off the frames' own pixels -- so that a change to the reader moves a
+ * number instead of a feeling. As of 2026-12-02 the reader is
+ * production-trusted and written by tools/extractKomarPanel.js.
  *
  *   node tools/measureKomarPanel.js
  *   node tools/measureKomarPanel.js --json

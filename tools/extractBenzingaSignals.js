@@ -50,6 +50,7 @@ const { DatabaseSync } = require('node:sqlite');
 const { attachDerived } = require('../src/db/derivedStore');
 
 const { loadSevcikLexicon } = require('../src/sevcik/lexicon');
+const { filterBenzingaNames } = require('../src/benzinga/confirmedNames');
 const { extractSignals } = require('../src/sevcik/signalExtractor');
 const { findEnglishCompanyNames, ENGLISH_SYMBOL_STOPLIST } = require('../src/t3live/englishNames');
 const { BENZINGA_CHANNEL } = require('../src/benzinga/channel');
@@ -57,7 +58,7 @@ const { benzingaVideoQuarantine, classifyBenzingaVideo } = require('../src/benzi
 const { reportedClaim, isBrokerMention } = require('../src/benzinga/attribution');
 const { optionsDirection, isOptionsText } = require('../src/benzinga/options');
 const { benzingaSymbolStoplist } = require('../src/benzinga/symbols');
-const { sectionAt } = require('../src/benzinga/sections');
+const { sectionsForSegments } = require('../src/benzinga/sections');
 const { attachSegments, runExtraction } = require('../src/transcript/extractRunner');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -68,8 +69,10 @@ const DB_PATH = path.join(ROOT, 'data', 'video_pipeline', 'state.sqlite');
  *
  * 1 (2026-11-12): the shared English engine, plus the attribution tag, the
  * options direction, and the section tag.
+ * 4: resolve all option constructions in the evidence window, keep conflicting
+ *    directions neutral, classify conditional language, and precompute sections.
  */
-const PARSER_VERSION = 'benzinga-signals-2';
+const PARSER_VERSION = 'benzinga-signals-4';
 
 const argv = process.argv.slice(2);
 
@@ -96,22 +99,33 @@ const options = {
  * @returns {Array<object>}
  */
 function applyBenzingaRules(signals, segments) {
+  const sections = sectionsForSegments(segments);
   return signals.map((signal) => {
     const text = signal.evidence_text || '';
     const out = { ...signal };
 
     // -- the section the claim was made in ------------------------------
-    const section = sectionAt(segments, signal.segment_start_index);
+    const section = sections[signal.segment_start_index] || '';
     out.section = section;
 
     // -- the options direction ------------------------------------------
     const optionsCall = optionsDirection(text);
-    if (optionsCall && optionsCall.direction !== 'neutral' && out.bias !== 'mixed') {
+    if (optionsCall && optionsCall.direction === 'neutral') {
+      // Neutral strategies (for example an iron condor) must not inherit a
+      // directional bias from the shared action parser. Conflicting option
+      // directions also resolve to neutral in optionsDirection.
+      out.bias = 'neutral';
+      out.action = optionsCall.kind;
+      out.options_kind = optionsCall.kind;
+    } else if (optionsCall && out.bias !== 'mixed') {
       // The options construction IS the position, so it wins over the verb
       // the shared extractor read. A "sell" of a put is a bullish position.
       out.bias = optionsCall.direction;
       out.action = optionsCall.kind;
       out.options_kind = optionsCall.kind;
+      // Conditional strategy talk is still a useful idea, but it is not an
+      // asserted forward call to score as a prediction.
+      if (optionsCall.conditional && out.claim_kind === 'forward') out.claim_kind = 'plan';
     } else if (optionsCall) {
       out.options_kind = optionsCall.kind;
     }
@@ -208,7 +222,7 @@ function main() {
         // futures ("ES", "NQ"), which are market positions and not
         // holdings. The pilot published both as tickers.
         symbolStoplist: benzingaSymbolStoplist(ENGLISH_SYMBOL_STOPLIST),
-        nameFinderFn: findEnglishCompanyNames,
+        nameFinderFn: (text, opts) => filterBenzingaNames(findEnglishCompanyNames(text, opts)),
         videoId: video.video_id,
         transcriptId: video.transcript_id,
       });

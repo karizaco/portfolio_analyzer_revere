@@ -1412,8 +1412,22 @@ npm run x:outcomes && npm run x:report                 # data/x_report.html
 
 ```text
 X_BEARER_TOKEN=<the app's Bearer Token from console.x.com -> your app -> Keys and tokens>
-ANTHROPIC_API_KEY=<a Claude API key, for the vision reader>
+X_AUTH_TOKEN=<the auth_token cookie of a browser where you are logged into X>
+X_CT0=<the ct0 cookie of the same browser>
+MINIMAX_API_KEY=<a MiniMax API key, for the vision reader (the default provider)>
+# MINIMAX_BASE_URL=https://api.minimaxi.com/v1   only for a China-platform MiniMax account
+# ANTHROPIC_API_KEY=<only for vision --provider anthropic>
 ```
+
+**Verified 2026-11-21:**
+
+- the bearer token: `lookup` of @BoujeeFinances returned user 1862978892241444864 and 16,074 posts;
+- the session cookies: `browser-import-cookies` reported "X accepts the session";
+- MiniMax: a synthetic portfolio was read exactly, for $0.0004.
+
+The crawler's own login is not used: X answered it with "We've temporarily
+limited your login". The `.env` is ignored, a test asserts it was never
+tracked, and a local pre-commit hook refuses it.
 
 ### What is built
 
@@ -1532,6 +1546,194 @@ same idea, and they carried the same class of defect the X import did.
 The two listing readers cannot share an implementation across the
 language boundary, so they share a RULE and a FIXTURE instead, and each
 is pinned: `test/catalogImportTools.test.js`.
+
+### Stage 1 measurements (2026-11-21, live)
+
+**Accounts (lookup, then counts over 2025-11-01..2026-11-21):**
+
+| account | posts ever | followers | originals in 12 months | API backfill cost |
+|---|---|---|---|---|
+| @chickengenius | 3,015 | 247k | 112 | $0.56 |
+| @BoujeeFinances | 16,074 | 13k | 1,490 | $7.45 |
+| @RedDogT3 | 138,546 | 271k | 6,490 | $32.45 |
+| @StockSavvyShay | 41,749 | 464k | 10,211 | $51.05 |
+
+The self-reply column of the estimate read **0** for every account. That
+is the `to:<id>` defect below, not the accounts.
+
+**One browser window per account.** All four completed, with 0 rejected
+records and every record at full fidelity.
+
+| account | window | seen | kept | dropped (replies to others) |
+|---|---|---|---|---|
+| @chickengenius | 2026-10 | 20 | 12 | 8 |
+| @BoujeeFinances | 2026-11-01..21 | 108 | 69 | 39 |
+| @StockSavvyShay | 2026-11-14..21 | 300 (97 scrolls, ~11 min) | 263 | 37 |
+| @RedDogT3 | 2026-11-14..21 | 180 (44 scrolls) | 144 | 36 |
+
+**Route equivalence, measured.** @chickengenius October by API returned
+10 originals and 2 self-replies: exactly the 12 post ids the browser had
+kept. No post was found by one route and missed by the other.
+
+**The search timezone.** `since:2026-09-30` returned a post at
+2026-09-30T00:42Z, which is still Sep 29 in New York. So X does not cut
+days in US time: it uses UTC or a zone east of it. The one-day overlap
+covers either case.
+
+**The real GraphQL shape** matched the synthetic fixtures; no normalizer
+fix was needed. A trimmed real capture is pinned as
+`test/fixtures/x/real_search_timeline_chickengenius_2026-10.json`.
+
+**Five defects found by the live run, each fixed with a test:**
+
+1. **`to:<numeric id>` silently matches nothing.** On @RedDogT3 for
+   October 2026, the id form counted 0 self-replies and the handle form
+   counted 8 (of 48 replies). Every API crawl would have lost every
+   tweetstorm. `self_replies` now puts the HANDLE in `to:`.
+2. **A date-bounded search can never "pass its start"**, so every window
+   ended `exhausted`, which counts as partial. X's last page carries
+   `TimelineTerminateTimeline` (direction Bottom); that is now the natural
+   end, `end_of_results`.
+3. **Tall posts ended a window early.** One page of 20 posts with images
+   and quotes takes more than 6 wheel turns to cross, and each turn
+   counted as "quiet". @StockSavvyShay stalled at 20 posts; after the fix,
+   the same week read 300. A turn now counts as quiet only at the bottom
+   of the loaded page.
+4. **`budgetFrom()` read a `catalogDb` that was not in scope**, so every
+   paid command failed before sending anything.
+5. **The crawler's own login was refused** ("temporarily limited"). The
+   session now comes from the user's browser cookies, and the
+   automation flag is removed.
+
+### Stage 2: how the backfill runs (2026-11-22)
+
+**The user's decisions:**
+- All four accounts by the **browser**, which costs no API credits. The API
+  stays for spot checks.
+- The browser is **hidden** (headless).
+- **At most two** crawl windows at once.
+
+**Why not the API for @chickengenius:** it would cost $0.56 and be quicker,
+but the route cross-check had already passed (12/12). The completeness check
+now compares against the 12-month original counts that `estimate` already
+bought (table above), at no further cost.
+
+**Headless, measured.** A headless Edge differs from a headed one only in its
+user agent (`HeadlessChrome/158`). These are identical:
+- the client hints (`Chromium 158 | Not.A/Brand 24 | Microsoft Edge 158`);
+- `sec-ch-ua`;
+- `navigator.webdriver` (false).
+
+So the crawler sends the browser's own user agent with that one word
+corrected. The first headless window (@BoujeeFinances October) completed
+normally: `passed_start`, 780 own posts seen, 198 kept, 579 replies to
+others dropped.
+
+**X's search allowance bounds the crawl, not the scrolling:**
+- Every SearchTimeline response says `x-rate-limit-limit: 50` per 15-minute
+  window, per account.
+- One tab fetched **39 pages in 4 minutes** (about 146 per 15 minutes), three
+  times the allowance.
+- So a second tab adds no speed. The two-tab mode exists (`--concurrency 2`,
+  clamped to 2), but the backfill runs **one tab**.
+- The rate gate holds the scrolling at a **reserve of 10** until X's reset.
+  The crawl therefore never meets a 429, and leaves the user some searches.
+- At about 40 pages (≈800 posts) per 15 minutes, the four accounts' roughly
+  27,000 own posts (replies to others included, which the search returns and
+  the importer drops) take **about 8–11 hours**.
+
+**The driver:**
+- `tools/x_pipeline/runBrowserBackfill.js` runs sessions of 12 windows with a
+  10-minute break between them.
+- It waits out a `rate_limited` stop until X's own reset.
+- It stops for good on any other stop signal, or after two sessions that
+  completed nothing.
+- Each session's report goes to `data/x_pipeline/raw/backfill_*.jsonl`.
+
+**The split query (`--query split`).** @BoujeeFinances turned out to post
+340–440 times a week, and **83 % of it is replies to other people** (1,205 of
+1,448 own posts in five weeks). The `all_own` search returns those replies,
+so they cost allowance, and the importer then drops them.
+
+The split mode searches `from:H -filter:replies` (originals and quotes) and
+`from:H filter:replies to:H` (the account's own threads) as two query kinds,
+the way the API route does. Switching an account retires its unfinished
+`all_own` windows, while a complete `all_own` window still covers its range
+for both kinds. For Boujee it should cut about 15 hours of crawling to about
+one. **Verified live on 2026-11-24, and it FAILED** (see § *The 12-month
+backfill result* below): do not use `--query split` until its self-reply
+search is fixed. `tools/x_pipeline/checkSplitQuery.js` is the check.
+
+**Two defects the first unattended run exposed:**
+- **A `blocked` window was never retried.** `pendingWindows` left it out, and
+  the planner treated its range as covered: a permanent, silent gap. The
+  first Boujee session left one (`x_error_page`), and it is now resumable.
+- **A failed navigation crashed the session.** A lost connection, or a wake
+  from hibernation, now leaves the window `blocked` with `network_error`.
+  The driver waits 10/20/30 minutes for a network error and 30/60/90 for
+  X's error page, up to six times in a row.
+
+X's error page appeared after about 80 searches in 80 minutes, well inside
+the published allowance. It may be a softer limit of X's.
+
+### The 12-month backfill result (2026-11-22 to 2026-11-25)
+
+All four accounts were crawled by the headless browser, one tab, from
+2025-11-01 (committed in `3af5d78` and `e4ed36d`):
+
+| account | own posts archived | weekly windows | how long |
+|---|---|---|---|
+| @RedDogT3 | 5,187 | 63, all complete | about 10 h |
+| @StockSavvyShay | 9,182 | 64, all complete | about 2 days, mostly asleep |
+| @BoujeeFinances | 1,569 | 59, all complete | about 15 h |
+| @chickengenius | 125 | 14, all complete | minutes |
+
+The archive is 19.8 MB of tracked JSONL; the catalog stays under the budget.
+
+**Lessons, each one measured:**
+
+- **Hibernation pauses the crawl, and the first page after a wake always
+  fails** (three times in one day, each within two minutes of the wake). The
+  driver counted those failures and escalated to a 90-minute wait after a
+  one-hour sleep. It now notices a sleep as a wall-clock jump between two
+  30-second ticks, waits 5 minutes for the network and does not count the
+  stop; a session that completed a window restarts the error count. Pinned by
+  `test/xBrowserBackfill.test.js`. (The process is frozen while the computer
+  sleeps, so no crawl runs then: the wall time of a backfill is the awake time
+  plus the sleeps.)
+- **A window X cuts short is `partial` and is retried.** On a busy week X
+  stopped returning results partway (`exhausted`), at the moments the crawl
+  had used most of the allowance. A retry in a later batch completed every
+  one of them (Shay: 4 of 4).
+- **X's own results are the completeness check, not the estimate.** The
+  `estimate` counts were for ALL posts; the archive keeps own posts and own
+  threads only, so the archive is smaller by design.
+
+**`--query split` FAILED its live check, and is not to be used.**
+`tools/x_pipeline/checkSplitQuery.js` re-crawls an account's finished range
+with the split queries into a SCRATCH catalog, index and archive (the real
+ones are only read) and compares the two archives post by post. On
+@chickengenius (386 days, both split queries 100 % complete):
+
+| | `all_own` archive | split archive |
+|---|---|---|
+| own posts | 124 | 116 |
+| self-thread continuations | 11 | 5 |
+
+Eight posts were lost: **six of her own thread continuations** (the
+`filter:replies to:H` search found only 5 of her 11; the missed ones are
+"Link to last update:" and image-only follow-ups to her portfolio threads, the
+posts that matter most for her) and two replies to OTHER people.
+
+**Those two are the other finding.** `all_own` had kept them as originals
+because X delivered them without the reply fields, so the importer could not
+tell. Across the four archives, **24 posts are `original`/`quote` posts that
+sit inside another conversation with no reply fields** (chickengenius 2,
+StockSavvyShay 10, BoujeeFinances 4, RedDogT3 8). In 19 of them the
+conversation root is one of the account's own archived posts (probably thread
+continuations); about 5 are probably replies to other people. This is to be
+fixed in the classifier (treat a post whose conversation root is another
+user's post as a reply) before anything is scored.
 
 ### Not verified yet (needs your keys or your login)
 

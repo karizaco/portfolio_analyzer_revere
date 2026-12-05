@@ -80,7 +80,7 @@ const PANEL_ERAS = [
     columns: ['symbol', 'last', 'chg', 'chg_pct'],
     header: 'Symbol | Last | Chg | Chg%',
     group_headers: ['STOCKS', 'NASDAQ.COM/W'],
-    note: 'TradingView on macOS, and MarketSmith screens in some parts',
+    note: 'TradingView on macOS; MarketSmith bottom screener is separate (see marketSmithLayout.js)',
   },
   {
     era: 'B',

@@ -58,6 +58,25 @@ function mean(values) {
   return values.reduce((total, value) => total + value, 0) / values.length;
 }
 
+/**
+ * The 95 % interval of a MEAN.
+ *
+ * The hit rate's interval is a Wilson interval, because a proportion is
+ * bounded. The EXCESS is a mean of signed returns and is not bounded,
+ * so it gets the ordinary standard error.
+ *
+ * @param {number[]} values
+ * @returns {{low: number, high: number}|null}
+ */
+function meanInterval(values, z = 1.96) {
+  if (!values.length) return null;
+  const average = mean(values);
+  if (values.length < 2) return { low: Number(average.toFixed(2)), high: Number(average.toFixed(2)) };
+  const variance = values.reduce((total, value) => total + (value - average) ** 2, 0) / (values.length - 1);
+  const half = z * Math.sqrt(variance / values.length);
+  return { low: Number((average - half).toFixed(2)), high: Number((average + half).toFixed(2)) };
+}
+
 function wilson(hits, n, z = 1.96) {
   if (!n) return null;
   const p = hits / n;
@@ -124,7 +143,21 @@ async function main() {
       const file = path.join(CACHE_DIR, `${symbol}.json`);
       if (fs.existsSync(file)) {
         const entry = JSON.parse(fs.readFileSync(file, 'utf8'));
-        series = { bars: (entry.prices || []).map((point) => ({ close: point.price, date: point.date, high: point.high, low: point.low, open: point.open })) };
+        // `barsOf` reads `bar.price` -- the provider's shape -- and drops
+        // every bar without one. The cache stores the price under
+        // `price`, so the cached bars carry BOTH names: a cached bar
+        // without `price` is dropped, and the episode is written back
+        // with no price at all.
+        series = {
+          bars: (entry.prices || []).map((point) => ({
+            close: point.price,
+            date: point.date,
+            high: point.high,
+            low: point.low,
+            open: point.open,
+            price: point.price,
+          })),
+        };
       }
     } else {
       series = await provider.getOhlcvSeries(symbol, from, to);
@@ -189,6 +222,7 @@ async function main() {
     const wins = held.filter((row) => row.return_pct > 0).length;
     const interval = wilson(wins, held.length);
     const excess = held.filter((row) => row.excess_pct !== null);
+    const spyScored = held.filter((row) => row.spy_return_pct !== null);
     const excessOpen = open.filter((row) => row.excess_pct !== null);
     // The mean is outlier-driven: one long SOXL hold is +947% and it moves
     // an average. The winsorised mean (the extreme 2% of trades moved to the
@@ -208,6 +242,20 @@ async function main() {
       winsorised_avg_return_pct: clipped.length ? Number(mean(clipped).toFixed(2)) : null,
       median_return_pct: held.length ? Number(median(held.map((row) => row.return_pct)).toFixed(2)) : null,
       avg_excess_pct: excess.length ? Number(mean(excess.map((row) => row.excess_pct)).toFixed(2)) : null,
+      // THE SAME CALL ON SPY, and the excess's interval, so that every
+      // source in the dashboard can be put in ONE table. The position
+      // sources measure their own holding period and the call sources
+      // measure a fixed horizon, and the columns say which is which --
+      // but the question is the same for both: did this source beat
+      // doing the same thing on SPY?
+      //
+      // `spy_return_pct` is ALREADY signed by the position's direction,
+      // so "SPY did the same thing" is simply a positive number.
+      spy_same_call_hit_rate_pct: spyScored.length
+        ? Number(((spyScored.filter((row) => row.spy_return_pct > 0).length / spyScored.length) * 100).toFixed(1))
+        : null,
+      spy_same_call_n: spyScored.length,
+      avg_excess_ci95: meanInterval(excess.map((row) => row.excess_pct)),
       avg_holding_days: held.length ? Number(mean(held.map((row) => row.holding_days).filter((value) => value !== null)).toFixed(1)) : null,
       median_holding_days: held.length ? median(held.map((row) => row.holding_days).filter((value) => value !== null)) : null,
       open_marked_avg_pct: open.length ? Number(mean(open.map((row) => row.return_pct)).toFixed(2)) : null,
@@ -216,8 +264,20 @@ async function main() {
   };
 
   const bySource = {};
-  for (const source of ['drendel', 'ariel-long', 'ariel-short']) {
+  // Every source that has episodes. The three English traders come first
+  // and in their own order; a source with its own parser -- plechac --
+  // follows, so the summary grows without this tool having to know the
+  // name.
+  const knownSources = ['drendel', 'ariel-long', 'ariel-short'];
+  const sourceNames = [
+    ...knownSources,
+    ...[...new Set(scored.map((row) => row.source_name))]
+      .filter((name) => !knownSources.includes(name))
+      .sort(),
+  ];
+  for (const source of sourceNames) {
     const rows = scored.filter((row) => row.source_name === source);
+    if (!rows.length) continue;
     const byBasis = {};
     for (const basis of ['snapshots', 'actions']) {
       const subset = rows.filter((row) => row.basis === basis);
@@ -225,9 +285,18 @@ async function main() {
     }
     const trading = rows.filter((row) => row.account === ACCOUNT_TRADING && row.basis === 'snapshots');
     const vibe = rows.filter((row) => row.account === ACCOUNT_VIBE);
+    // The books, by the account the episodes carry. Drendel has two
+    // (trading and Vibe) and plechac has two (his main book and the
+    // "risky" one), and the two are separate positions.
+    const byAccount = {};
+    for (const account of [...new Set(rows.map((row) => row.account).filter(Boolean))].sort()) {
+      const subset = rows.filter((row) => row.account === account);
+      if (subset.length) byAccount[account] = summarise(subset);
+    }
     bySource[source] = {
       all: summarise(rows),
       by_basis: byBasis,
+      by_account: byAccount,
       trading_account: trading.length ? summarise(trading) : null,
       vibe_account: vibe.length ? summarise(vibe) : null,
     };
@@ -497,6 +566,84 @@ async function main() {
     else firstMover.same_day += 1;
   }
 
+  // --- the POSTED books ----------------------------------------------------
+  //
+  // A snapshot is a position list the trader posted himself, and it is a
+  // different thing from an episode: an episode is priced from the entry
+  // and the exit, and a snapshot is what the book looked like on the day
+  // he posted it. plechac's portfolio channel carries his broker's own
+  // screen -- the XTB positions table -- so his RISKY book is posted with
+  // its WEIGHTS, which is the one thing the trade channel cannot give.
+  //
+  // The weights are reported as they were posted, and the sum is reported
+  // so a reader can see whether the snapshot is whole: the table's own
+  // "Celkem" row says 100 %.
+  const postedBooks = {};
+  for (const sourceName of [...new Set(positions.map((row) => row.source_name))].sort()) {
+    const rows = positions.filter((row) => row.source_name === sourceName);
+    if (!rows.length) continue;
+    const byAccount = {};
+    for (const account of [...new Set(rows.map((row) => row.account).filter(Boolean))].sort()) {
+      const held = rows.filter((row) => row.account === account);
+      const dates = [...new Set(held.map((row) => row.as_of_date))].sort();
+      const latest = dates.length ? dates[dates.length - 1] : '';
+      const snapshot = latest ? held.filter((row) => row.as_of_date === latest) : [];
+      const weights = snapshot.map((row) => row.weight_pct).filter((value) => value !== null);
+
+      // EVERY SNAPSHOT, and not only the latest.
+      //
+      // The latest snapshot is not the whole book: a source can post a
+      // rich snapshot and then a poorer one later, and the dashboard
+      // would show only the poorer one. plechac's 2025-12-22 "Overview"
+      // table is 83 holdings ALL WITH WEIGHTS, and his 2026-04-15
+      // treemap is 64 holdings with NO weight -- so the latest snapshot
+      // is the one that says least, and showing only it hides the
+      // better reading entirely.
+      const snapshotsDetail = dates.map((date) => {
+        const onDate = held.filter((row) => row.as_of_date === date);
+        const dateWeights = onDate.map((row) => row.weight_pct).filter((value) => value !== null);
+        return {
+          date,
+          positions: onDate.length,
+          weighted: dateWeights.length,
+          weight_sum_pct: dateWeights.length
+            ? Number(dateWeights.reduce((total, value) => total + value, 0).toFixed(2))
+            : null,
+          // The readings the rows came from -- a picture can be a table
+          // (which carries the weight) or a treemap (which does not).
+          sources: [...new Set(onDate.map((row) => row.as_of_source).filter(Boolean))].sort(),
+        };
+      });
+
+      byAccount[account] = {
+        snapshots: dates.length,
+        first_date: dates[0] || '',
+        latest_date: latest,
+        positions: snapshot.length,
+        weighted: weights.length,
+        weight_sum_pct: weights.length
+          ? Number(weights.reduce((total, value) => total + value, 0).toFixed(2))
+          : null,
+        // The RICHEST snapshot, and its date -- the reader wants to know
+        // how much of the book has ever been visible.
+        richest: snapshotsDetail.slice().sort(
+          (a, b) => b.positions - a.positions || (b.weighted - a.weighted),
+        )[0] || null,
+        snapshots_detail: snapshotsDetail,
+        top: snapshot
+          .filter((row) => row.weight_pct !== null)
+          .sort((a, b) => b.weight_pct - a.weight_pct)
+          .slice(0, 12)
+          .map((row) => ({ ticker: row.ticker, weight_pct: row.weight_pct, stated_price: row.stated_price })),
+      };
+    }
+    postedBooks[sourceName] = {
+      positions: rows.length,
+      snapshots: new Set(rows.map((row) => row.as_of_date)).size,
+      by_account: byAccount,
+    };
+  }
+
   // --- the other sources --------------------------------------------------
   const signalRows = db.prepare(`
     SELECT video_id, ticker, action, bias, confidence_score, event_time_sec, evidence_text, parser_version
@@ -526,9 +673,54 @@ async function main() {
     }
   }
 
+  // DAVID MONOSZON's calls are a DIFFERENT artifact from a position
+  // history -- he publishes no positions and no sizes -- so they are
+  // scored by their own tool (`tools/analyzeDiscordMonoszon.js`) and
+  // attached here for the report.
+  //
+  // The file is OPTIONAL: the report renders without it, and the
+  // dashboard grows when it is there.
+  let monoszon = null;
+  const monoszonPath = path.join(OUT_DIR, 'discord_monoszon.json');
+  if (fs.existsSync(monoszonPath)) {
+    try {
+      monoszon = JSON.parse(fs.readFileSync(monoszonPath, 'utf8'));
+    } catch (error) {
+      log(`[discord] could not read ${monoszonPath}: ${error.message}`);
+    }
+  }
+
+  // Martin Klass is the same shape of source -- calls, not positions --
+  // and his payload is attached the same way.
+  let martinklass = null;
+  const martinklassPath = path.join(OUT_DIR, 'discord_martinklass.json');
+  if (fs.existsSync(martinklassPath)) {
+    try {
+      martinklass = JSON.parse(fs.readFileSync(martinklassPath, 'utf8'));
+    } catch (error) {
+      log(`[discord] could not read ${martinklassPath}: ${error.message}`);
+    }
+  }
+
+  // HariSeldon's OPTION legs: the direction of his option structures,
+  // scored on the underlying. The same shape of source again -- claims
+  // about the future -- and the same shape of payload.
+  let hariseldonOptions = null;
+  const hariseldonOptionsPath = path.join(OUT_DIR, 'discord_hariseldon_options.json');
+  if (fs.existsSync(hariseldonOptionsPath)) {
+    try {
+      hariseldonOptions = JSON.parse(fs.readFileSync(hariseldonOptionsPath, 'utf8'));
+    } catch (error) {
+      log(`[discord] could not read ${hariseldonOptionsPath}: ${error.message}`);
+    }
+  }
+
   const payload = {
     generated_at: new Date().toISOString(),
     price_range: { from, to },
+    monoszon,
+    martinklass,
+    hariseldon_options: hariseldonOptions,
     sources: bySource,
     drendel_accounts: accountCompare,
     curves: {
@@ -541,6 +733,7 @@ async function main() {
       stop: stopRule,
       size: sizeRule,
     },
+    posted_books: postedBooks,
     overlap: { ...overlap, first_mover: firstMover },
     cross_source: crossSource,
     coverage: {

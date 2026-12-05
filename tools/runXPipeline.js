@@ -4,7 +4,7 @@
  * The X (x.com) source CLI. See docs/x-source-plan.md.
  *
  *   init                         create the tables and folders
- *   add --handle H [--profile P] [--person K] [--since YYYY-MM-DD] [--replies self|none] [--kinds setups,positions]
+ *   add --handle H [--profile P] [--display-name NAME] [--person K] [--since YYYY-MM-DD] [--replies self|none] [--kinds setups,positions]
  *   list
  *   status --handle H [--json]
  *
@@ -12,19 +12,29 @@
  *   estimate --handle H --budget-usd N --yes [--since D] [--until D]
  *                                                       API count requests ($0.01 each): posts and read cost per year
  *   crawl --route api --handle H --budget-usd N --yes [--since D] [--until D] [--unit year|month] [--max-posts N] [--incremental]
- *   crawl --route browser --handle H [--since D] [--until D] [--unit month|week] [--max-windows N] [--window-id ID] [--report json]
+ *   crawl --route browser --handle H [--since D] [--until D] [--unit month|week] [--max-windows N] [--window-id ID]
+ *         [--concurrency 1|2] [--headed] [--query all|split|originals] [--report json]
+ *                                                       free (the user's own session, no API credits); headless by
+ *                                                       default, --headed shows the window; at most 2 tabs at once;
+ *                                                       originals asks only for posts that are not replies
  *   crawl --route agent --handle H                      print the agentic runbook / prompt and the import command
+ *   browser-import-cookies [--file EXPORT.json] [--headed]
+ *                                                       carry an existing X session into the profile: X_AUTH_TOKEN
+ *                                                       and X_CT0 from .env (or a Cookie-Editor export), then check it
  *   browser-login                                       open the browser profile and log into X by hand (once)
  *
  *   import --handle H (--raw-dir DIR | --file FILE)     import raw captures or agent JSONL
  *   rebuild-index                                       rebuild the untracked index from the tracked archive
  *   media --handle H [--limit N]                        download the photos of archived posts
  *   ocr --handle H [--limit N]                          Tesseract OCR of downloaded photos (cached)
- *   vision --handle H --budget-usd N --yes [--limit N] [--model M]
- *                                                       Claude vision reading of portfolio/position screenshots
+ *   vision --handle H --budget-usd N --yes [--limit N] [--provider minimax|anthropic] [--model M]
+ *                                                       vision reading of portfolio/position screenshots (MiniMax by
+ *                                                       default: MiniMax-M3.1-Flash, or --model MiniMax-M3)
+ *   claims --handle H [--limit N] [--dry-run] [--json]  extract text claims (Phase 6) into x_signals
  *
  * Credentials come from .env (never printed): X_BEARER_TOKEN for the API,
- * ANTHROPIC_API_KEY for the vision reader.
+ * X_AUTH_TOKEN + X_CT0 (the session cookies) for the browser, and
+ * MINIMAX_API_KEY for the vision reader (ANTHROPIC_API_KEY with --provider anthropic).
  */
 
 const path = require('node:path');
@@ -38,6 +48,7 @@ const { openIndex, rebuildIndex, markDeleted, DEFAULT_INDEX_PATH } = require('..
 const { DEFAULT_ARCHIVE_ROOT } = require('../src/x/archive');
 const { DEFAULT_RAW_ROOT, listRawFiles, makeRunTag, normalizeEnvelope, readRaw } = require('../src/x/rawStore');
 const { importRecords, filteredTotal } = require('../src/x/importer');
+const { describeProblem, readCookieExport, sessionCookiesFromEnv } = require('../src/x/browser/cookies');
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -76,6 +87,27 @@ function relative(file) {
   return path.relative(ROOT, file).replace(/\\/g, '/');
 }
 
+/**
+ * The X session cookies: from a Cookie-Editor export (--file) or from
+ * .env (X_AUTH_TOKEN, X_CT0). Fails naming the cookies -- never a value.
+ */
+function sessionCookiesOrFail(args) {
+  let result;
+  if (args.file) {
+    try {
+      result = readCookieExport(String(args.file));
+    } catch (error) {
+      return fail(error.message);
+    }
+  } else {
+    loadEnv();
+    result = sessionCookiesFromEnv();
+  }
+  const problem = describeProblem(result);
+  if (problem) fail(`the X session cookies are not usable -- ${problem}`);
+  return result.cookies;
+}
+
 function apiClient() {
   loadEnv();
   // eslint-disable-next-line global-require
@@ -94,12 +126,13 @@ function apiClient() {
  * day, must not start at $0. The day's spend so far is read from the
  * ledger and the budget starts there.
  *
+ * @param {object} catalogDb
  * @param {object} args
  * @param {number} fallbackUsd
  * @param {object} [account]
  * @returns {object} the budget
  */
-function budgetFrom(args, fallbackUsd, account) {
+function budgetFrom(catalogDb, args, fallbackUsd, account) {
   // eslint-disable-next-line global-require
   const { createBudget } = require('../src/x/apiBudget');
   const budgetUsd = args['budget-usd'] === undefined ? fallbackUsd : Number(args['budget-usd']);
@@ -163,6 +196,7 @@ async function main() {
       const account = registry.addAccount(catalogDb, {
         handle: String(args.handle),
         profile: args.profile ? String(args.profile) : undefined,
+        displayName: args['display-name'] ? String(args['display-name']) : undefined,
         personKey: args.person ? String(args.person) : undefined,
         backfillSince: args.since ? String(args.since) : undefined,
         includeReplies: args.replies ? String(args.replies) : undefined,
@@ -218,7 +252,7 @@ async function main() {
       const runId = registry.startRun(catalogDb, { accountId: account.account_id, route: 'api', runTag: makeRunTag('lookup', account.handle) });
       try {
         const updated = await lookupAccount({
-          catalogDb, client, budget: budgetFrom(args, 0.05, account), account, runId, log: console.log,
+          catalogDb, client, budget: budgetFrom(catalogDb, args, 0.05, account), account, runId, log: console.log,
         });
         finishRun(catalogDb, runId, 'ok', '', updated);
         console.log(JSON.stringify(updated, null, 2));
@@ -235,7 +269,7 @@ async function main() {
       // eslint-disable-next-line global-require
       const { estimate, lookupAccount, todayUtc, ARCHIVE_START } = require('../src/x/crawlApi');
       const client = apiClient();
-      const budget = budgetFrom(args, 3, account);
+      const budget = budgetFrom(catalogDb, args, 3, account);
       const runId = registry.startRun(catalogDb, { accountId: account.account_id, route: 'api', runTag: makeRunTag('estimate', account.handle) });
       try {
         let current = account;
@@ -258,6 +292,20 @@ async function main() {
         finishRun(catalogDb, runId, 'failed', error.message.slice(0, 300), account);
         throw error;
       }
+      return;
+    }
+
+    if (command === 'browser-import-cookies') {
+      // eslint-disable-next-line global-require
+      const { importSession } = require('../src/x/crawlBrowser');
+      // Headless unless --headed: nothing here needs a person at the window.
+      const result = await importSession({ cookies: sessionCookiesOrFail(args), log: console.log, headless: !args.headed });
+      console.log(JSON.stringify(result, null, 2));
+      if (!result.loggedIn) {
+        fail(`X did not accept the session (${result.stop_reason}). Copy fresh auth_token and ct0 values from a `
+          + 'window where you are logged in, and do not log out of that window.', 3);
+      }
+      if (args.file) console.log('[x] the session is in the profile now -- delete the cookie export file.');
       return;
     }
 
@@ -294,7 +342,7 @@ async function main() {
           const { crawlWindows, incrementalSince, lookupAccount, todayUtc } = require('../src/x/crawlApi');
           const client = apiClient();
           let current = account;
-          const budget = budgetFrom(args, 0, current);
+          const budget = budgetFrom(catalogDb, args, 0, current);
           if (!current.user_id) current = await lookupAccount({ catalogDb, client, budget, account: current, runId, log: console.log });
           let since = args.since ? String(args.since) : undefined;
           if (args.incremental) {
@@ -316,15 +364,27 @@ async function main() {
           return;
         }
         if (route === 'browser') {
+          if (args.query !== undefined && !['all', 'split', 'originals'].includes(String(args.query))) {
+            fail('--query is all, split, or originals');
+          }
           // eslint-disable-next-line global-require
           const { crawlBrowserWindows } = require('../src/x/crawlBrowser');
+          loadEnv();
+          const session = sessionCookiesFromEnv();
           const report = await crawlBrowserWindows({
             catalogDb, indexDb, account, runId, rawDir,
+            // The .env session, when one is there; otherwise the profile's own.
+            sessionCookies: session.missing.length || session.malformed.length ? [] : session.cookies,
             since: args.since ? String(args.since) : undefined,
             until: args.until ? String(args.until) : undefined,
             unit: args.unit ? String(args.unit) : undefined,
             maxWindows: args['max-windows'] ? Number(args['max-windows']) : undefined,
             windowId: args['window-id'] ? Number(args['window-id']) : undefined,
+            // The user's choices (2026-11-22): no window on their screen, and
+            // never more than two tabs at once (clamped in src/x/browser/pacing.js).
+            headless: !args.headed,
+            concurrency: args.concurrency ? Number(args.concurrency) : 1,
+            queryMode: args.query === 'split' ? 'split' : (args.query === 'originals' ? 'originals' : 'all_own'),
             log: args.report === 'json' ? (line) => console.error(line) : console.log,
           });
           finishRun(catalogDb, runId, report.status, report.stop_reason, account, rawDir);
@@ -393,6 +453,330 @@ async function main() {
     if (command === 'rebuild-index') {
       const result = rebuildIndex();
       console.log(`[x] rebuilt the index from the archive: ${result.posts} posts`);
+      return;
+    }
+
+
+    if (command === 'claims') {
+      const account = requireAccount(catalogDb, args);
+      // eslint-disable-next-line global-require
+      const { extractClaimsFromPost, PARSER_VERSION } = require('../src/x/textClaims');
+      // eslint-disable-next-line global-require
+      const { loadSevcikLexicon } = require('../src/sevcik/lexicon');
+      // eslint-disable-next-line global-require
+      const { ENGLISH_SYMBOL_STOPLIST, findEnglishCompanyNames } = require('../src/t3live/englishNames');
+      // eslint-disable-next-line global-require
+      const { attachDerived, ensureDerivedSchema, derivedPathFor } = require('../src/db/derivedStore');
+      attachDerived(catalogDb);
+      ensureDerivedSchema(derivedPathFor(catalogDb));
+
+      const indexDb = openIndex();
+      let posts = [];
+      try {
+        if (!account.user_id) fail(`@${account.handle} has no user_id yet. Run lookup first.`);
+        const limit = args.limit ? Math.max(1, Number(args.limit)) : 0;
+        const sql = `SELECT post_id AS id, post_id, created_at, text, handle
+                     FROM x_posts WHERE user_id = ? ORDER BY created_at DESC`
+          + (limit ? ` LIMIT ${limit}` : '');
+        posts = indexDb.prepare(sql).all(account.user_id);
+      } finally {
+        indexDb.close();
+      }
+
+      const lexicon = loadSevcikLexicon();
+      const claims = [];
+      for (const post of posts) {
+        claims.push(...extractClaimsFromPost(post, {
+          lexicon,
+          handle: account.handle,
+          symbolStoplist: ENGLISH_SYMBOL_STOPLIST,
+          nameFinderFn: findEnglishCompanyNames,
+        }));
+      }
+
+      if (!args['dry-run'] && !args.dryRun && claims.length) {
+        const stmt = catalogDb.prepare(`
+          INSERT INTO x_signals (
+            account_id, handle, post_id, posted_at, as_of_date, ticker, bias, action,
+            confidence, claim_kind, evidence_text, evidence_index, parser_version
+          ) VALUES (
+            @account_id, @handle, @post_id, @posted_at, @as_of_date, @ticker, @bias, @action,
+            @confidence, @claim_kind, @evidence_text, @evidence_index, @parser_version
+          )
+          ON CONFLICT(post_id, ticker, bias, claim_kind, evidence_index, parser_version) DO UPDATE SET
+            evidence_text = excluded.evidence_text,
+            confidence = excluded.confidence,
+            action = excluded.action
+        `);
+        const tx = catalogDb.transaction((rows) => {
+          for (const row of rows) {
+            stmt.run({
+              account_id: account.account_id || '',
+              handle: row.handle || account.handle,
+              post_id: row.post_id,
+              posted_at: row.posted_at || '',
+              as_of_date: row.as_of_date || '',
+              ticker: row.ticker,
+              bias: row.bias || '',
+              action: row.action || '',
+              confidence: String(row.confidence ?? ''),
+              claim_kind: row.claim_kind || 'forward',
+              evidence_text: row.evidence_text || '',
+              evidence_index: row.evidence_index || 0,
+              parser_version: row.parser_version || PARSER_VERSION,
+            });
+          }
+        });
+        tx(claims);
+      }
+
+      if (args.json) console.log(JSON.stringify({ handle: account.handle, posts: posts.length, claims }, null, 2));
+      else {
+        console.log(`@${account.handle}: ${claims.length} claim(s) from ${posts.length} post(s) [${PARSER_VERSION}]`
+          + `${args['dry-run'] || args.dryRun ? ' (dry-run)' : ''}`);
+        for (const row of claims.slice(0, 20)) {
+          console.log(`  ${row.as_of_date || '?'}  ${row.ticker.padEnd(6)}  ${String(row.bias).padEnd(8)}  ${(row.evidence_text || '').slice(0, 80)}`);
+        }
+        if (claims.length > 20) console.log(`  ... and ${claims.length - 20} more`);
+      }
+      return;
+    }
+
+
+    if (command === 'positions') {
+      // eslint-disable-next-line global-require
+      require('./x_pipeline/buildPositions').main();
+      return;
+    }
+
+    if (command === 'setups') {
+      const account = requireAccount(catalogDb, args);
+      // eslint-disable-next-line global-require
+      const { openIndex } = require('../src/x/indexStore');
+      // eslint-disable-next-line global-require
+      const { loadSevcikLexicon } = require('../src/sevcik/lexicon');
+      // eslint-disable-next-line global-require
+      const { ENGLISH_SYMBOL_STOPLIST } = require('../src/t3live/englishNames');
+      // eslint-disable-next-line global-require
+      const { extractSetupsFromPosts } = require('../src/x/setups');
+      // eslint-disable-next-line global-require
+      const {
+        PARSER_VERSION: SETUP_LIFECYCLE_PARSER_VERSION,
+        linkSetupLifecycles,
+      } = require('../src/x/setupLifecycle');
+      // eslint-disable-next-line global-require
+      const { attachDerived } = require('../src/db/derivedStore');
+      attachDerived(catalogDb);
+      catalogDb.exec(require('node:fs').readFileSync(require('node:path').join(ROOT, 'data/db/schema_derived.sql'), 'utf8'));
+      const indexDb = openIndex();
+      let posts = [];
+      try {
+        const limit = args.limit ? Number(args.limit) : 0;
+        const sql = `SELECT post_id AS id, post_id, created_at, text, handle,
+                            in_reply_to_post_id, quoted_post_id
+                     FROM x_posts WHERE user_id = ? ORDER BY created_at DESC`
+          + (limit ? ` LIMIT ${limit}` : '');
+        posts = indexDb.prepare(sql).all(account.user_id);
+      } finally { indexDb.close(); }
+      const lexicon = loadSevcikLexicon();
+      for (const w of ENGLISH_SYMBOL_STOPLIST || []) lexicon.delete(w);
+      const rawSetups = extractSetupsFromPosts(posts, { lexicon, handle: account.handle });
+      const setups = linkSetupLifecycles(rawSetups, posts);
+      if (!args['dry-run'] && !args.dryRun) {
+        const stmt = catalogDb.prepare(`
+          INSERT INTO x_setups (
+            parser_version, account_id, handle, post_id, as_of_date, ticker, bias, side,
+            trigger_price, stop_price, target_price, pattern, timeframe, state, final_state,
+            triggered_at, closed_at, evidence_text, history_json
+          ) VALUES (
+            @parser_version, @account_id, @handle, @post_id, @as_of_date, @ticker, @bias, @side,
+            @trigger_price, @stop_price, @target_price, @pattern, @timeframe, @state, @final_state,
+            @triggered_at, @closed_at, @evidence_text, @history_json
+          )
+          ON CONFLICT(post_id, ticker, parser_version) DO UPDATE SET
+            state = excluded.state,
+            final_state = excluded.final_state,
+            history_json = excluded.history_json,
+            evidence_text = excluded.evidence_text
+        `);
+        const hasLimit = Number(args.limit) > 0;
+        const deleteAccount = catalogDb.prepare('DELETE FROM x_setups WHERE handle = ?');
+        const deletePost = catalogDb.prepare('DELETE FROM x_setups WHERE handle = ? AND post_id = ?');
+        const tx = catalogDb.transaction(() => {
+          if (!hasLimit) {
+            // A full rebuild replaces every parser generation and removes
+            // setups that the current parser no longer recognizes.
+            deleteAccount.run(account.handle);
+          } else {
+            // A limited run only owns the posts it actually reprocessed.
+            for (const postId of new Set(posts.map((post) => String(post.post_id || '')))) {
+              if (postId) deletePost.run(account.handle, postId);
+            }
+          }
+          for (const row of setups) {
+            stmt.run({
+              parser_version: row.parser_version || SETUP_LIFECYCLE_PARSER_VERSION,
+              account_id: account.account_id || '',
+              handle: account.handle,
+              post_id: row.post_id,
+              as_of_date: row.as_of_date || '',
+              ticker: row.ticker,
+              bias: row.bias || '',
+              side: row.side || '',
+              trigger_price: row.trigger_price,
+              stop_price: row.stop_price,
+              target_price: row.target_price,
+              pattern: row.pattern || '',
+              timeframe: row.timeframe || '',
+              state: row.state || 'open',
+              final_state: row.final_state || row.state || 'open',
+              triggered_at: row.triggered_at || '',
+              closed_at: row.closed_at || '',
+              evidence_text: row.evidence_text || '',
+              history_json: JSON.stringify(row.history || []),
+            });
+          }
+        });
+        tx();
+      }
+      if (args.json) console.log(JSON.stringify({ handle: account.handle, posts: posts.length, setups }, null, 2));
+      else {
+        console.log(`@${account.handle}: ${setups.length} setup(s) from ${posts.length} post(s)`
+          + `${args['dry-run'] || args.dryRun ? ' (dry-run)' : ''}`);
+        for (const row of setups.slice(0, 15)) {
+          console.log(`  ${row.as_of_date || '?'}  ${row.ticker.padEnd(6)}  ${String(row.bias).padEnd(8)}  ${row.final_state || row.state}  ${(row.evidence_text || '').slice(0, 60)}`);
+        }
+      }
+      return;
+    }
+
+    if (command === 'outcomes') {
+      const account = requireAccount(catalogDb, args);
+      // eslint-disable-next-line global-require
+      const { attachDerived } = require('../src/db/derivedStore');
+      // eslint-disable-next-line global-require
+      const { scoreClaims, aggregateByHandle } = require('../src/x/outcomes');
+      // eslint-disable-next-line global-require
+      const { loadCachedCloses } = require('../src/discord/priceCache');
+      attachDerived(catalogDb);
+      catalogDb.exec(require('node:fs').readFileSync(require('node:path').join(ROOT, 'data/db/schema_derived.sql'), 'utf8'));
+      const outcomeLimit = Number(args.limit) > 0 ? ` LIMIT ${Math.floor(Number(args.limit))}` : '';
+      const claims = catalogDb.prepare(
+        `SELECT * FROM x_signals WHERE handle = ? ORDER BY as_of_date DESC${outcomeLimit}`
+      ).all(account.handle);
+      let priceAt = () => null;
+      try {
+        const path = require('node:path');
+        const cacheDir = path.join(ROOT, 'data', 'price_cache', 'yahoo');
+        const tickers = [...new Set(claims.map((c) => String(c.ticker || '').toUpperCase()).filter(Boolean))];
+        tickers.push('SPY');
+        const cache = loadCachedCloses(tickers, cacheDir);
+        priceAt = (ticker, date) => {
+          const series = cache.get(String(ticker || '').toUpperCase());
+          if (!series || !date) return null;
+          return series.get(String(date).slice(0, 10)) ?? null;
+        };
+      } catch (_) {
+        // Outcomes still run; unpriced rows stay null.
+      }
+      const outcomes = scoreClaims(claims, priceAt);
+      const byHandle = aggregateByHandle(outcomes);
+      if (!args['dry-run'] && !args.dryRun) {
+        const { PARSER_VERSION: X_OUTCOMES_PARSER_VERSION } = require('../src/x/outcomes');
+        const stmt = catalogDb.prepare(`
+          INSERT INTO x_outcomes (
+            parser_version, handle, post_id, as_of_date, ticker, bias, claim_kind,
+            return_1w, return_1m, hit_1w, hit_1m, spy_return_1w, spy_return_1m,
+            excess_return_1w, excess_return_1m, live_vs_backfill, evidence_text
+          ) VALUES (
+            @parser_version, @handle, @post_id, @as_of_date, @ticker, @bias, @claim_kind,
+            @return_1w, @return_1m, @hit_1w, @hit_1m, @spy_return_1w, @spy_return_1m,
+            @excess_return_1w, @excess_return_1m, @live_vs_backfill, @evidence_text
+          )
+          ON CONFLICT(post_id, ticker, bias, parser_version) DO UPDATE SET
+            return_1w = excluded.return_1w,
+            return_1m = excluded.return_1m,
+            hit_1w = excluded.hit_1w,
+            hit_1m = excluded.hit_1m
+        `);
+        const hasLimit = Number(args.limit) > 0;
+        const deleteAccount = catalogDb.prepare('DELETE FROM x_outcomes WHERE handle = ?');
+        const deletePost = catalogDb.prepare('DELETE FROM x_outcomes WHERE handle = ? AND post_id = ?');
+        const tx = catalogDb.transaction(() => {
+          if (!hasLimit) {
+            // Outcomes are derived and fully reproducible from x_signals.
+            // Replacing the account also drops stale parser generations.
+            deleteAccount.run(account.handle);
+          } else {
+            for (const postId of new Set(claims.map((claim) => String(claim.post_id || '')))) {
+              if (postId) deletePost.run(account.handle, postId);
+            }
+          }
+          for (const row of outcomes) {
+            stmt.run({
+              parser_version: row.parser_version || X_OUTCOMES_PARSER_VERSION,
+              handle: account.handle,
+              post_id: row.post_id || '',
+              as_of_date: row.event_date || row.as_of_date || '',
+              ticker: row.ticker || '',
+              bias: row.bias || '',
+              claim_kind: row.claim_kind || 'forward',
+              return_1w: row.return_1w,
+              return_1m: row.return_1m,
+              hit_1w: row.hit_1w,
+              hit_1m: row.hit_1m,
+              spy_return_1w: row.spy_return_1w,
+              spy_return_1m: row.spy_return_1m,
+              excess_return_1w: row.excess_return_1w,
+              excess_return_1m: row.excess_return_1m,
+              live_vs_backfill: row.live_vs_backfill || '',
+              evidence_text: row.evidence_text || '',
+            });
+          }
+        });
+        tx();
+      }
+      if (args.json) console.log(JSON.stringify({ handle: account.handle, claims: claims.length, outcomes, byHandle }, null, 2));
+      else {
+        console.log(`@${account.handle}: ${outcomes.length} outcome(s) from ${claims.length} claim(s)`);
+        for (const row of byHandle) {
+          console.log(`  summary n=${row.n}`);
+        }
+      }
+      return;
+    }
+
+    if (command === 'report') {
+      // eslint-disable-next-line global-require
+      const { attachDerived } = require('../src/db/derivedStore');
+      // eslint-disable-next-line global-require
+      const { buildXReportPayload, renderXReportHtml } = require('../src/report/xReport');
+      attachDerived(catalogDb);
+      catalogDb.exec(require('node:fs').readFileSync(require('node:path').join(ROOT, 'data/db/schema_derived.sql'), 'utf8'));
+      const handle = args.handle ? String(args.handle).replace(/^@/, '') : '';
+      const where = handle ? 'WHERE handle = ?' : '';
+      const params = handle ? [handle] : [];
+      const q = (table) => {
+        try {
+          return catalogDb.prepare(`SELECT * FROM ${table} ${where} ORDER BY 1 DESC LIMIT 5000`).all(...params);
+        } catch (_) { return []; }
+      };
+      const payload = buildXReportPayload({
+        accounts: handle
+          ? [registry.getAccount(catalogDb, handle)].filter(Boolean)
+          : registry.listAccounts(catalogDb),
+        claims: q('x_signals'),
+        setups: q('x_setups'),
+        positions: q('x_positions'),
+        episodes: q('x_episodes'),
+        outcomes: q('x_outcomes'),
+      });
+      if (args.html) {
+        const file = String(args.html);
+        require('node:fs').writeFileSync(file, renderXReportHtml(payload));
+        console.log(`wrote ${file}`);
+      }
+      if (args.json || !args.html) console.log(args.json ? JSON.stringify(payload, null, 2) : renderXReportHtml(payload).slice(0, 500) + '...\n(use --json or --html FILE)');
       return;
     }
 

@@ -17,7 +17,7 @@ const test = require('node:test');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
-const { flagsForDate, parseArgs } = require(path.join(ROOT, 'tools', 'runQmgOcrBatch.js'));
+const { flagsForDate, parseArgs, budgetForDurationSeconds, LONG_VIDEO_SECONDS, VERY_LONG_VIDEO_SECONDS } = require(path.join(ROOT, 'tools', 'runQmgOcrBatch.js'));
 
 function valueOf(flags, flag) {
   const i = flags.indexOf(flag);
@@ -117,3 +117,39 @@ test('a budget that is not a positive integer is a usage error, not a silent def
     /--max-captures needs a positive integer/
   );
 });
+
+
+test('a long video gets fewer frames and a longer timeout', () => {
+  // 2 h stream: under the kill timer at 8 frames, over it at 12.
+  const long = budgetForDurationSeconds(2 * 3600);
+  assert.equal(long.reason, 'long-video');
+  assert.equal(long.maxFrames, 8);
+  assert.equal(long.maxCaptures, null, 'captures stay at the production default');
+  assert.equal(long.timeoutMs, 50 * 60 * 1000);
+  assert.ok(LONG_VIDEO_SECONDS === 90 * 60);
+});
+
+test('a very long video also drops captures', () => {
+  const very = budgetForDurationSeconds(3 * 3600);
+  assert.equal(very.reason, 'very-long-video');
+  assert.equal(very.maxFrames, 6);
+  assert.equal(very.maxCaptures, 1);
+  assert.equal(very.timeoutMs, 55 * 60 * 1000);
+  assert.ok(VERY_LONG_VIDEO_SECONDS === 150 * 60);
+});
+
+test('a normal video and an unknown duration keep the production default', () => {
+  assert.equal(budgetForDurationSeconds(40 * 60).reason, 'short-or-normal');
+  assert.equal(budgetForDurationSeconds(40 * 60).maxFrames, null);
+  assert.equal(budgetForDurationSeconds(null).reason, 'unknown-duration');
+  assert.equal(budgetForDurationSeconds(0).reason, 'unknown-duration');
+});
+
+test('an explicit CLI budget always wins over the duration rule', () => {
+  const forced = budgetForDurationSeconds(3 * 3600, { maxFrames: 12, maxCaptures: 2, timeoutMs: 90 * 60 * 1000 });
+  assert.equal(forced.reason, 'cli-override');
+  assert.equal(forced.maxFrames, 12);
+  assert.equal(forced.maxCaptures, 2);
+  assert.equal(forced.timeoutMs, 90 * 60 * 1000);
+});
+

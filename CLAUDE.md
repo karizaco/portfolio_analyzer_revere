@@ -410,27 +410,54 @@ Rules:
 ## Testing
 
 ```bash
-npm test              # everything except the OCR benchmark (1194 tests, ~55 s)
+npm test              # everything except the OCR benchmark (1,847 tests, ~4 min)
 npm run test:benchmark  # test/qmgGroundTruth.test.js alone (EasyOCR; ~2-25 min, see below)
 npm run test:all        # everything, benchmark included -- FAILS under contention
 ```
 
-**THE SUITE RUNS 8 TEST FILES AT A TIME, NOT 98.** Node's test runner
-starts **one process per test file**, and this repository has 98 of them
-— so `node --test <all the files>` is ~97 node processes at once, a 4×
-oversubscription of a 24-core machine. `tools/runTests.js` now passes
-`--test-concurrency=8`: a third of the cores, so the suite leaves room
-for the rest of the work instead of starving it. Override with
-`TEST_CONCURRENCY`. Measured: 97 files, 8 at a time, 1186/1186 in 53 s.
+**THE SUITE RUNS 4 TEST FILES AT A TIME, NOT 174.** Node's test runner
+starts **one process per test file**, and this repository has 174 of them
+— so `node --test <all the files>` is ~173 node processes at once, a 7×
+oversubscription of a 24-core machine. `tools/runTests.js` passes
+`--test-concurrency=4`, and **4 IS NOT A TUNING CHOICE**: the project's
+**own** process guard refuses a command while the project has node ≥ 6
+or python ≥ 4 processes running (`.claude/hooks/limit-processes.ps1`).
+A concurrency of 8 put the suite **above its own guard's limit**, and
+the failures were the result. Override with `TEST_CONCURRENCY` — and
+note that 6 or more puts the run above the guard's limit, which is what
+`test/processGuardHook.test.js` asserts.
+
+**AND THE SUITE HAS FILES THAT NEED THE MACHINE TO ITSELF, and the set
+is LOAD-DEPENDENT.** Four of them run OCR and are named in the runner
+(`SERIAL`): `oconnellGroundTruth`, `scanVideoWithOcr.e2e`,
+`komarWatchlist` and `panelFooterReader`. Others build a fresh-clone
+catalog, spawn workers, or measure the process guard — and one of them
+failing in a parallel batch does not mean it is broken.
+
+**SO THE RUNNER RE-RUNS WHATEVER FAILED, ONE FILE AT A TIME, and the
+run's verdict is the re-run's.** Measured 2026-11-28: a run at a
+concurrency of 8 failed eight files, a run at 4 failed two, and a run at
+4 on a quieter machine failed three — **and every one of them passed on
+its own.** A fixed list would be a list of the failures that happened
+once, so there is none: the re-run finds them.
 
 **An AGENT MUST NOT RUN `npm test` ITSELF.** The process guard refuses
 it — see § *Process budget*. Run the files you need instead:
 
 ```bash
-node --test --test-concurrency=8 test/<file>.test.js
+node --test --test-concurrency=4 test/<file>.test.js
 ```
 
-1194 tests, all passing (as of 2026-11-13).
+**AND `test/processTools.test.js` KILLS `node.exe`, so it must not run
+beside anything of yours.** It is the test that starts a real node
+process and a real python process, runs the kill helper, and asserts
+that the node died and the python survived. **It took a sweep of mine
+down mid-run on 2026-11-28**, and it left `src/asym/channel.js`
+pointing at a dead localhost port, because another test rewrites that
+tracked file in place (now fixed — see § *The AsymTrading source*).
+
+1,847 tests, all passing (measured 2026-11-28; 174 test files, of
+which one is the benchmark).
 
 **A third suite exists, and it is MANUAL.** `test/manual/qmgEraPrefilterScan.test.js`
 is the era-conditional crop and the era-conditional prefilter rectangle, run
@@ -673,6 +700,16 @@ Results: `data/qmg_alt_batch_results.json`.
 - `tools/extractBenzingaSignals.js` (parser `benzinga-signals-1`) / `tools/extractBenzingaReadings.js` (`benzinga-readings-1`) / `tools/aggregateBenzingaSignals.js` / `tools/analyzeBenzingaOutcomes.js`
 - `src/report/benzingaReport.js` — the dashboard (`data/benzinga_report.html`)
 - `tools/measureBenzingaSpeech.js` — how much of each show is SPOKEN tickers (the ceiling on recall)
+
+### KryptoSpace (Czech crypto PODCAST — see § 'The KryptoSpace source' and `docs/kryptospace-source.md`)
+- `src/podcast/rssFeed.js` — the generic RSS reader (CDATA, entities, enclosures, the publisher's own date)
+- `src/media/httpDownload.js` — the shared resumable download (moved verbatim from the AsymTrading downloader)
+- `src/kryptospace/channel.js` — identity: `kryptospace`, the Podbean feed, `@KryptoSpaceCZ`, the `kryptospace_<uuid>` catalog id
+- `src/kryptospace/contentFilter.js` — series / kind / participants / sponsors; NOTHING is quarantined
+- `src/kryptospace/people.js` — the measured roster and the Czech case forms of each name (the vocative above all)
+- `src/kryptospace/youtubeMatch.js` — episode ↔ YouTube copies (title + duration), for the caption fallback
+- `src/kryptospace/turns.js` / `src/kryptospace/speakers.js` — turns, and who spoke each (per-person scoring)
+- `tools/catalogKryptospace.js`, `tools/matchKryptospaceYoutube.js`, `tools/fetchKryptospaceTranscripts.js` (Deepgram, primary), `tools/fetchKryptospaceCaptions.js` (YouTube, fallback), `tools/measureKryptospaceSpeakers.js`
 
 ### The shared transcript runner
 - `src/transcript/extractRunner.js` — the ONE runner behind every source's extractor: register the transcripts on disk, select the videos, read the segments, extract, and **always** replace a video's rows. Two defects came from the copies it replaced: a video whose calls went to zero kept its old rows, and a quarantined video's rows were never cleared at all.
@@ -1136,7 +1173,7 @@ wants it can have it.
 - `src/komar/summaryLayout.js` - the Weekend-Report Summary: its sections, its entries and its verdicts
 - `src/komar/lexicon.js` - the corpus's own tickers, and the capitalised tokens that are the lesson rather than a holding
 - `src/komar/panelLayout.js` - the panel's eras, its region, its row pitch and its occlusion
-- `src/komar/panelReader.js` - the panel reader: the region, the header, the rows and the cells (not yet trustworthy)
+- `src/komar/panelReader.js` - the panel reader: region/header/rows/cells; production-trusted on the measurement set (extractKomarPanel -> komar_panel_positions)
 - `src/komar/watchlistReader.js` - the daily updates' watchlist screenshot: the pane grid, the header crops, the sign from the ink (measured: 30/30 panes, 30/30 tickers, 28/30 changes)
 - `src/komar/transcriptRepair.js` - the ticker the provider split across a boundary, rejoined by the corpus's own lexicon
 - `src/komar/tradeLogLayout.js` - the trade-log sheet's geometry, its 18 columns and its values
@@ -8183,6 +8220,741 @@ can stand) are in `docs/discord-traders.md`, and they are pinned by
 `test/discordPortfolio.test.js`, `test/discordTradeActions.test.js` and
 `test/discordEpisodes.test.js`.
 
+## The `position_table` sweep -- MEASURED over eight videos (2026-11-27)
+
+**THE POSITION LIST HAS TWO LAYOUTS** in the Qullamaggie corpus: the
+chart-stream overlay (the `chart_stream` profile) and the TradingView
+TABLE (the `position_table` profile). The table reader needs the source
+frame at NATIVE resolution -- the table's ticker glyphs are ~6.8 source
+px tall, and at 1280 they are ~4.5 px and the panel reads as "US / D /
+WCU / W / KOCO" instead of "UPST / DVN / NRGU / MOS / TQQQ" -- and each
+frame costs TWO EasyOCR batches.
+
+**THE TOOL.** `npm run qmg:table:sweep -- --dates <list>` drives it,
+because `tools/runQmgOcrBatch.js` cannot: its flags come from the
+production chart-stream profile, and the table profile REFUSES
+`--ocr-frame-width` and any `--output-kind` other than `snapshot`,
+because in table mode they can only produce a silently wrong result.
+The sweep follows the rules the profile's cost demands -- ONE video
+first, a chunk and not a sweep, low CPU always, and a timeout that
+kills the PROCESS TREE, because a scan tool's ffmpeg and EasyOCR
+grandchildren do not die with their parent on Windows and the orphans
+stall the next video's I/O.
+
+**THE CHUNK IS DONE, and the table reader is real.** Eight videos --
+20220218, 20220222, 20220323, 20220606, 20220607, 20221104, 20230608 and
+20230609 -- read with the `position_table` profile:
+
+| | |
+|---|---|
+| the ground truth | 75 holdings over the eight dates |
+| the reading | **70 hits (93.3 % recall), 3 false positives (95.9 % precision)** |
+| the wall clock | **557-965 s a video** (9.3-16 min) |
+
+**THREE DATES ARE EXACT** -- 20220222 (7/7), 20220323 (11/11) and
+20221104 (1/1) -- and 20230608 is 13/13 with 0 false positives.
+
+**THE TWO REMAINING LIMITS ARE THE DOCUMENTED ONES.** 20220218's extra
+name is UVXY, which the ground-truth audit already records as "a wrong
+cell read as a real ticker". And 20220606 and 20220607 publish NFU
+where the screenshot shows NFLX -- the date-scoped NFU rescue, which
+the chart-stream path has and the table path does not.
+
+**AND ONE NEW DEFECT, FOUND AND FIXED: A PRIOR MUST NOT JOIN AN
+IDENTIFICATION.** 20230609 had one capture that read the real table
+(title "POSIIC") and one that published a 29-row `bottom_most` PRIOR --
+and the reader's own documentation says `bottom_most` "is only a
+positional tie-break, not an identification". Merging the two gave
+**11/13 with NINE false positives**; publishing the identified capture
+alone gives **the SAME 11/13 with NONE**. The merge now prefers the
+identified capture, and the rule is bounded: it fires only when a
+capture actually identified a table by title, so the chart-stream path
+is unchanged.
+
+**AND IT IS CONFIRMED BY A REAL SCAN, NOT ONLY BY RE-APPLYING THE RULE
+TO THE RECORDED LOGS.** 20230609 was re-scanned with the fix:
+
+| | read | hits | false positives |
+|---|---|---|---|
+| before the fix | 20 | 11 | 9 (AMD, DDOG, DKNG, MDB, NVDA, SHOP, SMCI, UBER, ZS) |
+| **after the fix** | **11** | **11** | **none** |
+
+Recall is unchanged at 11/13 -- AI and PLTR are not in the table this
+reader found -- and the precision goes from 11/20 to **11/11**.
+
+**AND THE FIX LIFTS THE SWEEP'S PRECISION FROM 82.6 % TO 95.9 %** with
+no recall lost, because it changes exactly ONE log of the eight: the
+other seven have no title-identified table beside a prior, so they are
+untouched. The three false positives that remain are the documented
+ones -- UVXY on 20220218 and NFU on 20220606 and 20220607.
+
+**AND THE HONEST CAVEAT, WHICH IS THE POINT OF MEASURING IT.** The
+chart-stream reader ALREADY reads most of these dates exactly --
+20230609 reads 13/13, 20220607 reads 9/9, 20220323 reads 11/11. **So
+the table reader's marginal value is NOT on these dates**; it is on the
+dates where the chart-stream reader fails, and the sweep's value is
+knowing WHICH those are rather than re-reading everything.
+
+## The ENTRY RULE -- measured, and it is NOT why the sources lose (2026-11-27)
+
+**EVERY forward claim in this project is entered at ONE price: the close
+on the day the claim was made.** That rule had never been measured
+against an alternative, and it is applied identically to every source --
+so a systematic bias in it would be invisible in every source at once.
+
+**THE QUESTION.** Is the finding "these sources do not beat the index" a
+fact about the SOURCES or a fact about the ENTRY PRICE?
+
+**THE MEASUREMENT.** `tools/measureEntryRule.js` re-scores every forward
+claim of nine sources -- 12,940 of them -- under four entry rules, with
+the exit FIXED at the claim date so that only the entry moves:
+
+| rule | what it pays |
+|---|---|
+| `close_d0` | the close on the day of the claim (THE SHIPPED RULE) |
+| `open_d1` | the next session's open |
+| `close_d1` | the next session's close |
+| `limit_d0_1_0` | a limit 1 % better than the signal close, filled on the next session |
+
+**THE ANSWER: THE ENTRY RULE IS NOT THE REASON.** Under all three
+executable rules every source's edge against SPY is negative or
+indistinguishable from zero, and the rules differ from each other by a
+couple of percentage points at most. Sevcik: -2.4 / -2.4 / -2.5 pp at one
+week. T3Live: -3.9 / -4.5 / -4.3. Benzinga's signals: -2.9 / -2.0 /
+-1.1. Monoszon: -5.9 / -4.4 / -2.9. Martin Klass: -6.1 / -2.0 / +2.0.
+
+**SO THE "NO EDGE" FINDING SURVIVES THE QUESTION**, and it is now a
+measured conclusion rather than an artefact of one arbitrary rule.
+
+**AND THE LIMIT RULE LOOKS LIKE AN EDGE ONLY UNTIL THE DENOMINATORS
+MATCH.** A limit fills for the claim but not for SPY on most rows, and
+counting "SPY did not trade" as "SPY lost" handed the claims an edge of
+**+33 pp** that was entirely an artefact of the comparison. With both
+sides on the rows where BOTH traded, the same rule reads **-9.0 pp** on
+the same 245 comparable claims. The instrument now compares only those
+rows and reports how many had only one of the two.
+
+**THE INSTRUMENT VALIDATES ITSELF, LIKE FOR LIKE.** Eight of the nine
+sources AGREE exactly with their published numbers, and the ninth
+differs on ONE row in 4,353 -- Yahoo revised NXDR's history for that
+date between the published run and now.
+
+**AND A SHARED CSV READER WAS FIXED ON THE WAY.** A record is not a
+line: the outcome CSVs carry the raw transcript of a claim in their
+evidence column, and a line-based reader failed to parse 10,324 of
+10,324 rows of `sevcik_outcomes.csv`. `src/io/readCsv.js` now walks the
+file as a character stream.
+
+## HariSeldon (`hariseldon`) -- a trade journal in English (2026-11-27)
+
+`verified-traders` in the `/r/RealDayTrading` server, and the source is
+ONE account posting under FOUR names (`*HariSeldon*`, `Twitter:
+RealDayTrading`, `HSeldon2020`, `OptionStalker`) -- the Reddit and
+Twitter accounts are WEBHOOKS under his identity. **So the source needs a
+DEDUPE**: measured, 97 of his 126 messages in the sample have a mirror
+within 15 minutes, and the rule keeps the RICHER post.
+
+**THE PRICE IS THE FIRST NUMBER AFTER THE TICKER, and that was MEASURED:**
+within 5 % of the exit price in 101 of 110 entry/exit pairs, against 124
+of 481 for the second number (a size or a strike). Four rules came out
+of the measurement: ".98 profit per share" is 0.98 and not 98; a PROFIT
+is not a price; an OPTION is not an equity (a spread's price is the
+spread's, so an option action is recorded and NOT chained into an
+episode); and the futures carry Yahoo's symbol (`/ES` is `ES=F`).
+
+**MEASURED.** 3,000 messages, 194 mirrors dropped, 2,007 actions, **485
+episodes**, hit rate **58.9 %** (CI 51.5-65.9), excess over SPY
+**0.00 %**. **He is an intraday trader**: 285 of his 460 closed
+episodes are same-day and the close-to-close model reads them as flat,
+so they are counted apart.
+
+## Martin Klass (`martinklass`) -- a daily digest of the earnings (2026-11-27)
+
+Two channels of his own server, **1,013 messages** in all. The
+`investování` channel posts the day's earnings and every one of those
+messages reports what ALREADY HAPPENED, so those readings are RECORDED
+(149) and NOT scored; only the **52 forward claims** are, with a
+**measured precision of 75.0 %**.
+
+**MEASURED.** 1 week **42.0 %** against **48.0 %** for the same call on
+SPY; 1 month 44.2 % against 44.2 %. He does not beat the index. And the
+number is late by construction: his forward readings are published AFTER
+the news that moved the name.
+
+**THE PARSER IS HIS OWN** (`src/discord/martinklass/`), because he writes
+Czech: the HEADLINE decides the subject and the body cannot steal it;
+the direction has to be in the subject's OWN SENTENCE; the commodities are
+in Czech (zlato -> GLD, stribro -> SLV, ropa -> USO, psenice -> WEAT);
+and the company names go through the SHARED matcher, which resolves some
+names and not others.
+
+### HariSeldon's OPTION LEGS, scored as directional claims (2026-11-28)
+
+**HE TRADES OPTIONS, AND AN OPTION IS NOT A HOLDING.** His corpus is
+3,000 messages, 2,007 actions and 485 episodes, and every episode so far
+has been an EQUITY trade. So his option structures were never scored --
+and they are a different kind of claim, because an option's price is the
+option's and not the underlying's.
+
+**THE RULE, AND IT IS THE SOURCE'S OWN MODULE**
+(`src/discord/hariseldon/optionDirection.js`): an option leg is scored
+as a **directional claim on the UNDERLYING**, because a spread is a
+bounded bet and the question is whether the DIRECTION carries
+information -- not whether the spread was a good trade. **And the
+option's own price is not chained into an episode**: the price of a
+spread is the spread's, so the option action is recorded and the
+equity episodes are not disturbed.
+
+**MEASURED over 521 directional opens:**
+
+| | n | hit rate | the same call on SPY | edge | the mean excess |
+|---|---|---|---|---|---|
+| 1 week | 517 | **44.5 %** (CI 40.3-48.8) | 47.0 % | **-2.5 pp** | -0.18 pp (CI -0.65 to +0.29) |
+| 1 month | 490 | **49.0 %** (CI 44.6-53.4) | 43.7 % | **+5.3 pp** | +0.49 pp (CI -0.60 to +1.58) |
+
+So his option calls are **worse than the index at one week** and
+indistinguishable from it at one month -- and the assessment the tool
+writes is `possible_negative_edge` at both horizons, which is the
+honest reading of an interval that straddles zero.
+
+**AND THE DIRECTION IS DERIVED FROM THE STRUCTURE, not from the
+underlying.** A CALL is bullish and a PUT is bearish; a spread's two
+legs give the direction its larger exposure carries; and a call that
+BUYS a put (a synthetic short) is bearish. The instrument's own
+direction is not the call's direction, and the two have been confused
+before in this project.
+
+### THE HEAD-TO-HEAD, every source against the same call on SPY (2026-11-28)
+
+**NINE SOURCES, ONE TABLE, AND THE HONEST HEADLINE IS THAT NONE OF THEM
+BEATS THE INDEX.** Every row is the source's own published claims,
+scored at the entry rule that source publishes with, against **the same
+call on SPY on the same dates**.
+
+| source | claims | 1w hit | the same call on SPY | excess | 1m hit | excess |
+|---|---|---|---|---|---|---|
+| Sevcik (Czech streams) | 1708 | 50.8 % | 53.2 % | **-2.4 pp** | 54.4 % | -5.8 pp |
+| T3Live | 4511 | 51.3 % | 55.2 % | **-3.9 pp** | 53.1 % | -6.5 pp |
+| Benzinga (signals) | 1426 | 52.1 % | 55.0 % | **-2.9 pp** | 54.6 % | -10.0 pp |
+| Benzinga (readings) | 2696 | 50.9 % | 53.1 % | **-2.2 pp** | 50.9 % | -2.1 pp |
+| AsymTrading | 30 | 46.7 % | 60.0 % | **-13.3 pp** | 56.7 % | -26.7 pp |
+| Komar | 153 | 59.6 % | 62.3 % | **-2.6 pp** | 57.0 % | -11.3 pp |
+| FundedMind | 395 | 55.1 % | 53.8 % | **+1.3 pp** | 50.3 % | -0.8 pp |
+| David Monoszon | 69 | 57.4 % | 63.2 % | **-5.9 pp** | 54.5 % | -7.6 pp |
+| Martin Klass | 52 | 42.9 % | 49.0 % | **-6.1 pp** | 45.2 % | 0.0 pp |
+
+**AND THE TABLE IS ALSO THE ANSWER TO "IS THE ENTRY RULE THE REASON?",
+because every source is re-scored under every executable entry rule**
+(the exit is FIXED at the claim date, so only the entry moves):
+
+| source | close_d0 | open_d1 | close_d1 | limit_d0_1_0 |
+|---|---|---|---|---|
+| Sevcik | -2.4 | -2.4 | -2.5 | -9.0 |
+| T3Live | -3.9 | -4.5 | -4.3 | -6.4 |
+| Benzinga (signals) | -2.9 | -2.0 | -1.1 | -2.0 |
+| Benzinga (readings) | -2.2 | -2.1 | -0.7 | -3.6 |
+| AsymTrading | -13.3 | -30.0 | -30.0 | -66.7 |
+| Komar | -2.6 | -6.0 | -5.3 | +3.2 |
+| FundedMind | +1.3 | +2.8 | 0.0 | +2.4 |
+| Monoszon | -5.9 | -4.4 | -2.9 | -9.1 |
+| Martin Klass | -6.1 | -2.0 | +2.0 | +12.5 |
+
+Every source's edge is negative or indistinguishable from zero under
+every rule, so **the "no edge" finding is a fact about the SOURCES and
+not an artefact of the entry price**. The two positive cells in the
+limit column are two sources with 31 and 8 comparable rows.
+
+**AND THE LIMIT RULE LOOKS LIKE AN EDGE ONLY UNTIL THE DENOMINATORS
+MATCH.** A limit fills for the claim but not for SPY on most rows, and
+counting "SPY did not trade" as "SPY lost" handed the claims an edge of
+**+33 pp** that was entirely an artefact of the comparison. With both
+sides on the rows where BOTH traded, the same rule reads **-9.0 pp** on
+Sevcik's 245 comparable claims, -6.4 pp on T3Live's 676, and -9.1 pp on
+Monoszon's 11.
+
+**AND THE INSTRUMENT VALIDATES ITSELF, LIKE FOR LIKE.** Eight of the
+nine sources AGREE exactly with their published numbers on the rows both
+scored, and the ninth -- T3Live -- differs on **ONE row in 4,353**
+(Yahoo revised NXDR's history between the published run and the
+measurement). So the numbers above are a re-measurement of the same
+rows, not a second opinion about them.
+
+The dashboard carries the same table, over the Discord sources, in
+`data/discord_traders.html`.
+
+### The Overview view's MISREADS, read off the pixels (2026-11-28)
+
+**FIVE OF THE 2025-12-22 BOOK'S HOLDINGS WERE OCR MISREADS, and the
+picture says what they are.** The Overview view's ticker column carries
+the COMPANY'S NAME under each ticker, so a reading can be checked
+against the instrument it names -- and the crop of the column answers
+the question the OCR could not.
+
+| the OCR read | the picture says | the company | the market's symbol |
+|---|---|---|---|
+| `IQQEDE` | **IQQE.DE** | iShares MSCI Emerging Markets | IQQE.DE |
+| `IOGPL` | **IOGP.L** | iShares Oil & Gas Producers UCITS ETF | IOGP.L |
+| `IDUPL` | **IDUP.L** | iShares US Property Yield UCITS ETF | IDUP.L |
+| `IDTLL` | **IDTL.L** | iShares $ Treasury UCITS ETF | IDTL.L |
+| `FLXLDE` | **FLXI.DE** | Franklin Liberty | FLXI.DE |
+
+**AND EVERY ONE OF THE FIVE WAS ALSO PROBED AGAINST YAHOO** -- because a
+symbol the market does not have must not be invented, and all five
+resolve with a price on 2025-12-19.
+
+**SO THE SOURCE HAS ITS OWN PICTURE-READING CONFUSION TABLE**, in
+`config/ticker_ocr_confusions_plechac.csv`, and it is SEPARATE from the
+vocabulary because it answers a different question: **the vocabulary
+says what the BROKER writes, and the confusion table says what the OCR
+READS.** The table is applied only to a picture reading -- the trades
+channel's spoken names never go through it.
+
+**MEASURED: 81 OF THE 83 HOLDINGS NOW CARRY A SYMBOL YAHOO CAN PRICE.**
+The two that do not are `RZUS.L` (1.07 %) and `DOC1` (0.73 %) -- 1.80 %
+of the book -- and both were read off the pixels ("Digital Angel Corp"
+for DOC1), and **Yahoo has no price series for either** under any
+spelling that was tried. So they keep the broker's own spelling, which
+is the honest state: a holding that cannot be priced is a holding that
+cannot be scored, and a symbol the market does not have is a wrong
+holding.
+
+**AND A MISREAD AND THE LINE IT CAME FROM ARE ONE LINE**, so the merge
+cannot add a holding's weight to itself.
+
+### The `position_table` SWEEP'S HYPOTHESIS IS REFUTED (2026-11-28)
+
+**THE SWEEP ASKED "does the table reader help where the chart-stream
+reader fails?", and the answer is NO.** Fifteen dates were swept -- the
+eight of the first chunk and the seven of the second (20220421 hit the
+40-minute timeout) -- and the table reader is **worse in BOTH recall and
+precision** on every one of them.
+
+**THE MEASUREMENT** (`node tools/compareReaders.js --swept`, the two
+readers separated by their run tag and by their captures'
+`ticker_source`):
+
+| | hits | recall | false positives | precision |
+|---|---|---|---|---|
+| **the chart-stream reader** | **116/126** | **92.1 %** | **5** | **95.9 %** |
+| the table reader | 108/126 | 85.7 % | 16 | 87.1 % |
+
+**AND ON THE DATES THE SWEEP WAS AIMED AT -- the chart-stream reader's
+weakest -- the table reader is EQUAL OR WORSE ON EVERY ONE:**
+
+| date | the truth | the chart-stream reader | the table reader |
+|---|---|---|---|
+| 20220126 | 2 | 1/2 | **0/2** |
+| 20220131 | 1 | 0/1, 1 FP | **0/1, 11 FP** |
+| 20220228 | 6 | 6/6 | 6/6 |
+| 20220405 | 16 | **13/16** | 12/16 |
+| 20220406 | 8 | **7/8** | 6/8 |
+| 20221117 | 6 | **5/6** | 4/6 |
+| 20231215 | 12 | **11/12** | 10/12 |
+
+**THE TABLE READER'S PRECISION ADVANTAGE IS ON TWO DATES ONLY**
+(20220222 and 20230608, both zero false positives against the
+chart-stream reader's one), **and it costs ELEVEN false positives on
+20220131.**
+
+**AND TWO OF ITS SIXTEEN FALSE POSITIVES ARE ALREADY FIXED**: the
+`NFU` on 20220606 and 20220607 is the date-scoped layout alias, and
+the table reader applies it now (the sweep's logs predate that fix).
+So the shipped reader's number is **14**, and still worse than the
+chart-stream reader's 5.
+
+**SO THE REMAINING 48-DATE SWEEP IS NOT WORTH 10-16 HOURS OF EASYOCR.**
+The hypothesis is refuted on fifteen dates, the reader costs two EasyOCR
+passes a frame, and the thing it was built for -- the 2023-era
+right-sidebar layout -- is already read by the chart-stream reader's
+era-conditional crop. **The time is better spent on the chart-stream
+reader**, and the remaining open item is the one the sweep FOUND:
+the `bottom_most` prior publishing a WATCHLIST.
+
+### The corpus holds TWO readers now, and the replay's number was a MIXTURE (2026-11-28)
+
+**THE `position_table` SWEEP ADDED A SECOND READER TO THE CORPUS, and
+the replay tool pooled the two.** A date's predictions are pooled as the
+union of its logs -- and a date scanned once per reader has TWO
+readings, not one reading contributed to by two scanners. Pooling them
+made the **table reader's false positives count against the chart-stream
+reader's score**.
+
+**MEASURED over `data/video_scan_test/_rerun`, before the fix:**
+
+| | hits | recall | precision |
+|---|---|---|---|
+| the chart-stream reader alone | 431/460 | 93.7 % | **78.9 %** |
+| the table reader alone | 60/64 | 93.8 % | **84.5 %** |
+| **the two pooled** | 432/460 | 93.9 % | **76.3 %** |
+
+So the pooled precision is materially worse than **either** reader's own,
+and it is worse **because of the mixing** -- not because either reader
+got worse.
+
+**A LOG'S READER IS ITS CAPTURES' `ticker_source`**, and the vocabulary
+is the reader's own: 'position_table' for a frame the table reader
+published, 'chart_stream' for a frame the legacy crop reader published.
+An old log that predates the table reader has no `ticker_source` at all,
+and it is a chart-stream reading. **And A LOG WHOSE CAPTURES CAME FROM
+BOTH IS A MIXTURE** -- the scan tool's merge takes a table capture's own
+holdings and a legacy capture's cluster consensus -- so it is its own
+bucket, not one of the two.
+
+**THE TOOL NOW REPORTS EACH READER'S OWN MEASUREMENT**, with its own
+denominator, and says that the pooled number is a mixture:
+
+```
+recorded          : dates scored 54  recall 93.9%  (432/460)  precision 76.3%  (432/566)
+  recorded / chart_stream  : dates 54  recall 93.7%  (431/460)  precision 78.9%  (431/546)
+  recorded / position_table: dates  7  recall 93.8%  (60/64)  precision 84.5%  (60/71)
+  recorded / mixed         : dates  2  recall 83.3%  (10/12)  precision 45.5%  (10/22)
+```
+
+**AND THE `rebuilt_current` ARM IS THE CHART-STREAM PARSER, ALWAYS**, so
+its rows under `position_table` are NOT the table reader's own reading:
+they say what the chart-stream parser makes of a table frame's words.
+The tool says so on every run.
+
+**AND THE POOLED TOTALS STILL COUNT THE GROUND TRUTH ONCE PER DATE**,
+which is the rule the tool already had for counting it once per LOG --
+counting it once per READER would double it for a date both read.
+
+Pinned by `test/evalParserReplayReader.test.js`, on synthetic logs: the
+real corpus is untracked, so a test asserting the real numbers would
+fail on a fresh clone.
+
+### The `bottom_most` prior can publish a WATCHLIST (measured 2026-11-28)
+
+**THE `position_table` SWEEP FOUND IT, on the worst date in the
+corpus.** 20220131 -- where the chart-stream reader reads 0 of 1 -- the
+table reader found a nineteen-row table and published ten names from it:
+AAPL, AVGO, ENPH, HOOD, NFLX, PINS, PLUG, SPOT, SYM and TER. **None
+of them is a holding**: the table it found is his WATCHLIST, and the
+video showed one holding.
+
+**SO IT IS THE DOCUMENTED FAILURE MODE, MEASURED.** The `bottom_most`
+discriminator is "only a positional tie-break, not an identification",
+and the `title` discriminator is what identifies a table properly. Where
+NO capture can read a title, the prior is the only reading -- and it
+can be a watchlist.
+
+**AND THE HEADER'S OWN WORD LEAKED IN**: "SYM" is the table's column
+heading and it was decoded as a holding.
+
+**THE FIX IS A MEASUREMENT AND NOT YET A RULE**: a table with no
+readable title AND no "TICKER"/"POSITIONS" heading is not published at
+all. That would cost the 2022-era floating-panel dates, where the table
+IS the positions table and its heading is the only thing that says so --
+so the rule has to be measured on those dates before it ships.
+
+### The 2025-12-22 XTB "Overview" table -- READ, and it carries the WEIGHT (2026-11-28)
+
+**THE PREMISE WAS WRONG.** The open question was whether these pictures
+carry a weight at all, and they do: they are the XTB "Overview" table,
+and the weight is in a column called **"Allocation"** -- the same column
+the Czech "POZICE" table calls "VAHA". The six pictures are ONE "My
+Holdings" treemap and FIVE consecutive scroll positions of the Overview
+table, which says "1-86 of 86".
+
+**MEASURED: 83 HOLDINGS, ALL WITH A WEIGHT, AND THE BOOK ADDS UP** --
+the weights sum to **98.27 %**, which is the broker's own book exactly
+(the missing 1.57 % is the "$ Cash" row). 83 holdings out of 84 LINES,
+because two of the lines are two exchange lines of one company.
+
+**AND THE TWO LINES OF ONE HOLDING ADD, and the source's own vocabulary
+is what tells them apart.** He holds the Amsterdam line and the Nasdaq
+line of ASML, and both map to the market ticker ASML. The Overview
+view's OCR DROPS THE DOT, so the Amsterdam line is read "ASMLAS" -- and
+the vocabulary's keys ARE the broker's spellings, so "ASML.AS" and
+"ASML" are two LINES while "ASMLAS" resolves to "ASML.AS" and is the
+same line read badly. Two lines of one holding are ONE position and
+their weights add, which is what closes the book's 0.31 % gap.
+
+**AND THE SCROLL OVERLAP DOES NOT ADD, because it is the same line read
+twice.** The five pictures are consecutive scroll positions of one table,
+so six holdings appear in two of them -- and one line read twice is one
+line, not two.
+
+**AND THE OVERVIEW VIEW'S OCR LOSES THE DOT**, so "IDUSL" has to find its
+way back to IDUS.L -- which is what the source's own vocabulary is for,
+and why the lookup also tries a dot-insensitive match.
+
+**THE HEADER IS SPLIT OVER TWO BANDS** in the English view ("Ticker"
+sits a line below the other column names) and the column names are
+English: "Allocation" the weight, "Last" the price, "Avg Cost" the
+average cost, "Unr. Gain %" the unrealised gain. **And the DAILY
+CHANGE gets its own column**, because "1D Gain %" is today and it is
+exactly what the treemap prints -- a reader that took the wrong
+percentage column would publish a CHANGE as a weight.
+
+**THE CUT-OFF ROW IS THE TRAP, and it is caught two ways.** Each
+picture's last row is cut off by the image edge and the OCR reads its
+numbers without their points ("0.78 %" as "78 %", "1.61 %" as "161 %").
+So a weight outside (0, 100] is IMPOSSIBLE and the row is REJECTED,
+and a weight that breaks the column's SORTED order is a misread and is
+repaired by dividing it by 100 -- but only when that restores the
+order. The repaired row is the one the next picture has right.
+
+**AND THE PICTURES OF A MESSAGE ARE MERGED INTO ONE BOOK**, because they
+do not all carry the same facts: the treemap reads the change and no
+weight, and the table reads the weight.
+
+### The 2026-04-15 treemap (2026-11-27)
+
+The portfolio channel carries a TREEMAP of the whole book beside the XTB
+table: a full-width picture divided into SECTOR groups, every leaf one
+holding with the ticker, the day's CHANGE and the company name.
+
+**THE PERCENTAGE IS THE DAILY CHANGE AND NOT THE WEIGHT** -- a weight
+can never be negative and three leaves carry a negative percentage, the
+header says "Denni zmena · velikost = hodnota v portfoliu" (the change
+is printed, the size is drawn), and the sector's aggregate is a
+weighted average of its leaves' changes and not their sum. **So the
+treemap contributes NO weight**: its rows carry a NULL weight and the
+daily change in the annotation.
+
+**THE SIGN IS READ FROM THE LEAF'S COLOUR**, because the OCR loses the
+broker's minus dash on 12 of the 64 leaves -- and the other OCR pass
+loses the SAME one on the SAME leaves, so their agreement is not
+evidence. Green rgb(26, 65, 45), red rgb(75, 31, 32), and a FLAT tile
+rgb(45, 51, 59) where the glyph is the only witness.
+
+**THE PICTURE HAD NEVER BEEN READ IN FULL**: the pipeline's OCR region
+is the chart-stream overlay (the LEFT 70 %), and 30 % of the book was
+outside it. The treemap is OCR'd whole now, and only for a picture
+wider than 2000 px, because the whole-image OCR costs six minutes.
+
+**MEASURED.** 65 of the screenshot's 96 positions, 7 of the 13 sector
+labels, and the cross-check against the trade channel bounded to the
+screenshot's date: the screenshot holds 63 names, the trade channel
+named 62 by then, and **29 are in both**.
+
+## Plechac (petrplechactradecz) -- a Czech private investor (2026-11-26)
+
+Two channels in the shared TradeCZ server (guild `917782018992009256`):
+`977152752838918144` ("realizované investice" - what he DID) and
+`928591421500428319` ("akcie-a-etf" - what he THINKS). Both carry about
+40 members each, so **the ingest filters by AUTHOR**:
+`discord_sources.author_id` says whose messages a channel is about, and
+empty means every author - which is what every other source here is.
+That is also what keeps the catalog small: 2,045 of his messages against
+the 14,100 in the two channels.
+
+**HIS PARSER IS HIS OWN** (`src/discord/plechac/`), because he writes
+Czech, and four rules that are not the shared ones are the whole reason:
+
+- **THE LINE IS THE UNIT, NOT THE MESSAGE.** He writes a message as a
+  list of statements, one per line, and a line of names CONTINUES the
+  verb above it.
+- **"BERU" PLUS A PROFIT IS A REDUCTION.** It is his most common verb
+  and it means three things; **12** measured messages pair it with "zisk"
+  or "profit", and every one of them is a REDUCTION. Reading them as
+  buys would publish twelve wrong holdings.
+- **A CLOSE OF A PART IS A TRIM**, so the position stays open afterwards.
+- **`\b` IS ASCII AND CZECH BREAKS IT**: `/\bdokup\b/` MATCHES "dokupu"
+  and `/\bcele\b/` NEVER MATCHES. Every pattern here uses a Unicode
+  lookaround instead.
+
+He keeps a main book and a "RISKY" one, and the book is a property of the
+STATEMENT, not of the message. His confirmed names, and the symbols he
+writes that are NOT the symbol Yahoo wants (`BRK` -> `BRK-B`, `RR` ->
+`RR.L`), are in `config/ticker_names_plechac.csv`. `SAAS`, `AI`, `MSCI`
+and the BROKERS (IBKR, XTB, Bitpanda, Alocano, eToro) are not holdings.
+
+```bash
+npm run discord:plechac:positions   # his messages -> _trade_actions / _episodes
+npm run discord:positions           # the English traders' builder, then his
+```
+
+The rows carry `source_name = 'plechac'` and each builder deletes only
+its own source's rows, so a rebuild of either leaves the other alone.
+Pinned by `test/discordPlechac.test.js`.
+
+**HE WRITES IN FOUR CHANNELS, AND TWO OF THEM CARRY HIS PORTFOLIO.**
+
+| source | channel | what it is |
+|---|---|---|
+| `plechac-trades` | 977152752838918144 | what he DID - 266 messages |
+| `plechac-talk` | 928591421500428319 | what he THINKS - 1,779 messages |
+| `plechac-portfolia` | 1104753899610583050 | **the portfolio state** - 50 messages |
+| `plechac-komodity` | 987078000426237982 | his commodity trades - 1,783 messages, back to 2022 |
+
+The `komodity` channel reaches **two years before** the trades channel
+starts, and the import's max-id watermark skipped that tail: 4,097
+messages had to be fetched by hand.
+
+**THE PORTFOLIO CHANNEL CARRIES HIS BROKER'S OWN SCREEN**, and the image
+is the record: a position's SIZE is a thing only the screenshot carries.
+The images live in `data/discord_pipeline/media/<source>/<message_id>/`
+and `discord_attachments` ties each one to its message.
+
+**THE READABLE FORMAT IS THE XTB `POZICE` TABLE**, and it is read whole:
+15 positions whose weights add up to **exactly 100.00 %** - which is the
+table's own `Celkem` row saying so. Four things had to be right, and each
+was measured:
+
+- **THE HEADER IS LEFT-ALIGNED AND THE NUMBERS ARE RIGHT-ALIGNED**, so
+  the anchor is the column's CENTRE and a value belongs to the NEAREST
+  one; a range built from the header's left edge drops a number that
+  sits 20 px to the left of it.
+- **THE BROKER'S MINUS SIGN IS NOT READ** ("-24,53 $" comes back as
+  "~24,53 $"), so the SIGN of the P&L comes from the prices.
+- **THE PRINTED P&L % IS MISREAD** on that very screenshot (three of
+  fifteen rows), so the P&L is DERIVED and the row is CHECKED against its
+  own arithmetic (`value = units x price`). A row that does not add up is
+  `unverified` and its cost is not published.
+- **THE LOGO IS NOT A TICKER**, so the ticker is taken from the column
+  the header defines.
+
+**THE VENDOR WRITES THE EXCHANGE AND YAHOO WRITES ITS OWN NAME FOR IT.**
+The broker says `RHM XETRA`, `IDUS.LSE`, `IGLN.UK`; Yahoo says
+`RHM.DE`, `IDUS.L`, `IGLN.L` - and measured 2026-11-26, every `.XETRA`
+and `.LSE` form 404s on Yahoo and every equivalent resolves. The
+translation lives in `normalizeTickerSymbol()`
+(`src/analysis/priceProvider.js`), where the symbol that is FETCHED is
+decided, so there is ONE implementation.
+
+```bash
+npm run discord:attachments         # the screenshots -> media/ + discord_attachments
+npm run discord:plechac:portfolios  # the XTB table -> discord_positions
+```
+
+Pinned by `test/discordPlechacPortfolio.test.js`, against the FROZEN
+EasyOCR words of his 2026-05-22 screenshot (no OCR in the test).
+
+**AND EVERY TICKER WAS PROBED AGAINST YAHOY, because a BARE TICKER CAN
+BE A DIFFERENT COMPANY.** Measured 2026-11-26: `EVO` on Yahoo is
+**Evotec SE**, not the Evolution AB he trades (`EVO.ST`); `BTC` is the
+**Grayscale Bitcoin Mini Trust**, not bitcoin (`BTC-USD`); `LVMH` is
+`MC.PA`; and `3CP.F` is **Xiaomi** (`1810.HK`), not BYD (`1211.HK`). A
+wrong instrument is a wrong price on a real holding.
+
+**AND THE TOKEN HAS TO CARRY THE VENDOR'S SUFFIX.** The broker writes
+`IGLN.UK` and `NGAS.UK`, and a token that stopped at the dot read only
+the TAIL -- so `IGLN.UK` was published as the holding `UK`, which Yahoo
+resolves to Ucommune International. `UUUU` is NOT a misread: it is Energy
+Fuels Inc, the small uranium and gas company he writes about.
+
+## David Monoszon (davidmonoszon) -- calls about indexes, not positions (2026-11-26)
+
+`⚡｜indexy` (1057197663285678241) in the same server, and he is the
+dominant poster in it: **2,955 of the last 4,000 messages**,
+2025-07 -> 2026-11. The ingest filters by his author id
+(`621658520491655176`).
+
+**HE PUBLISHES NO POSITION LIST AND NO SIZE** - he trades the index
+futures intraday and says only "malý size". So this is NOT another
+position source: what he publishes is a TAPE of CALLS about indexes,
+sector ETFs and commodities, and those are scored against the
+instrument (QQQ for the Nasdaq 100 future, SPY for the S&P 500 future,
+GLD for gold).
+
+| | |
+|---|---|
+| messages | **4,500** |
+| readings | **90** - 69 forward, 15 retrospective, 6 live positions |
+| measured precision | **88.4 %** (a hand-labelled sample of all 69) |
+| 1-week hit rate | **57.4 %** against **63.2 %** for the same call on SPY |
+| 1-month hit rate | **54.5 %** against **62.1 %** for the same call on SPY |
+
+**SO HE DOES NOT BEAT THE INDEX EITHER**, and the excess at one week is
++0.07 pp with a 95 % interval of ±0.56 pp - indistinguishable from zero.
+The same result Sevcik, T3Live and Benzinga give.
+
+**HIS PARSER IS HIS OWN** (`src/discord/monoszon/`), because he writes
+Czech, and six rules that are not the shared ones are the whole reason:
+
+- **THE TENSE IS CARRIED BY THE VERB, NOT BY THE DIRECTION WORD.**
+  "long" and "short" are nouns in Czech and do not conjugate. Measured
+  over his 4,500 messages, **179** carry a subject and a direction word
+  in the same sentence.
+- **"BY" IS NOT A PAST TENSE.** "to by byl bearish scénář" is a
+  SCENARIO, and Czech writes the conditional with "by".
+- **A REGIME IS NOT A CALL**: "v bull marketu", "po ukončení bear
+  marketu 2022", "v třetině komoditního bull cyklu".
+- **"SHORT COVERING" IS A SQUEEZE, AND A SQUEEZE IS UP** - the two words
+  are read together, and the Czech case ending rides on the noun
+  ("short coveringu").
+- **AN OPTION SPREAD REVERSES THE DIRECTION**: "já budu nakupovat put
+  spready na SPX 6580" is a BEARISH call on SPX.
+- **"SI" IS MATCHED CASE-SENSITIVELY AND NOTHING ELSE IS.** In Czech "si"
+  is the reflexive pronoun, and a case-INSENSITIVE "SI" matched it on
+  **421** messages. Every other instrument he writes in BOTH cases
+  (`SPX` 105 caps / 173 lower, `NQ` 224 / 111).
+
+**THE SUBJECT IS WHAT THE DIRECTION HANGS OFF**, and it is the one the
+direction is NEAREST to.
+
+**THE SCORING GATE IS IN THE DATA, NOT IN THE READER**: `claim_kind` is
+`forward` (scored), `retrospective` (a fact) or `present` (a position he
+holds, which has already had its move).
+
+```bash
+npm run discord:monoszon:readings   # his messages -> monoszon_readings
+npm run discord:monoszon:outcomes   # the readings, priced and scored
+```
+
+The readings live in `monoszon_readings`, a table of their own: a
+reading is not a trade, and it has no video. Pinned by
+`test/discordMonoszon.test.js`, whose last test measures the precision
+against the hand-labelled sample.
+
+## The KryptoSpace source -- a Czech crypto PODCAST (2026-12-03)
+
+The project's first podcast. Full plan, measurements and status are in
+`docs/kryptospace-source.md`. **The user's rules:** RSS then Deepgram;
+ALWAYS fetch the YouTube captions too (the fallback when the Deepgram
+account is exhausted); **every score is PER PERSON**, never per episode;
+founder and partner interviews are INCLUDED (tagged, never quarantined);
+be careful with YouTube throttling.
+
+**THE FEED IS COMPLETE.** 369 episodes, `itunes:episode` 1–370 with only
+#367 missing, 182 h of MP3, stable GUIDs. The catalog id is
+`kryptospace_<uuid>` -- the GUID carries a dot and a slash, and the
+transcript runner only registers `^[\w-]{6,}\.json$`.
+
+**TWO TRANSCRIPT ROUTES, AND DEEPGRAM WINS.** `<id>.json` is the Deepgram
+transcript (diarized, every segment with a `speaker`); `<id>.captions.json`
+is the YouTube fallback, registered in `video_transcripts` only when
+Deepgram has not run. `kryptospace_episodes.primary_provider` says which.
+**On 2026-12-03 the Deepgram account answered HTTP 402** ("not enough
+credits") -- the tool stops the whole run on 401/402/403, because that is
+the account and not the episode.
+
+**OLDER CAPTIONS CARRY NO ">>" TURN MARKERS AT ALL** (zero in every episode
+from 2022 to early 2023; 90–210 in the 2026 ones). So a one-turn caption
+transcript says nothing about how many people spoke, and it is given to the
+host ONLY for a format that is solo (the news digest, the intro). A
+two-person episode with no markers is `no_turn_markers` -- unattributed --
+and only Deepgram's diarization can attribute it.
+
+**A CALL SCORED TO THE WRONG PERSON IS WORSE THAN A CALL SCORED TO NO ONE.**
+The caption attribution is a hidden-Markov model over turns (a `>>` is a
+PROBABLE change of voice; a cough given its own turn flipped every later
+turn under plain alternation), it only attributes a turn at posterior
+≥ 0.8, and its accuracy is MEASURED by hiding each anchored turn in turn
+(`node tools/measureKryptospaceSpeakers.js`). "Davide" is two different
+people in two episodes, so only the episode's own participants are
+candidates.
+
+**YOUTUBE: ONE REQUEST PER VIDEO, AND STOP ON THE FIRST SIGN.** The caption
+fetcher asks for `cs-orig` only (asking for `cs` too downloads a second,
+identical track), waits 45–75 s between requests, refuses to start beside
+another yt-dlp process or within an hour of a recorded throttle, and does
+NOT silence yt-dlp's warnings -- "has no automatic captions" is printed
+also when a missing PO token WITHHELD the captions (measured on this
+channel's newest upload), and that is a failed request, not an absence.
+Its throttle pattern deliberately avoids the shared bare `429\b`, which
+matches a subtitle download line such as "429.12KiB".
+
+**THE STORED-DEEPGRAM BUG, fixed in the shared normalizer.**
+`normalizeTranscript(body, 'deepgram')` on a STORED transcript (`segments`,
+no `results`) returned an EMPTY list -- and that is the path
+`registerDiskTranscripts` and `loadSegments` take. All 405 Deepgram files
+on disk normalized to nothing; the corpora worked only because the
+untracked segments cache still held the rows. The shape now decides.
+Pinned by `test/kryptospaceCatalog.test.js`.
+
 ## The X (x.com) source -- any account, two interchangeable routes (2026-11-20)
 
 The full design and status are in `docs/x-source-plan.md`. The CLI is
@@ -8190,9 +8962,9 @@ The full design and status are in `docs/x-source-plan.md`. The CLI is
 
 **TWO ROUTES, ONE RECORD.**
 
-- **The paid API** (`X_BEARER_TOKEN`) and **the browser** (a headed,
-  persistent profile the user logs into by hand) both emit the canonical
-  `x-post-1` record (`src/x/postRecord.js`).
+- **The paid API** (`X_BEARER_TOKEN`) and **the browser** (a persistent
+  profile carrying the user's own X session, free of API credits) both emit
+  the canonical `x-post-1` record (`src/x/postRecord.js`).
 - Both go through ONE importer (`src/x/importer.js`). `test/xRouteEquivalence.test.js`
   pins that the same post normalizes identically by either route.
 - **The agentic mode** is Claude Code supervising the browser crawler
@@ -8240,9 +9012,82 @@ only `self` or `none`.
   error page or a locked account, and never retries tighter. **One crawl per
   X session**, enforced by `src/x/lock.js`: the process guard cannot see
   Chromium.
-- **The vision reader is PAID** (`ANTHROPIC_API_KEY`, default model
-  `claude-opus-5-5`; `--yes` and `--budget-usd` are required).
+- **The crawl runs HEADLESS, with at most TWO tabs** (the user's choices,
+  2026-11-22). `--headed` shows the window. `--concurrency 2` opens a second
+  tab in the same browser and session, and the cap is clamped in
+  `src/x/browser/pacing.js`.
+  - A headless Edge differs from a headed one only in its user agent
+    (`HeadlessChrome/`). The client hints, `sec-ch-ua` and
+    `navigator.webdriver` were measured identical, so the crawler sends the
+    browser's own user agent with that one word corrected.
+- **X's search allowance is 50 pages per 15 minutes per ACCOUNT**, and ONE
+  tab fetches about 146 (measured 2026-11-22). So the allowance bounds a
+  crawl, and a second tab only drains it faster.
+  - Every SearchTimeline response carries `x-rate-limit-remaining` and
+    `x-rate-limit-reset`. The rate gate holds the scrolling at a reserve of 10
+    until the reset, so the crawl slows down before X answers 429 and leaves
+    the user some searches.
+  - A hold longer than 16 minutes stops the crawl with `rate_limited` and the
+    reset as its retry time.
+  - A stop on one tab ends the session for both. The other tab's window is
+    left `blocked` (`sibling_stop`), never `complete`.
+- **A `blocked` window is still to do.** `pendingWindows` returns everything
+  that is not `complete`. It used to leave `blocked` out, and since a window
+  still covers its range, a stopped window was then a permanent gap.
+- **`--query split`** searches originals (`-filter:replies`) and self-replies
+  (`filter:replies to:H`) instead of every post. Replies to other people are
+  then never fetched; they were 83 % of @BoujeeFinances's posts. A complete
+  `all_own` window still covers its range for both split kinds.
+- **The X session is NOT a login.** X answered the crawler's own login with
+  "We've temporarily limited your login" (2026-11-21), because Playwright's
+  `--enable-automation` marks the browser as a bot. Instead:
+  - the session cookies (`X_AUTH_TOKEN`, `X_CT0` in `.env`), copied by the
+    user from a browser where they are logged in, are injected into the
+    profile;
+  - `browser-import-cookies` checks that X accepts them;
+  - the crawler launches with `--enable-automation` removed;
+  - a cookie value is never printed, and a cookie export inside the
+    repository is refused.
+- **`.env` holds the X token, the X session and the MiniMax key.** It is
+  ignored, `test/xGitPolicy.test.js` asserts it was never tracked, and a
+  local `.git/hooks/pre-commit` refuses a commit that stages it.
+- **The vision reader is PAID** (`--yes` and `--budget-usd` are required).
+  It is **MiniMax** by default (`MINIMAX_API_KEY`; `MiniMax-M3.1-Flash`, or
+  `--model MiniMax-M3`), because the user chose not to use the Claude API
+  (2026-11-21). `--provider anthropic` keeps the Claude reader.
+  - MiniMax documents no schema-constrained output, so the schema travels
+    in the instructions and the answer is validated in
+    `src/x/images/visionMinimax.js`. A wrong type is an error, never a
+    half-read row.
+  - MiniMax can report an error inside an HTTP 200 (`base_resp`: 1004
+    auth, 1008 balance); it is mapped to 401/402 and stops the run.
+  - Measured: a synthetic three-row portfolio was read exactly, for
+    $0.0004 per image in 7 s.
   - Each image is read once per (md5, reader version, model) and stored in
     `x_image_readings`.
   - A vision position row counts only when the same image's Tesseract OCR
     corroborates it (`row_verified`, `src/x/images/crossCheck.js`).
+
+**THE 12-MONTH BACKFILL IS DONE (2026-11-25)** for @RedDogT3 (5,187 own
+posts), @StockSavvyShay (9,182), @BoujeeFinances (1,569) and @chickengenius
+(125), all windows complete, committed (`3af5d78`, `e4ed36d`). The driver is
+`tools/x_pipeline/runBrowserBackfill.js`; the full result and lessons are in
+`docs/x-source-plan.md` § *The 12-month backfill result*.
+
+- **The computer sleeping pauses the crawl**, and the first page after a wake
+  always fails. The driver detects the sleep (a wall-clock jump), waits 5
+  minutes and does not count it as a failure; a session that completed a
+  window restarts the error count. Pinned by `test/xBrowserBackfill.test.js`.
+- **A `partial` window is retried and completes** (X cuts a busy week short
+  when the allowance is nearly used).
+- **`--query split` FAILED its live check: do NOT use it.** Its self-reply
+  search missed 6 of @chickengenius's 11 thread continuations.
+  `tools/x_pipeline/checkSplitQuery.js` re-crawls a finished range into a
+  scratch catalog/index/archive (the real ones are only read) and diffs the
+  archives; any fix to split mode must pass it.
+- **Misclassified replies:** 24 archived `original`/`quote` posts sit inside
+  another conversation with no reply fields (about 5 are probably replies to
+  other people). Fix the classifier before scoring.
+- **Commit the catalog from a snapshot** (`VACUUM INTO` a scratch file, check
+  `integrity_check`, then `git update-index --cacheinfo`) whenever a crawl may
+  be writing to it, and stage explicit paths only.

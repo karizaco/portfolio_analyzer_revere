@@ -23,14 +23,44 @@ const { normalizeHandle } = require('./postRecord');
  *
  * Splitting them is the cost lever: `from:h` alone would also return (and
  * bill) every reply to somebody else, which the policy then throws away.
+ *
+ * `from:` takes the numeric user id (it survives a rename), but `to:` MUST
+ * take the HANDLE. Measured 2026-11-21 on @RedDogT3, October 2026:
+ * `from:455824771 is:reply to:455824771` counted 0, while
+ * `from:RedDogT3 is:reply to:RedDogT3` counted 8 (of 48 replies in all).
+ * X's docs say `to:` accepts an id; it silently matches nothing. Every
+ * tweetstorm would have been lost, for all four accounts, without an error.
+ *
+ * @type {{[kind: string]: (from: string, handle?: string) => string}}
  */
 const API_QUERY_KINDS = {
-  originals: (handle) => `from:${handle} -is:retweet -is:reply`,
-  self_replies: (handle) => `from:${handle} is:reply to:${handle}`,
+  originals: (from) => `from:${from} -is:retweet -is:reply`,
+  self_replies: (from, handle) => `from:${from} is:reply to:${normalizeHandle(handle || from)}`,
 };
 
 /** The browser uses one search per window; the importer applies the policy. */
 const BROWSER_QUERY_KIND = 'all_own';
+
+/**
+ * The browser's search queries, by query kind.
+ *
+ * `all_own` is every post of the account, and its replies to OTHER people
+ * come with it -- the importer then drops them (the reply policy). That
+ * costs search allowance for posts that are thrown away: measured on
+ * @BoujeeFinances (2026-11-22), 1,205 of 1,448 own posts in five weeks
+ * were replies to others, 83 %.
+ *
+ * The SPLIT queries ask only for what is kept, the way the API route
+ * does: the originals (quotes included, replies excluded) and the
+ * account's replies to ITSELF -- its threads. `to:` takes the HANDLE:
+ * `to:<numeric id>` silently matches nothing (measured 2026-11-21).
+ */
+const BROWSER_SPLIT_KINDS = ['originals', 'self_replies'];
+const BROWSER_QUERIES = {
+  all_own: (h) => `from:${h}`,
+  originals: (h) => `from:${h} -filter:replies`,
+  self_replies: (h) => `from:${h} filter:replies to:${h}`,
+};
 
 /**
  * The expected count over which a browser window is split.
@@ -117,11 +147,13 @@ function splitWindow(window, unit = 'week') {
  * @param {{start: string, end: string}} window
  * @returns {string}
  */
-function browserSearchUrl(handle, window) {
+function browserSearchUrl(handle, window, kind = BROWSER_QUERY_KIND) {
   const h = normalizeHandle(handle);
   const since = shift(window.start, -1);
   const until = shift(window.end, 1);
-  const query = `from:${h} since:${since} until:${until}`;
+  const build = BROWSER_QUERIES[kind];
+  if (!build) throw new Error(`unknown browser query kind: ${kind}`);
+  const query = `${build(h)} since:${since} until:${until}`;
   return `https://x.com/search?q=${encodeURIComponent(query)}&src=typed_query&f=live`;
 }
 
@@ -263,7 +295,9 @@ function windowVerdict(input) {
 
 module.exports = {
   API_QUERY_KINDS,
+  BROWSER_QUERIES,
   BROWSER_QUERY_KIND,
+  BROWSER_SPLIT_KINDS,
   DENSE_WINDOW_POSTS,
   addUnit,
   browserSearchUrl,

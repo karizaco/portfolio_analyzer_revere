@@ -1,0 +1,688 @@
+{
+  "description": "Hand-labelled KryptoSpace caption turns (2026-12-04): every turn the caption model attributed in ten episodes with \">>\" markers, labelled from the TEXT (not the audio). \"?\" = mixed or not decidable. text_prefix pins the turn: a re-fetched caption that shifts the turns no longer matches.",
+  "labelled_by": "reading the caption transcript, with the neighbouring turns as context",
+  "episodes": [
+    {
+      "episode_number": 345,
+      "video_id": "kryptospace_c8a66d3b-fee2-329c-99e1-3c98e0e8fd23",
+      "transcript": "data/video_pipeline/transcripts/kryptospace_c8a66d3b-fee2-329c-99e1-3c98e0e8fd23.captions.json",
+      "youtube_id": "T-qJATiwVx4",
+      "catalog": {
+        "series": "episode",
+        "participants": [
+          "Petr Lukáč",
+          "Andy Kalvoda"
+        ],
+        "guests": []
+      },
+      "turns": [
+        {
+          "turn": 0,
+          "label": "Petr Lukáč",
+          "note": "",
+          "text_prefix": "To je začátek nahrávání. To je na zálouvám se vš"
+        },
+        {
+          "turn": 1,
+          "label": "Petr Lukáč",
+          "note": "\"můj pes se zbláznil\" -- the host's dog",
+          "text_prefix": "Trošku netradičně. E, můj pes se zbláznil a dneš"
+        },
+        {
+          "turn": 7,
+          "label": "Petr Lukáč",
+          "note": "",
+          "text_prefix": "Já si myslím, že zhruba před 12 měsíci touhle do"
+        },
+        {
+          "turn": 8,
+          "label": "Andy Kalvoda",
+          "note": "",
+          "text_prefix": "OK. E, perpetual futures jsou futures contracty "
+        },
+        {
+          "turn": 9,
+          "label": "Petr Lukáč",
+          "note": "",
+          "text_prefix": "Mhm. My známe Dexy, UNISFW a dál. Perdexy se liš"
+        },
+        {
+          "turn": 10,
+          "label": "Andy Kalvoda",
+          "note": "",
+          "text_prefix": "Já si myslím, že je to čistě o názosloví a o tom"
+        }
+      ]
+    },
+    {
+      "episode_number": 349,
+      "video_id": "kryptospace_590016d6-6f1d-3ef6-aba7-e98fbdbb3f88",
+      "transcript": "data/video_pipeline/transcripts/kryptospace_590016d6-6f1d-3ef6-aba7-e98fbdbb3f88.captions.json",
+      "youtube_id": "HLMIE5IDkAI",
+      "catalog": {
+        "series": "episode",
+        "participants": [
+          "Petr Lukáč",
+          "Pavel Přecechtěl"
+        ],
+        "guests": []
+      },
+      "turns": [
+        {
+          "turn": 0,
+          "label": "Petr Lukáč",
+          "note": "",
+          "text_prefix": "Ahoj. Ahoj. Mé jméno je Petr Lukáš a vítám [hudb"
+        },
+        {
+          "turn": 2,
+          "label": "Pavel Přecechtěl",
+          "note": "",
+          "text_prefix": "Čau, Peťo. Dík za pozvání."
+        },
+        {
+          "turn": 23,
+          "label": "?",
+          "note": "",
+          "text_prefix": "Počkej, já to tak o tom se uvažuje u GTA 6."
+        },
+        {
+          "turn": 24,
+          "label": "?",
+          "note": "mixed",
+          "text_prefix": "Slyšel jsem spíš spekulace. Asi se o tom neuvažu"
+        },
+        {
+          "turn": 25,
+          "label": "Pavel Přecechtěl",
+          "note": "",
+          "text_prefix": "Trend si myslím, že je takový, že budeme vidět v"
+        },
+        {
+          "turn": 26,
+          "label": "Petr Lukáč",
+          "note": "",
+          "text_prefix": "To je dobře, to je privátní proto, aby mi tam ja"
+        }
+      ]
+    },
+    {
+      "episode_number": 361,
+      "video_id": "kryptospace_40783dee-4857-3ef2-9d7c-27413f197d0b",
+      "transcript": "data/video_pipeline/transcripts/kryptospace_40783dee-4857-3ef2-9d7c-27413f197d0b.captions.json",
+      "youtube_id": "qMMv5Rjm8o4",
+      "catalog": {
+        "series": "hopium",
+        "participants": [
+          "Pavel Přecechtěl",
+          "Andy Kalvoda",
+          "Ondra Surka"
+        ],
+        "guests": []
+      },
+      "turns": [
+        {
+          "turn": 9,
+          "label": "Pavel Přecechtěl",
+          "note": "",
+          "text_prefix": "Já to vidím úplně stejně. Já si myslím, že lidi "
+        },
+        {
+          "turn": 10,
+          "label": "?",
+          "note": "",
+          "text_prefix": "Takže co lidi, který čekali na na ty s celým trh"
+        },
+        {
+          "turn": 48,
+          "label": "Pavel Přecechtěl",
+          "note": "",
+          "text_prefix": "Je to těžký, no. Těch vektorů je tam spoustu. My"
+        },
+        {
+          "turn": 49,
+          "label": "Andy Kalvoda",
+          "note": "",
+          "text_prefix": "Jo, můžu, můžu. [odkašlání] Jako je to teďka pro"
+        },
+        {
+          "turn": 51,
+          "label": "Andy Kalvoda",
+          "note": "",
+          "text_prefix": "Já nevím, jestli jsem o něm chtěl mluvit, ale na"
+        }
+      ]
+    },
+    {
+      "episode_number": 362,
+      "video_id": "kryptospace_25c22996-b693-3773-acfb-1075b94e9606",
+      "transcript": "data/video_pipeline/transcripts/kryptospace_25c22996-b693-3773-acfb-1075b94e9606.captions.json",
+      "youtube_id": "PNTT8OCPwyM",
+      "catalog": {
+        "series": "pivot",
+        "participants": [
+          "Petr Lukáč",
+          "David Zábranský"
+        ],
+        "guests": []
+      },
+      "turns": [
+        {
+          "turn": 0,
+          "label": "Petr Lukáč",
+          "note": "",
+          "text_prefix": "Tak čau Davide, já tě vítám u 20. jubilejního pi"
+        },
+        {
+          "turn": 1,
+          "label": "David Zábranský",
+          "note": "",
+          "text_prefix": "Čau Petře. Zdravím všechny naše posluchače v ten"
+        },
+        {
+          "turn": 2,
+          "label": "?",
+          "note": "mixed: greeting tail + host on the hack",
+          "text_prefix": "Výjimečný z mnoha z mnoha důvodů. Nejenom tím, ž"
+        },
+        {
+          "turn": 4,
+          "label": "David Zábranský",
+          "note": "explains the Bybit contest",
+          "text_prefix": "Jasně, je to vlastně obdoba WSOT, což je World S"
+        },
+        {
+          "turn": 31,
+          "label": "?",
+          "note": "",
+          "text_prefix": "eh eh takový jako nějak jako víceméně eh debata "
+        },
+        {
+          "turn": 32,
+          "label": "?",
+          "note": "continues t31 mid-sentence",
+          "text_prefix": "Nemůže bejt jako nikdy instantní. tady ty debaty"
+        },
+        {
+          "turn": 33,
+          "label": "?",
+          "note": "",
+          "text_prefix": "eh vybrat si na jinou voletku prostě 6,3 do mili"
+        },
+        {
+          "turn": 34,
+          "label": "Petr Lukáč",
+          "note": "mentions \"my holiday\" -- the host is going on holiday",
+          "text_prefix": "No jinak ten ostatní jako zbytek zůstává stejnej"
+        },
+        {
+          "turn": 35,
+          "label": "David Zábranský",
+          "note": "answers the question that ends t34",
+          "text_prefix": "Hele, já si myslím, že lidi už se na to docela a"
+        },
+        {
+          "turn": 36,
+          "label": "?",
+          "note": "",
+          "text_prefix": "jo. No, já se přiznám, že jsem taky malinko doku"
+        },
+        {
+          "turn": 53,
+          "label": "?",
+          "note": "",
+          "text_prefix": "Jo, jakože tole je jedna z nejlepších pozitivníc"
+        },
+        {
+          "turn": 54,
+          "label": "David Zábranský",
+          "note": "chart reading",
+          "text_prefix": "Jo, ale i tak když se podíváš na ten graf, tak t"
+        },
+        {
+          "turn": 55,
+          "label": "Petr Lukáč",
+          "note": "host summary",
+          "text_prefix": "Jo. Jo. Hele, tak z dneška, když kdybych to shrn"
+        },
+        {
+          "turn": 56,
+          "label": "David Zábranský",
+          "note": "after \"Davide, ještě něco chtěl dodat?\"",
+          "text_prefix": "Jo, jo, jenom maličku maličkej dodatek. Vlastně "
+        },
+        {
+          "turn": 57,
+          "label": "Petr Lukáč",
+          "note": "",
+          "text_prefix": "Dobře, dobře, Davide, díky ti a uvidíme se za 14"
+        },
+        {
+          "turn": 58,
+          "label": "David Zábranský",
+          "note": "",
+          "text_prefix": "Ahoj. Čau, čau."
+        }
+      ]
+    },
+    {
+      "episode_number": 363,
+      "video_id": "kryptospace_6c0c648b-53d6-366c-830c-2e276f39f7bf",
+      "transcript": "data/video_pipeline/transcripts/kryptospace_6c0c648b-53d6-366c-830c-2e276f39f7bf.captions.json",
+      "youtube_id": "8CuLVSb5Blg",
+      "catalog": {
+        "series": "episode",
+        "participants": [
+          "Petr Lukáč",
+          "Adam Kracík"
+        ],
+        "guests": []
+      },
+      "turns": [
+        {
+          "turn": 0,
+          "label": "Petr Lukáč",
+          "note": "",
+          "text_prefix": "Ahoj. Ahoj. Mé jméno je Petr Lukáš a vítám vás u"
+        },
+        {
+          "turn": 1,
+          "label": "Adam Kracík",
+          "note": "",
+          "text_prefix": "Ahoj. Dneska to bude ale hodně smutnej speciál. "
+        },
+        {
+          "turn": 2,
+          "label": "Petr Lukáč",
+          "note": "host: \"jdu na dovolenou\"",
+          "text_prefix": "Binance. Binance, jako to samozřejmě my přednahr"
+        },
+        {
+          "turn": 3,
+          "label": "?",
+          "note": "mixed",
+          "text_prefix": "tomu, vzhledem k tomu, že hrozně spěcháme a Petr"
+        },
+        {
+          "turn": 4,
+          "label": "Adam Kracík",
+          "note": "the reaction t5 answers",
+          "text_prefix": "Já jsem viděl ten článek na hospodářkách, že jo."
+        },
+        {
+          "turn": 5,
+          "label": "Petr Lukáč",
+          "note": "the journalist: \"posílal kolegům\", asks \"byl jsi vzhůru?\"",
+          "text_prefix": "Hrozný, hrozný. Je to strašnejch peněz, no. Jo a"
+        },
+        {
+          "turn": 6,
+          "label": "Adam Kracík",
+          "note": "answers \"byl jsi vzhůru?\"",
+          "text_prefix": "Eh, v noci. V noci jsem se vzbudil. Vždycky tak "
+        },
+        {
+          "turn": 20,
+          "label": "Petr Lukáč",
+          "note": "",
+          "text_prefix": "to je hustý, co? Ale oni tady bych tě chtěl opra"
+        },
+        {
+          "turn": 21,
+          "label": "Adam Kracík",
+          "note": "",
+          "text_prefix": "Eh, spíš si myslím, že nějak extra. to to ten tr"
+        },
+        {
+          "turn": 22,
+          "label": "Petr Lukáč",
+          "note": "",
+          "text_prefix": "já jsem tady dneska měl Davida Zábranskýho z Bbi"
+        },
+        {
+          "turn": 23,
+          "label": "Adam Kracík",
+          "note": "",
+          "text_prefix": "tak ona je DTCC je stěžejní, že jo, protože poku"
+        },
+        {
+          "turn": 24,
+          "label": "?",
+          "note": "continues t23 mid-sentence",
+          "text_prefix": "Jakejkoliv převod musí bejt. A a to bylo dřív to"
+        },
+        {
+          "turn": 25,
+          "label": "?",
+          "note": "",
+          "text_prefix": "nejkovanější, ale prostě a samozřejmě to funguje"
+        }
+      ]
+    },
+    {
+      "episode_number": 364,
+      "video_id": "kryptospace_3033bf76-34a0-344c-8f4f-3a334f51313b",
+      "transcript": "data/video_pipeline/transcripts/kryptospace_3033bf76-34a0-344c-8f4f-3a334f51313b.captions.json",
+      "youtube_id": "vMc_BvDkgbc",
+      "catalog": {
+        "series": "episode",
+        "participants": [
+          "Petr Lukáč"
+        ],
+        "guests": []
+      },
+      "turns": [
+        {
+          "turn": 0,
+          "label": "Petr Lukáč",
+          "note": "",
+          "text_prefix": "Ahoj, ahoj. Mé jméno je Petr Lukáč a vítám vás u"
+        },
+        {
+          "turn": 2,
+          "label": "Petr Lukáč",
+          "note": "",
+          "text_prefix": "Ono nebývá moc časté popravdě, abychom měli v Če"
+        }
+      ]
+    },
+    {
+      "episode_number": 365,
+      "video_id": "kryptospace_bd651cab-9e53-3ac8-af1b-ecbc20b892a0",
+      "transcript": "data/video_pipeline/transcripts/kryptospace_bd651cab-9e53-3ac8-af1b-ecbc20b892a0.captions.json",
+      "youtube_id": "FL2BRI8FZvA",
+      "catalog": {
+        "series": "pivot",
+        "participants": [
+          "Petr Lukáč",
+          "David Zábranský"
+        ],
+        "guests": []
+      },
+      "turns": [
+        {
+          "turn": 0,
+          "label": "Petr Lukáč",
+          "note": "",
+          "text_prefix": "Ahoj, ahoj. Mé jméno je Petr Lukáč a vítám vás u"
+        },
+        {
+          "turn": 1,
+          "label": "David Zábranský",
+          "note": "",
+          "text_prefix": "Čau, čau, zdravím všechny. Mám se dobře."
+        },
+        {
+          "turn": 2,
+          "label": "Petr Lukáč",
+          "note": "",
+          "text_prefix": "Lidem nějak je problémy, že jo. Omlouváme se za "
+        },
+        {
+          "turn": 4,
+          "label": "?",
+          "note": "",
+          "text_prefix": "Jo, jo."
+        },
+        {
+          "turn": 5,
+          "label": "Petr Lukáč",
+          "note": "",
+          "text_prefix": "A teď se ukáže, jak je to triky, protože my když"
+        },
+        {
+          "turn": 6,
+          "label": "David Zábranský",
+          "note": "",
+          "text_prefix": "No, to bylo bylo to šílený teda no. Jako co se t"
+        },
+        {
+          "turn": 7,
+          "label": "?",
+          "note": "",
+          "text_prefix": "Ono celý to AI celý to AI bylo zajímavý. To mi p"
+        },
+        {
+          "turn": 8,
+          "label": "?",
+          "note": "",
+          "text_prefix": "o kolik? Já nevím."
+        },
+        {
+          "turn": 31,
+          "label": "?",
+          "note": "",
+          "text_prefix": "Je to asi nucený výprodej akcií, že jo, ve velké"
+        },
+        {
+          "turn": 32,
+          "label": "?",
+          "note": "",
+          "text_prefix": "ano."
+        },
+        {
+          "turn": 33,
+          "label": "Petr Lukáč",
+          "note": "",
+          "text_prefix": "na cenu akcií. Se přiznám, že mi úplně uniklo na"
+        },
+        {
+          "turn": 34,
+          "label": "David Zábranský",
+          "note": "his chart",
+          "text_prefix": "Momentíček. Tak. Takže fajne, jsme teda na Bitco"
+        },
+        {
+          "turn": 35,
+          "label": "Petr Lukáč",
+          "note": "on holiday, watched \"our stream\"",
+          "text_prefix": "Já se přiznám, že jsem že jsem si právě normálně"
+        },
+        {
+          "turn": 36,
+          "label": "David Zábranský",
+          "note": "",
+          "text_prefix": "Jo, jako máš pravdu, vlastně logicky, když se po"
+        },
+        {
+          "turn": 56,
+          "label": "Petr Lukáč",
+          "note": "",
+          "text_prefix": "Co nám tam ještě hodíš? Co třeba ten Hype, který"
+        },
+        {
+          "turn": 57,
+          "label": "David Zábranský",
+          "note": "",
+          "text_prefix": "jo jo jo, určitě. Na ten se podíváme. Hype vypad"
+        },
+        {
+          "turn": 58,
+          "label": "Petr Lukáč",
+          "note": "",
+          "text_prefix": "Super. Hele, já myslím, že to pro dnešek stačí z"
+        },
+        {
+          "turn": 59,
+          "label": "David Zábranský",
+          "note": "",
+          "text_prefix": "Čau, čau. Ahoj, ahoj."
+        }
+      ]
+    },
+    {
+      "episode_number": 366,
+      "video_id": "kryptospace_af381467-1b47-338c-9348-d0fa45363f8a",
+      "transcript": "data/video_pipeline/transcripts/kryptospace_af381467-1b47-338c-9348-d0fa45363f8a.captions.json",
+      "youtube_id": "NJDvaKhMTBw",
+      "catalog": {
+        "series": "partner",
+        "participants": [
+          "Petr Lukáč"
+        ],
+        "guests": [
+          {
+            "name": "Miroslav Procházka"
+          }
+        ]
+      },
+      "turns": [
+        {
+          "turn": 0,
+          "label": "Petr Lukáč",
+          "note": "",
+          "text_prefix": "Ahoj, ahoj. Mé jméno je Petr Lukáč a vítám vás u"
+        },
+        {
+          "turn": 1,
+          "label": "Miroslav Procházka",
+          "note": "",
+          "text_prefix": "Ahoj, moc díky moc díky za pozvání."
+        },
+        {
+          "turn": 2,
+          "label": "Petr Lukáč",
+          "note": "",
+          "text_prefix": "My máme těch témat dneska hodně, protože ta situ"
+        }
+      ]
+    },
+    {
+      "episode_number": 368,
+      "video_id": "kryptospace_d9a70f7c-81f9-38c5-91d8-88b27f30ff0f",
+      "transcript": "data/video_pipeline/transcripts/kryptospace_d9a70f7c-81f9-38c5-91d8-88b27f30ff0f.captions.json",
+      "youtube_id": "owBoGhMusOU",
+      "catalog": {
+        "series": "episode",
+        "participants": [
+          "Petr Lukáč"
+        ],
+        "guests": [
+          {
+            "name": "Tilšer"
+          }
+        ]
+      },
+      "turns": [
+        {
+          "turn": 0,
+          "label": "Petr Lukáč",
+          "note": "",
+          "text_prefix": "Ahoj, ahoj. Mé jméno je Petr Lukáč a vítám vás u"
+        },
+        {
+          "turn": 1,
+          "label": "Petr Lukáč",
+          "note": "",
+          "text_prefix": "Tak čau Davide. Já tě po ty jo tři čtě roce vítá"
+        },
+        {
+          "turn": 2,
+          "label": "Tilšer",
+          "note": "",
+          "text_prefix": "Čau Petře, díky za pozvání. A není to už rok? Ty"
+        },
+        {
+          "turn": 3,
+          "label": "Petr Lukáč",
+          "note": "",
+          "text_prefix": "Ty jo, já myslím, že to bylo dvakrát, že jsi byl"
+        },
+        {
+          "turn": 4,
+          "label": "?",
+          "note": "mixed",
+          "text_prefix": "Byl jsem dvakrát. Tys tady byl vždycky za Clivio"
+        },
+        {
+          "turn": 15,
+          "label": "Tilšer",
+          "note": "",
+          "text_prefix": "Hele, přesně tak. Jakože ty první myšlenka byla,"
+        }
+      ]
+    },
+    {
+      "episode_number": 370,
+      "video_id": "kryptospace_9ea44b0d-e797-3f65-a827-e5af0d92d77b",
+      "transcript": "data/video_pipeline/transcripts/kryptospace_9ea44b0d-e797-3f65-a827-e5af0d92d77b.captions.json",
+      "youtube_id": "9vEVo96Jju0",
+      "catalog": {
+        "series": "episode",
+        "participants": [
+          "Petr Lukáč",
+          "Adam Kracík"
+        ],
+        "guests": []
+      },
+      "turns": [
+        {
+          "turn": 0,
+          "label": "Petr Lukáč",
+          "note": "",
+          "text_prefix": "Ahoj. Ahoj. Mé jméno je Petr Lukáš a vítám vás u"
+        },
+        {
+          "turn": 1,
+          "label": "Petr Lukáč",
+          "note": "host talks about Adam in the 3rd person",
+          "text_prefix": "Já jsem Adama musel musel, když jsem mu říkal, a"
+        },
+        {
+          "turn": 2,
+          "label": "Adam Kracík",
+          "note": "his own chart zone",
+          "text_prefix": "to se teprv ukáže, až uvidíme ten graf Bitcoinu,"
+        },
+        {
+          "turn": 3,
+          "label": "Adam Kracík",
+          "note": "",
+          "text_prefix": "Jo, je to jedna z takovejch těch věcí, která pra"
+        },
+        {
+          "turn": 4,
+          "label": "Petr Lukáč",
+          "note": "",
+          "text_prefix": "Jo, teď to malinko předbíháš. Pojďme se podívat "
+        },
+        {
+          "turn": 5,
+          "label": "Adam Kracík",
+          "note": "",
+          "text_prefix": "Jo. E a víceméně nahnali tam investory, a kdo ch"
+        },
+        {
+          "turn": 29,
+          "label": "?",
+          "note": "",
+          "text_prefix": "To je přece to proto jako když si vzpomeneš jako"
+        },
+        {
+          "turn": 30,
+          "label": "?",
+          "note": "",
+          "text_prefix": "To nejde. To nejde."
+        },
+        {
+          "turn": 31,
+          "label": "?",
+          "note": "",
+          "text_prefix": "Tam se nemůžeš orientovat. Já jsem teďka třeba j"
+        },
+        {
+          "turn": 32,
+          "label": "Adam Kracík",
+          "note": "",
+          "text_prefix": "Jo, můžem, můžem, můžem klidně,"
+        },
+        {
+          "turn": 33,
+          "label": "Petr Lukáč",
+          "note": "host outro",
+          "text_prefix": "jo. Protože od 6. prosince přichází pět americký"
+        }
+      ]
+    }
+  ]
+}

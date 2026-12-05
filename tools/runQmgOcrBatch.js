@@ -158,8 +158,96 @@ function setFlagValue(flags, flag, value) {
   flags[i + 1] = String(value);
 }
 
+// Duration-aware OCR budget.
+//
+// Long 2020-era QMG streams are 1.5-3 h. At the default 12-frame EasyOCR
+// budget they hit the 40-minute kill timer and write no probe log
+// (handoff 2026-11-17). The duration budget keeps long videos inside the
+// timer without requiring a hand-built command: fewer frames, same
+// capture count unless the video is very long, and a slightly longer
+// timeout so a slow frame still finishes.
+//
+// Explicit CLI --max-frames / --max-captures / --timeout-minutes always win.
+// No ffprobe (or unknown duration) leaves the production defaults alone.
+const LONG_VIDEO_SECONDS = 90 * 60;       // 1.5 h
+const VERY_LONG_VIDEO_SECONDS = 150 * 60; // 2.5 h
+const LONG_MAX_FRAMES = 8;
+const VERY_LONG_MAX_FRAMES = 6;
+const VERY_LONG_MAX_CAPTURES = 1;
+const LONG_TIMEOUT_MS = 50 * 60 * 1000;
+const VERY_LONG_TIMEOUT_MS = 55 * 60 * 1000;
+
+/**
+ * @param {number|null|undefined} durationSec
+ * @param {{maxFrames?: number|null, maxCaptures?: number|null, timeoutMs?: number|null}} [overrides]
+ * @returns {{maxFrames: number|null, maxCaptures: number|null, timeoutMs: number|null, reason: string}}
+ */
+function budgetForDurationSeconds(durationSec, overrides = {}) {
+  const out = {
+    maxFrames: overrides.maxFrames != null ? overrides.maxFrames : null,
+    maxCaptures: overrides.maxCaptures != null ? overrides.maxCaptures : null,
+    timeoutMs: overrides.timeoutMs != null ? overrides.timeoutMs : null,
+    reason: 'default',
+  };
+  const hasExplicit = overrides.maxFrames != null
+    || overrides.maxCaptures != null
+    || overrides.timeoutMs != null;
+  if (hasExplicit) {
+    out.reason = 'cli-override';
+    return out;
+  }
+  const sec = Number(durationSec);
+  if (!Number.isFinite(sec) || sec <= 0) {
+    out.reason = 'unknown-duration';
+    return out;
+  }
+  if (sec >= VERY_LONG_VIDEO_SECONDS) {
+    out.maxFrames = VERY_LONG_MAX_FRAMES;
+    out.maxCaptures = VERY_LONG_MAX_CAPTURES;
+    out.timeoutMs = VERY_LONG_TIMEOUT_MS;
+    out.reason = 'very-long-video';
+    return out;
+  }
+  if (sec >= LONG_VIDEO_SECONDS) {
+    out.maxFrames = LONG_MAX_FRAMES;
+    out.timeoutMs = LONG_TIMEOUT_MS;
+    out.reason = 'long-video';
+    return out;
+  }
+  out.reason = 'short-or-normal';
+  return out;
+}
+
+/**
+ * Probe the media duration in seconds. Returns null when ffprobe is missing
+ * or the file cannot be read -- the batch then keeps production defaults.
+ *
+ * @param {string} videoPath
+ * @returns {number|null}
+ */
+function probeDurationSeconds(videoPath) {
+  if (!videoPath || !fs.existsSync(videoPath)) return null;
+  try {
+    const { resolveFfprobeBin } = require('../src/video/ffmpegBin');
+    const { execFileSync } = require('node:child_process');
+    const ffprobe = resolveFfprobeBin(null);
+    if (!ffprobe) return null;
+    const out = execFileSync(ffprobe, [
+      '-v', 'error',
+      '-show_entries', 'format=duration',
+      '-of', 'default=noprint_wrappers=1:nokey=1',
+      videoPath,
+    ], { encoding: 'utf8', windowsHide: true, timeout: 15000 });
+    const sec = Number(String(out || '').trim());
+    return Number.isFinite(sec) && sec > 0 ? sec : null;
+  } catch {
+    return null;
+  }
+}
+
 // The full flag list for one date.
 //
+
 // `budget` lowers the per-video OCR budget: `maxFrames` is
 // `--prefilter-max-frames` (EasyOCR frames per video) and `maxCaptures` is
 // `--max-captures`. The defaults (12 / 2) take ~25-40 min per video on the
@@ -384,6 +472,15 @@ async function runScan(dateKey, video, runTag, clusterRule = DEFAULT_CLUSTER_RUL
     MKL_NUM_THREADS: '1',
   };
 
+  // Resolve a per-video budget. CLI overrides win; otherwise long videos
+  // get a reduced frame count so they finish inside the kill timer.
+  const durationSec = probeDurationSeconds(videoPath);
+  const resolved = budgetForDurationSeconds(durationSec, budget);
+  if (resolved.reason === 'long-video' || resolved.reason === 'very-long-video') {
+    const mins = durationSec != null ? (durationSec / 60).toFixed(0) : '?';
+    console.log(`[${dateKey}] duration budget: ${resolved.reason} (~${mins} min) -> frames=${resolved.maxFrames} captures=${resolved.maxCaptures ?? 'default'} timeout=${Math.round((resolved.timeoutMs || PER_VIDEO_TIMEOUT_MS) / 60000)}m`);
+  }
+
   const cmd = [
     'node',
     path.join(ROOT, 'tools', 'scanVideoWithOcr.js'),
@@ -391,13 +488,13 @@ async function runScan(dateKey, video, runTag, clusterRule = DEFAULT_CLUSTER_RUL
     '--date', dateKey,
     '--output-root', OUT_ROOT,
     '--run-tag', runTag,
-    ...flagsForDate(dateKey, clusterRule, budget),
+    ...flagsForDate(dateKey, clusterRule, resolved),
   ];
 
   console.log(`[${dateKey}] Starting ${video.file} (${video.resolution})`);
   const start = Date.now();
 
-  const timeoutMs = budget.timeoutMs || PER_VIDEO_TIMEOUT_MS;
+  const timeoutMs = resolved.timeoutMs || PER_VIDEO_TIMEOUT_MS;
   const { status, code, stdoutTail, stderr } = await superviseChild(cmd, env, {
     timeoutMs,
     onTimeout: () => console.log(`[${dateKey}] TIMEOUT after ${timeoutMs/1000}s â€” killing`),
@@ -417,7 +514,7 @@ async function runScan(dateKey, video, runTag, clusterRule = DEFAULT_CLUSTER_RUL
       profileId: DEFAULT_PROFILE_ID,
       engine: QMG_PRODUCTION_OCR_PROFILE.engine,
       clusterRule,
-      maxCaptures: budget.maxCaptures != null ? budget.maxCaptures : DEFAULT_MAX_CAPTURES,
+      maxCaptures: resolved.maxCaptures != null ? resolved.maxCaptures : DEFAULT_MAX_CAPTURES,
       status: outcomeStatus,
       tickers: [],
       elapsedMs: Date.now() - start,
@@ -448,7 +545,7 @@ async function runScan(dateKey, video, runTag, clusterRule = DEFAULT_CLUSTER_RUL
     profileId: DEFAULT_PROFILE_ID,
     engine: (log && log.ocr_engine) || QMG_PRODUCTION_OCR_PROFILE.engine,
     clusterRule,
-    maxCaptures: budget.maxCaptures != null ? budget.maxCaptures : DEFAULT_MAX_CAPTURES,
+    maxCaptures: resolved.maxCaptures != null ? resolved.maxCaptures : DEFAULT_MAX_CAPTURES,
     status: 'ok',
     tickers,
     logPath,
@@ -580,5 +677,5 @@ if (require.main === module) {
   main().catch(e => { console.error(e); process.exit(1); });
 }
 
-module.exports = { superviseChild, STDOUT_TAIL_CHARS, scoreResult, flagsForDate, parseArgs, BASE_FLAGS, DEFAULT_PROFILE_ID, DEFAULT_MAX_CAPTURES, findVideo, VIDEO_DIR_1080, VIDEO_DIR_HIRES };
+module.exports = { superviseChild, STDOUT_TAIL_CHARS, scoreResult, flagsForDate, parseArgs, budgetForDurationSeconds, probeDurationSeconds, BASE_FLAGS, DEFAULT_PROFILE_ID, DEFAULT_MAX_CAPTURES, LONG_VIDEO_SECONDS, VERY_LONG_VIDEO_SECONDS, findVideo, VIDEO_DIR_1080, VIDEO_DIR_HIRES };
 

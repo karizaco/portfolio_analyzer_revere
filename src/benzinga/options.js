@@ -38,8 +38,8 @@
 /**
  * The options constructions and the direction each one implies.
  *
- * Order matters: the more specific constructions come first, so a "bull
- * put spread" is not read as a plain "put" sale.
+ * Specific constructions precede the broad buy/sell patterns. When their
+ * spans overlap, the specific construction supplies the strategy label.
  */
 const OPTIONS_PATTERNS = [
   { kind: 'bull_put_spread', direction: 'bullish', pattern: /\bbull(?:ish)?\s+put\s+spread\b/i },
@@ -77,19 +77,83 @@ const OPTIONS_PATTERNS = [
   },
 ];
 
+const OPTION_NEGATION = /\b(?:not|never|no\s+longer|don't|do\s+not|doesn't|does\s+not|isn't|is\s+not|aren't|are\s+not|won't|will\s+not|wouldn't|would\s+not|can't|cannot|shouldn't|should\s+not|without|avoid|avoids|avoiding)\b(?:\s+\w+){0,3}\s*$/i;
+const OPTION_CLAUSE_BREAK = /(?:[.?!\n]|[,;]\s+(?:and|but|so|yet|then|while|although|though|because)\b)/i;
+const OPTION_CONDITIONAL = /\b(?:might|may|could|would|should|if|unless|consider(?:ing)?|thinking\s+(?:about|of)|looking\s+at|plan(?:ning)?\s+to|want(?:s|ed)?\s+to|maybe|possibly|potentially)\b[^.!?]{0,60}$/i;
+
 /**
  * The direction the options language in this window implies.
  *
  * @param {string} text
- * @returns {{direction: string, kind: string}|null}
+ * @returns {{direction: string, kind: string, conditional?: boolean}|null}
  */
 function optionsDirection(text) {
   const window = String(text || '');
   if (!window.trim()) return null;
+  const candidates = [];
   for (const { kind, direction, pattern } of OPTIONS_PATTERNS) {
-    if (pattern.test(window)) return { direction, kind };
+    const flags = pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`;
+    const regex = new RegExp(pattern.source, flags);
+    let match;
+    while ((match = regex.exec(window)) !== null) {
+      if (isNegatedOptionMatch(window, match.index)) continue;
+      candidates.push({
+        direction,
+        kind,
+        index: match.index,
+        end: match.index + match[0].length,
+        conditional: isConditionalOptionMatch(window, match.index, match.index + match[0].length),
+      });
+    }
   }
-  return null;
+  if (!candidates.length) return null;
+
+  const broadKinds = new Set(['sell_put', 'buy_put', 'sell_call', 'buy_call']);
+  const resolved = candidates.filter((candidate) => (
+    !broadKinds.has(candidate.kind)
+    || !candidates.some((specific) => (
+      !broadKinds.has(specific.kind)
+      && candidate.index < specific.end
+      && specific.index < candidate.end
+    ))
+  ));
+
+  const directions = new Set(resolved.map((candidate) => candidate.direction));
+  const kinds = new Set(resolved.map((candidate) => candidate.kind));
+  const result = {
+    direction: directions.size === 1 ? resolved[0].direction : 'neutral',
+    kind: kinds.size === 1 && directions.size === 1 ? resolved[0].kind : 'mixed',
+  };
+  if (directions.size === 1 && resolved.every((candidate) => candidate.conditional)) {
+    result.conditional = true;
+  }
+  return result;
+}
+
+function isNegatedOptionMatch(text, index) {
+  const before = String(text || '').slice(Math.max(0, index - 60), index);
+  const boundary = new RegExp(OPTION_CLAUSE_BREAK.source, `${OPTION_CLAUSE_BREAK.flags}g`);
+  let clauseStart = 0;
+  let match;
+  while ((match = boundary.exec(before)) !== null) clauseStart = match.index + match[0].length;
+  const prefix = before.slice(clauseStart);
+  if (/\bnot\s+only\b/i.test(prefix)) return false;
+  return OPTION_NEGATION.test(prefix);
+}
+
+function isConditionalOptionMatch(text, index, end = index) {
+  const source = String(text || '');
+  const before = source.slice(Math.max(0, index - 60), index);
+  const after = source.slice(end, Math.min(source.length, end + 60));
+  const boundary = new RegExp(OPTION_CLAUSE_BREAK.source, `${OPTION_CLAUSE_BREAK.flags}g`);
+  let clauseStart = Math.max(0, index - 60);
+  let match;
+  while ((match = boundary.exec(before)) !== null) clauseStart = Math.max(0, index - 60) + match.index + match[0].length;
+  const prefix = source.slice(clauseStart, index);
+  const nextBoundary = boundary.exec(after);
+  const suffix = nextBoundary ? after.slice(0, nextBoundary.index) : after;
+  return OPTION_CONDITIONAL.test(prefix) || OPTION_CONDITIONAL.test(suffix)
+    || /\b(?:if|unless|should|could|might|may)\b/i.test(suffix);
 }
 
 /**
@@ -105,5 +169,7 @@ function isOptionsText(text) {
 module.exports = {
   OPTIONS_PATTERNS,
   isOptionsText,
+  isConditionalOptionMatch,
+  isNegatedOptionMatch,
   optionsDirection,
 };

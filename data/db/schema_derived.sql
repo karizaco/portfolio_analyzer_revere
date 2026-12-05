@@ -730,6 +730,105 @@ CREATE TABLE IF NOT EXISTS oconnell_ocr_cache (
     UNIQUE(source_key, source_size, source_mtime, parser_version)
 );
 
+-- David Monoszon's CALLS -- and they are calls, not positions.
+--
+-- He publishes no position list and no size, so a reading fits neither
+-- `discord_trade_actions` nor `discord_episodes`, and it has no video,
+-- so it does not fit the shared `market_readings` either. The Clement
+-- source is the precedent for a chat source with tables of its own.
+--
+-- The CLAIM KIND is the scoring gate, and it lives in the DATA rather
+-- than in the reader:
+--
+--   forward        a call about the future -- SCORED
+--   retrospective  a call about what already happened -- not scored
+--   present        a position he holds right now -- not scored
+--
+-- Every row carries the EXACT sentence it was read from, for the same
+-- reason `trade_signals.evidence_text` is NOT NULL: a call you cannot
+-- point at is a call you cannot check.
+CREATE TABLE IF NOT EXISTS monoszon_readings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    parser_version TEXT NOT NULL,
+    source_name TEXT NOT NULL DEFAULT 'monoszon',
+    message_id INTEGER NOT NULL,
+    discord_message_id TEXT NOT NULL DEFAULT '',
+    posted_at TEXT NOT NULL DEFAULT '',
+    as_of_date TEXT NOT NULL DEFAULT '',
+    -- What the reading is about.
+    --   market      an index or the tape as a whole
+    --   sector      a sector ETF
+    --   commodity   gold, silver, oil
+    --   crypto      bitcoin
+    --   bond        the long bond
+    --   stock       one of the few individual names he names
+    scope TEXT NOT NULL DEFAULT 'market',
+    -- The subject AS HE SAID IT: "NQ", "zlato", "SPX".
+    subject TEXT NOT NULL DEFAULT '',
+    -- The tradeable instrument it is scored with: QQQ for the Nasdaq
+    -- 100 future, SPY for the S&P 500 future, GLD for gold.
+    proxy_ticker TEXT NOT NULL DEFAULT '',
+    -- bullish | bearish | mixed
+    stance TEXT NOT NULL DEFAULT 'neutral',
+    -- forward | retrospective | present
+    claim_kind TEXT NOT NULL DEFAULT 'forward',
+    -- The horizon he stated: intraday | swing | 1w | 1m | 1y
+    horizon TEXT NOT NULL DEFAULT '',
+    horizon_text TEXT NOT NULL DEFAULT '',
+    -- The price level he named, when he named one. It is NOT the entry:
+    -- the price model enters at the close on the message date.
+    level TEXT NOT NULL DEFAULT '',
+    -- high | medium
+    confidence TEXT NOT NULL DEFAULT 'medium',
+    -- The EXACT sentence this reading was read from. NOT NULL.
+    evidence_text TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(message_id, subject, stance, claim_kind, parser_version)
+);
+
+CREATE INDEX IF NOT EXISTS idx_monoszon_readings_date
+    ON monoszon_readings(as_of_date, claim_kind);
+
+CREATE INDEX IF NOT EXISTS idx_monoszon_readings_proxy
+    ON monoszon_readings(proxy_ticker, as_of_date);
+
+CREATE INDEX IF NOT EXISTS idx_monoszon_readings_message
+    ON monoszon_readings(message_id);
+
+-- Martin Klass's calls -- and they are READINGS, not trades. He publishes
+-- no position list and no size, so there is nothing to price as a
+-- holding. The claim kind is the scoring gate: `forward` is an
+-- expectation and is scored, `reported` is a result that has already
+-- happened and is recorded but NOT scored, because the price has already
+-- moved by the time the claim is written.
+CREATE TABLE IF NOT EXISTS martinklass_readings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    parser_version TEXT NOT NULL,
+    source_name TEXT NOT NULL DEFAULT 'martinklass',
+    message_id INTEGER NOT NULL,
+    discord_message_id TEXT NOT NULL DEFAULT '',
+    posted_at TEXT NOT NULL DEFAULT '',
+    as_of_date TEXT NOT NULL DEFAULT '',
+    channel TEXT NOT NULL DEFAULT '',
+    scope TEXT NOT NULL DEFAULT 'market',
+    subject TEXT NOT NULL DEFAULT '',
+    proxy_ticker TEXT NOT NULL DEFAULT '',
+    stance TEXT NOT NULL DEFAULT 'neutral',
+    claim_kind TEXT NOT NULL DEFAULT 'forward',
+    horizon TEXT NOT NULL DEFAULT '',
+    horizon_text TEXT NOT NULL DEFAULT '',
+    confidence TEXT NOT NULL DEFAULT 'medium',
+    evidence_text TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(message_id, subject, stance, claim_kind, parser_version)
+);
+
+CREATE INDEX IF NOT EXISTS idx_martinklass_readings_date
+    ON martinklass_readings(as_of_date, claim_kind);
+
+CREATE INDEX IF NOT EXISTS idx_martinklass_readings_proxy
+    ON martinklass_readings(proxy_ticker, as_of_date);
+
 -- Discord position parse (created at runtime before this split).
 CREATE TABLE IF NOT EXISTS discord_positions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -780,6 +879,10 @@ CREATE TABLE IF NOT EXISTS discord_trade_actions (
     stated_result_pct REAL,
     atr_multiple REAL,
     verb TEXT NOT NULL DEFAULT '',
+    -- The BOOK the action belongs to. Empty for the sources that have one
+    -- book; plechac keeps a main book and a "risky" one, and the two are
+    -- separate positions.
+    account TEXT NOT NULL DEFAULT '',
     content TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -1256,6 +1359,39 @@ CREATE INDEX IF NOT EXISTS idx_komar_watchlist_ticker ON komar_watchlist(ticker)
 
 CREATE INDEX IF NOT EXISTS idx_komar_watchlist_date ON komar_watchlist(session_date);
 
+-- On-screen TradingView panel rows (watchlist / portfolio) read from session frames.
+-- Production-trusted on the pinned measurement set (eras 52/52 in-order, sessions
+-- 179/182 in-order / 182/182 found as of 2026-12-02). Writer: tools/extractKomarPanel.js.
+CREATE TABLE IF NOT EXISTS komar_panel_positions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    video_id TEXT NOT NULL DEFAULT '',
+    session_date TEXT NOT NULL DEFAULT '',
+    frame_path TEXT NOT NULL DEFAULT '',
+    frame_ts REAL,
+    era TEXT NOT NULL DEFAULT '',
+    mode TEXT NOT NULL DEFAULT '',
+    row_index INTEGER NOT NULL DEFAULT 0,
+    group_name TEXT NOT NULL DEFAULT '',
+    ticker TEXT NOT NULL,
+    last REAL,
+    chg REAL,
+    chg_pct REAL,
+    occluded INTEGER NOT NULL DEFAULT 0,
+    parser_version TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(video_id, frame_path, row_index, ticker)
+);
+
+CREATE INDEX IF NOT EXISTS idx_komar_panel_positions_video
+    ON komar_panel_positions(video_id);
+
+CREATE INDEX IF NOT EXISTS idx_komar_panel_positions_date
+    ON komar_panel_positions(session_date);
+
+CREATE INDEX IF NOT EXISTS idx_komar_panel_positions_ticker
+    ON komar_panel_positions(ticker);
+
+
 
 
 -- FundedMind session setups (paired from trade_signals)
@@ -1417,3 +1553,444 @@ CREATE INDEX IF NOT EXISTS idx_x_positions_snapshot ON x_positions(snapshot_post
 
 CREATE INDEX IF NOT EXISTS idx_x_positions_ticker
     ON x_positions(account_id, ticker, as_of_date);
+
+
+-- Sam Swing Trades public closed-trade log --------------------------------
+--
+-- One row per published closed trade. return_pct is the site's per-trade
+-- return, net of commissions; it is not an account return. The site does not
+-- publish position size or entry/exit prices in its all-trades table.
+
+-- Text claims from X posts (Phase 6). Written by tools/runXPipeline.js claims.
+CREATE TABLE IF NOT EXISTS x_signals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    account_id TEXT NOT NULL DEFAULT '',
+    handle TEXT NOT NULL DEFAULT '',
+    post_id TEXT NOT NULL,
+    posted_at TEXT NOT NULL DEFAULT '',
+    as_of_date TEXT NOT NULL DEFAULT '',
+    ticker TEXT NOT NULL,
+    bias TEXT NOT NULL DEFAULT '',
+    action TEXT NOT NULL DEFAULT '',
+    confidence TEXT NOT NULL DEFAULT '',
+    claim_kind TEXT NOT NULL DEFAULT 'forward',
+    evidence_text TEXT NOT NULL DEFAULT '',
+    evidence_index INTEGER NOT NULL DEFAULT 0,
+    parser_version TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(post_id, ticker, bias, claim_kind, evidence_index, parser_version)
+);
+
+CREATE INDEX IF NOT EXISTS idx_x_signals_handle ON x_signals(handle);
+CREATE INDEX IF NOT EXISTS idx_x_signals_ticker ON x_signals(ticker);
+CREATE INDEX IF NOT EXISTS idx_x_signals_date ON x_signals(as_of_date);
+
+CREATE TABLE IF NOT EXISTS sam_swing_trades (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    trade_id TEXT NOT NULL UNIQUE,
+    ticker TEXT NOT NULL,
+    bought_date TEXT NOT NULL DEFAULT '',
+    sold_date TEXT NOT NULL,
+    return_pct REAL NOT NULL,
+    held_trading_days INTEGER NOT NULL CHECK (held_trading_days >= 0),
+    detail_verified INTEGER NOT NULL DEFAULT 0 CHECK (detail_verified IN (0, 1)),
+    detail_evidence TEXT NOT NULL DEFAULT '',
+    detail_parser_version TEXT NOT NULL DEFAULT '',
+    trade_url TEXT NOT NULL UNIQUE,
+    source_page_url TEXT NOT NULL,
+    first_observed_at TEXT NOT NULL,
+    evidence_text TEXT NOT NULL,
+    parser_version TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_sam_swing_trades_sold_date
+    ON sam_swing_trades(sold_date, ticker);
+
+CREATE INDEX IF NOT EXISTS idx_sam_swing_trades_ticker
+    ON sam_swing_trades(ticker, sold_date);
+
+-- Clement (cletibals) caption-derived posts and ideas.
+CREATE TABLE IF NOT EXISTS clement_posts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    parser_version TEXT NOT NULL,
+    source_name TEXT NOT NULL DEFAULT 'clement',
+    message_id INTEGER NOT NULL,
+    discord_message_id TEXT NOT NULL DEFAULT '',
+    posted_at TEXT NOT NULL DEFAULT '',
+    as_of_date TEXT NOT NULL DEFAULT '',
+    as_of_source TEXT NOT NULL DEFAULT '',
+    post_kind TEXT NOT NULL DEFAULT 'other',
+    title TEXT NOT NULL DEFAULT '',
+    body TEXT NOT NULL DEFAULT '',
+    image_count INTEGER NOT NULL DEFAULT 0,
+    primary_attachment_id TEXT NOT NULL DEFAULT '',
+    idea_count INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_clement_posts_date
+    ON clement_posts(as_of_date, post_kind);
+CREATE INDEX IF NOT EXISTS idx_clement_posts_message
+    ON clement_posts(message_id);
+
+CREATE TABLE IF NOT EXISTS clement_ideas (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    parser_version TEXT NOT NULL,
+    source_name TEXT NOT NULL DEFAULT 'clement',
+    message_id INTEGER NOT NULL,
+    discord_message_id TEXT NOT NULL DEFAULT '',
+    as_of_date TEXT NOT NULL DEFAULT '',
+    ticker TEXT NOT NULL DEFAULT '',
+    role TEXT NOT NULL DEFAULT 'mention',
+    theme TEXT NOT NULL DEFAULT '',
+    note TEXT NOT NULL DEFAULT '',
+    confidence TEXT NOT NULL DEFAULT 'medium',
+    source TEXT NOT NULL DEFAULT 'caption',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_clement_ideas_date_ticker
+    ON clement_ideas(as_of_date, ticker);
+CREATE INDEX IF NOT EXISTS idx_clement_ideas_message
+    ON clement_ideas(message_id);
+CREATE INDEX IF NOT EXISTS idx_clement_ideas_ticker
+    ON clement_ideas(ticker, as_of_date);
+
+CREATE TABLE IF NOT EXISTS clement_daily_plans (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    parser_version TEXT NOT NULL,
+    source_name TEXT NOT NULL DEFAULT 'clement',
+    message_id INTEGER,
+    discord_message_id TEXT NOT NULL DEFAULT '',
+    attachment_id TEXT NOT NULL DEFAULT '',
+    as_of_date TEXT NOT NULL DEFAULT '',
+    split_x INTEGER,
+    split_frac REAL,
+    split_method TEXT NOT NULL DEFAULT '',
+    daily_buy_signal INTEGER,
+    weekly_buy_signal INTEGER,
+    above_rising_5dma INTEGER,
+    traction_last_5 INTEGER,
+    net_52w_hl_positive INTEGER,
+    technical_theme TEXT NOT NULL DEFAULT '',
+    focus_themes TEXT NOT NULL DEFAULT '',
+    situational_awareness TEXT NOT NULL DEFAULT '',
+    emotional_analysis TEXT NOT NULL DEFAULT '',
+    left_ocr_path TEXT NOT NULL DEFAULT '',
+    right_ocr_path TEXT NOT NULL DEFAULT '',
+    image_path TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_clement_daily_plans_date
+    ON clement_daily_plans(as_of_date);
+
+CREATE TABLE IF NOT EXISTS clement_watchlist_stats (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    parser_version TEXT NOT NULL,
+    ticker TEXT NOT NULL,
+    mentions INTEGER NOT NULL DEFAULT 0,
+    long_ideas INTEGER NOT NULL DEFAULT 0,
+    short_ideas INTEGER NOT NULL DEFAULT 0,
+    focus_or_watch INTEGER NOT NULL DEFAULT 0,
+    first_date TEXT NOT NULL DEFAULT '',
+    last_date TEXT NOT NULL DEFAULT '',
+    span_days INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_clement_watchlist_ticker ON clement_watchlist_stats(ticker);
+
+CREATE TABLE IF NOT EXISTS clement_theme_stats (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    parser_version TEXT NOT NULL,
+    theme TEXT NOT NULL,
+    mentions INTEGER NOT NULL DEFAULT 0,
+    tickers TEXT NOT NULL DEFAULT '',
+    first_date TEXT NOT NULL DEFAULT '',
+    last_date TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- X trade actions (Phase 7)
+CREATE TABLE IF NOT EXISTS x_trade_actions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    parser_version TEXT NOT NULL,
+    account_id TEXT NOT NULL DEFAULT '',
+    handle TEXT NOT NULL DEFAULT '',
+    post_id TEXT NOT NULL,
+    as_of_date TEXT NOT NULL DEFAULT '',
+    ticker TEXT NOT NULL,
+    action TEXT NOT NULL,
+    side TEXT NOT NULL DEFAULT 'long',
+    price REAL,
+    size_pct REAL,
+    evidence_text TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(post_id, ticker, action, parser_version)
+);
+
+CREATE INDEX IF NOT EXISTS idx_x_trade_actions_handle ON x_trade_actions(handle);
+CREATE INDEX IF NOT EXISTS idx_x_trade_actions_ticker ON x_trade_actions(ticker);
+
+-- X position episodes (Phase 7)
+CREATE TABLE IF NOT EXISTS x_episodes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    parser_version TEXT NOT NULL,
+    account_id TEXT NOT NULL DEFAULT '',
+    handle TEXT NOT NULL DEFAULT '',
+    ticker TEXT NOT NULL,
+    side TEXT NOT NULL DEFAULT 'long',
+    entry_date TEXT NOT NULL DEFAULT '',
+    exit_date TEXT NOT NULL DEFAULT '',
+    entry_weight REAL,
+    exit_weight REAL,
+    entry_price REAL,
+    exit_price REAL,
+    source TEXT NOT NULL DEFAULT '',
+    evidence_json TEXT NOT NULL DEFAULT '[]',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_x_episodes_handle ON x_episodes(handle);
+CREATE INDEX IF NOT EXISTS idx_x_episodes_ticker ON x_episodes(ticker);
+
+-- X setups lifecycle (Phase 8)
+CREATE TABLE IF NOT EXISTS x_setups (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    parser_version TEXT NOT NULL,
+    account_id TEXT NOT NULL DEFAULT '',
+    handle TEXT NOT NULL DEFAULT '',
+    post_id TEXT NOT NULL,
+    as_of_date TEXT NOT NULL DEFAULT '',
+    ticker TEXT NOT NULL,
+    bias TEXT NOT NULL DEFAULT '',
+    side TEXT NOT NULL DEFAULT 'long',
+    trigger_price REAL,
+    stop_price REAL,
+    target_price REAL,
+    pattern TEXT NOT NULL DEFAULT '',
+    timeframe TEXT NOT NULL DEFAULT '',
+    state TEXT NOT NULL DEFAULT 'open',
+    final_state TEXT NOT NULL DEFAULT 'open',
+    triggered_at TEXT NOT NULL DEFAULT '',
+    closed_at TEXT NOT NULL DEFAULT '',
+    evidence_text TEXT NOT NULL DEFAULT '',
+    history_json TEXT NOT NULL DEFAULT '[]',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(post_id, ticker, parser_version)
+);
+
+CREATE INDEX IF NOT EXISTS idx_x_setups_handle ON x_setups(handle);
+CREATE INDEX IF NOT EXISTS idx_x_setups_ticker ON x_setups(ticker);
+
+-- X claim outcomes (Phase 9)
+CREATE TABLE IF NOT EXISTS x_outcomes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    parser_version TEXT NOT NULL,
+    handle TEXT NOT NULL DEFAULT '',
+    post_id TEXT NOT NULL DEFAULT '',
+    as_of_date TEXT NOT NULL DEFAULT '',
+    ticker TEXT NOT NULL,
+    bias TEXT NOT NULL DEFAULT '',
+    claim_kind TEXT NOT NULL DEFAULT 'forward',
+    return_1w REAL,
+    return_1m REAL,
+    hit_1w INTEGER,
+    hit_1m INTEGER,
+    spy_return_1w REAL,
+    spy_return_1m REAL,
+    excess_return_1w REAL,
+    excess_return_1m REAL,
+    live_vs_backfill TEXT NOT NULL DEFAULT '',
+    evidence_text TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(post_id, ticker, bias, parser_version)
+);
+
+CREATE INDEX IF NOT EXISTS idx_x_outcomes_handle ON x_outcomes(handle);
+
+-- KryptoSpace podcast (src/kryptospace/) ------------------------------------
+--
+-- One row per RSS episode. The catalog row (`videos`, channel
+-- 'kryptospace') stays small, because the catalog has a 60 MB budget; the
+-- episode's metadata, its show notes and the state of its two transcript
+-- routes live here.
+--
+-- TWO TRANSCRIPT ROUTES, and both are recorded (the user's rule,
+-- 2026-12-03): Deepgram on the RSS enclosure is the PRIMARY (diarized, so a
+-- call can be attributed to a person), and the YouTube Czech auto-captions
+-- are ALWAYS fetched as well -- they are the fallback when the Deepgram
+-- account is exhausted. `primary_provider` says which one
+-- `video_transcripts` currently holds.
+CREATE TABLE IF NOT EXISTS kryptospace_episodes (
+    video_id TEXT PRIMARY KEY,
+    guid TEXT NOT NULL,
+    episode_number INTEGER,
+    season_number INTEGER,
+    episode_type TEXT NOT NULL DEFAULT '',
+    title TEXT NOT NULL DEFAULT '',
+    link TEXT NOT NULL DEFAULT '',
+    -- The instant (UTC) and the date the PUBLISHER wrote (its own offset).
+    published_at TEXT NOT NULL DEFAULT '',
+    publish_date TEXT NOT NULL DEFAULT '',
+    duration_sec INTEGER,
+    enclosure_url TEXT NOT NULL DEFAULT '',
+    enclosure_bytes INTEGER NOT NULL DEFAULT 0,
+    enclosure_type TEXT NOT NULL DEFAULT '',
+    notes_text TEXT NOT NULL DEFAULT '',
+    notes_links_json TEXT NOT NULL DEFAULT '[]',
+    -- The classification (src/kryptospace/contentFilter.js). Nothing is
+    -- quarantined: a founder interview or a sponsored series is TAGGED.
+    series TEXT NOT NULL DEFAULT '',
+    series_number INTEGER,
+    kind TEXT NOT NULL DEFAULT '',
+    participants_json TEXT NOT NULL DEFAULT '[]',
+    guests_json TEXT NOT NULL DEFAULT '[]',
+    affiliations_json TEXT NOT NULL DEFAULT '[]',
+    sponsor_links_json TEXT NOT NULL DEFAULT '[]',
+    -- The YouTube mirror (src/kryptospace/youtubeMatch.js).
+    youtube_ids_json TEXT NOT NULL DEFAULT '[]',
+    youtube_match TEXT NOT NULL DEFAULT '',
+    -- The Deepgram route.
+    audio_bytes INTEGER,
+    audio_duration_sec REAL,
+    deepgram_status TEXT NOT NULL DEFAULT '',
+    deepgram_error TEXT NOT NULL DEFAULT '',
+    deepgram_path TEXT NOT NULL DEFAULT '',
+    deepgram_segments INTEGER,
+    deepgram_speakers INTEGER,
+    deepgram_model TEXT NOT NULL DEFAULT '',
+    deepgram_at TEXT NOT NULL DEFAULT '',
+    -- The YouTube caption route.
+    caption_status TEXT NOT NULL DEFAULT '',
+    caption_error TEXT NOT NULL DEFAULT '',
+    caption_youtube_id TEXT NOT NULL DEFAULT '',
+    caption_language TEXT NOT NULL DEFAULT '',
+    caption_path TEXT NOT NULL DEFAULT '',
+    caption_segments INTEGER,
+    caption_at TEXT NOT NULL DEFAULT '',
+    -- Which route `video_transcripts` holds: 'deepgram', 'youtube_auto' or ''.
+    primary_provider TEXT NOT NULL DEFAULT '',
+    catalog_run_id INTEGER,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_kryptospace_episodes_date ON kryptospace_episodes(publish_date);
+CREATE INDEX IF NOT EXISTS idx_kryptospace_episodes_series ON kryptospace_episodes(series);
+
+-- Who each diarized voice IS. Deepgram labels voices 0, 1, 2 per
+-- recording and never names them; src/kryptospace/speakers.js names them
+-- from the transcript's own evidence (a self-introduction, the host
+-- addressing a guest by name) and records the evidence. A voice that
+-- cannot be named stays unnamed (person = '') -- its calls are kept but
+-- are not scored to anyone, because every score is PER PERSON.
+CREATE TABLE IF NOT EXISTS kryptospace_speakers (
+    video_id TEXT NOT NULL,
+    speaker_label TEXT NOT NULL,
+    person TEXT NOT NULL DEFAULT '',
+    role TEXT NOT NULL DEFAULT '',
+    method TEXT NOT NULL DEFAULT '',
+    confidence REAL,
+    evidence TEXT NOT NULL DEFAULT '',
+    talk_seconds REAL,
+    segment_count INTEGER,
+    parser_version TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (video_id, speaker_label)
+);
+
+-- Every turn of a KryptoSpace transcript, and who said it
+-- (tools/attributeKryptospaceSpeakers.js). The claims are attributed to a
+-- PERSON through this table, because every score in this source is per
+-- person. A turn nobody can be named for keeps `person = ''` and its
+-- `method` says why: `no_turn_markers` (older captions carry no ">>"),
+-- `unnamed_voice` (a guest the episode's metadata does not name), or
+-- `unattributed` (the model was not sure enough). The text is NOT stored
+-- here -- it is in the tracked transcript, between the two segment indices.
+CREATE TABLE IF NOT EXISTS kryptospace_turns (
+    video_id TEXT NOT NULL,
+    turn_index INTEGER NOT NULL,
+    provider TEXT NOT NULL DEFAULT '',
+    route TEXT NOT NULL DEFAULT '',
+    start_sec REAL,
+    end_sec REAL,
+    segment_start_index INTEGER,
+    segment_end_index INTEGER,
+    speaker_label TEXT NOT NULL DEFAULT '',
+    person TEXT NOT NULL DEFAULT '',
+    method TEXT NOT NULL DEFAULT '',
+    confidence REAL,
+    text_chars INTEGER,
+    parser_version TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (video_id, turn_index)
+);
+
+CREATE INDEX IF NOT EXISTS idx_kryptospace_turns_person ON kryptospace_turns(person);
+
+-- The calls read out of a KryptoSpace transcript, one per
+-- (episode, turn, subject, direction, kind).
+--
+-- A claim carries the TURN it was said in, and the turn carries the person
+-- (kryptospace_turns), so every score downstream is per person. A turn that
+-- could not be attributed has person = '' and its claims are kept and not
+-- scored to anyone.
+--
+-- claim_kind is the scoring gate:
+--   forward        a call about where the price goes        SCORED
+--   position       what the speaker says he holds or does   recorded, not scored
+--                  (measured precision 60 % -- too low to score)
+--   condition      the verb is inside an IF clause          not a call
+--   reported       somebody else's view                     not his call
+--   question       the host asking                          not a call
+--   present        a description of now                     already happened
+--   retrospective  what the price did                       already happened
+--
+-- The evidence is the window the claim was read from, and it is NOT NULL:
+-- a claim that cannot be read back against its words is not a claim.
+CREATE TABLE IF NOT EXISTS kryptospace_claims (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    parser_version TEXT NOT NULL,
+    video_id TEXT NOT NULL,
+    episode_number INTEGER,
+    publish_date TEXT NOT NULL DEFAULT '',
+    turn_index INTEGER NOT NULL,
+    char_index INTEGER NOT NULL DEFAULT 0,
+    provider TEXT NOT NULL DEFAULT '',
+    route TEXT NOT NULL DEFAULT '',
+    -- Who said it, from kryptospace_turns. '' when the turn is unnamed.
+    person TEXT NOT NULL DEFAULT '',
+    attribution_method TEXT NOT NULL DEFAULT '',
+    attribution_confidence REAL,
+    subject TEXT NOT NULL DEFAULT '',
+    subject_form TEXT NOT NULL DEFAULT '',
+    -- window | anaphora. An anaphoric subject was not in the verb's own
+    -- window; it is the last instrument the turn named, and it is scored
+    -- apart because its precision was measured apart.
+    subject_from TEXT NOT NULL DEFAULT 'window',
+    proxy_ticker TEXT NOT NULL DEFAULT '',
+    -- crypto | crypto_market | crypto_sector | stock | market | commodity
+    scope TEXT NOT NULL DEFAULT '',
+    -- bullish | bearish
+    stance TEXT NOT NULL DEFAULT '',
+    claim_kind TEXT NOT NULL DEFAULT '',
+    -- will | may | if | expect | stance | doing | did | now
+    modality TEXT NOT NULL DEFAULT '',
+    negated INTEGER NOT NULL DEFAULT 0,
+    rule TEXT NOT NULL DEFAULT '',
+    direction_word TEXT NOT NULL DEFAULT '',
+    horizon_text TEXT NOT NULL DEFAULT '',
+    level_text TEXT NOT NULL DEFAULT '',
+    certainty TEXT NOT NULL DEFAULT '',
+    evidence_text TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(video_id, turn_index, subject, stance, claim_kind, parser_version)
+);
+
+CREATE INDEX IF NOT EXISTS idx_kryptospace_claims_person
+    ON kryptospace_claims(person, claim_kind);
+
+CREATE INDEX IF NOT EXISTS idx_kryptospace_claims_date
+    ON kryptospace_claims(publish_date, claim_kind);
