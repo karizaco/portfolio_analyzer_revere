@@ -69,7 +69,28 @@ function channelFromSourceUrl(sourceUrl) {
   return isFundedmindSourceUrl(sourceUrl) ? FUNDEDMIND_CHANNEL : '';
 }
 
+
+/**
+ * How this channel's TRANSCRIPTS are read.
+ *
+ * CZ/SK multi-host live desks. Measured captions: sk-orig (original) + cs auto. Prefer original Slovak, then Czech tracks, then en. Deepgram cs is the nearest shipped model until a Slovak pilot is measured. The VTT carries the channel so intermediates stay untracked.
+ *
+ * WHY IT LIVES HERE
+ *
+ * Because a channel's language is part of the channel's IDENTITY, and the
+ * identity of a source lives in the source's own module. It was in the
+ * transcript fetcher, which meant the fetcher held the one fact about the
+ * channel that the channel's own module also had to hold -- and a source
+ * registered in two places is a source registered wrong.
+ */
+const TRANSCRIPT_DEFAULTS = {
+  subLangs: 'sk-orig,cs-orig,cs,en',
+  deepgramLanguage: 'cs',
+  vttSuffix: 'fundedmind',
+};
+
 module.exports = {
+  TRANSCRIPT_DEFAULTS,
   FUNDEDMIND_CHANNEL,
   FUNDEDMIND_HANDLE,
   FUNDEDMIND_SOURCE_URL,

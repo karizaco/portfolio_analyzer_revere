@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 
 // The transcript fetcher's channel configuration.
 //
@@ -20,6 +20,11 @@
 //      message is on stdout; reading stderr alone turns every genuinely
 //      absent track into a failed fetch, and every failed fetch into a
 //      blacklist entry.
+//
+// THE DEFAULTS LIVE IN THE CHANNEL MODULES NOW. This file used to pin a
+// hard-coded table inside the fetcher; that was the second place a channel
+// had to be registered. The fetcher now reads src/sources/channels.js, and
+// these tests pin that contract instead of a private table.
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -30,8 +35,15 @@ const ROOT = path.resolve(__dirname, '..');
 const SOURCE = fs.readFileSync(path.join(ROOT, 'tools', 'fetchSevcikTranscripts.js'), 'utf8');
 
 const { classifyMissingCaptions } = require('../tools/fetchSevcikTranscripts');
+const { CHANNELS, transcriptDefaults } = require('../src/sources/channels');
+const { SEVCIK_CHANNEL } = require('../src/sevcik/channel');
+const { T3LIVE_CHANNEL } = require('../src/t3live/channel');
+const { BENZINGA_CHANNEL } = require('../src/benzinga/channel');
+const { MARTINLUKKT_CHANNEL } = require('../src/martinlukkt/channel');
+const { FUNDEDMIND_CHANNEL } = require('../src/fundedmind/channel');
+const { TRADECZ_CHANNEL } = require('../src/tradecz/channel');
 
-// ─── The channel defaults ──────────────────────────────────────────────────
+// ─── The channel defaults ────────────────────────────────────────────────────
 
 test('every channel default names a subtitle language LIST', () => {
   // The defaults are read in one place, and the string has to be split
@@ -43,21 +55,27 @@ test('every channel default names a subtitle language LIST', () => {
 });
 
 test('every registered channel has its own caption languages and model', () => {
-  // The keys are the channels' CONSTANTS, because the channel names are
-  // defined once each, in their own module.
-  const defaults = {
-    SEVCIK_CHANNEL: { subLangs: 'cs-orig,en', deepgramLanguage: 'cs' },
-    T3LIVE_CHANNEL: { subLangs: 'en', deepgramLanguage: 'en' },
-    BENZINGA_CHANNEL: { subLangs: 'en', deepgramLanguage: 'en' },
-    MARTINLUKKT_CHANNEL: { subLangs: 'en', deepgramLanguage: 'en' },
-    FUNDEDMIND_CHANNEL: { subLangs: 'sk-orig,cs-orig,cs,en', deepgramLanguage: 'cs' },
+  // The defaults are the channel modules' own facts, assembled by the
+  // registry. Pinning the values here is what stops a silent drift of a
+  // channel's language back into a hard-coded table.
+  const expected = {
+    [SEVCIK_CHANNEL]: { subLangs: 'cs-orig,en', deepgramLanguage: 'cs', vttSuffix: '' },
+    [T3LIVE_CHANNEL]: { subLangs: 'en', deepgramLanguage: 'en', vttSuffix: '' },
+    [BENZINGA_CHANNEL]: { subLangs: 'en', deepgramLanguage: 'en', vttSuffix: 'benzinga' },
+    [MARTINLUKKT_CHANNEL]: { subLangs: 'en', deepgramLanguage: 'en', vttSuffix: 'martinlukkt' },
+    [FUNDEDMIND_CHANNEL]: { subLangs: 'sk-orig,cs-orig,cs,en', deepgramLanguage: 'cs', vttSuffix: 'fundedmind' },
+    [TRADECZ_CHANNEL]: { subLangs: 'cs-orig,cs', deepgramLanguage: 'cs', vttSuffix: 'tradecz' },
   };
-  for (const [channel, expected] of Object.entries(defaults)) {
-    const block = new RegExp(`\\[${channel}\\]:\\s*\\{[^}]*\\}`, 'm').exec(SOURCE);
-    assert.ok(block, `channel ${channel} is not registered`);
-    assert.match(block[0], new RegExp(`subLangs:\\s*'${expected.subLangs}'`));
-    assert.match(block[0], new RegExp(`deepgramLanguage:\\s*'${expected.deepgramLanguage}'`));
+  for (const [channel, want] of Object.entries(expected)) {
+    const got = transcriptDefaults(channel);
+    assert.ok(got, `channel ${channel} is registered with transcript defaults`);
+    assert.equal(got.subLangs, want.subLangs, `${channel}.subLangs`);
+    assert.equal(got.deepgramLanguage, want.deepgramLanguage, `${channel}.deepgramLanguage`);
+    assert.equal(got.vttSuffix || '', want.vttSuffix, `${channel}.vttSuffix`);
   }
+  // And the fetcher builds its table from the registry, not a private copy.
+  assert.match(SOURCE, /for \(const entry of Object\.values\(CHANNEL_FACTS\)\)/);
+  assert.match(SOURCE, /CHANNEL_DEFAULTS\[entry\.channel\]/);
 });
 
 test('an unknown channel is an error, and the known ones are named', () => {
@@ -68,7 +86,7 @@ test('an unknown channel is an error, and the known ones are named', () => {
     'the defaults still fall back to another channel');
 });
 
-// ─── The VTT suffix ────────────────────────────────────────────────────────
+// ─── The VTT suffix ──────────────────────────────────────────────────────────
 //
 // The raw caption VTT is an intermediate: yt-dlp writes it, the tool reads
 // it once, and the normalised JSON is the artifact. Benzinga's corpus is
@@ -81,24 +99,24 @@ test('an unknown channel is an error, and the known ones are named', () => {
 
 test('suffixed channels keep channel name in the raw VTT', () => {
   const defaults = {
-    SEVCIK_CHANNEL: '',
-    T3LIVE_CHANNEL: '',
-    BENZINGA_CHANNEL: 'benzinga',
-    MARTINLUKKT_CHANNEL: 'martinlukkt',
-    FUNDEDMIND_CHANNEL: 'fundedmind',
+    [SEVCIK_CHANNEL]: '',
+    [T3LIVE_CHANNEL]: '',
+    [BENZINGA_CHANNEL]: 'benzinga',
+    [MARTINLUKKT_CHANNEL]: 'martinlukkt',
+    [FUNDEDMIND_CHANNEL]: 'fundedmind',
+    [TRADECZ_CHANNEL]: 'tradecz',
   };
   for (const [channel, suffix] of Object.entries(defaults)) {
-    const block = new RegExp(`\\[${channel}\\]:\\s*\\{[^}]*\\}`, 'm').exec(SOURCE);
-    assert.ok(block, `channel ${channel} is not registered`);
-    assert.match(block[0], new RegExp(`vttSuffix:\\s*'${suffix}'`),
-      `${channel} should carry the VTT suffix "${suffix}"`);
+    const got = transcriptDefaults(channel);
+    assert.ok(got, `channel ${channel} is registered`);
+    assert.equal(got.vttSuffix || '', suffix, `${channel} vttSuffix`);
   }
 });
 
 test('the VTT is written with the channel suffix, and the JSON is not', () => {
-  assert.ok(SOURCE.includes('${row.video_id}.captions${suffix ? `.${suffix}` : \'\'}'),
-    'the VTT name carries the suffix');
-  // The JSON's name is the plain one -- every tool looks it up that way.
+  // The suffix is read from the channel's defaults. The JSON keeps the plain
+  // name -- every tool looks it up that way.
+  assert.match(SOURCE, /channelDefaults\(options\.channel\)\.vttSuffix/);
   assert.ok(SOURCE.includes('path.join(TRANSCRIPTS_DIR, `${videoId}.json`)'),
     'the JSON keeps its plain name');
 });
@@ -147,4 +165,22 @@ test('a failure whose DETAIL mentions captions is still a failure', () => {
   const result = classifyMissingCaptions('en', '', 'ERROR: could not fetch no captions manifest', false);
   assert.match(result, /caption fetch failed/);
   assert.doesNotMatch(result, /: no captions$/);
+});
+
+test('the registry exposes a transcript channel for every fetcher default', () => {
+  const transcriptChannels = Object.values(CHANNELS)
+    .filter((entry) => entry.transcript)
+    .map((entry) => entry.channel)
+    .sort();
+  assert.deepEqual(
+    transcriptChannels,
+    [
+      BENZINGA_CHANNEL,
+      SEVCIK_CHANNEL,
+      FUNDEDMIND_CHANNEL,
+      MARTINLUKKT_CHANNEL,
+      T3LIVE_CHANNEL,
+      TRADECZ_CHANNEL,
+    ].sort(),
+  );
 });

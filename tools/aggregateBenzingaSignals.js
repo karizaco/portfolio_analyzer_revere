@@ -214,7 +214,7 @@ function loadVideos(db) {
   const rows = db.prepare(
     'SELECT v.video_id, v.upload_date, v.title, t.provider FROM videos v '
     + 'LEFT JOIN video_transcripts t ON t.video_id = v.video_id '
-    + "WHERE v.channel = 'benzinga' ORDER BY v.upload_date DESC",
+    + "WHERE v.channel = '" + BENZINGA_CHANNEL + "' ORDER BY v.upload_date DESC",
   ).all();
   return rows.map((row) => {
     const facts = listingFacts(db, row.video_id);
@@ -244,7 +244,7 @@ function loadSignals(db) {
     + 'FROM trade_signals s '
     + 'LEFT JOIN videos v ON v.video_id = s.video_id '
     + 'LEFT JOIN video_transcripts t ON t.video_id = s.video_id '
-    + "WHERE v.channel = 'benzinga' "
+    + "WHERE v.channel = '" + BENZINGA_CHANNEL + "' "
     + 'ORDER BY v.upload_date DESC, s.event_time_sec ASC, s.ticker ASC',
   ).all();
 
@@ -296,7 +296,7 @@ function loadReadings(db) {
     'SELECT r.video_id, v.upload_date, v.title, r.scope, r.subject, r.proxy_ticker, r.stance, '
     + 'r.claim_kind, r.section, r.horizon_text, r.event_date, r.evidence_text, r.parser_version '
     + "FROM market_readings r LEFT JOIN videos v ON v.video_id = r.video_id "
-    + "WHERE v.channel = 'benzinga' ORDER BY v.upload_date DESC, r.scope, r.subject",
+    + "WHERE v.channel = '" + BENZINGA_CHANNEL + "' ORDER BY v.upload_date DESC, r.scope, r.subject",
   ).all();
   return rows.map((row) => {
     const facts = listingFacts(db, row.video_id);

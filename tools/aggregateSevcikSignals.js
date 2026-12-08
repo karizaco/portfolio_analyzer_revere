@@ -45,6 +45,7 @@ const {
 } = require('../src/config/schema');
 const { writeCsv } = require('../src/write/writeCsv');
 const { buildSevcikReportHtml } = require('../src/report/sevcikReport');
+const { SEVCIK_CHANNEL } = require('../src/sevcik/channel');
 
 const ROOT = path.resolve(__dirname, '..');
 const DB_PATH = path.join(ROOT, 'data', 'video_pipeline', 'state.sqlite');
@@ -162,7 +163,7 @@ function loadSignals(db) {
     + 'FROM trade_signals s '
     + 'LEFT JOIN videos v ON v.video_id = s.video_id '
     + 'LEFT JOIN video_transcripts t ON t.video_id = s.video_id '
-    + "WHERE v.channel = 'davidsevcik' "
+    + "WHERE v.channel = '" + SEVCIK_CHANNEL + "' "
     + 'ORDER BY v.upload_date DESC, s.event_time_sec ASC, s.ticker ASC',
   ).all();
 
@@ -192,7 +193,7 @@ function loadVideos(db) {
   return db.prepare(
     'SELECT v.video_id, v.upload_date, v.title, t.provider FROM videos v '
     + 'LEFT JOIN video_transcripts t ON t.video_id = v.video_id '
-    + "WHERE v.channel = 'davidsevcik' ORDER BY v.upload_date DESC",
+    + "WHERE v.channel = '" + SEVCIK_CHANNEL + "' ORDER BY v.upload_date DESC",
   ).all().map((row) => ({
     video_id: row.video_id,
     upload_date: row.upload_date || '',

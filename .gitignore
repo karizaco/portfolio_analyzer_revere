@@ -319,3 +319,10 @@ data/copytrading/raw/
 # in derived.sqlite, the registry in state.sqlite). The rollups stay local.
 data/consensus_dashboard.html
 data/consensus_outcomes.csv
+
+# The TradeCZ channel's caption VTTs. The VTT is an INTERMEDIATE -- yt-dlp
+# writes it, the tool reads it once, the normaliser turns it into the JSON,
+# and nothing downstream ever opens it. The JSON is the artifact, and it is
+# tracked. The channel is in the name so this rule can name it, exactly as
+# the Benzinga rule does.
+data/video_pipeline/transcripts/*.captions.tradecz.*.vtt

@@ -57,7 +57,28 @@ function channelFromSourceUrl(sourceUrl) {
   return isSevcikSourceUrl(sourceUrl) ? SEVCIK_CHANNEL : '';
 }
 
+
+/**
+ * How this channel's TRANSCRIPTS are read.
+ *
+ * Czech, with English auto-captions as a fallback. The Deepgram model is cs until a Slovak pilot is measured.
+ *
+ * WHY IT LIVES HERE
+ *
+ * Because a channel's language is part of the channel's IDENTITY, and the
+ * identity of a source lives in the source's own module. It was in the
+ * transcript fetcher, which meant the fetcher held the one fact about the
+ * channel that the channel's own module also had to hold -- and a source
+ * registered in two places is a source registered wrong.
+ */
+const TRANSCRIPT_DEFAULTS = {
+  subLangs: 'cs-orig,en',
+  deepgramLanguage: 'cs',
+  vttSuffix: '',
+};
+
 module.exports = {
+  TRANSCRIPT_DEFAULTS,
   SEVCIK_CHANNEL,
   SEVCIK_HANDLE,
   SEVCIK_SOURCE_URL,

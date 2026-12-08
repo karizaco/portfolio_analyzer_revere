@@ -159,7 +159,7 @@ function loadSignals(db) {
     + 'FROM trade_signals s '
     + 'LEFT JOIN videos v ON v.video_id = s.video_id '
     + 'LEFT JOIN video_transcripts t ON t.video_id = s.video_id '
-    + "WHERE v.channel = 't3live' "
+    + "WHERE v.channel = '" + T3LIVE_CHANNEL + "' "
     + 'ORDER BY v.upload_date DESC, s.event_time_sec ASC, s.ticker ASC',
   ).all();
 
@@ -200,7 +200,7 @@ function loadVideos(db) {
   return db.prepare(
     'SELECT v.video_id, v.upload_date, v.title, t.provider FROM videos v '
     + 'LEFT JOIN video_transcripts t ON t.video_id = v.video_id '
-    + "WHERE v.channel = 't3live' ORDER BY v.upload_date DESC",
+    + "WHERE v.channel = '" + T3LIVE_CHANNEL + "' ORDER BY v.upload_date DESC",
   ).all().map((row) => {
     const classification = classifyT3liveVideo(row.title || '');
     return {

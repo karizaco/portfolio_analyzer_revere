@@ -156,6 +156,11 @@ const SOURCES = {
     adapter: 'martinlukkt', table: 'martinlukkt_trade_actions', channel: '',
     note: 'The action table is a SUPERSET of the 229 trade_signals (234 distinct pairs vs 119), and an "open" with a side is the decision itself.',
   },
+  'transcript:tradecz': {
+    family: 'tradecz', label: 'TradeCZ - Petr Plecháč (YouTube)', platform: 'youtube', person: 'plechac',
+    adapter: 'transcript', table: 'trade_signals', channel: 'tradecz',
+    note: 'The podcast\'s YouTube mirror. THE SAME PERSON as discord:plechac and telegram:plechac, so it is the tradecz family and one voice.',
+  },
   'discord:drendel': {
     family: 'drendel', label: 'Drendel', platform: 'discord', person: 'drendel',
     adapter: 'discord', table: 'discord_episodes', channel: '',

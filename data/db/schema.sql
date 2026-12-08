@@ -926,6 +926,15 @@ CREATE TABLE IF NOT EXISTS podcast_episodes (
     media_kind TEXT NOT NULL DEFAULT '',
     notes_text TEXT NOT NULL DEFAULT '',
     first_observed_at TEXT NOT NULL DEFAULT '',
+    -- The TRANSCRIPT route's state: a podcast has no captions, so the
+    -- transcript is the only copy of what was said, and it is written
+    -- once by tools/fetchPodcastTranscripts.js.
+    transcript_status TEXT NOT NULL DEFAULT '',
+    transcript_path TEXT NOT NULL DEFAULT '',
+    transcript_segments INTEGER NOT NULL DEFAULT 0,
+    transcript_speakers INTEGER NOT NULL DEFAULT 0,
+    transcript_provider TEXT NOT NULL DEFAULT '',
+    transcript_at TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     UNIQUE(show_key, guid)
 );
@@ -970,3 +979,4 @@ CREATE TABLE IF NOT EXISTS source_registry (
 
 CREATE INDEX IF NOT EXISTS idx_source_registry_family
     ON source_registry(source_family);
+

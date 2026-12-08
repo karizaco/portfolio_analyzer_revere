@@ -50,7 +50,8 @@ const { loadEnv } = require('../src/transcript/loadEnv');
 const { classifyCaptionFetch } = require('../src/transcript/captionVerdicts');
 const { normalizeTranscript, transcriptChecksum } = require('../src/transcript/transcriptNormalize');
 const { extractAudio, hasDeepgramKey, transcribeAudio, deepgramLanguage } = require('../src/transcript/deepgramClient');
-const { SEVCIK_CHANNEL, SEVCIK_SOURCE_URL } = require('../src/sevcik/channel');
+const { CHANNELS: CHANNEL_FACTS } = require('../src/sources/channels');
+const { SEVCIK_CHANNEL } = require('../src/sevcik/channel');
 const { sevcikVideoQuarantine } = require('../src/sevcik/contentFilter');
 const { T3LIVE_CHANNEL } = require('../src/t3live/channel');
 const { t3liveVideoQuarantine } = require('../src/t3live/contentFilter');
@@ -60,44 +61,54 @@ const { MARTINLUKKT_CHANNEL } = require('../src/martinlukkt/channel');
 const { martinlukktVideoQuarantine } = require('../src/martinlukkt/contentFilter');
 const { FUNDEDMIND_CHANNEL } = require('../src/fundedmind/channel');
 const { fundedmindVideoQuarantine } = require('../src/fundedmind/contentFilter');
+const { attachSegments } = require('../src/transcript/segmentStore');
 
-// What differs per channel. Sevcik is Czech (`cs-orig` first) and has its
-// own non-market title filter; T3Live and Benzinga are English and have
-// their own.
+// What differs per channel.
+//
+// The caption languages, the Deepgram language and the VTT suffix are a
+// channel's IDENTITY -- its language -- and a source's identity lives in
+// the source's own module. They used to be copied here, which made this
+// the second place a channel had to be registered. They now come from
+// src/<source>/channel.js, assembled by src/sources/channels.js.
 //
 // The Deepgram LANGUAGE is a MODEL choice, not a hint: it selects the
 // acoustic model. Pointing the Czech model at English audio does not
 // produce a worse transcript -- it produces no transcript. So a channel
-// that is not registered here MUST NOT fall back to Sevcik's settings: it
-// would be transcribed by the wrong model, and the result would be kept.
+// that is not registered MUST NOT fall back to Sevcik's settings.
 //
 // THE VTT SUFFIX
 //
 // The raw caption VTT is an INTERMEDIATE: yt-dlp writes it, the tool
 // reads it once, the normaliser turns it into the JSON, and nothing
-// downstream ever opens it. The JSON is the artifact.
+// downstream ever opens it. The JSON is the artifact. Channels whose
+// corpus would bloat git carry the channel in the VTT name and are NOT
+// tracked; the others keep their VTTs tracked.
 //
-// Benzinga's corpus is large enough that tracking its VTTs would add
-// ~360 MB of dead weight, so its VTTs carry the channel in the name and
-// are NOT tracked (the user's decision, 2026-11-11: "track json only").
-// The other channels keep their VTTs tracked, exactly as before -- which
-// is why the name has to carry the channel at all: a rule that matched
-// every VTT would have changed their policy too.
-const CHANNEL_DEFAULTS = {
-  [SEVCIK_CHANNEL]: { subLangs: 'cs-orig,en', deepgramLanguage: 'cs', quarantine: sevcikVideoQuarantine, vttSuffix: '' },
-  [T3LIVE_CHANNEL]: { subLangs: 'en', deepgramLanguage: 'en', quarantine: t3liveVideoQuarantine, vttSuffix: '' },
-  [BENZINGA_CHANNEL]: { subLangs: 'en', deepgramLanguage: 'en', quarantine: benzingaVideoQuarantine, vttSuffix: 'benzinga' },
-  // English, like T3Live. The VTT carries the channel in the name so the
-  // gitignore rule can ignore this channel's intermediates without touching
-  // the channels whose VTTs are tracked.
-  [MARTINLUKKT_CHANNEL]: { subLangs: 'en', deepgramLanguage: 'en', quarantine: martinlukktVideoQuarantine, vttSuffix: 'martinlukkt' },
-  // CZ/SK multi-host live desks. Measured captions: sk-orig (original) + cs auto
-  // on jN_0UOGGV4A. Prefer original Slovak, then Czech tracks, then en.
-  // Deepgram cs is the nearest shipped model until a Slovak pilot is measured.
-  // VTT carries the channel so intermediates stay untracked (large stream corpus).
-  [FUNDEDMIND_CHANNEL]: { subLangs: 'sk-orig,cs-orig,cs,en', deepgramLanguage: 'cs', quarantine: fundedmindVideoQuarantine, vttSuffix: 'fundedmind' },
+// THE QUARANTINE is the one thing that stays here, because it is a
+// FUNCTION and so cannot be a module constant. Each channel that has a
+// rule of its own brings it; a channel without one quarantines NOTHING.
+
+const QUARANTINE_BY_CHANNEL = {
+  [SEVCIK_CHANNEL]: sevcikVideoQuarantine,
+  [T3LIVE_CHANNEL]: t3liveVideoQuarantine,
+  [BENZINGA_CHANNEL]: benzingaVideoQuarantine,
+  [MARTINLUKKT_CHANNEL]: martinlukktVideoQuarantine,
+  [FUNDEDMIND_CHANNEL]: fundedmindVideoQuarantine,
 };
-const { attachSegments } = require('../src/transcript/segmentStore');
+
+/** A channel with no rule of its own quarantines nothing. */
+const quarantineNothing = () => ({ quarantined: false, reason: '' });
+
+const CHANNEL_DEFAULTS = {};
+for (const entry of Object.values(CHANNEL_FACTS)) {
+  if (!entry.transcript) continue;
+  CHANNEL_DEFAULTS[entry.channel] = {
+    ...entry.transcript,
+    quarantine: QUARANTINE_BY_CHANNEL[entry.channel] || quarantineNothing,
+  };
+}
+
+
 
 // The credentials live in .env, which is gitignored. An environment
 // variable that is already set wins over the file.

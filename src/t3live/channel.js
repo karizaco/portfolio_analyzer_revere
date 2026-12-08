@@ -74,7 +74,28 @@ function channelFromSourceUrl(sourceUrl) {
   return isT3liveSourceUrl(sourceUrl) ? T3LIVE_CHANNEL : '';
 }
 
+
+/**
+ * How this channel's TRANSCRIPTS are read.
+ *
+ * English. Deepgram nova-2 with language=en is the fallback.
+ *
+ * WHY IT LIVES HERE
+ *
+ * Because a channel's language is part of the channel's IDENTITY, and the
+ * identity of a source lives in the source's own module. It was in the
+ * transcript fetcher, which meant the fetcher held the one fact about the
+ * channel that the channel's own module also had to hold -- and a source
+ * registered in two places is a source registered wrong.
+ */
+const TRANSCRIPT_DEFAULTS = {
+  subLangs: 'en',
+  deepgramLanguage: 'en',
+  vttSuffix: '',
+};
+
 module.exports = {
+  TRANSCRIPT_DEFAULTS,
   T3LIVE_CHANNEL,
   T3LIVE_HANDLE,
   T3LIVE_SOURCE_URL,

@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import argparse
 import importlib.util
@@ -2063,7 +2063,7 @@ def command_catalog(args: argparse.Namespace) -> int:
         return 1
 
     # Resolve the effective channel. If `--channel` was omitted, infer from
-    # the source URL (handle-based channels only — playlist URLs default to
+    # the source URL (handle-based channels only â€” playlist URLs default to
     # 'revere' for backward compat with existing scripts).
     require_known_youtube_channel(args.source_url, args.channel)
     effective_channel = args.channel or infer_channel_from_url(args.source_url) or 'revere'
@@ -2093,8 +2093,8 @@ def command_catalog(args: argparse.Namespace) -> int:
 
     if result.returncode != 0:
         # yt-dlp failed on SOME videos but printed complete records for the
-        # others. Those records are good — a per-video failure on video 600
-        # does not invalidate videos 1..599 — so they are imported, and the
+        # others. Those records are good â€” a per-video failure on video 600
+        # does not invalidate videos 1..599 â€” so they are imported, and the
         # failure is reported rather than swallowed. The next run fills the
         # gap. (A full Qullamaggie catalog is ~3.5 h; bailing here once cost
         # all of it when DNS blipped near the end.)
@@ -2188,7 +2188,7 @@ LITERAL_TAB = chr(92) + 't'
 
 
 def read_wanted_rows(path: str) -> list[tuple[str, str]]:
-    """Read a TSV of `video_id<TAB>title` — the videos whose metadata is missing.
+    """Read a TSV of `video_id<TAB>title` â€” the videos whose metadata is missing.
 
     The same reader serves the channel listing and the work list built from it;
     they have the same shape.
@@ -2892,44 +2892,30 @@ def command_fill_dates(args: argparse.Namespace) -> int:
 
 def infer_channel_from_url(source_url: str) -> str:
     """Best-effort channel inference from a YouTube source URL. Returns '' if
-    no rule matches so the caller can apply its own default."""
+    no rule matches so the caller can apply its own default.
+
+    THE RULES COME FROM config/channels.json, WHICH IS GENERATED
+
+    A channel's identity lives in the source's OWN module -- its handle,
+    its listings, its transcript defaults -- and `tools/exportChannels.js`
+    writes those facts to config/channels.json for this worker, which
+    cannot require a JS module. The file is committed and
+    `test/channelRegistry.test.js` pins it to the modules, so the two
+    cannot drift.
+
+    This function used to carry its own chain of `if '@handle' in url`
+    rules: a SECOND copy of the facts, in the one place that could not
+    see the modules. The chain is now the `inferPatterns` of the
+    generated file, in the same order, so a URL resolves exactly as it
+    did.
+    """
     if not source_url:
         return ''
     lowered = source_url.lower()
-    if '@revereasset' in lowered or '/revereasset' in lowered:
-        return 'revere'
-    if '@qullamaggie' in lowered or '/qullamaggie' in lowered:
-        return 'qullamaggie'
-    # The Sevcik channel is a TRANSCRIPT source, not an OCR one: its videos
-    # carry spoken commentary and no on-screen position list. It is catalogued
-    # by the same worker, so it needs the same channel label.
-    if '@davidsevcik-sved4697' in lowered or '/davidsevcik-sved4697' in lowered:
-        return 'davidsevcik'
-    # T3Live is a TRANSCRIPT source, not an OCR one: its videos carry spoken
-    # trade commentary and no on-screen position list. It is catalogued by the
-    # same worker, so it needs the same channel label.
-    if '@t3live' in lowered or '/t3live/' in lowered or lowered.endswith('/t3live'):
-        return 't3live'
-    # Benzinga is a TRANSCRIPT source too (src/benzinga/channel.js).
-    if '@benzinga' in lowered:
-        return 'benzinga'
-    # martinlukkt is a TRANSCRIPT source: spoken trade actions, English
-    # auto-captions, no confirmed on-screen position list yet
-    # (src/martinlukkt/channel.js). A playlist URL carries no handle, so it
-    # is not recognised here and must be catalogued with --channel.
-    if '@martinlukkt' in lowered:
-        return 'martinlukkt'
-    # FundedMind is a TRANSCRIPT source: Czech multi-host live desks on
-    # /streams (src/fundedmind/channel.js). Not in OCR_CHANNELS.
-    if '@fundedmind' in lowered:
-        return 'fundedmind'
-    # KryptoSpace is a PODCAST (src/kryptospace/channel.js), catalogued from
-    # its RSS feed by tools/catalogKryptospace.js -- not by this worker. It is
-    # recognised here anyway so that its feed or its YouTube mirror can never
-    # fall through to the 'revere' default, which is an OCR channel whose
-    # media the downloader fetches.
-    if 'feed.podbean.com/kryptospace' in lowered or '@kryptospacecz' in lowered:
-        return 'kryptospace'
+    for name, facts in CHANNEL_FACTS.items():
+        for pattern in facts.get('inferPatterns') or []:
+            if str(pattern).lower() in lowered:
+                return str(facts.get('channel') or name)
     return ''
 
 
@@ -2969,22 +2955,57 @@ def require_known_youtube_channel(source_url: str, channel: str) -> None:
 # The Sevcik source reads the STREAMS tab, not the videos tab: its daily
 # prediction videos are livestreams, and the streams listing is the one
 # that carries them.
+# THE CHANNEL FACTS, read from the generated config/channels.json.
+#
+# WHY IT IS A FILE AND NOT A TABLE HERE
+#
+# A channel's identity lives in the source's OWN module: the handle, the
+# listings, the transcript defaults. This worker cannot require a JS
+# module, so `tools/exportChannels.js` writes those facts to
+# config/channels.json and this reads it. The file is GENERATED and
+# committed, and test/channelRegistry.test.js pins it to the modules, so
+# it cannot drift from them.
+#
+# It used to be a dict here AND a chain of URL rules here -- two copies
+# of the same facts, in the one place that could not see the modules.
+CHANNELS_JSON_PATH = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'config', 'channels.json'
+)
+
+
+def load_channel_facts() -> dict:
+    """The channel facts, from config/channels.json.
+
+    IT FAILS LOUDLY WHEN THE FILE IS MISSING. A worker with no facts
+    cannot tell one channel from another, and a catalogue that cannot tell
+    them apart labels a Benzinga playlist as Revere -- which is then
+    downloaded by the OCR pipeline. The file is GENERATED and committed
+    (`npm run channels:export`), and `test/channelRegistry.test.js` pins
+    it to the modules, so it is not optional.
+    """
+    if not os.path.exists(CHANNELS_JSON_PATH):
+        raise FileNotFoundError(
+            'config/channels.json is missing. It is GENERATED from the '
+            'sources\' own modules: run `npm run channels:export`.'
+        )
+    try:
+        with open(CHANNELS_JSON_PATH, 'r', encoding='utf-8') as handle:
+            return json.load(handle)
+    except ValueError as error:
+        raise ValueError(
+            'config/channels.json is not valid JSON: %s. Regenerate it: '
+            '`npm run channels:export`' % error
+        )
+
+
+CHANNEL_FACTS = load_channel_facts()
+
+# The PRIMARY listing of each channel: the streams listing where the
+# channel publishes one, because the most important content is live.
 CHANNEL_SOURCE_URLS = {
-    'revere': 'https://www.youtube.com/@revereasset/videos',
-    'qullamaggie': 'https://www.youtube.com/@Qullamaggie/videos',
-    'davidsevcik': 'https://www.youtube.com/@davidsevcik-sved4697/streams',
-    # T3Live's most important content (Actionable Swing Trade Ideas, 630 Club)
-    # is in the streams listing. The /videos tab is catalogued separately.
-    't3live': 'https://www.youtube.com/@t3live/streams',
-    # Benzinga's daily PreMarket Playbook and The Drift are live streams. The
-    # /videos tab is catalogued separately (see src/benzinga/channel.js).
-    'benzinga': 'https://www.youtube.com/@Benzinga/streams',
-    # martinlukkt's corpus is the streams tab (113 past livestreams). The
-    # /videos tab holds two more long uploads and is catalogued separately.
-    'martinlukkt': 'https://www.youtube.com/@martinlukkt/streams',
-    # FundedMind's corpus is the streams tab (multi-host Czech live desks).
-    # The /videos tab is education/interviews and is catalogued separately.
-    'fundedmind': 'https://www.youtube.com/@FundedMind/streams',
+    name: (facts.get('sourceUrls') or [''])[0]
+    for name, facts in CHANNEL_FACTS.items()
+    if facts.get('sourceUrls')
 }
 
 
@@ -3092,7 +3113,7 @@ def build_parser() -> argparse.ArgumentParser:
     fill_dates_parser.add_argument(
         '--input',
         default='',
-        help='TSV of video_id<TAB>title — the videos whose metadata is still missing. '
+        help='TSV of video_id<TAB>title â€” the videos whose metadata is still missing. '
              'Optional when the work list is derived from a listing instead.',
     )
     fill_dates_parser.add_argument(
@@ -3271,3 +3292,4 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == '__main__':
     raise SystemExit(main())
+
