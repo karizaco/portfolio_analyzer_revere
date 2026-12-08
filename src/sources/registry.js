@@ -159,7 +159,7 @@ const SOURCES = {
   'transcript:tradecz': {
     family: 'tradecz', label: 'TradeCZ - Petr Plecháč (YouTube)', platform: 'youtube', person: 'plechac',
     adapter: 'transcript', table: 'trade_signals', channel: 'tradecz',
-    note: 'The podcast\'s YouTube mirror. THE SAME PERSON as discord:plechac and telegram:plechac, so it is the tradecz family and one voice.',
+    note: 'YouTube mirror of the podcast. SAME PERSON as discord/telegram plechac. 2026-12-08 audit: raw extractor precision on personal calls is low on long-form Czech; non-personal rows are tagged (other_person/screen/narrative/...) and excluded from consensus. See docs/tradecz-quality-and-catalog.md.',
   },
   'discord:drendel': {
     family: 'drendel', label: 'Drendel', platform: 'discord', person: 'drendel',

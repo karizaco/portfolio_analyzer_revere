@@ -85,6 +85,19 @@ function toClaimKind(value) {
   const text = String(value || '').trim().toLowerCase();
   if (text === 'retrospective') return 'retrospective';
   if (text === 'reported') return 'reported';
+  // TradeCZ long-form quality tags (src/tradecz/signalQuality.js). They
+  // must survive into the ledger claim_kind so consensus can exclude them.
+  // Collapsing them to 'forward' (the old default) put non-personal rows
+  // back into the scorable set.
+  if (
+    text === 'other_person'
+    || text === 'screen'
+    || text === 'narrative'
+    || text === 'false_positive'
+    || text === 'ambiguous'
+  ) {
+    return text;
+  }
   // 'plan' and 'present' are both forward-looking statements about a
   // trade that has not happened yet.
   return 'forward';

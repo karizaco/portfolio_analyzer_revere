@@ -9334,3 +9334,17 @@ route, which is exactly the KryptoSpace arrangement.
 Deepgram -- which is blocked. It is kept, because it is the route that
 gives a podcast its SPEAKERS (diarization), and it will work the moment
 there is credit.
+
+## TradeCZ quality gate (2026-12-08)
+
+Long-form Czech podcast language is not Sevcik daily-stream language. A
+50-row audit found only ~28% of raw extractor rows were personal host
+calls; the rest were other people, screens, narrative, or false tickers.
+
+* Classifier: `src/tradecz/signalQuality.js` (applied on
+  `tradecz:signals`)
+* Consensus excludes `other_person|screen|narrative|false_positive|ambiguous`
+* Catalogue truth: RSS 425 audio eps vs YouTube 40 captioned mirrors —
+  `npm run tradecz:reconcile`
+* Full write-up: `docs/tradecz-quality-and-catalog.md`
+* Audit sample: `data/tradecz_signal_audit.json`

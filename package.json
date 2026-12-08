@@ -216,6 +216,7 @@
     "tradecz:catalog": "node tools/runWhiteboardWorker.js catalog --channel tradecz --source-url https://www.youtube.com/@tradecz-petrplechac/videos --extractor-args youtube:player_client=visios --cookies-file data/video_pipeline/downloads_1080p/youtubeCookies.txt --sleep-requests 1",
     "tradecz:transcripts": "node tools/fetchSevcikTranscripts.js --channel tradecz",
     "tradecz:signals": "node tools/extractSevcikSignals.js --channel tradecz",
+    "tradecz:reconcile": "node tools/reconcileTradeczCatalog.js",
     "podcast:transcripts": "node tools/fetchPodcastTranscripts.js --show tradecz-plechac",
     "ccswitch:models": "node tools/ccSwitchCodexModels.js --status",
     "ccswitch:models:sync": "node tools/ccSwitchCodexModels.js --sync",

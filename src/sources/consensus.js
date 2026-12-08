@@ -104,7 +104,16 @@ function withinWindow(left, right, windowDays) {
 function buildConsensus(calls, options = {}) {
   const windowDays = Number.isFinite(options.windowDays) ? options.windowDays : 5;
   const minFamilies = Number.isFinite(options.minFamilies) ? options.minFamilies : 2;
-  const excludedKinds = options.excludedClaimKinds || ['retrospective'];
+  const excludedKinds = options.excludedClaimKinds || [
+    'retrospective',
+    // TradeCZ long-form tags (src/tradecz/signalQuality.js). Kept in the
+    // ledger, excluded from the scorable consensus subset.
+    'other_person',
+    'screen',
+    'narrative',
+    'false_positive',
+    'ambiguous',
+  ];
 
   const decisive = (calls || []).filter((call) => call
     && call.call_kind === 'call'

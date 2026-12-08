@@ -43,6 +43,8 @@ const { loadSevcikLexicon } = require('../src/sevcik/lexicon');
 const { CONFIRMED_TABLE_PATH } = require('../src/sevcik/companyNames');
 const { extractSignals, PARSER_VERSION } = require('../src/sevcik/signalExtractor');
 const { SEVCIK_CHANNEL } = require('../src/sevcik/channel');
+const { TRADECZ_CHANNEL } = require('../src/tradecz/channel');
+const { applyTradeczQuality } = require('../src/tradecz/signalQuality');
 const { sevcikVideoQuarantine } = require('../src/sevcik/contentFilter');
 const { attachSegments, runExtraction } = require('../src/transcript/extractRunner');
 
@@ -128,14 +130,22 @@ function main() {
     dryRun: options.dryRun,
     parserVersion: PARSER_VERSION,
     label: 'sevcik-signals',
-    extract: (segments, video) => extractSignals({
-      segments,
-      parserVersion: PARSER_VERSION,
-      lexicon,
-      confirmedSymbols,
-      videoId: video.video_id,
-      transcriptId: video.transcript_id,
-    }),
+    extract: (segments, video) => {
+      const signals = extractSignals({
+        segments,
+        parserVersion: PARSER_VERSION,
+        lexicon,
+        confirmedSymbols,
+        videoId: video.video_id,
+        transcriptId: video.transcript_id,
+      });
+      // TradeCZ long-form Czech: tag non-personal evidence so consensus
+      // does not treat community/other-person chatter as the host's call.
+      if (options.channel === TRADECZ_CHANNEL) {
+        return signals.map(applyTradeczQuality);
+      }
+      return signals;
+    },
     onVideo: (video, signals, segments) => {
       perVideo.push({
         video_id: video.video_id,

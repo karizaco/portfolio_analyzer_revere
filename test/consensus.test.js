@@ -161,3 +161,20 @@ test('a row keeps the source\'s own claim kind', () => {
   assert.equal(row.claim_kind, 'forward');
   assert.equal(row.source_claim_kind, 'plan');
 });
+
+test('TradeCZ quality tags survive toClaimKind (not collapsed to forward)', () => {
+  for (const kind of ['other_person', 'screen', 'narrative', 'false_positive', 'ambiguous']) {
+    assert.equal(toClaimKind(kind), kind);
+    const row = callRow({
+      source_id: 'transcript:tradecz',
+      source_family: 'tradecz',
+      ticker: 'NVDA',
+      direction: 'bullish',
+      claim_kind: kind,
+      evidence_text: 'x',
+    });
+    assert.equal(row.claim_kind, kind);
+    assert.equal(row.source_claim_kind, kind);
+  }
+});
+
