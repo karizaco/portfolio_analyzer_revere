@@ -299,3 +299,17 @@ data/retail_trader_dashboard.html
 # Discord attachment media (re-downloadable via tools/clementBackfillAndDownload.py; ~90MB+ binary)
 data/discord_pipeline/media/
 
+
+# Telegram, StockTwits and eToro sources -- docs/telegram-stocktwits-etoro-podcasts.md.
+# The CATALOGUES are tracked (the posts, the messages, the profiles and the
+# podcast episodes live in the tracked SQLite files). The rollups stay local,
+# exactly as the sources above.
+data/telegram_dashboard.html
+data/stocktwits_dashboard.html
+data/etoro_dashboard.html
+data/podcast_catalog.json
+
+# eToro's captured portfolio payloads (data/copytrading/raw/) -- what the
+# logged-in page actually served, kept so the positions parse can be checked
+# against it rather than guessed. Regenerable by `npm run etoro:positions`.
+data/copytrading/raw/

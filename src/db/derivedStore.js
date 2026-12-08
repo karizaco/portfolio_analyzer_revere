@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 
 /**
  * The derived database, attached to the catalog.
@@ -43,6 +43,10 @@ const DERIVED_TABLES = [
   'fundedmind_setups',
   'sevcik_ta_features',
   'market_readings',
+  'telegram_signals',
+  'telegram_readings',
+  'stocktwits_readings',
+  'copytrading_claims',
   'asym_articles',
   'asym_media',
   'asym_frames',
@@ -116,7 +120,7 @@ function samePath(left, right) {
  * Which derived file this connection should see.
  *
  * The production catalog attaches the production derived file. A scratch
- * catalog — a test, a one-off copy — attaches a sibling next to itself.
+ * catalog â€” a test, a one-off copy â€” attaches a sibling next to itself.
  * Attaching the production file from a temp catalog is how a test would
  * write into the committed interpretations.
  *
@@ -232,3 +236,6 @@ module.exports = {
   isDerivedTable,
   tableHome,
 };
+
+
+

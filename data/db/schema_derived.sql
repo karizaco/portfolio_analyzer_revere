@@ -1,4 +1,4 @@
--- Derived tables. Tracked, in data/video_pipeline/derived.sqlite.
+﻿-- Derived tables. Tracked, in data/video_pipeline/derived.sqlite.
 --
 -- These used to live in state.sqlite. They were split out so neither
 -- tracked file approaches GitHub's 100 MB limit. The catalog connection
@@ -1994,3 +1994,175 @@ CREATE INDEX IF NOT EXISTS idx_kryptospace_claims_person
 
 CREATE INDEX IF NOT EXISTS idx_kryptospace_claims_date
     ON kryptospace_claims(publish_date, claim_kind);
+
+-- Telegram signals and readings --------------------------------------------------
+--
+-- The INTERPRETATIONS of a Telegram post, and they are derived: they are
+-- rebuilt by `tools/extractTelegramSignals.js` and can be dropped and
+-- re-made at any time. The posts themselves are never rewritten.
+--
+-- They are their own tables rather than rows in `trade_signals`, for the
+-- reason the O'Connell source is: `trade_signals` and `market_readings` are
+-- TRANSCRIPT-shaped -- they carry a NOT NULL transcript_id that REFERENCES
+-- video_transcripts(id) -- and a Telegram post has no transcript.
+--
+-- `telegram_signals` is a CALL: an instrument, a side, and the levels the
+-- post gave. `telegram_readings` is a statement about the market ITSELF
+-- (the crypto Fear & Greed index at a level), which is not a call on
+-- anything and must not be scored as one.
+CREATE TABLE IF NOT EXISTS telegram_signals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    parser_version TEXT NOT NULL,
+    channel_handle TEXT NOT NULL,
+    message_id INTEGER NOT NULL,
+    posted_at TEXT NOT NULL DEFAULT '',
+    posted_date TEXT NOT NULL DEFAULT '',
+    ticker TEXT NOT NULL,
+    -- The quote of a pair: USDT for "XMR/USDT".
+    quote TEXT NOT NULL DEFAULT '',
+    -- pair | cashtag | dollar | token | name. How the writer MARKED the
+    -- instrument, which is how a bare token and a cashtag are told apart.
+    symbol_kind TEXT NOT NULL DEFAULT '',
+    explicit_symbol INTEGER NOT NULL DEFAULT 0,
+    -- buy | sell | add | exit | hold | ''. The action the post stated.
+    action TEXT NOT NULL DEFAULT '',
+    -- bullish | bearish | neutral | mixed.
+    bias TEXT NOT NULL DEFAULT 'neutral',
+    confidence_score REAL,
+    entry_price REAL,
+    target_price_low REAL,
+    target_price_high REAL,
+    stop_price REAL,
+    leverage REAL,
+    -- The call was conditional: the channel says what happens IF something
+    -- holds, and it has not held yet.
+    conditional INTEGER NOT NULL DEFAULT 0,
+    -- forward | reported | retrospective, the same three the transcript
+    -- sources use. A `reported` row is a call the channel is REPORTING
+    -- ("nakoupil jsem další akcie"); a `retrospective` row is a call being
+    -- GRADED ("loni jsem byl bullish na X"), and the outcome scoring
+    -- excludes it.
+    claim_kind TEXT NOT NULL DEFAULT 'forward'
+        CHECK (claim_kind IN ('forward', 'retrospective', 'reported')),
+    -- The EXACT post text this signal was read from. A signal without its
+    -- evidence is not checkable, so this is NOT NULL.
+    evidence_text TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(channel_handle, message_id, ticker, parser_version)
+);
+
+CREATE INDEX IF NOT EXISTS idx_telegram_signals_ticker
+    ON telegram_signals(ticker, posted_date);
+
+CREATE INDEX IF NOT EXISTS idx_telegram_signals_channel
+    ON telegram_signals(channel_handle, posted_date);
+
+CREATE TABLE IF NOT EXISTS telegram_readings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    parser_version TEXT NOT NULL,
+    channel_handle TEXT NOT NULL,
+    message_id INTEGER NOT NULL,
+    posted_at TEXT NOT NULL DEFAULT '',
+    posted_date TEXT NOT NULL DEFAULT '',
+    -- crypto_fear_greed. The subject the reading is about.
+    subject TEXT NOT NULL,
+    label TEXT NOT NULL DEFAULT '',
+    -- The scale the value is on: 0-100 for the Fear & Greed index.
+    scale TEXT NOT NULL DEFAULT '',
+    value REAL,
+    -- bullish | bearish | neutral.
+    stance TEXT NOT NULL DEFAULT 'neutral',
+    evidence_text TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(channel_handle, message_id, subject, parser_version)
+);
+
+CREATE INDEX IF NOT EXISTS idx_telegram_readings_subject
+    ON telegram_readings(subject, posted_date);
+
+
+-- StockTwits daily readings ---------------------------------------------------
+--
+-- A day's mood about a ticker: how many messages, how many bullish, how
+-- many bearish, and the net of them. This is a READING, not a call -- the
+-- crowd is not a trader and the row says so -- and it is kept apart from
+-- the call tables for the same reason `telegram_readings` is.
+--
+-- The readings carry the platform's own label count AND the project's own
+-- reading count, because the interesting number in this table is the
+-- AGREEMENT between them.
+CREATE TABLE IF NOT EXISTS stocktwits_readings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    symbol TEXT NOT NULL,
+    reading_date TEXT NOT NULL,
+    messages INTEGER NOT NULL DEFAULT 0,
+    labelled INTEGER NOT NULL DEFAULT 0,
+    label_bullish INTEGER NOT NULL DEFAULT 0,
+    label_bearish INTEGER NOT NULL DEFAULT 0,
+    own_bullish INTEGER NOT NULL DEFAULT 0,
+    own_bearish INTEGER NOT NULL DEFAULT 0,
+    -- The net of the platform's labels: bullish minus bearish, over the
+    -- labelled messages.
+    label_net REAL,
+    own_net REAL,
+    -- How often the project's reader and the platform's label agreed, over
+    -- the labelled messages. A reader that says "neutral" has not agreed,
+    -- so this is the STRICT number.
+    agreement REAL,
+    -- How often the reader was RIGHT when it took a side, over the
+    -- labelled messages it took a side on. A reader that is right 90 % of
+    -- the time and speaks 5 % of the time is worth much less than one
+    -- that is right 60 % of the time and speaks 60 %.
+    precision REAL,
+    -- How often the reader took a side at all, over the labelled
+    -- messages.
+    coverage REAL,
+    -- The message with the most likes of the day: the crowd's own emphasis.
+    top_message TEXT NOT NULL DEFAULT '',
+    top_message_likes INTEGER,
+    evidence_text TEXT NOT NULL DEFAULT '',
+    parser_version TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(symbol, reading_date, parser_version)
+);
+
+CREATE INDEX IF NOT EXISTS idx_stocktwits_readings_symbol
+    ON stocktwits_readings(symbol, reading_date);
+
+
+-- eToro claims ------------------------------------------------------------------
+--
+-- The theses a copy trader states about themselves, read out of their
+-- profile: an instrument, a side, a year, and the evidence.
+--
+-- They are DERIVED, so they are rebuilt by the extractor and can be
+-- dropped and re-made at any time. The profile itself is in the catalog.
+CREATE TABLE IF NOT EXISTS copytrading_claims (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    parser_version TEXT NOT NULL,
+    username TEXT NOT NULL,
+    ticker TEXT NOT NULL,
+    -- The company name the trader wrote, before it was resolved.
+    company_name TEXT NOT NULL DEFAULT '',
+    -- The action: buy | sell | hold.
+    action TEXT NOT NULL DEFAULT '',
+    -- bullish | bearish | neutral.
+    bias TEXT NOT NULL DEFAULT 'neutral',
+    -- The year the claim is about, when the trader gave one. A thesis with
+    -- a year is a DATED call, and it is scored from that year.
+    claim_year INTEGER,
+    -- forward | reported | retrospective. A thesis about a year in the
+    -- past is a call being GRADED; a thesis with no year is a call being
+    -- made.
+    claim_kind TEXT NOT NULL DEFAULT 'forward',
+    confidence_score REAL,
+    evidence_text TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(username, ticker, claim_year, evidence_text, parser_version)
+);
+
+CREATE INDEX IF NOT EXISTS idx_copytrading_claims_ticker
+    ON copytrading_claims(ticker, claim_year);
+
+CREATE INDEX IF NOT EXISTS idx_copytrading_claims_username
+    ON copytrading_claims(username);

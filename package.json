@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "portfolio-analyzer-revere",
   "version": "0.1.0",
   "private": true,
@@ -192,7 +192,24 @@
     "kryptospace:captions:dry": "node tools/fetchKryptospaceCaptions.js --dry-run",
     "kryptospace:claims": "node tools/extractKryptospaceClaims.js",
     "kryptospace:claims:dry": "node tools/extractKryptospaceClaims.js --dry-run",
-    "kryptospace:outcomes": "node tools/analyzeKryptospaceOutcomes.js"
+    "kryptospace:outcomes": "node tools/analyzeKryptospaceOutcomes.js",
+    "telegram:catalog": "node tools/catalogTelegram.js",
+    "telegram:fetch": "node tools/fetchTelegramPosts.js",
+    "telegram:signals": "node tools/extractTelegramSignals.js",
+    "telegram:report": "node tools/reportTelegram.js",
+    "stocktwits:catalog": "node tools/catalogStockTwits.js",
+    "stocktwits:fetch": "node tools/fetchStockTwitsPosts.js",
+    "stocktwits:readings": "node tools/extractStockTwitsReadings.js",
+    "stocktwits:report": "node tools/reportStockTwits.js",
+    "etoro:profiles": "node tools/fetchEToroProfiles.js",
+    "etoro:claims": "node tools/extractEToroClaims.js",
+    "etoro:login": "node tools/eToroLogin.js",
+    "etoro:positions": "node tools/fetchEToroPositions.js",
+    "etoro:report": "node tools/reportEToro.js",
+    "podcasts:catalog": "node tools/catalogPodcasts.js",
+    "ccswitch:models": "node tools/ccSwitchCodexModels.js --status",
+    "ccswitch:models:sync": "node tools/ccSwitchCodexModels.js --sync",
+    "ccswitch:models:watch": "node tools/ccSwitchCodexModels.js --watch 5000"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.11.0",
@@ -203,3 +220,6 @@
     "playwright": "^1.63.0"
   }
 }
+
+
+

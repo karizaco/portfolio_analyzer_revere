@@ -1,4 +1,4 @@
--- Shared schema for the CATALOG, data/video_pipeline/state.sqlite.
+﻿-- Shared schema for the CATALOG, data/video_pipeline/state.sqlite.
 -- The interpretation tables live in derived.sqlite (schema_derived.sql),
 -- which is also tracked. This file is the source of truth for the catalog.
 -- Do NOT add a derived CREATE TABLE here: whiteboard_worker.py executes
@@ -648,3 +648,287 @@ CREATE TABLE IF NOT EXISTS x_api_usage (
 
 
 CREATE INDEX IF NOT EXISTS idx_x_api_usage_run ON x_api_usage(run_id);
+
+-- Telegram channels and their posts --------------------------------------------
+--
+-- Telegram is not a YouTube channel, so this source has no catalog crawl and
+-- no row in `videos`: `videos.status` is the OCR lifecycle and a Telegram
+-- post has no part in it. What a Telegram source has instead is a CHANNEL
+-- and the POSTS it published, and those get their own tables here -- the
+-- same reason AsymTrading's posts have their own (see the Substack section
+-- above).
+--
+-- `telegram_channels` is the catalogue: what the channel is, and how much of
+-- it has been seen. `telegram_posts` is the INGESTED layer: what each post
+-- said, verbatim. The interpretations of a post -- the calls it makes -- are
+-- DERIVED and live in derived.sqlite (telegram_signals, telegram_readings).
+--
+-- The watermark is `last_message_id`, exactly as `discord_sources` does it:
+-- Telegram ids increase, so a fetch asks for what is newer than the highest
+-- id already stored and never rewrites a post.
+CREATE TABLE IF NOT EXISTS telegram_channels (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    -- Without the leading @. The identity of the channel: the handle is what
+    -- the preview URL is built from.
+    handle TEXT NOT NULL UNIQUE,
+    -- The name the channel gives itself.
+    title TEXT NOT NULL DEFAULT '',
+    -- desk | signal | community. What the channel IS, which is a decision
+    -- about the source and lives in src/telegram/channel.js.
+    kind TEXT NOT NULL DEFAULT '',
+    language TEXT NOT NULL DEFAULT '',
+    description TEXT NOT NULL DEFAULT '',
+    subscribers INTEGER,
+    source_url TEXT NOT NULL DEFAULT '',
+    -- The oldest and newest post the catalog has seen.
+    first_message_id INTEGER,
+    last_message_id INTEGER,
+    first_post_at TEXT NOT NULL DEFAULT '',
+    last_post_at TEXT NOT NULL DEFAULT '',
+    posts_seen INTEGER NOT NULL DEFAULT 0,
+    -- pending | ok | empty | blocked. An empty channel is not a failure: the
+    -- preview of a channel with no public posts serves none, and that is a
+    -- MEASUREMENT, not an error.
+    status TEXT NOT NULL DEFAULT 'pending',
+    status_reason TEXT NOT NULL DEFAULT '',
+    last_fetch_at TEXT NOT NULL DEFAULT '',
+    added_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS telegram_posts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    channel_handle TEXT NOT NULL,
+    -- The id Telegram gave the post. Unique within a channel and monotonic
+    -- within it, which is what makes it the watermark.
+    message_id INTEGER NOT NULL,
+    published_at TEXT NOT NULL DEFAULT '',
+    published_date TEXT NOT NULL DEFAULT '',
+    author_name TEXT NOT NULL DEFAULT '',
+    text TEXT NOT NULL DEFAULT '',
+    views INTEGER,
+    -- A post forwarded from another channel is someone else's words, and the
+    -- row says so rather than pretending the channel said it.
+    forwarded INTEGER NOT NULL DEFAULT 0,
+    post_url TEXT NOT NULL DEFAULT '',
+    evidence_text TEXT NOT NULL DEFAULT '',
+    first_observed_at TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(channel_handle, message_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_telegram_posts_channel_date
+    ON telegram_posts(channel_handle, published_date);
+
+CREATE INDEX IF NOT EXISTS idx_telegram_posts_date
+    ON telegram_posts(published_date);
+
+-- StockTwits symbols and their messages -----------------------------------------
+--
+-- StockTwits is a per-ticker stream of human posts, and it is the only
+-- source in this project that comes with its OWN sentiment label: the API
+-- publishes `sentiment.basic` -- Bullish or Bearish -- for every message a
+-- user tagged.
+--
+-- That label is why this source is worth building. It is a HUMAN-LABELLED
+-- dataset for exactly the thing this project keeps hand-rolling: the
+-- sentiment of a short piece of retail text. A reader written for the
+-- Czech channels can be MEASURED against it instead of being asserted.
+--
+-- The messages are the INGESTED layer and live in the catalog, beside the
+-- Discord messages. The daily readings derived from them are in
+-- derived.sqlite.
+CREATE TABLE IF NOT EXISTS stocktwits_symbols (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    symbol TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL DEFAULT '',
+    exchange TEXT NOT NULL DEFAULT '',
+    region TEXT NOT NULL DEFAULT '',
+    instrument_class TEXT NOT NULL DEFAULT '',
+    watchers INTEGER,
+    watchlist_count INTEGER,
+    source_url TEXT NOT NULL DEFAULT '',
+    -- The oldest and newest message the catalog has seen for this symbol.
+    first_message_at TEXT NOT NULL DEFAULT '',
+    last_message_at TEXT NOT NULL DEFAULT '',
+    messages_seen INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'pending',
+    status_reason TEXT NOT NULL DEFAULT '',
+    last_fetch_at TEXT NOT NULL DEFAULT '',
+    added_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS stocktwits_messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    symbol TEXT NOT NULL,
+    -- The id StockTwits gave the message. Unique on its own, and it is the
+    -- watermark: the stream is read newest-first and a re-run only takes
+    -- what it has not seen.
+    message_id INTEGER NOT NULL UNIQUE,
+    created_at TEXT NOT NULL DEFAULT '',
+    created_date TEXT NOT NULL DEFAULT '',
+    author TEXT NOT NULL DEFAULT '',
+    body TEXT NOT NULL DEFAULT '',
+    -- The symbols the message itself tagged, which are NOT always the
+    -- symbol the message was posted under.
+    tagged_symbols TEXT NOT NULL DEFAULT '',
+    -- The LABEL THE PLATFORM GAVE IT: Bullish, Bearish or ''. This is the
+    -- human ground truth the project's own reader is measured against.
+    sentiment_label TEXT NOT NULL DEFAULT '',
+    -- The project's own reading of the same text, so the two can be
+    -- compared. It is a MEASUREMENT column, not a judgement.
+    sentiment_own TEXT NOT NULL DEFAULT '',
+    likes INTEGER,
+    evidence_text TEXT NOT NULL DEFAULT '',
+    first_observed_at TEXT NOT NULL DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS idx_stocktwits_messages_symbol_date
+    ON stocktwits_messages(symbol, created_date);
+
+CREATE INDEX IF NOT EXISTS idx_stocktwits_messages_date
+    ON stocktwits_messages(created_date);
+
+
+-- eToro copy-traders, their profiles and their portfolios -----------------------
+--
+-- eToro publishes a public page for every copy trader it lists, and the
+-- profile of one carries what the trader says about THEMSELVES: the
+-- strategy, and the theses -- "Being an early investor in NVIDIA (2022),
+-- before its 10x surge", "Buying the dip in CrowdStrike (2024) after the
+-- outage".
+--
+-- Those theses are CLAIMS, and they are the reason this source exists. A
+-- claim with a company and a YEAR is a dated call on a named stock, and
+-- the shared outcome engine can score it against the price: did the copy
+-- trader who says "I was into NVIDIA in 2022" actually make that money?
+--
+-- The profile is public and needs no login. The PORTFOLIO and the
+-- performance are behind a login, so those rows are written only when the
+-- user has run the login step.
+CREATE TABLE IF NOT EXISTS copytrading_accounts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    -- The eToro username, without the @. The identity of the trader.
+    username TEXT NOT NULL UNIQUE,
+    display_name TEXT NOT NULL DEFAULT '',
+    country TEXT NOT NULL DEFAULT '',
+    -- The trader's own words about what they do and what they believe.
+    about_me TEXT NOT NULL DEFAULT '',
+    about_me_short TEXT NOT NULL DEFAULT '',
+    strategy_id INTEGER,
+    verified INTEGER NOT NULL DEFAULT 0,
+    account_status INTEGER,
+    is_pro_investor INTEGER NOT NULL DEFAULT 0,
+    profile_url TEXT NOT NULL DEFAULT '',
+    -- The platform's own ids for the trader's accounts.
+    gcid INTEGER,
+    first_observed_at TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'pending',
+    status_reason TEXT NOT NULL DEFAULT '',
+    last_fetch_at TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS copytrading_positions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL,
+    -- The trader's own account, when the platform names more than one.
+    account TEXT NOT NULL DEFAULT '',
+    ticker TEXT NOT NULL,
+    -- The instrument's name as the platform prints it.
+    name TEXT NOT NULL DEFAULT '',
+    -- open | close | pending_close
+    state TEXT NOT NULL DEFAULT '',
+    side TEXT NOT NULL DEFAULT '',
+    -- The share of the trader's equity the position carries.
+    weight_pct REAL,
+    open_price REAL,
+    close_price REAL,
+    -- The unrealised result the platform prints, as a percentage.
+    pnl_pct REAL,
+    opened_at TEXT NOT NULL DEFAULT '',
+    as_of_date TEXT NOT NULL DEFAULT '',
+    evidence_text TEXT NOT NULL DEFAULT '',
+    source_url TEXT NOT NULL DEFAULT '',
+    first_observed_at TEXT NOT NULL DEFAULT '',
+    parser_version TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(username, ticker, as_of_date, parser_version)
+);
+
+CREATE INDEX IF NOT EXISTS idx_copytrading_positions_username
+    ON copytrading_positions(username, as_of_date);
+
+CREATE INDEX IF NOT EXISTS idx_copytrading_positions_ticker
+    ON copytrading_positions(ticker, as_of_date);
+
+-- Podcast shows and their episodes ----------------------------------------------
+--
+-- The FIRST podcast source in this project was KryptoSpace, and it had its
+-- own table (`kryptospace_episodes`) because it was the only one and it
+-- carried a lot of source-specific columns: the series, the people, the
+-- YouTube mirror.
+--
+-- The other CZ and SK investing shows do not need those columns. What they
+-- need is the same thing KryptoSpace needed: a catalogue of what was
+-- published, before anything is transcribed. So the catalogue is SHARED --
+-- `podcast_shows` and `podcast_episodes` -- and the source-specific
+-- columns live in the source's own module, the way they do everywhere
+-- else in this project.
+--
+-- The transcript is a SEPARATE layer (the segments cache), and the
+-- interpretations are derived. The catalogue is the episodes themselves.
+CREATE TABLE IF NOT EXISTS podcast_shows (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    -- The catalogue key of the show: a short, stable slug.
+    show_key TEXT NOT NULL UNIQUE,
+    -- The name the publisher gives the show.
+    title TEXT NOT NULL DEFAULT '',
+    -- The feed the episodes come from.
+    feed_url TEXT NOT NULL DEFAULT '',
+    -- cs | sk | en. The language the show is spoken in, which decides the
+    -- Deepgram acoustic model and the name vocabulary.
+    language TEXT NOT NULL DEFAULT '',
+    -- Who hosts it, as the show names them.
+    hosts TEXT NOT NULL DEFAULT '',
+    -- The description the publisher writes.
+    description TEXT NOT NULL DEFAULT '',
+    -- How the show is published: anchor | soundcloud | podbean | ...
+    publisher TEXT NOT NULL DEFAULT '',
+    -- The latest and the earliest episode the catalogue has seen.
+    first_episode_at TEXT NOT NULL DEFAULT '',
+    last_episode_at TEXT NOT NULL DEFAULT '',
+    episodes_seen INTEGER NOT NULL DEFAULT 0,
+    -- The MEDIA of an episode: an mp3 that can be fetched and transcribed,
+    -- or a page that cannot. A show whose enclosures are pages is
+    -- catalogued but NOT transcriptable, and that is a MEASUREMENT.
+    media_kind TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'pending',
+    status_reason TEXT NOT NULL DEFAULT '',
+    last_fetch_at TEXT NOT NULL DEFAULT '',
+    added_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS podcast_episodes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    show_key TEXT NOT NULL,
+    -- The GUID the feed publishes. Stable and unique per episode.
+    guid TEXT NOT NULL,
+    episode_number INTEGER,
+    title TEXT NOT NULL DEFAULT '',
+    link TEXT NOT NULL DEFAULT '',
+    published_at TEXT NOT NULL DEFAULT '',
+    publish_date TEXT NOT NULL DEFAULT '',
+    duration_sec INTEGER,
+    enclosure_url TEXT NOT NULL DEFAULT '',
+    enclosure_type TEXT NOT NULL DEFAULT '',
+    enclosure_bytes INTEGER NOT NULL DEFAULT 0,
+    -- Whether the enclosure can be FETCHED: an mp3 can, a page cannot.
+    media_kind TEXT NOT NULL DEFAULT '',
+    notes_text TEXT NOT NULL DEFAULT '',
+    first_observed_at TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(show_key, guid)
+);
+
+CREATE INDEX IF NOT EXISTS idx_podcast_episodes_show_date
+    ON podcast_episodes(show_key, publish_date);
