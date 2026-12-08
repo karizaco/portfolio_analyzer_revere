@@ -932,3 +932,41 @@ CREATE TABLE IF NOT EXISTS podcast_episodes (
 
 CREATE INDEX IF NOT EXISTS idx_podcast_episodes_show_date
     ON podcast_episodes(show_key, publish_date);
+
+-- The source registry -----------------------------------------------------
+--
+-- Every source the project reads, and the FAMILY it belongs to.
+--
+-- A family is a group of sources whose calls are NOT independent. It is
+-- what stops the consensus ledger counting one voice twice: "three
+-- sources agree" is only evidence if the three are three opinions.
+--
+-- The families are recorded here with the REASON for each, because the
+-- reason is the measurement and the label is not. Two of them are
+-- measured; the rest are stated as assumptions, and an assumption that is
+-- not written down cannot be argued with.
+--
+--   The registry is CONFIGURATION -- a fact about the corpus -- so it
+--   lives in the catalog. The calls it describes are derived
+-- (`source_calls`), and the agreement over them is derived
+-- (`consensus_signals`).
+CREATE TABLE IF NOT EXISTS source_registry (
+    source_id     TEXT NOT NULL UNIQUE,
+    -- The INDEPENDENCE FAMILY. Sources in one family get one vote.
+    source_family TEXT NOT NULL,
+    label         TEXT NOT NULL DEFAULT '',
+    -- youtube | discord | x | podcast | web
+    platform      TEXT NOT NULL DEFAULT '',
+    -- The module that reads this source, and the ONE table it reads.
+    adapter       TEXT NOT NULL DEFAULT '',
+    -- The PERSON, when the source is a person. Two channels of the same
+    -- person are one family -- the registry has to know who, not only
+    -- where.
+    person_key    TEXT NOT NULL DEFAULT '',
+    enabled       INTEGER NOT NULL DEFAULT 1,
+    note          TEXT NOT NULL DEFAULT '',
+    added_at      TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_source_registry_family
+    ON source_registry(source_family);

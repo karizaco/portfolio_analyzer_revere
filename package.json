@@ -207,6 +207,10 @@
     "etoro:positions": "node tools/fetchEToroPositions.js",
     "etoro:report": "node tools/reportEToro.js",
     "podcasts:catalog": "node tools/catalogPodcasts.js",
+    "consensus:calls": "node tools/buildSourceCalls.js",
+    "consensus:build": "node tools/buildConsensusSignals.js",
+    "consensus:outcomes": "node tools/analyzeConsensusOutcomes.js",
+    "consensus:report": "node tools/reportConsensus.js",
     "ccswitch:models": "node tools/ccSwitchCodexModels.js --status",
     "ccswitch:models:sync": "node tools/ccSwitchCodexModels.js --sync",
     "ccswitch:models:watch": "node tools/ccSwitchCodexModels.js --watch 5000"
@@ -220,6 +224,7 @@
     "playwright": "^1.63.0"
   }
 }
+
 
 
 

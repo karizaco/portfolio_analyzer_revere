@@ -47,6 +47,8 @@ const DERIVED_TABLES = [
   'telegram_readings',
   'stocktwits_readings',
   'copytrading_claims',
+  'source_calls',
+  'consensus_signals',
   'asym_articles',
   'asym_media',
   'asym_frames',
@@ -236,6 +238,7 @@ module.exports = {
   isDerivedTable,
   tableHome,
 };
+
 
 
 

@@ -313,3 +313,9 @@ data/podcast_catalog.json
 # logged-in page actually served, kept so the positions parse can be checked
 # against it rather than guessed. Regenerable by `npm run etoro:positions`.
 data/copytrading/raw/
+
+# The cross-source consensus ledger -- docs/consensus-ledger-plan.md.
+# The LEDGER itself is derived and tracked (source_calls, consensus_signals
+# in derived.sqlite, the registry in state.sqlite). The rollups stay local.
+data/consensus_dashboard.html
+data/consensus_outcomes.csv

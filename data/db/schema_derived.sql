@@ -2166,3 +2166,104 @@ CREATE INDEX IF NOT EXISTS idx_copytrading_claims_ticker
 
 CREATE INDEX IF NOT EXISTS idx_copytrading_claims_username
     ON copytrading_claims(username);
+
+-- The unified call table ---------------------------------------------------
+--
+-- ONE row per call, in ONE shape, from every source. The sources keep
+-- their own modules and their own vocabulary; this table carries only
+-- what they agree on, and each row says which source and which table it
+-- came from, so a claim can always be opened to its evidence.
+--
+-- It is DERIVED: `tools/buildSourceCalls.js` rebuilds it, and the rows
+-- are replaced rather than edited.
+--
+-- THE RULES THE ADAPTERS APPLY, AND WHY
+--
+--   call_kind     'call' counts in the consensus; 'idea' and 'holding'
+--                 are stored but do NOT. A holding is a state and an idea
+--                 is not a direction, and counting either would make
+--                 agreement a measure of who holds the same popular names.
+--   direction     'bullish' | 'bearish' only. A neutral or a mixed
+--                 reading is not a side -- the same rule the StockTwits
+--                 measurement taught: a reader that says "neutral" has
+--                 not agreed with anything.
+--   OPENINGS      for a source whose table records actions, only the
+--                 action that OPENED a position counts. An 'exit' is the
+--                 opposite of the decision that opened the position, and
+--                 counting it as a bearish call is how a consensus comes
+--                 out two-thirds bearish for no reason but bookkeeping.
+CREATE TABLE IF NOT EXISTS source_calls (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    parser_version TEXT NOT NULL,
+    -- 'transcript:t3live', 'discord:drendel', 'podcast:kryptospace' ...
+    source_id      TEXT NOT NULL,
+    -- The INDEPENDENCE FAMILY. One vote per family.
+    source_family  TEXT NOT NULL,
+    -- 'call' | 'idea' | 'holding'
+    call_kind      TEXT NOT NULL DEFAULT 'call',
+    ticker         TEXT NOT NULL,
+    direction      TEXT NOT NULL DEFAULT '',
+    -- The source's own verb, kept: 'buy', 'open', 'long', 'setup' ...
+    action         TEXT NOT NULL DEFAULT '',
+    call_date      TEXT NOT NULL DEFAULT '',
+    confidence     REAL,
+    -- forward | reported | retrospective -- the same three the corpus
+    -- uses, plus the source's own value in `source_claim_kind`.
+    claim_kind     TEXT NOT NULL DEFAULT 'forward',
+    source_claim_kind TEXT NOT NULL DEFAULT '',
+    evidence_text  TEXT NOT NULL DEFAULT '',
+    -- The row this came from, so the evidence can be opened.
+    ref_table      TEXT NOT NULL DEFAULT '',
+    ref_id         INTEGER,
+    created_at     TEXT NOT NULL DEFAULT (datetime('now')),
+    -- The evidence pointer is part of the key, so TWO calls by one source
+    -- on the same ticker on the same day are TWO rows and not one. The
+    -- "one vote per source" rule belongs to the CONSENSUM, not to the
+    -- table: an earlier version of this key dropped 894 of t3live's 9,246
+    -- rows silently, and a table that quietly loses a fifth of its rows
+    -- cannot be audited.
+    UNIQUE(source_id, ticker, call_date, action, direction, ref_table, ref_id, parser_version)
+);
+
+CREATE INDEX IF NOT EXISTS idx_source_calls_ticker_date
+    ON source_calls(ticker, call_date);
+
+CREATE INDEX IF NOT EXISTS idx_source_calls_source_date
+    ON source_calls(source_id, call_date);
+
+CREATE INDEX IF NOT EXISTS idx_source_calls_family_date
+    ON source_calls(source_family, call_date);
+
+-- The consensus ------------------------------------------------------------
+--
+-- One row per (ticker, date, direction) CLUSTER: a group of calls, from
+-- two or more INDEPENDENT families, that agree on the same instrument and
+-- the same side inside a window.
+--
+-- The conflicts are kept as well, because they are the more interesting
+-- number: a ticker where two families disagree inside the window is where
+-- the ledger earns its keep. `conflicting_families` counts them.
+CREATE TABLE IF NOT EXISTS consensus_signals (
+    id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+    parser_version       TEXT NOT NULL,
+    ticker               TEXT NOT NULL,
+    signal_date          TEXT NOT NULL,
+    direction            TEXT NOT NULL,
+    -- INDEPENDENT families that agreed -- the number that matters.
+    family_count         INTEGER NOT NULL DEFAULT 0,
+    -- Sources that agreed, which is >= family_count.
+    source_count         INTEGER NOT NULL DEFAULT 0,
+    conflicting_families INTEGER NOT NULL DEFAULT 0,
+    -- The sources in the cluster, with their evidence pointers.
+    members_json         TEXT NOT NULL DEFAULT '[]',
+    window_days          INTEGER NOT NULL DEFAULT 5,
+    created_at           TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(ticker, signal_date, direction, parser_version)
+);
+
+CREATE INDEX IF NOT EXISTS idx_consensus_signals_ticker
+    ON consensus_signals(ticker, signal_date);
+
+CREATE INDEX IF NOT EXISTS idx_consensus_signals_date
+    ON consensus_signals(signal_date);
+

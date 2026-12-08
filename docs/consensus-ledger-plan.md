@@ -5,6 +5,22 @@ catalog and the derived database, or from a run of the tools described in
 Appendix A. Nothing here is a plan to measure something later; it is a
 report of what is already there.*
 
+> **IMPLEMENTED 2026-12-08 — and four of this document's numbers were
+> wrong.** The plan is kept as it was written, because the reasoning is
+> still the reasoning, but the acceptance numbers in §2.2 and §4 were
+> measured with the WRONG Discord input (actions instead of position
+> episodes), without excluding retrospective claims, and with drendel and
+> ariel merged into one family that the data says are independent.
+>
+> The implementation's measured numbers are **1,001 family-weighted
+> clusters** (774 bullish / 227 bearish, 93 tickers, 681 with a conflict),
+> and the verdict is that the consensus does **not** beat the index:
+> 54.7 % at one week against SPY's 61.7 %, `no_clear_edge` at one week
+> and `possible_negative_edge` at one month.
+>
+> **The record of what was built, and of every deviation from this
+> document, is `docs/consensus-ledger-status.md`.**
+
 ---
 
 ## TL;DR
@@ -456,3 +472,4 @@ and the numbers they produced are what the plan's acceptance tests check.
 | `src/discord/shared/exposureKinds.js` | the kinds vocabulary: HOLDING / ACTION / IDEA / REGIME / FOCUS_EPISODE |
 | `derived.trader_exposures` | the shape, and the proof that a cross-source projection is buildable here |
 | `src/db/catalog.js` | opening the catalogue and the derived file |
+
