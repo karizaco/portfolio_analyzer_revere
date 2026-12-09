@@ -326,3 +326,9 @@ data/consensus_outcomes.csv
 # tracked. The channel is in the name so this rule can name it, exactly as
 # the Benzinga rule does.
 data/video_pipeline/transcripts/*.captions.tradecz.*.vtt
+
+# Seeking Alpha session cookies (Premium). Never commit.
+data/seekingalpha/saCookies.txt
+data/seekingalpha/saCookies.netscape.txt
+data/seekingalpha/*.cookies*
+data/seekingalpha/raw/

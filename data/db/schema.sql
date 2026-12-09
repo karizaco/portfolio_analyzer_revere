@@ -980,3 +980,39 @@ CREATE TABLE IF NOT EXISTS source_registry (
 CREATE INDEX IF NOT EXISTS idx_source_registry_family
     ON source_registry(source_family);
 
+-- Seeking Alpha --------------------------------------------------------------
+-- Full-content articles for tickers in the current portfolio (trader_exposures).
+-- Discovery is per-symbol news + analysis lists; body comes from
+-- /api/v3/articles/:id (Premium session). RSS is NOT sufficient.
+CREATE TABLE IF NOT EXISTS seekingalpha_articles (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sa_id TEXT NOT NULL,
+    -- news | article (analysis)
+    content_type TEXT NOT NULL DEFAULT '',
+    title TEXT NOT NULL DEFAULT '',
+    url TEXT NOT NULL DEFAULT '',
+    author_name TEXT NOT NULL DEFAULT '',
+    author_id TEXT NOT NULL DEFAULT '',
+    publish_at TEXT NOT NULL DEFAULT '',
+    publish_date TEXT NOT NULL DEFAULT '',
+    -- primary symbol this row was fetched under
+    symbol TEXT NOT NULL DEFAULT '',
+    -- all tickers named on the article, pipe-separated
+    tickers TEXT NOT NULL DEFAULT '',
+    is_paywalled INTEGER NOT NULL DEFAULT 0,
+    is_locked_pro INTEGER NOT NULL DEFAULT 0,
+    summary_text TEXT NOT NULL DEFAULT '',
+    body_html TEXT NOT NULL DEFAULT '',
+    body_text TEXT NOT NULL DEFAULT '',
+    body_chars INTEGER NOT NULL DEFAULT 0,
+    raw_path TEXT NOT NULL DEFAULT '',
+    fetched_at TEXT NOT NULL DEFAULT '',
+    parser_version TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(sa_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_sa_articles_symbol_date
+    ON seekingalpha_articles(symbol, publish_date);
+CREATE INDEX IF NOT EXISTS idx_sa_articles_date
+    ON seekingalpha_articles(publish_date);
