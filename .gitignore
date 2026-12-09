@@ -88,6 +88,14 @@ state.sqlite2
 # Transient download-run artifacts
 data/_download_*.log
 data/_target_ids.txt
+
+# Transient scan-run logs and lock files
+data/*.log
+data/*.lock
+data/*.err
+
+# Profile-comparison scan output (same kind as data/video_scan_test/)
+data/video_profile_runs/
 # Scratch written at the repository ROOT during one-off investigations. The
 # findings live in docs/ and in the src/ modules; the scratch itself is
 # recoverable from git history, so it does not belong in the tree.
@@ -258,7 +266,6 @@ data/asym_sector_outcome_summary.json
 #   data/oconnell_records/        the setups and the positions, per issue
 #   data/oconnell_manifest.json   what was read: every document, its
 #                                 checksum, its kind and its publish time
-#
 # What stays out is the working material and the derived rollups. The
 # working PNGs are the rasterised pages, and the rollups are the
 # interpretations the aggregate builds from the tracked records.

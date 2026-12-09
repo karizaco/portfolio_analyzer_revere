@@ -96,23 +96,15 @@ The current session has been rate-limited by YouTube for up to an hour.
 - **Batch downloads** with `--limit 200` are safer because each download takes 20–60s, naturally spacing requests.
 - If rate-limited: **stop all YouTube activity for 30–60 minutes** before retrying.
 - Do NOT run catalog refresh and batch downloads concurrently — they compete for the same rate-limit budget.
-- The `--sleep-requests` yt-dlp flag does NOT help `tools/importQmgChannel.js` — it resolves upload dates with a
-  separate yt-dlp invocation **per video**, and a per-process flag cannot space requests across processes. It DOES
-  help `whiteboard_worker.py catalog`, which is a **single** invocation over the channel URL. Two different
-  "catalog refresh" tools, opposite behaviour — check which one you are running before reaching for the flag.
-
-### Catalog worker: a partial run is kept
-
-`whiteboard_worker.py catalog` parses yt-dlp's stdout **before** it looks at yt-dlp's exit code, so a per-video
-failure does not throw away the rows that succeeded. A full Qullamaggie catalog is ~700 metadata requests and
-~3.5 h; checking the exit code first cost one such run entirely (a DNS blip near the end, 3 h 23 min, no rows
-kept). The summary reports `status: "ok"` or `"partial"` plus `yt_dlp_returncode`; a run that produced no rows
-at all still fails, and reports yt-dlp's own error. Regression-tested in
-`test/whiteboardWorkerCatalog.test.js` with a fake yt-dlp — no network required.
+- The `--sleep-requests` yt-dlp flag does NOT help for catalog refresh (it runs a separate invocation per video).
 
 ### YouTube throttling: "age restriction" and "format not available"
 
-**"Age restriction" = fake = rate-limited.** When YouTube says "Sign in to confirm your age" or "This content is age-restricted", it means YOU HAVE BEEN RATE-LIMITED. This is not a real age gate. Fix: fresh cookies from Firefox Cookie-Editor (while logged in), wait 30-60 min.
+**"Sign in to confirm your age" = a GENUINE age gate, not throttling.** An age
+restriction needs a **logged-in, age-verified cookie session** — a fresh anonymous
+cookie export will not help, and no amount of waiting will either. See
+"Genuine age restrictions need a LOGGED-IN cookie session" below for the full
+diagnostic; that section supersedes the older rule in this file.
 
 **"Requested format is not available" = two different situations:**
 
@@ -287,7 +279,7 @@ not counted. The caps are a backstop, not a proof.
 
 ### Scan orchestration safety (Windows) — NEVER freeze the user's machine
 
-Running `tools/scanAllGtVideos.js` or `tools/scanVideoWithOcr.js` against Qullamaggie chart-stream content without preparation has historically caused multi-hour freezes. The mechanism (root cause analysis in `enchanted-giggling-toucan.md` plan file):
+Running `tools/scanAllGtVideos.js` or `tools/scanVideoWithOcr.js` against Quullamaggie chart-stream content without preparation has historically caused multi-hour freezes. The mechanism (root cause analysis in `enchanted-giggling-toucan.md` plan file):
 
 1. `chart_stream` OCR pipeline does **24 Tesseract calls per video** (12 candidates × scale 3× + scale 4× in parallel), single shared worker → **8–15 min/video** on CPU.
 2. The orchestrator's per-video kill timer **was 300 s** — every video hit SIGTERM mid-OCR. `scanAllGtVideos.js` now gives EasyOCR 40 minutes (the batch runner's budget) and keeps 300 s only for Tesseract. `superviseChild` kills the process tree, which is what stops the grandchildren; a timer that is shorter than the OCR still turns a sweep into a string of timeouts.
@@ -367,13 +359,19 @@ Deciding what a source may REPORT is still that source's own allow-list.
 
 ## Data folder policy
 
-### Download subdirectories (`data/video_pipeline/`)
+### Download subdirectories
+
+**The media now lives on `D:`, NOT under `data/video_pipeline/`.** See
+"The media lives OUTSIDE the git working tree" below.
 
 | Directory | Preferred Resolution | Notes |
 |---|---|---|
-| `downloads/` | 720p | Historically held mixed qullamaggie+revere; currently empty after cleanup |
-| `downloads_hires/` | 720p | Mixed: 126 revere + 26 qullamaggie per SQLite (152 rows, all present on disk) + ~14 `.mp4` with no `videos` row (verify via SQLite before deleting) |
-| `downloads_1080p/` | 1080p | qullamaggie 1080p (format 137); verify via ffprobe before assuming resolution |
+| `D:/projects/portfolio_analyzer_revere_media/downloads_1080p/` | 1080p | 683 files (230 GB): 531 qullamaggie + 152 revere. Verify by ffprobe before assuming resolution — revere's 1080p uploads are 1670×1080 / 1728×1080 / 1920×1078, **not** 1920×1080 |
+| `D:/projects/portfolio_analyzer_revere_media/downloads_720p/` | 720p | exactly the 39 hardcoded no-1080p videos, 1280×720 (8.8 GB). **No overlap with downloads_1080p** — there are no duplicates to delete |
+
+The old in-tree `data/video_pipeline/downloads*` directories are historical; the
+`data/video_pipeline/` tree now holds only `state.sqlite` (tracked) and the
+`downloads_*` paths inside it are stale.
 
 Verify channel via SQLite: `SELECT video_id, channel FROM videos WHERE video_id IN (...)`
 Use ffprobe to verify actual resolution — never assume from directory name or filesize.
@@ -454,21 +452,44 @@ sparse-checkout set.** To materialise files, use `git checkout -- <path>`.
 Re-downloaded videos go to:
 
 ```
-C:/Users/Admin/Projects/portfolio_analyzer_revere_media/downloads_1080p/
+D:/projects/portfolio_analyzer_revere_media/downloads_1080p/
+D:/projects/portfolio_analyzer_revere_media/downloads_720p/
 ```
 
-This is a **sibling** of the repo, not a child of it, and that is the point. Verified on
-2026-10-21: `git status` sees 0 entries there, `git ls-files` tracks 0 files there, and
-a full `git clean -ndx` preview lists **0** of them. Even if sparse-checkout were
-re-enabled and pruned the working tree, git has no path to these files. This removes
-the failure mode structurally, rather than relying on the hook to never fire.
+This is on a **different drive** from the repo, not a sibling of it, and that is the
+point. Verified on 2026-10-21: `git status` sees 0 entries in the media tree,
+`git ls-files` tracks 0 files there, and a full `git clean -ndx` preview lists **0** of
+them. Even if sparse-checkout were re-enabled and pruned the working tree, git has no
+path to these files. This removes the failure mode structurally, rather than relying
+on the hook to never fire.
 
-`state.sqlite` stores absolute `download_path` values, so pointing the tooling at the
-new directory needs no code change:
+**The media root moved from C: to D: on 2026-11-26.** It was
+`C:/Users/Admin/Projects/portfolio_analyzer_revere_media`, then C: hit 99% capacity
+(17.5 GB free) with 236 GB of video on it. It now lives on `D:` (1.1 TB free).
+**All 720 files / 253,657,185,935 bytes were copied and verified** — equal file
+counts, per-file size match, equal total bytes, and a 15-file ffprobe sample that
+still decoded — *before* the source was removed. C: went from 17.5 GB free to
+**253 GB free**.
+
+`tools/mediaRoot.js` is the single source of truth for the location:
+
+```js
+const { mediaRoot } = require('./mediaRoot.js');
+const MEDIA_ROOT = mediaRoot();   // --media-root flag → $MEDIA_ROOT → D:/projects/portfolio_analyzer_revere_media
+```
+
+Every media-touching tool resolves its paths through it, so **do not hardcode a
+drive letter** in a new tool. `tools/removeMovedMedia.js` performs the
+verification-gated removal used for the move (it refuses to delete anything unless
+the destination holds a complete, decodable copy) — use it for any future
+relocation rather than `rm -rf`.
+
+`state.sqlite` stores absolute `download_path` values, so a relocation needs the
+paths repointed (that is what `C:/tmp/rewire_db.py` did for all 716 rows):
 
 ```bash
-node tools/downloadQmg1080p.js --limit 30 --dl-dir "C:/Users/Admin/Projects/portfolio_analyzer_revere_media/downloads_1080p"
-node tools/scanVideoWithOcr.js --video-dir "C:/Users/Admin/Projects/portfolio_analyzer_revere_media/downloads_1080p" --file <path> ...
+node tools/downloadQmg1080p.js --limit 30 --dl-dir "D:/projects/portfolio_analyzer_revere_media/downloads_1080p"
+node tools/scanVideoWithOcr.js --video-dir "D:/projects/portfolio_analyzer_revere_media/downloads_1080p" --file <path> ...
 ```
 
 ### Re-downloading a lost video
@@ -505,7 +526,7 @@ directory so they are not mistaken for 1080p media:
 
 ```bash
 node tools/downloadQmg1080p.js --limit 40 --height 720 --only-ids <the 39 ids> \
-  --dl-dir "C:/Users/Admin/Projects/portfolio_analyzer_revere_media/downloads_720p" \
+  --dl-dir "D:/projects/portfolio_analyzer_revere_media/downloads_720p" \
   --cookies data/youtube_cookies.txt
 ```
 
@@ -516,13 +537,39 @@ scales `X_POSITION_LIST_MIN` off the measured crop width, so a 720p source is fi
 **A video's original directory does NOT tell you its available resolution.** The 26
 qullamaggie videos that had been in `downloads_hires/` turned out to have 1080p
 uploads — 21 of them downloaded fine at format 137. Original placement reflects the
-download policy at the time, not YouTube's format ladder. The same is expected for
-the 151 revere videos, which were fetched at 720p by `downloadHiresBatch --height 720`.
+download policy at the time, not YouTube's format ladder.
+
+**Confirmed 2026-10-23: the revere uploads have 1080p too.** `--list-formats` on
+`-e2AV8iAAFw` and `0R1_i4G7dIw` both offer format 137. So the whole "720p scope"
+(the 26 qullamaggie + 151 revere videos that originally sat in `downloads_hires/`)
+is fetched at 1080p first, and only videos with genuinely no 1080p stream fall back
+to 720p.
+
+**Revere's 1080p uploads are not 1920×1080, and not even a fixed height.** A
+six-video sample of revere format-137 frames measured 1670×1080, 1728×1080,
+1920×1078 and 1920×1080. Verify by **height with a small tolerance**, never by
+exact dimensions — a hardcoded `1920x1080` check fails most revere files, and an
+exact-height check fails the 1078 crop. `tools/redownloadLostQmg.js` uses
+`|height − target| ≤ 4`.
 
 **Never add an ID to the 39 list from a "format unavailable" error.** Per the
 throttling rule above, that error on a non-listed video means YouTube is throttling,
 not that the video lacks 1080p. Confirm with `--list-formats` before concluding a
 video genuinely has no 1080p.
+
+**Never downgrade a throttled video to 720p.** Confirmed 2026-10-24:
+`i-FvQ9bD9S8` failed its format-137 attempt, got fetched at 720p instead —
+and `--list-formats` showed format 137 *present*. YouTube was throttling and
+lying. A 720p copy is strictly worse than what was lost, so the rule is:
+
+1. Ask what the format ladder actually contains (`--list-formats`, or `-j`).
+2. No 137 → the video genuinely has no 1080p stream → fetch it at 720p.
+3. 137 present but the download failed → it was throttled → leave it errored
+   and retry later with fresh cookies. **Do not** take the 720p copy.
+
+`tools/redownloadLostQmg.js` implements this: it checks each failure against
+the real ladder before downgrading, requeues throttled videos for a later
+attempt, and passes `--retry-errored` so a requeued video is actually retried.
 
 ### The authoritative lost set: `data/_lost_videos_ledger.json`
 
@@ -534,6 +581,9 @@ the 718 files lost exactly.
 Resetting a row clears its `download_path`, so inferring the lost set from the live
 DB silently drops in-flight and already-reset rows from the plan.
 
+`node tools/ledgerStatus.js` tallies recovered-vs-lost per scope against the
+ledger; `--next-ids N` also prints the next N ids for each pool.
+
 ### What survived the 2026-10-21 loss — do not re-derive this
 
 Measured 2026-10-21 with `tools/snapshotCensus.js` and `tools/snapshotCoverage.js`:
@@ -542,7 +592,7 @@ Measured 2026-10-21 with `tools/snapshotCensus.js` and `tools/snapshotCoverage.j
 |---|---|
 | OCR **text** results | **Intact.** 767 `logs/*_snapshot.json` files under `data/`, 390 with a non-empty `merged_position_list`, 80 distinct date-keys with ticker output. 475 Tesseract, 90 EasyOCR. |
 | Snapshot **images** | **582 of 756 usable** (527 @1920px, 55 @1280px). The 174 low-res ones (640px prefilter samples) come only from `qmg-ocr-20260917-v2` and `qmg-ocr-20260917-missing19`. Every `_rerun` batch dir is 100% usable. |
-| **Videos** | **248 of 718 re-downloaded** into the out-of-tree media dir: 209 @1920×1080 + 39 @1280×720. All verified by ffprobe — never inferred from filesize. 470 still to go. |
+| **Videos** | **716 of 718 re-downloaded** into the out-of-tree media dir (now on `D:`): 683 @1080p + 39 @720p = 722 files. All verified by ffprobe — never inferred from filesize. The 2 that remain are the bogus ids `abc123` / `def456`, which were never real videos. |
 
 **The extracted tickers were not lost** — re-downloading the videos is not required to
 keep the OCR results. Re-download only if you need to re-run OCR at a different crop,
@@ -550,12 +600,42 @@ engine, or frame density.
 
 ### Re-download progress
 
+Measured 2026-11-28 against `data/_lost_videos_ledger.json` (718 entries).
+**The lost set is fully recovered.** There is nothing left to download.
+
 | Scope | Recovered | Remaining |
 |---|---|---|
-| qullamaggie @1080p (502 plain) | 188 | 314 |
+| qullamaggie @1080p | 502 | 0 |
+| qullamaggie @720p-scope | 26 | 0 |
 | qullamaggie @720p — the hardcoded 39 | 39 | 0 |
-| revere + qullamaggie @720p scope (177) | 21 | 156 |
-| **Total** | **248 / 718** | **470** |
+| revere @720p-scope | 149 | 2 |
+| **Total** | **716 / 718** | **2** |
+
+The 2 remaining are **bogus placeholder ids** (`abc123`, `def456`) that were added
+to the ledger by mistake — they are not valid YouTube ids (6 characters), so they
+can never download. **716 distinct video ids are on disk across
+`downloads_1080p` and `downloads_720p`.**
+
+> The ledger also counts one video in two scopes (541 + 26 + 151 = 718, but the
+> ledger's 718 entries include both placeholders). Use the ledger, not the live
+> SQLite `download_path`, to decide what is still missing — resetting a row
+> clears its path, which silently drops in-flight rows from the plan.
+
+**There are NO 1080p/720p duplicates.** `downloads_720p` holds exactly the 39
+known 720p-only videos and `downloads_1080p` shares none of them, so nothing is
+eligible for deletion under "delete the 720p copy once the 1080p exists".
+
+**Video ids must be parsed with `tools/mediaVideoId.js`, not a `^\d+_` regex.**
+The downloader writes `<upload_date>_<video_id>.mp4` when the catalog has an
+upload date, and a bare `<video_id>.mp4` when it does not — 521 of 722 files are
+bare. A `^\d+_` strip **truncates ids that legitimately start with digits**
+(`438_cyYQ888` → `cyYQ888`, `0_inu2Isf4k` → `inu2Isf4k`), which makes real videos
+look absent from disk. Strip exactly the 8-digit date prefix:
+
+```js
+const { mediaVideoId } = require('./mediaVideoId.js');
+const id = mediaVideoId(fileName);   // '20220218_Cd_IXyHwO3o.mp4' -> 'Cd_IXyHwO3o'
+```
 
 To continue, repeat the same three steps for the next batch of ids:
 
@@ -563,7 +643,7 @@ To continue, repeat the same three steps for the next batch of ids:
 py -3 tools/resetLostVideoRows.py --ids <comma-separated ids> --dry-run
 py -3 tools/resetLostVideoRows.py --ids <comma-separated ids>
 node tools/downloadQmg1080p.js --limit 30 --only-ids <same ids> \
-  --dl-dir "C:/Users/Admin/Projects/portfolio_analyzer_revere_media/downloads_1080p" \
+  --dl-dir "D:/projects/portfolio_analyzer_revere_media/downloads_1080p" \
   --cookies data/youtube_cookies.txt
 ```
 
@@ -575,16 +655,238 @@ command after an interruption picks up exactly the stragglers.
 file with ffprobe. Use it for a single batch:
 
 ```bash
-node tools/redownloadLostQmg.js --batch 30 --media-root "C:/Users/Admin/Projects/portfolio_analyzer_revere_media"
+node tools/redownloadLostQmg.js --batch 30 --media-root "D:/projects/portfolio_analyzer_revere_media"
 ```
 
-**Disk is the binding constraint**: ~177 GB free on C:, and the remaining ~470 videos
-need ~150 GiB at the measured average of 0.36 GiB per 1080p file. It fits, but only
-just. The `frames/` subdirectories under `data/video_scan_test/_rerun/` hold
-regenerable OCR intermediate PNGs (45,038 of them, 5.5 GiB) and are the cheapest
-thing to reclaim — but they are **not** covered by `tools/prune_old_probes.js`, which
-only handles `data/video_ocr_probe/`. The scan *results* (`logs/*.json`) and
-snapshots live outside `frames/` and are untouched by that cleanup.
+**Disk is no longer the binding constraint.** Moving the media to `D:` on
+2026-11-26 took C: from **17.5 GB free (99% used)** to **253 GB free (74% used)**
+— 236 GiB reclaimed. `D:` has **1.1 TB free**. The 20 GB floor still applies to
+every disk-consuming operation (the user set it explicitly), but it is not
+binding at either location any more.
+
+The `frames/` subdirectories under `data/video_scan_test/_rerun/` hold
+regenerable OCR intermediate PNGs and are the cheapest thing to reclaim — but
+they are **not** covered by `tools/prune_old_probes.js`, which only handles
+`data/video_ocr_probe/`. The scan *results* (`logs/*.json`) and snapshots live
+outside `frames/` and are untouched by that cleanup. Stale `frames/` dirs from a
+crashed run are safe to delete once you have confirmed no scan is using them.
+
+### Genuine age restrictions need a LOGGED-IN cookie session — not a retry
+
+**CLAUDE.md used to say "age restriction = fake = rate-limited". That is wrong
+in general, and it was wrong on 2026-11-27.** The rule conflated two different
+failures. The diagnostic that separates them:
+
+| Test | Result | Conclusion |
+|---|---|---|
+| A known-good video from the same channel, same cookies, same client, same minute | lists format 137 normally | the session is **not** throttled |
+| Another video from the same channel | `"Sign in to confirm your age"` | that video is **genuinely age-restricted** |
+
+A rate limit produces `"This content isn't available, try again later"` /
+`"rate-limited by YouTube for up to an hour"` on *every* request. A genuine age
+gate produces `"Sign in to confirm your age"` on *specific* videos while others
+download normally.
+
+**The root cause of a real age-gate failure is an anonymous cookie file.**
+`data/youtube_cookies.txt` currently carries only visitor cookies (`VISITOR_INFO1_LIVE`,
+`YSC`, `PREF`, `SOCS`, …) and **no `SID`, `HSID`, `SSID`, `APISID`, `SAPISID` or
+`__Secure-3PSID`** — i.e. no logged-in session, so nothing can confirm an age
+gate. `--cookies-from-browser firefox` / `chrome` does not help unless the
+browser itself is logged in to a verified account; `edge` fails with
+`Failed to decrypt with DPAPI`.
+
+**What worked on 2026-11-27:** the 3 revere videos (`aM57wbGKKqE`, `OYIhZ4gjwL0`,
+`YiEcAWyATLA`) downloaded fine on the same cookies, while 3 qullamaggie videos
+(`te9tmNOA38I`, `xNL-i3acbVk`, `fhH3wxpQxxE`) failed on every client
+(`visionos`, `mweb`, `ios`, `web_safari`, `tv`, `tv_simply`, `web`) with the
+identical error. Those 3 need a **fresh cookie export from a logged-in,
+age-verified browser session** — a retry with the same anonymous cookies will
+fail identically.
+
+**`WinError 10048` ("Only one usage of each socket address") is a different
+problem** — the machine's ephemeral port pool is exhausted by *other*
+applications' TIME_WAIT sockets (23k against a 16,384-port range on 2026-11-27,
+mostly from the user's own Grok Bot / TradingView / Firefox / IBKR TWS, not from
+our downloads). It is transient and a retry succeeds:
+`tools/retryOneDownload.js` retries with backoff (30s, 60s, 90s, 120s, capped
+at 180s) and aborts early on the age-restriction error, which is not transient.
+It takes `--ids id1,id2,...` to retry a whole batch in one process. Widening the
+ephemeral range with `netsh int ipv4 set dynamicport tcp` needs admin rights and
+is a persistent system-wide change — do not attempt it without the user asking.
+
+**Final state of the 21 videos blocked on 2026-11-27** (classified with
+`--list-formats` on each, not from the error text alone):
+
+| count | category | what happened |
+|---|---|---|
+| 3 | real 1080p available | downloaded and ffprobe-verified at 1920×1080: `30ksgwzWboo` (20230602), `uTMK9uhQZCc`, `uZFKiMA3M1I` |
+| 3 | genuinely age-restricted | `te9tmNOA38I`, `xNL-i3acbVk`, `fhH3wxpQxxE` — need a logged-in, age-verified cookie export |
+| 15 | no 1080p upload exists | only 360p/720p in the format ladder; 1080p is not available for these |
+
+None of the 21 are on the hardcoded 39-item 720p-only list, and none were
+downgraded to 720p.
+
+### OCR on the restored media — validated 2026-10-24
+
+Two ground-truth videos were re-scanned from the out-of-tree media to confirm
+the restored files work end-to-end with the OCR pipeline. Run tag
+`qmg-restore-20261024`, output under `data/video_scan_20261024/`:
+
+```bash
+OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 KMP_DUPLICATE_LIB_OK=TRUE \
+node tools/scanVideoWithOcr.js \
+  --video "D:/projects/portfolio_analyzer_revere_media/downloads_1080p/20220218_Cd_IXyHwO3o.mp4" \
+  --date 20220218 --output-root data/video_scan_20261024 --run-tag qmg-restore-20261024 \
+  --prefilter-profile chart_stream --chart-stream-parser --basename qmg \
+  --output-kind snapshot --ocr-engine easyocr --fps 0.25 --prefilter-max-frames 12 \
+  --max-captures 3 --batch-snapshots --batch-count 8 --batch-window 4 --temporal-decay 1800
+```
+
+| video | recall (exact) | false positives | note |
+|---|---|---|---|
+| 20220218 | 7/9 = 77.8% | **0** | `TOCQ`→TQQQ and `TSUA`→TSLA are misreads of real GT tickers; the snapshot image visually shows all 9 GT tickers in the POSITIONS panel |
+| 20220606 | 4/8 = 50% | 6 | `INA`/`OTNA`→TNA, `NFU`→NFLX are misreads; GOVX and ALB missed |
+
+The 20220218 result is **cleaner than any pre-loss run** — the surviving
+`qmg-alt-alt` log for the same video has 3 false positives and the
+pre-blocklist `qmg-batch-a` log has 14. Both restored files are full
+1920×1080 with legible position lists, so the media loss cost nothing but
+the file copies.
+
+Timings with `OMP_NUM_THREADS=1` alongside a concurrent download: 4 min
+(20220218) and 11 min (20220606). No ffmpeg orphans left behind. The
+low-cpu env vars are what keep this safe to run next to a download.
+
+---
+
+## Video dates — `tools/qmgVideoDates.js`
+
+Most catalogued videos have no upload date on file, so the OCR pipeline had
+nothing to name its output after. `tools/qmgVideoDates.js` builds the best
+available date for every catalogued video and writes
+`data/qmg_video_dates.json` = `{ "<video_id>": {date, confidence} }`, where
+confidence is `exact` | `year` | `interpolated`.
+
+Sources, in decreasing trust:
+
+| source | what it gives |
+|---|---|
+| `data/qmg_upload_dates.json` | the catalog's own `upload_date` (dumped from `state.sqlite` by `tools/dumpUploadDates.py`) |
+| `data/qmg_date_anchors.json` | the same dates plus ones recovered from scan logs — **only** when the log's video filename starts with `<dateKey>_` (the file was named after its upload date). A log whose date_key was just the scan date must never be used as an anchor; mixing those in dated 449 of 588 videos to 2026-10-0x |
+| `data/qmg_extra_dates.json` | hand-probed upload dates (one `yt-dlp -J` each) for videos the other sources miss |
+| `data/qmg_tab_dates.tsv` | a flat crawl of the channel's Videos tab. **The year only is meaningful** — yt-dlp renders YouTube's "3 years ago" as the current day-of-month, so every entry lands on the same day |
+
+The playlist (`data/qmg_playlist_full.txt`) is strictly newest-first, so index
+order is a reliable time axis. Each undated video is interpolated between the
+exact anchors that bracket it, bounded by its approximate year.
+
+**The only correctness check applied to anchors is monotonicity**: an anchor
+whose date is newer than the anchor before it is provably wrong (the catalog's
+`upload_date` is not always right — `Quo56MNcUxA` is catalogued as 20220517
+but YouTube says 20211217). A rate/outlier smoothness filter was tried and
+**rejected** — QMG's upload rate is irregular enough (an 80-day gap between
+adjacent videos is normal) that any smoothness test throws away correct dates.
+
+Current output: 588 videos, 93 exact / 356 year / 139 interpolated, spanning
+2017-01-22 .. 2023-12-15. Leave-one-out accuracy over the interior anchors:
+31% exact, 63% within 1 day, 82% within 3 days.
+
+Rebuild with:
+
+```bash
+py -3 tools/dumpUploadDates.py                 # state.sqlite -> data/qmg_upload_dates.json
+node tools/videoDateAnchors.js --write data/qmg_date_anchors.json
+node tools/qmgVideoDates.js --check            # leave-one-out report
+```
+
+---
+
+## OCR sweep over the no-GT videos — `tools/qmgOcrSweep.js`
+
+The user asked for OCR on more videos, "including those where you don't know
+the GTs". The curated benchmark covers only a handful of dates, so the widest
+source of signal is running the pipeline over the whole restored catalogue and
+reading the tickers off the frames.
+
+`tools/qmgOcrSweep.js` is a resumable daemon:
+
+- The work list comes from `tools/listOcrTargets.js` → `collectTargets()`:
+  a video on disk, with a date, no ground truth, and no surviving EasyOCR log.
+  Because the selection is derived from what is on disk, a scanned video drops
+  out of the list on the next pass — the sweep resumes for free.
+- Each chunk is a separate `tools/runQmgOcrBatch.js` invocation, which owns
+  the per-date crop / temporal-decay logic. The sweep only decides WHAT to run
+  and records WHAT came back.
+- Failures are recorded in `data/qmg_ocr_sweep.json` so a failing video does
+  not spin the loop forever. A re-run that fails keeps the earlier success.
+- A lock file (`data/qmg_ocr_sweep.lock`) keeps two sweeps from running at
+  once; a stale lock (dead pid) is cleared automatically.
+- `--max-videos N` bounds a session; the sweep is safe to stop and restart.
+
+**The stale-lock check must look at tasklist's OUTPUT, not its exit code.**
+`tasklist /FI "PID eq N" /NH` exits **0 even when nothing matches** — it prints
+`INFO: No tasks are running which match the specified criteria.` to stdout.
+Testing only the exit status therefore reports a dead pid as alive, and a crashed
+sweep blocks every later run forever. `acquireLock()` now greps stdout for that
+marker.
+
+**A failed video is never retried until the `failed` map is cleared.** The sweep
+filters candidates through `!state.failed[c.id]`, so once a video is recorded as
+failed it is skipped on every later pass — a transient failure becomes permanent.
+Clear `data/qmg_ocr_sweep.json`'s `failed` map (keep `done`) to re-queue them.
+
+**An ERROR log is not a scan.** `collectTargets()` used to add a video to its
+"already scanned" set from any EasyOCR log, including one with
+`status: "error"` and zero candidates. That suppressed the video from the work
+list forever, so a single transient failure (e.g. "ffmpeg frame extraction
+failed" under disk/IO contention) was unrecoverable. Only a log that actually
+captured frames counts now. The sweep's `failed` map still prevents a spin
+loop: the video is retried once, then recorded as failed if it fails again.
+
+**Stopping the sweep with TaskStop kills the shell wrapper, not the node
+grandchild.** The scan keeps running and keeps writing logs; the state file
+therefore stops advancing, so the next sweep starts from a stale in-memory view.
+Check `tasklist | findstr node.exe` before restarting, and use the lock file to
+see whether a sweep is really running.
+
+```bash
+node tools/qmgOcrSweep.js --dry-run                    # show the work list
+node tools/qmgOcrSweep.js --chunk 8 --max-videos 40    # bounded session
+node tools/qmgOcrSweep.js --batch-count 4 --batch-window 30
+```
+
+The sweep prints a ticker-frequency histogram at the end — the most useful
+output when there is no ground truth to score against.
+
+**"Already scanned" must be tracked per VIDEO, not per date.** Several videos
+share an interpolated date, so a date-keyed set hides all but one of them.
+
+**Status as of 2026-11-28**: the sweep has 176 videos done and 0 failed, with
+~370 candidates still to go. It runs in the background at `--parallel 2`; each
+video takes 150-450 s. Its state lives in `data/qmg_ocr_sweep.json` (`done` and
+`failed` maps) and it is safe to stop and restart — the work list is derived
+from what is on disk, so a scanned video drops out on the next pass.
+
+**The crop is chosen per date**, not globally (`cropForDate` in
+`tools/runQmgOcrBatch.js`):
+
+| date | crop | why |
+|---|---|---|
+| `>= 20231201` | `0.80,0.60,0.20,0.26` | the position column moved left and up |
+| `>= 20230501` | `0.83,0.55,0.17,0.45` | the table widened in May 2023 |
+| earlier | `0.86,0.62,0.14,0.22` | the default short crop |
+
+70 older logs were scanned before this rule existed and carry a crop that does
+not match their date. Re-scanning them is **not** worth the EasyOCR hours: the
+paired crop comparison shows the tall and short crops tie on recall (46/69
+each) with the short crop slightly better on precision.
+
+**Early-2021 and late-2021 videos legitimately produce short lists.** The
+sweep's first 106 videos run 4-13 tickers, and the thin ones are the 2021
+transition period, when the position list really did hold three or four names
+(ENPH, LCID, SEDG, TSLA, RIVN — a coherent QMG basket for November 2021). A
+video with 0 tickers has `captures=0` and never found a qualifying frame;
+those are the pre-chart-stream months.
 
 ---
 
@@ -675,6 +977,8 @@ number is a property of (code, frame) and the two must be quoted together.
 **The wall clock is not the number.** The same four frames have been scored in
 864 s, 40,053 s, 305 s and 151 s — EasyOCR swings by orders of magnitude on
 the same file. Quote the per-case recall, not a duration.
+npm test        # node --test test/*.test.js
+197 tests, all passing (as of 2026-11-27).
 
 ### Ground-truth benchmark fixtures — read before trusting a recall number
 
@@ -691,46 +995,6 @@ the same file. Quote the per-case recall, not a duration.
 
 The test also calls `closeWorker()` when it finishes — `ocrImage()` leaves a Tesseract worker
 running, which keeps the event loop alive and hangs the process.
-
-### The benchmark's frames are now tracked (fixed 2026-10-29)
-
-**All four curated frames used to live under gitignored trees**, so a fresh clone
-had none of them, and the only tracked copies were at the *prefilter sample width*
-(640×360) — which the test's own `MIN_SNAPSHOT_WIDTH = 1280` filter rejects. The
-hard `assert.equal(missingSnapshots.length, 0)` therefore **failed on every fresh
-clone**.
-
-The four 1920×1080 frames are now committed under `test/fixtures/qmg_benchmark/`,
-with a `manifest.json` that records, per frame, the case, the capture index, the
-snapshot file index, the pixel size, the **md5** and the path it was copied from:
-
-| case | fixture | md5 | copied from |
-|---|---|---|---|
-| `trade_ideas` 20220218[1] | `trade_ideas_20220218_c1.png` | `d6a45e350aeacf16c704d324f0ed18a5` | `data/video_scan_test/_rerun/qmg-easyocr-20261011/snapshots/qmg_20220218_2.png` |
-| `sparse` 20221104[0] | `sparse_20221104_c0.png` | `7d766f71608427d09c8dbf0592b81445` | `data/video_ocr_probe/qmg-1080p-batch1/snapshots/qmg_20221104.png` |
-| `normal_2022` 20220606[1] | `normal_2022_20220606_c1.png` | `e34b828300318085b07166a87aa50f98` | `data/video_ocr_probe/qmg-1080p-batch1/snapshots/qmg_20220606_2.png` |
-| `dense_2023` 20230609[0] | `dense_2023_20230609_c0.png` | `d53cb5fab33eba46e73ba40a7477f91e` | `data/video_scan_test/_rerun/qmg-easyocr-20261012/snapshots/qmg_20230609.png` |
-
-`resolveSnapshotPath` now **prefers the tracked fixture** and falls back to the old
-widest-candidate search. It verifies the fixture's md5 and **throws** if the file
-has changed, because replacing a frame silently would invalidate every recorded
-number. A curated case whose frame cannot be found is now **skipped with a
-warning** rather than failing the run — the benchmark degrades to "fewer cases",
-not to "no answer".
-
-`test/qmgBenchmarkFixtures.test.js` is the fast half of this check (seconds, no
-OCR): every curated case has a tracked frame, every frame is at OCR resolution,
-every frame's md5 matches the manifest, and the manifest records where each frame
-came from.
-
-**A frame's identity is its FILE, not its name.** Each benchmark filename
-exists in several directories and the copies are *different images* — five
-copies of `qmg_20220606_2.png`, three of them md5 `93514908`, which is the
-frame CLAUDE.md's `position_table` section describes as the bad one (a junk
-`SE` cell, 0/8). Before the fixtures were pinned, which frame the benchmark
-scored depended on directory-walk order. Now it is pinned by md5. **Name the run
-directory, the file and its md5 whenever a number is quoted** — and if a frame is
-deliberately replaced, update `manifest.json` and the recorded numbers together.
 
 ---
 
@@ -801,16 +1065,14 @@ scan daemon must use:
   Without this, a broken run silently destroyed a good results file (this happened to
   `data/qmg_comparison_results.json` on 2026-10-19).
 
-**Disk space is a live constraint.** `data/video_pipeline/downloads_1080p` holds ~20 GB right now
-(49 `.mp4` = 9.5 GiB plus 39 partial `.part` downloads) and
-`data/video_scan_test/_rerun` grows by ~400 MB per video. The `frames/` subdirectory of each
-run tag holds regenerable intermediate PNGs and is the cheapest thing to reclaim — but it is
-not covered by `tools/prune_old_probes.js` (which only handles `data/video_ocr_probe/`).
+**Disk space is no longer tight.** The media moved to `D:` (1.1 TB free) on 2026-11-26;
+C: has 253 GB free. `data/video_scan_test/_rerun` still grows by ~400 MB per video, and
+the `frames/` subdirectory of each run tag holds regenerable intermediate PNGs — the
+cheapest thing to reclaim, but it is not covered by `tools/prune_old_probes.js` (which
+only handles `data/video_ocr_probe/`).
 
-Batch files: `data/qmg_alt_batch.json` (alt). The baseline's `data/video_scan_batch_remaining.json`
-and its results file `data/video_scan_batch_remaining_results.json` have been deleted and are no
-longer in the tree.
-Results: `data/qmg_alt_batch_results.json`.
+Batch files: `data/qmg_alt_batch.json` (alt) and `data/video_scan_batch_remaining.json` (baseline).
+Results: `data/qmg_alt_batch_results.json` and `data/video_scan_batch_remaining_results.json`.
 
 ---
 
@@ -829,25 +1091,27 @@ Results: `data/qmg_alt_batch_results.json`.
 - `tools/fetchSevcikTranscripts.js` — fetch Sevcik transcripts (captions → Deepgram) (see below)
 - `tools/extractSevcikSignals.js` — run the signal extractor over the stored transcripts (see below)
 - `tools/aggregateSevcikSignals.js` — write the Sevcik CSVs, JSON and dashboard (see below)
+- `data/compile_results.js` — build `tools/qmg_ocr_results.html` from every scan
+  log on disk; the run-tag list is discovered, not hardcoded
+### Offline analysis tools (no video, no OCR — seconds instead of minutes)
+- `tools/reparseOcrLogs.js` — re-derive `merged_position_list` from the OCR already stored
+  in scan logs; `--apply <sidecar>` to persist to exactly the logs a sidecar names,
+  `--restore <sidecar>` to undo, `--gt` to score against ground truth
+- `tools/compareColumnGate.js` — A/B the accept-path column gate against the GT
+- `tools/compareMergeModes.js` — A/B the stored merged list against the multi-frame clusterer
+- `tools/listOcrTargets.js` — videos on disk with a date, no GT, and no EasyOCR log yet
 
 ### OCR pipeline
 - `src/ocr/ocrImage.js` — Tesseract wrapper; `chart-stream` profile crops overlay region
 - `src/video/ocrScanLogic.js` — prefilter scoring, candidate building, screenshot logic
-- `src/video/ocrScanArgs.js` — CLI argument parsing; the chart-stream crop is ERA-CONDITIONAL and lives in `src/video/chartStreamCrop.js`
-- `src/video/chartStreamCrop.js` — the era rule itself: the crop rectangle, the prefilter's measurement rectangle, and `chartStreamEraForDate()` — the single answer to "which layout era is this date"
-- `tools/measurePrefilterRegion.js` — NO-OCR instrument: scores a video's frames under the legacy and the era prefilter rectangles and reports the labelled frames' ranks
+- `src/video/ocrScanArgs.js` — CLI argument parsing; `CHART_STREAM_REGION_FRACTION_DEFAULT`
 - `src/parse/parseChartStream.js` — Qullamaggie position-list ticker extraction
 - `src/parse/parseWhiteboardScreenshot.js` — GRO/TURBO/Revere whiteboard parser
-- `src/parse/parseWhiteboardScreenshotWithBoxes.js` — the Revere whiteboard's POSITIONAL parser (the one the scan tool runs)
-- `src/parse/parseScreenshot.js` — the LEGACY screenshot parser (`GRO`/`TURBO` rows + a `BOTTOM LINE:`), used by the screenshot pipeline in `src/index.js` and by the scan tool's non-whiteboard branch. It is **not** the whiteboard scan path. Its issue codes are `MISSING_*` / `LOW_OCR_CONFIDENCE` / `BOTTOM_LINE_CONFLICT` — the last one fires when the main-line `BOTTOM LINE:` and the `ocr.bottomText` fallback both produce a value and they disagree; the main line still wins, but the disagreement is no longer silent.
-- `src/video/positionTableScan.js` — positions-TABLE reader (source-resolution, lexicon-constrained)
-- `src/video/panelExtract.js` — source-resolution panel crops (shared ffmpeg/ffprobe resolver)
 - `src/video/imageHash.js` — full-frame pHash
 - `src/video/imageHashRegion.js` — region-crop pHash (chart overlay)
 
 ### Normalization
 - `src/normalize/tickerScan.js` — seed lexicon + strict ticker pattern
-- `src/normalize/tickerFuzzyResolve.js` — the resolver: match lexicon vs allow list, ambiguity-aware correction, fused-token splitting (see below)
 - `src/normalize/videoTypeClassifier.js` — whiteboard / chart_stream / DMI / tale_of_the_tape
 - `src/normalize/repairHoldings.js` — Revere-only position repair
 
@@ -1409,8 +1673,7 @@ catalog run is not affordable, and the media is never committed anyway.
 - `tools/checkGroundTruthConsistency.js` — checks `data/qmg_ground_truth.json` against the pinned pixels, the panel counts and the footers (see below)
 
 ### Data
-
-- `data/video_pipeline/state.sqlite` — canonical SQLite database, **tracked in git** (the catalog)
+- `data/video_pipeline/state.sqlite` — canonical SQLite database
 - `data/db/schema.sql` — schema source of truth
 - `config/ticker_lexicon_seed.csv` — ticker allowlist (Revere + Qullamaggie)
 - `data/qmg_ground_truth.json` — the Qullamaggie ground truth; **verified against its pixels**, and checked by `tools/checkGroundTruthConsistency.js` (see below)
@@ -2800,69 +3063,20 @@ One video was downloaded twice under both spellings:
 # Catalog (adds new videos from a channel)
 node tools/runWhiteboardWorker.js catalog --channel qullamaggie --source-url https://www.youtube.com/@Qullamaggie/videos
 
-# Fill in the upload_date of videos the catalog could not resolve.
-# --build-listing fetches the channel listing first, so this needs nothing but
-# the channel and the database -- it runs on a fresh clone.
-node tools/runWhiteboardWorker.js fill-dates --channel revere --build-listing --jobs 6
-
-# Second pass for the stragglers: same command, slower fallback clients.
-# Videos that already have a date are skipped, so only the failures are fetched.
-node tools/runWhiteboardWorker.js fill-dates --channel revere --build-listing --jobs 6 \
-  --extractor-args "youtube:player_client=ios,android,web"
-
-# Work list from an existing listing instead of fetching one
-node tools/runWhiteboardWorker.js fill-dates --channel qullamaggie \
-  --from-listing data/catalog_flat/qullamaggie.tsv --jobs 6
-
 # Download hires
 node tools/downloadHiresBatch.js --only-ids <ids> --height 720
 
-# OCR scan (qullamaggie)
-node tools/scanVideoWithOcr.js --video-dir data/video_pipeline/downloads_hires/ --file <video.mp4> \
+# OCR scan (qullamaggie) — the media is on D:
+node tools/scanVideoWithOcr.js \
+  --video-dir "D:/projects/portfolio_analyzer_revere_media/downloads_1080p" --file <video.mp4> \
   --prefilter-profile chart_stream --chart-stream-parser --basename qmg --output-kind snapshot
 
 # Aggregate
 node tools/aggregateScanResults.js data/video_scan_YYYYMMDD/
 
-# Replay the captured logs through the current parser and score it.
-# Prints a census of what it could and could not reach -- read it with the
-# number, never without it.
-node tools/evalParserReplay.js
-node tools/evalParserReplay.js --json
-node tools/evalParserReplay.js data/video_ocr_probe data/video_scan_test/_rerun
-
-# Measure what the curated-alias rows are worth, WITHOUT editing the shared
-# config file -- the modified table is built in a temporary file.
-node tools/evalParserReplay.js --drop-aliases A,AL
-node tools/evalParserReplay.js --confusion-csv path/to/table.csv
-
-# Check the Qullamaggie ground truth against the pixels it describes.
-# Run this BEFORE quoting any Qullamaggie recall number.
-node tools/checkGroundTruthConsistency.js
-node tools/checkGroundTruthConsistency.js --json
-node --test test/qmgGroundTruthProvenance.test.js
-
-# Score the Revere whiteboard path against its ground truth.
-# This scores the RECORDED probe logs, not a re-parse.
-node tools/evalRevere.js
-node tools/evalRevere.js --json
-
 # Prune old probes
 node tools/prune_old_probes.js           # dry-run
 node tools/prune_old_probes.js --execute # actually delete
-
-# Report the orphan .part files (REPORTS ONLY -- it never deletes)
-py -3 tools/reportPartialDownloads.py
-py -3 tools/reportPartialDownloads.py --json
-
-# Reconcile the catalog's status column against the filesystem
-node tools/reconcileCatalogStatus.js           # report only
-node tools/reconcileCatalogStatus.js --execute # also reset the false claims
-node tools/reconcileCatalogStatus.js --json
-
-# Date the rows fill-dates could not (age-restricted uploads, which yt-dlp refuses)
-node tools/resolveUndatedDates.js --listing data/catalog_flat/qullamaggie.tsv
-node tools/resolveUndatedDates.js --listing data/catalog_flat/qullamaggie.tsv --execute
 ```
 
 ### The `status` column is not one thing — `src/video/videoStatus.js`
@@ -3323,28 +3537,39 @@ EasyOCR is a Python package; install via `pip install easyocr`. EasyOCR 1.7.2+ s
 
 ### Current crop and EasyOCR defaults
 
-**The chart-stream crop is ERA-CONDITIONAL.** It is not one rectangle, because Qullamaggie
-changed the layout of his position list between 2023-01-26 and 2023-05-18 — before the change it
-was a floating panel in the bottom-right corner, after it a table docked to the RIGHT edge of the
-screen. The two layouts do not share a column.
+The chart-stream pipeline uses a narrow crop targeting the position-list column in the bottom-right:
 
-The rectangles live in **`src/video/chartStreamCrop.js`** (which holds NO dependency on the OCR
-stack, so `src/video/ocrScanArgs.js` can require it without pulling a subprocess-spawning module
-into every CLI parse):
-
-```js
-CHART_STREAM_CROP_FLOATING_PANEL = '0.86,0.60,0.14,0.28'   // ← x,y,w,h (y = TOP edge)
-CHART_STREAM_CROP_RIGHT_SIDEBAR  = '0.82,0.60,0.18,0.32'
-CHART_STREAM_RIGHT_SIDEBAR_FROM  = '20230518'
+```
+CHART_STREAM_REGION_FRACTION_DEFAULT = '0.86,0.62,0.14,0.22'   ← x,y,w,h (y = TOP edge)
 ```
 
-`chartStreamCropFractionForDate(dateKey)` picks between them. The crop is the default
-`phashRegionFraction` for the `chart_stream` prefilter profile.
+This is defined in `src/video/ocrScanArgs.js` and is the default `phashRegionFraction` for the
+`chart_stream` prefilter profile. The crop covers x ∈ [86%, 100%] and y ∈ [62%, 84%] of the frame.
+
+**The short crop is the right one — do not "upgrade" it to the tall
+`0.86,0.55,0.14,0.45`.** An earlier comparison appeared to show the tall crop was
+much better (49% vs 34% GT recall), but that was an artifact: the runs that used
+the tall crop (`qmg-batch-a`, `qmg-batch2`, `qmg-batch3`) are exactly the runs that
+stored **OCR text only, with no word boxes**. The trusted-column accept path needs
+word boxes to know where a token sits, so those logs score 0 regardless of crop.
+
+Re-measured with `node tools/cropRecall.js` (which now replays with the current
+production accept path and restricts to logs that stored word boxes), paired over
+the 8 dates scanned with both crops (69 GT tickers):
+
+| crop | recall | FP |
+|---|---|---|
+| `0.86,0.55,0.14,0.45` (tall) | 46/69 = 67% | 20 |
+| `0.86,0.62,0.14,0.22` (short, default) | 46/69 = 67% | 18 |
+
+A tie on recall, slightly better precision on the short crop, and about half the
+OCR pixels. The tall crop also includes chart-area text, which adds noise under
+the trusted-column path.
 
 **The crop region and the OCR crop width are different things.** The OCR engine receives a
 *further* crop of that region, upscaled:
 
-| Engine | Chart-stream region (2022 era) | Upscale | OCR input width (1080p source) |
+| Engine | Chart-stream region | Upscale | OCR input width (1080p source) |
 |---|---|---|---|
 | EasyOCR | x∈[0.86,1.0] of the frame | ×5 | round(0.14·1920)·5 = **1345px** |
 | Tesseract | 250px-wide chart region | ×3 | 250·3 = **750px** |
@@ -3353,8 +3578,9 @@ The 1345px width is **resolution-dependent** — a 720p source gives round(0.14�
 Note the same video IDs exist in BOTH `downloads_1080p` (1920×1080) and `downloads_hires`
 (1280×720), so a scan can legitimately run at either width.
 
-**Never hardcode the crop width** — it is measured from the OCR input image at runtime
-(`_cropWidth` on the OCR result). See "Column detection" below.
+This matters because `parseChartStream.js` scales its `X_POSITION_LIST_MIN` threshold by the
+actual OCR crop width (see "Column detection" below). **Never hardcode the crop width** — it
+is measured from the OCR input image at runtime (`_cropWidth` on the OCR result).
 
 Defaults for a full EasyOCR scan:
 ```
@@ -3369,6 +3595,28 @@ node tools/scanVideoWithOcr.js \
 `OMP_NUM_THREADS=1`, `MKL_NUM_THREADS=1` and `KMP_DUPLICATE_LIB_OK=TRUE` are set
 automatically by `src/ocr/easyocrAdapter.js` at the Python spawn — the single choke point for
 every EasyOCR invocation. Do not bypass it.
+
+### The position-list overlay drifts LEFT over time — pick the crop by date
+
+The default crop (x=0.86, w=0.14) covers the ticker column in 2022, but the
+overlay moves left as the stream format changes. Measured on the frames
+themselves:
+
+| era | ticker column at (frame x) | crop to use |
+|---|---|---|
+| 2022 (through Apr 2023) | ≈ 0.90 – 0.93 | default `0.86,0.62,0.14,0.22` |
+| May 2023 – Nov 2023 | ≈ 0.846 | `0.83,0.55,0.17,0.45` |
+| Dec 2023 onward | ≈ 0.827 – 0.839 | `0.80,0.60,0.20,0.26` |
+
+`tools/runQmgOcrBatch.js` applies this automatically via `cropForDate()` and
+also sets `--temporal-decay 0` for the 2023 eras (the position list appears
+*late* in those streams, so the 2022-era early-frame bias is wrong).
+
+A crop that starts to the left of the ticker column also pulls in chart area,
+which is where the false positives come from — hence the narrowest crop that
+still covers the column. Verified on `20231215_JNVA5cd_m7M.mp4`: the new crop
+reads `DDOG, DKNG, GME, JST, LND, PDD, SMCI` where the default crop read only
+`U`.
 
 ### Why EasyOCR beats Tesseract for QMG position lists
 
@@ -3386,8 +3634,8 @@ every EasyOCR invocation. Do not bypass it.
 
 2. **The parser's column detector (identifyPositionListColumn) picks the WRONG dominant_x for EasyOCR.**
    EasyOCR's word bounding boxes land at different x-centers than Tesseract's, so the bucket heuristic picks a chart-area column (~x=490-510 in the 1345px EasyOCR crop) instead of the position-list column (~x=1218). Two fixes:
-   - **X-coordinate gate** (`src/parse/parseChartStream.js`): **REMOVED** — there is no `dominantX < 1150` gate in the code any more (no `1150` threshold in `src/`, `test/`, `config/` or the top-level `tools/*.js`; the constant `X_POSITION_LIST_MIN` survives only in comments). The live gate is structural: a column counts as the position list only if it has ≥ 4 ticker-shaped words within half a column width of the dominant x, spread over ≥ 4 distinct rows, or is price-aligned with ≥ 2 price-aligned tickers. See § 'Column detection'.
-   - **Blocklist** (`TICKER_BLOCKLIST`): `FREY` (clustered from chart annotations) and `ATR` (the indicator label at the bottom of every chart — it is a real ticker symbol but never a position on Qullamaggie's list, so it is deliberately blocked; see the comment in `src/parse/parseChartStream.js`). P, SPYM, BKR, BOIL are real tickers — do NOT blocklist them.
+   - **X-coordinate gate** (`src/parse/parseChartStream.js`): when `identifyPositionListColumn` fallback fires (no price-aligned tickers), reject if `dominantX < 1150` in EasyOCR crop coords. ~86% of chart-area bleed gets blocked here.
+   - **Blocklist** (`TICKER_BLOCKLIST`): `FREY` is the only confirmed persistent FP (clustered from chart annotations). P, SPYM, BKR, BOIL are real tickers — do NOT blocklist them.
 
 3. **Use scale=5 for EasyOCR, not the dual-scale 3+4 used for Tesseract.**
    EasyOCR is slow enough (~60s) that running it twice is wasteful; the bigger image produces cleaner OCR.
@@ -3398,38 +3646,17 @@ every EasyOCR invocation. Do not bypass it.
 5. **The clusterer (`clusterRawOcrTokens`) creates false-positive ticker clusters from chart noise.**
    When the per-frame parser finds no price-aligned tickers (column filter fails), `clusterRawOcrTokens` runs on raw OCR text and clusters all ticker-shape words across frames. Chart-area tokens like DOOM/JOOM/QOOM get edit-distance-corrected to GOOG (dist=2 each), SSO (RISO/RSO dist=2), QS (S/S0/S0M all dist=2). The fix: in `scanVideoWithOcr.js`, snapshot mode (QMG chart-stream) feeds `position_list` (column-filtered tickers) to the clusterer instead of raw OCR text, eliminating chart-area bleed. Additionally, edit-distance-corrected canonicals are accepted only when at least one cluster member is within distance 1 of the canonical, which eliminates chart-noise clusters while keeping real corrections (INA→TNA dist=1).
 
-6. **The clusterer repairs against the OBSERVED lexicon, not the seed lexicon.**
-   `loadSeedLexiconSync()` (233 tickers) is the whole-panel parser's allowlist and it is
-   missing 26 tickers Qullamaggie actually held (UPST, NRGU, MOS, DWAC, SWN, ...). A
-   holding the seed does not know is either dropped from its cluster or rewritten to a
-   neighbouring seed ticker — on 20220218 that turned NRGU into NUGI and lost UPST
-   outright. Snapshot mode therefore passes `loadDecodeLexiconSync()` (seed + observed =
-   259) to the clusterer; the whiteboard branch keeps the seed allowlist as a filter,
-   because there the clusterer reads raw OCR text where chart ink IS present.
-
-7. **Filter A counts DISTINCT FRAMES, so it needs two frames to have anything to agree
-   on.** With one legacy frame left the filter would empty the consensus and leave that
-   frame with no repair at all — the opposite of what the per-frame table bypass
-   promises. The scan tool therefore relaxes `minFrequency` to 1 when only one frame
-   contributes.
-
 ### Pipeline stages for chart-stream
 
 ```text
-ffmpeg -ss <ts> -i <video>  →  ffmpeg crop+scale to 1345px (crop=…,scale=…), PNG (no grayscale/negate for EasyOCR)
+ffmpeg -ss <ts> -i <video>  →  sharp: extract crop region, upscale ×5, PNG (no grayscale/negate for EasyOCR)
                              →  EasyOCR (Python subprocess, ~60s/frame)
                              →  parseChartStreamPositionList (lexicon + price-nearby + column filter)
-                             →  pickTopDistinctCandidates (dedup by phash + frame gap)
                              →  clusterRawOcrTokens (raw OCR token clustering across frames)
+                             →  pickTopDistinctCandidates (dedup by phash + frame gap)
 ```
 
-Note the order of the last two: capture selection happens **first**, and the clusterer runs on
-the already-selected candidates (`tools/scanVideoWithOcr.js:1595` and `:1727`). Note also that
-on the EasyOCR path **ffmpeg** does both the crop and the upscale — `sharp` is used only on the
-Tesseract path, where it extracts from the 1280-wide OCR-resolution frame at scale 3/4
-(`src/ocr/ocrImage.js:118-120`).
-
-### Column detection
+### Column detection (`X_POSITION_LIST_MIN`)
 
 `identifyPositionListColumn` in `src/parse/parseChartStream.js` locates the position-list column
 and rejects chart-area columns. There are two ways it finds that column:
@@ -3438,40 +3665,261 @@ and rejects chart-area columns. There are two ways it finds that column:
    x of those tickers is the column.
 2. **Densest bucket** (fallback): the x-bucket with the most ticker-shaped words.
 
-**The x-coordinate gate this section used to describe no longer exists in the code.**
-`X_POSITION_LIST_MIN` survives only in comments (`src/ocr/ocrImage.js:277`, `:371`,
-`src/ocr/easyocrAdapter.js:246`) — there is no such constant in `src/parse/parseChartStream.js`.
-`identifyPositionListColumn` still takes `cropWidth` and `engine` arguments
-(`src/parse/parseChartStream.js:248`) but never reads them, so neither the crop width nor the
-engine reaches the gate today.
+Only the **fallback** path is subject to the x-coordinate gate:
 
-The live gate is **structural** (`src/parse/parseChartStream.js:453-460`): a column counts as a
-real position list only if it has **≥ 4 ticker-shaped words within half a column width of the
-dominant x, spread over ≥ 4 distinct rows**, or if it is price-aligned with **≥ 2**
-price-aligned tickers. Otherwise the filter returns no tickers at all
-(`inListTickers: new Set()`, `dominantColumnX: null`), which is the tell in the log
-(`column_filter: null`).
+```
+EasyOCR  (1344px reference crop): X_POSITION_LIST_MIN = 600
+Tesseract (750px crop):           X_POSITION_LIST_MIN = 505
+```
 
-Two dead ends are worth remembering, because the shape test replaced both of them:
+The EasyOCR threshold is scaled from its 1344px reference so 720p sources (895px crop) still
+work: `round(600 * cropWidth / 1344)`. `cropWidth` comes from `_cropWidth` on the OCR result,
+which `src/ocr/ocrImage.js` measures from the OCR input image at runtime — **never hardcode it**.
 
-- **An absolute x threshold cannot work.** The position-list column's x position varies
-  between videos (measured in a 1345px EasyOCR crop: 20220218 → x≈710, 20220606 → x≈444). Gating
-  an absolute threshold on a correctly-detected, price-validated column silently dropped
-  *every* ticker on 20220606 while the detector was working perfectly. That bug cut 20220606
-  recall from 75% to 12.5%.
-- **A threshold scaled by crop width cannot work either.** The panel moved between video eras
-  *and* the crop width changed with it, so no fixed px value survives both ends of the corpus.
+**The gate must NOT be applied to a price-aligned column.** The position-list column's x
+position varies between videos (measured in a 1345px EasyOCR crop: 20220218 → x≈710,
+20220606 → x≈444). Gating an absolute threshold on a correctly-detected, price-validated
+column silently dropped *every* ticker on 20220606 while the detector was working perfectly.
+That bug cut 20220606 recall from 75% to 12.5%.
 
-**Engine detection** used the OCR result's `_engine` field, not the crop width: a 720p EasyOCR
-crop is 895px, which the `cropWidth > 1000` heuristic misclassified as Tesseract. That
-heuristic lived in `src/parse/parseChartStream.js` and is in no file under `src/` or `tools/`
-now — `grep -rn "cropWidth > 1000" src/ tools/` finds nothing. Treat it as history.
+**Engine detection** uses the OCR result's `_engine` field, not the crop width: a 720p EasyOCR
+crop is 895px, which the old `cropWidth > 1000` heuristic misclassified as Tesseract.
 
 Note the column filter is **diagnostic for EasyOCR**: the accept path uses lexicon +
 price-nearby, and the column result only gates non-lexicon, non-price-nearby tickers
 (see the `inListColumn` branch in `parseChartStreamPositionList`).
 
+### The ticker column is LEFT-aligned — band on the left edge, not the center
+
+The QMG overlay renders the position list as three left-aligned columns:
+`ticker | shares | price`. In the 1345px EasyOCR crop of the 20220421 frame:
+
+| column | left edge | centers |
+|---|---|---|
+| ticker | 732–736 (all fourteen rows) | 757–807 (varies with ticker length) |
+| shares | 976–1000 | ~1040–1053 |
+| price | 1185–1250 | ~1230–1293 |
+
+The **left edge is the stable anchor**; the center moves with the length of the ticker.
+"X" and "URNM" share a left edge of 735 but center at 757 and 807. A center-based band
+of ±25px therefore drops every short ticker — which is exactly where the ground truth
+has single-letter positions (X, U).
+
+`identifyPositionListColumn` now returns `dominantLeft` (median left edge of the
+price-aligned rows) and builds `inColumnTickers` from the **left** edge, while
+`dominantX` (the center) stays for the `X_POSITION_LIST_MIN` gate and diagnostics.
+
+### The accept-path column gate (`ocr._columnGate`)
+
+The accept path is text-based: "is this token in the lexicon, or does a price-like token
+follow it in the OCR text?" That cannot tell the ticker column from the shares or price
+column, so a garbled shares value ("0,9483" → `OST`) or a stray price-column letter
+(`U`, `X`) is admitted as a position.
+
+The gate rejects any token that does not land in the detected ticker column. It is
+**relative to the detected column**, so it survives the overlay drifting left over time
+(the column is at x≈765 in 2022 and x≈620 by late 2023 in the 1345px crop).
+
+The gate only engages when the column detector is confident:
+
+- the column was found by **price alignment** (not the densest-bucket fallback), and
+- at least **two rows confirmed it** — a ticker-shaped word in the band with a price to
+  its right (`columnTokenCount`).
+
+Measured with `node tools/compareColumnGate.js` over 102 ground-truth-scored EasyOCR logs
+(full multi-frame pipeline: per-frame parse → `clusterRawOcrTokens`):
+
+| arm | recall | FP |
+|---|---|---|
+| no gate | 476/898 (53%) | 206 |
+| gate `'inloop'` (in the accept loop) | **476/898 (53%)** | **158** |
+| gate `'post'` (after Filter B) | 448/898 (50%) | 130 |
+
+`'inloop'` is the default — same recall, 23% fewer false positives. `'post'` costs
+recall, because Filter B derives its y-band from the median of the accepted tickers, so
+gating *before* Filter B shifts that median and can push a genuine position out of the
+band. Set `ocr._columnGate = false` to disable; `'post'` is available for comparison.
+
+Tuning knobs (both measured, both worse or neutral): `ocr._columnGateTolerance`
+(left-edge band half-width; 25 → 6 changes nothing, because the columns are 250px
+apart), `ocr._columnGateMinTokens` (2 → 3+ loses recall and FP).
+
+### The multi-frame clusterer was dead (fixed 2026-10-25)
+
+`tools/scanVideoWithOcr.js` feeds `clusterRawOcrTokens` the per-frame `position_list` so
+chart-area text never reaches the clusterer. But it read `c.chartStream.position_list`
+while `summarizeCandidate` writes the parse under the snake_case key **`chart_stream`** —
+so every candidate was filtered out, the clusterer ran on an empty input, and
+`merged_position_list` was just the single phash-deduped capture's tickers. **The
+multi-frame vote never happened.** Both spellings are now accepted.
+
+### Re-deriving old logs without re-running OCR
+
+Every scan log stores the raw OCR of each captured frame (`top_candidates[].ocr_text`
+and `top_candidates[].ocr_words`), so the parser and the clusterer can be re-run over
+that data without touching the video again. `tools/reparseOcrLogs.js` does exactly that —
+seconds instead of minutes per video, and it applies a parser fix retroactively to every
+video already scanned.
+
+```bash
+node tools/reparseOcrLogs.js --gt                     # dry run, scored against ground truth
+node tools/reparseOcrLogs.js --out data/qmg_reparsed.json   # write a sidecar (non-destructive)
+node tools/reparseOcrLogs.js --write --exclude <tag>  # rewrite the logs in place
+```
+
+**Two gotchas, both fixed in the tool:**
+
+- The faithfulness check must be a **data** check, not an output check. It used to compare
+  the fresh parse against the log's stored per-frame parse — which stops matching the
+  moment the parser changes, so every log got skipped. It now checks that every candidate
+  carries OCR text.
+- `--write` never regresses: a re-parse that yields an empty merged list keeps the
+  previous value.
+
+Measured over the 52 ground-truth-scored EasyOCR logs (the dead-clusterer + no-gate state
+vs. the re-parse):
+
+| | recall | FP | total tickers |
+|---|---|---|---|
+| stored | 247/459 (54%) | 234 | 793 |
+| re-parsed | 242/459 (53%) | **81** | 499 |
+
+**Re-parsed again on 2026-10-25 with the trusted-column accept path** (see
+"Trusted-column accept path" above) — 100 logs replayed, 93 merged lists changed.
+Over the 52 of them that have ground truth (459 GT tickers):
+
+| | recall | FP |
+|---|---|---|
+| stored (old accept path) | 247/459 = 54% | 234 |
+| re-parsed (trusted column) | **297/459 = 65%** | **137** |
+
+Recall up 11 points *and* false positives down by 97 — the old stored lists were
+produced by the dead-clusterer path, which both missed real positions and
+invented garbage clusters.
+
+The re-parse **was applied on 2026-11-25** (after explicit approval): 99 of the 100
+logs were rewritten; 1 was skipped by the never-regress guard and kept its
+previous list. Measured on disk afterwards:
+
+| | recall | FP |
+|---|---|---|
+| before the apply | 247/459 = 54% | 234 |
+| after the apply | **297/459 = 65%** | **144** |
+
+Split by crop, the win is on both, so it is not an artifact of one crop:
+
+| crop | logs | GT tickers | recall | FP |
+|---|---|---|---|---|
+| tall `0.86,0.55,0.14,0.45` | 35 | 310 | 162 (52%) → **205 (66%)** | 155 → **87** |
+| short `0.86,0.62,0.14,0.22` | 17 | 149 | 85 (57%) → **92 (62%)** | 79 → **50** |
+
+The one skipped log (`20230518_20230518_1ajizxskfym`) is a tall-crop video where
+the new parser read a different ticker on every frame, so the clusterer's
+`minFrequency: 2` left no consensus and the merged list came out empty. The
+guard kept the old list rather than replacing a result with nothing.
+
+**Apply a re-parse with `--apply`, not `--write`.** `--write` picks the logs to
+rewrite with a filesystem scan, so the set of files it touches is decided at run
+time. `--apply` takes the set from the sidecar's keys instead — exactly the
+logs that were reviewed, and nothing else:
+
+```bash
+node tools/reparseOcrLogs.js --apply data/qmg_reparse_trust_20261025.json
+# undo (exact, verified):
+node tools/reparseOcrLogs.js --restore data/qmg_reparse_trust_20261025.json
+```
+
+`--apply` has two guards, both of which **skip** a log rather than write it:
+the log's current merged list must still equal the sidecar's `before` (the log
+has not changed since the sidecar was taken), and re-running the parser over the
+log's stored OCR must reproduce the sidecar's `after` (the parser has not
+changed since it was taken). A third guard refuses to replace a non-empty list
+with an empty one.
+
+The sidecar is the undo. `--restore` puts back `merged_position_list`,
+`merged_raw_token_clusters`, and each candidate's `chart_stream.position_list`
+and `tickers`. Verified on scratch copies of three real logs: apply then restore
+reproduces the original files identically.
+
+**Do not `--write` over a log a running sweep is producing.** The sweep writes
+each log once, when its video finishes, and rewriting one at that moment loses
+the sweep's result. `--exclude "<run-tag>"` skips a whole run's logs; the
+sidecar was taken with `qmg-sweep-20261025` excluded, so those logs stay out of
+it.
+
+### Trusted-column accept path (added 2026-10-25) — the single biggest recall win
+
+**The QMG position-list ticker column is LEFT-ALIGNED**: every row shares one left
+edge (measured 732-740px across 20 consecutive rows in a 1345px EasyOCR crop;
+402-404px in another video), while chart-area junk sits ~300px to the left.
+
+The accept path did not use that. It required a token to be in the seed lexicon OR
+to have a readable price to its right, and the `else if (inListColumn)` branch —
+the one that could have rescued a token whose word box *proves* it is in the
+column — was effectively dead, because `inListTickers` only counts price-aligned
+rows and EasyOCR garbles most of the numbers (2 of 13 rows on the measured
+20211019 frame).
+
+Three independent losses fell out of that:
+
+1. **The accept path.** A token in the ticker column was rejected whenever it was
+   neither in the lexicon nor next to a readable price — even when its word box
+   proved it was a position.
+2. **Filter B.** The band was the median row ± 8 line heights, but a 14-row panel
+   spans ~22 line heights, so it clipped the first two and last three rows. On
+   20220419 that rejected BOIL, JNUG, REGN, VERU and KOLD — five of fourteen real
+   positions.
+3. **The clusterer.** `clusterRawOcrTokens` required a lexicon match for a
+   canonical, which deleted real positions missing from the seed (GUSH, KOLD, AGQ,
+   REGN, CWEB) and rewrote near-misses (VERU → VERV).
+
+The fix is opt-in via `ocr._columnTrust` and is **on** for the EasyOCR
+chart-stream path in `tools/scanVideoWithOcr.js`:
+
+| flag | value | effect |
+|---|---|---|
+| `_columnTrust` | `true` | enable the trusted-column accept path |
+| `_columnTrustMinLeft` | `6` | how many words must share the column's left edge before it is trusted |
+| `_columnTrustRaw` | `true` | keep the token the OCR read instead of rewriting it to an edit-distance near-miss |
+| `_columnTrustNeedNumber` | `true` | the row must carry a 3+ digit number to the right of the ticker |
+| `_columnTrustNumberMinDigits` | `3` | digits required for that number |
+
+- `columnLeftCount` counts the ticker-shaped words sharing the column's dominant
+  left edge. Unlike `columnTokenCount` it does not depend on EasyOCR having read
+  the numbers, so it is a usable confidence signal.
+- `rowNumberTickers` records which column rows carry a 3+ digit number to the
+  right. A real position row always does; the panel's column-header row
+  ("Sym | Change | Vol | Buzz") does not. This is what keeps "Sym" out — the
+  header sits at the same x as the ticker column, and the edit-distance
+  correction was turning SYM into SPYM (53 of 90 added false positives).
+- In trusted mode the Filter B band is derived from the column's own vertical
+  extent instead of a median-centred window.
+- The clusterer gains `keepUnknown` / `keepUnknownMinFrames`: a token that is
+  NOT in the seed lexicon survives when it persists across enough distinct
+  frames. The seed lexicon is a seed, not a census.
+
+**Measured** on the ground-truth corpus (102 logs / 898 GT tickers) with
+`tools/compareColumnGate.js`, replaying the stored OCR:
+
+| arm | recall | FP |
+|---|---|---|
+| `base` | 476/898 = 53% | 206 |
+| `inloop` (previous production) | 476/898 = 53% | 158 |
+| `tnum6k3d3` (this change) | **583/898 = 65%** | 269 |
+
++22 points of recall for +111 false positives; precision 75% → 68%. Many of those
+"false positives" are real QMG positions missing from an incomplete ground truth
+(GUSH, KOLD, A, FX, ERX, ATR, INA, SOUN all appear as FPs but are real holdings).
+
+Verified end-to-end on 20220419: 6/14 → 13/14 GT tickers, with only LMT still
+missing (the OCR read "LT").
+
+Diagnostic fields: `chart_stream.column_filter` now also carries
+`column_left_count`, `dominant_left` and `column_trust_active`.
+
 ### Panel-boundary gate (positions / watchlist)
+
+**Measured on the curated GT benchmark** (`test/qmgGroundTruth.test.js`, 4 captures,
 
 `findPanelBoundaries` locates the "POSITIONS" header line and the "Personal WatchList" header
 line and uses them to restrict which rows may contain position-list tickers.
@@ -4968,132 +5416,38 @@ including the two traps (the "K of N" form and the footer above the header).
 
 ### Diagnostic fields exposed
 
-- `chart_stream.column_filter` — `dominant_x`, `dominant_left`, `column_width`, `in_list_token_count` (diagnostic only, not gated)
+- `chart_stream.column_filter` — `dominant_x`, `column_width`, `in_list_token_count`, plus
+  `column_is_price_aligned`, `column_token_count`, `column_gate_active`
 - `chart_stream.tickers_rejected_list` — first 30 rejected tokens
 - `chart_stream.position_list` — accepted tickers after per-frame parse
-- `merged_position_list` — the VIDEO-level holdings list. For a chart_stream scan it is
-  the multi-frame clusterer's consensus (the only reading repaired across frames); for a
-  position_table scan the table captures contribute their own decoded holdings. A
-  capture keeps what its OWN frame showed — `captures[n].tickers` and
-  `captures[n].chart_stream.position_list` are the same list for a chart_stream capture,
-  and the aggregator reads the latter.
-- `merged_raw_token_clusters` — per-cluster diagnostics: `{canonical, members, frequency}`.
-  The clusterer computes a per-cluster `frameCount` (`src/parse/parseChartStream.js:1230`) but the
-  emitter does not write it (`tools/scanVideoWithOcr.js:1814-1818`), so it never appears in the logs.
-- `chart_stream.panel_count` — the panel's OWN row count, read from its footer.
-  `panel_count_delta` is the difference against the reading's own length, and
-  `panel_count_footer` is the footer text verbatim. **Reported, never acted on** — see
-  § 'The panel counts its own rows'.
+- `merged_position_list` — multi-frame clusterer output (dominant for EasyOCR runs)
+- `merged_raw_token_clusters` — per-cluster diagnostics: `{canonical, members, frequency, frameCount}`
 
-### Known limitations and next steps (as of 2026-11-02)
+### Known limitations and next steps (as of 2026-10-21)
 
 **Measured on the curated GT benchmark** (`test/qmgGroundTruth.test.js`, 4 captures,
-EasyOCR, single frame each — not a multi-frame consensus run), at commit `8070601`,
-**re-verified 2026-10-29 against the md5-pinned fixture frames** (864 s, all four cases
-passing, identical numbers), **re-measured 2026-10-31 after the nine 2023-era
-curated aliases and the left-edge column fix**, **re-measured 2026-11-01 after the
-ground-truth audit** (305 s, all four cases passing), **re-measured again after the
-Filter B rewrite**, and **re-measured 2026-11-02 after the era-conditional crop**
-(151 s, all four cases passing):
+EasyOCR, single frame each — not a multi-frame consensus run):
 
 | case | date | recall | FP |
 |---|---|---|---|
-| trade_ideas | 20220218[1] | 77.8% (7/9) | 3 |
+| trade_ideas | 20220218[1] | 66.7% (6/9) | 3 |
 | sparse | 20221104[0] | 100% (1/1) | 3 |
-| normal_2022 | 20220606[1] | **100% (8/8)** | 2 |
-| dense_2023 | 20230609[0] | **100% (13/13)** | **0** |
+| normal_2022 | 20220606[1] | 75.0% (6/8) | 4 |
+| dense_2023 | 20230609[0] | 53.8% (7/13) | 1 |
 
-Overall mean recall **94.4%** (was **91.1%** before the crop change, **89.2%** after
-the ground-truth audit, **86.4%** after the 2026-10-31 aliases and the column
-fix, **82.6%** after the 2026-10-29 curated-alias rescue, and **80.6%** before it).
-
-**The crop change moved two cases in opposite directions, and the total rose.** The
-2023-era crop now reaches x 1586, so `dense_2023` went 10/13 → **13/13 with zero false
-positives** — the two rows CLAUDE.md had already recorded as "outside the crop" (`APLD`
-and `MNDY`) are inside it now. `normal_2022` recovered `TNA` (7/8 → 8/8) and **lost a
-false positive** (3 → 2). But `trade_ideas` **regressed 9/9 → 7/9**, and the two misses
-are `TQQQ` and `TSLA`.
-
-**That regression is real and it is recorded rather than hidden.** The 2022-era crop
-moved from `0.86,0.62,0.14,0.22` to `0.86,0.60,0.14,0.28`: the same x, a taller y. The
-extra height is what buys `20220421`'s bottom rows (11/16 → 14/16) — and it is also
-what costs `trade_ideas` its two tickers, because **a taller crop is downscaled more by
-EasyOCR** (which resizes the detection image to height 736 preserving aspect), so the
-glyphs get smaller and two faint rows stop being readable. The 2022-era crop trades a
-benchmark flagship for the corpus: over the nine pinned 2022-era frames it is
-**+4 hits at unchanged precision** (74/85 fp18 → 78/85 fp19), and `20220218` c1 is one
-frame of that nine.
-
-**No false positive was added at any step** in the 2023-era column — `dense_2023` went
-from 3 to **0**. These numbers were previously meaningless — the benchmark was
+Overall mean recall 73.9%. These numbers were previously meaningless — the benchmark was
 resolving 640×360 prefilter frames, so every case scored 0%.
 
-**The last step is the same mechanism the replay measures.** The `dense_2023` frame's
-panel holds **13** rows, and both the legacy y-window and the old crop clipped the
-bottom of a list that long; Filter B uses the list's own rows, so once the crop carries
-them the parser keeps them.
-
-**The benchmark is deterministic, not noisy.** Two consecutive runs (2026-10-25, 512 s and
-461 s) produced byte-identical per-case numbers, hits and FP counts, and the 2026-10-29
-run against the pinned frames reproduced the table exactly. So a change in this table
-means the *code* or the *input frames* changed — not that the measurement drifted.
-
-**The wall clock is not the number.** The 82.6 % run took **134 s**, the 80.6 % run 864 s,
-the 89.2 % run 305 s, the 91.1 % run **40,053 s**, and the 94.4 % run 151 s — the same
-frames, the same engine,
-no OCR cache (`ocrImage()` runs
-EasyOCR for real every time). EasyOCR swings by 2× on the same file between runs, and by
-orders of magnitude when the machine is busy; the
-per-case numbers are what is stable. **Quote the recall, not a duration.**
-
-**The input frames ARE pinned (since 2026-10-29).** `resolveSnapshotPath` now prefers the
-tracked fixture in `test/fixtures/qmg_benchmark/` and verifies its md5; only if there is no
-fixture does it fall back to scanning `SNAPSHOT_ROOTS` plus every
-`data/video_scan_test/_rerun/<run-tag>/snapshots/` directory and keeping the **widest** file
-named `qmg_<date>[_<n>].png`. A new re-run directory can therefore no longer change which
-frame a case is scored on. The earlier 73.9% figure was not measured against a named frame
-set, which is why it cannot be reconciled with 80.6% from the record alone.
-
-The frames the 82.6% measurement above was taken on, all 1920 px — now tracked as fixtures
-(see § 'The benchmark's frames are now tracked'):
-
-| case | frame | md5 |
-|---|---|---|
-| trade_ideas | `test/fixtures/qmg_benchmark/trade_ideas_20220218_c1.png` | `d6a45e350aeacf16c704d324f0ed18a5` |
-| sparse | `test/fixtures/qmg_benchmark/sparse_20221104_c0.png` | `7d766f71608427d09c8dbf0592b81445` |
-| normal_2022 | `test/fixtures/qmg_benchmark/normal_2022_20220606_c1.png` | `e34b828300318085b07166a87aa50f98` |
-| dense_2023 | `test/fixtures/qmg_benchmark/dense_2023_20230609_c0.png` | `d53cb5fab33eba46e73ba40a7477f91e` |
-
-**Precision floor**: 0–3 false positives per capture. Remaining FP sources:
+**Precision floor**: 1–4 false positives per capture. Remaining FP sources:
 `TQQQ`→`TOCA` (OCR misread of a real ticker), chart-area tokens that happen to be in the
 seed lexicon (`ISYM`, `MEL`, `CON`), and one-letter tokens (`ON`, `X`).
 
-**Recall floor**: `20220606` and `20230609` now miss **nothing** (8/8 and 13/13). The
-remaining miss is `trade_ideas` 20220218[1], which lost `TQQQ` and `TSLA` when the
-2022-era crop grew taller — a taller crop is downscaled more by EasyOCR, so two faint
-rows stop being readable. (`AI` and `PLTR` are no longer among the misses: the first
-came back with the left-edge column fix, the second with the `ATR → PLTR` alias row,
-and `GSIT` with the Filter B rewrite.)
+**Recall floor**: `20220606` still misses GOVX and NFLX; `20230609` misses 6 of 13. The
+`meanLumaFloor=30` penalty on historical dark streams (Dec 2021–Feb 2022) likely contributes
+to the prefilter missing frames entirely.
 
-**The two rows that were "outside the crop" are inside it now.** On the md5-pinned
-`dense_2023_20230609_c0.png` the 2023-era sidebar's ticker column (x 1690–1750) carries
-**13** data rows at y 715, 733, 751, 769, 787, 805, 823, 841, 859, 877, 895, **913, 931**.
-The old crop `0.86,0.62,0.14,0.22` covered y **670–907**, so the last two rows —
-**`APLD` and `MNDY`** — were outside the pixels the OCR engine was ever shown. The
-2023-era crop `0.82,0.60,0.18,0.32` covers y **648–994** and x **1574–1920**, so all
-thirteen rows are inside it, and `20230609` now reads **13/13 with zero false
-positives**.
 
-**The `meanLumaFloor=30` hypothesis was tested and is NOT the cause.** Measured over the
-prefilter's own frames: on 20220218 the median frame luma is **15.1** and on 20220222 it
-is **15.3**, so **100 %** of frames sit below the floor and every one of them takes the
-same −6 penalty. The floor is a *constant*, not a filter — the profile comment ("chart
-frames have mean luma 50-90, so the floor is dropped to 30") is 3–5× off the measurement.
-The real cause of missed frames is the **starved seed branch** of `selectFramesForOcr`:
-`uniformReserve == maxFrames` for every real video, so `seedBudget == 0` and the only
-part of the selector that consults `--prefilter-threshold` never runs. Measured across 12
-videos: **12/12** selected frames below the profile's own dynamic threshold on 20220218,
-and the best-scoring frame was **never** selected on any of the twelve.
+**PaddleOCR PP-OCRv6** (`tools/_paddleocr_ocr.py`): Could not install — Python 3.14 is installed; `paddlepaddle` has no cp314 wheel. Downgrade to Python 3.13 to benchmark. Interface is identical to `_easyocr_ocr.py` — schema is `{text, lines, words[{text,left,top,width,height,conf,line}],_engine,_image,_detection_count}`. Would run at ~7× EasyOCR speed (PP-OCRv6 on CPU with OpenVINO).
 
 ### The prefilter, measured the way the pipeline measures it (2026-10-31)
 

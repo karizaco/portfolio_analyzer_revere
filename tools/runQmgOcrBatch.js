@@ -57,13 +57,13 @@ const {
   superviseChild,
   STDOUT_TAIL_CHARS,
 } = require('./qmg_scan_daemon_support');
+const { mediaRoot } = require('./mediaRoot.js');
 
 const ROOT = path.resolve(__dirname, '..');
-// Media dirs come from src/video/mediaRoots.js (repo default, or
-// PORTFOLIO_* env / data/video_pipeline/media_roots.json for another drive).
-const MEDIA = getMediaRoots();
-const VIDEO_DIR_1080 = MEDIA.downloads_1080p;
-const VIDEO_DIR_HIRES = MEDIA.downloads_hires;
+// Prefer the out-of-tree media root. mediaRoots.js still covers a configured
+// in-repo library if MEDIA_ROOT is unset and the D: default is absent.
+const VIDEO_DIR_1080 = path.join(mediaRoot(), 'downloads_1080p');
+const VIDEO_DIR_HIRES = path.join(mediaRoot(), 'downloads_720p');
 const OUT_ROOT = path.join(ROOT, 'data', 'video_scan_test', '_rerun');
 
 // Per-video timeout: EasyOCR at ~60-90s/frame Ã— 6 frames = 360-540s; give 40 min for longer videos

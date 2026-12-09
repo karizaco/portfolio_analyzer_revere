@@ -29,6 +29,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { mediaRoot } = require('./mediaRoot.js');
 
 const argv = process.argv.slice(2);
 const batchSize = Number(readFlag(argv, '--batch')) || 30;
@@ -38,8 +39,7 @@ const dryRun = argv.includes('--dry-run');
 const cookiesFile = readFlag(argv, '--cookies') || 'data/youtube_cookies.txt';
 
 const PROJECT = path.resolve(__dirname, '..');
-const MEDIA_ROOT = readFlag(argv, '--media-root')
-  || 'C:/Users/Admin/Projects/portfolio_analyzer_revere_media';
+const MEDIA_ROOT = mediaRoot(readFlag(argv, '--media-root'));
 const DL_1080 = path.join(MEDIA_ROOT, 'downloads_1080p');
 const DL_720 = path.join(MEDIA_ROOT, 'downloads_720p');
 const DB = path.join(PROJECT, 'data', 'video_pipeline', 'state.sqlite');
@@ -112,8 +112,11 @@ const mediaRootNorm = norm(MEDIA_ROOT);
  * in-tree media directories.
  *
  * "Recovered" = the row's path now points inside the out-of-tree media root.
- * Scope comes from the ledger, overridden to 720p for the hardcoded IDs that
- * genuinely have no 1080p upload on YouTube.
+ *
+ * The ledger's `scope` records which DIRECTORY the original file sat in, not
+ * which resolutions YouTube offers. It is used here only to split the work
+ * into two pools; both are fetched at 1080p first, because probing on
+ * 2026-10-23 showed format 137 is available for the revere uploads too.
  */
 function partition(rows) {
   const byId = new Map(rows.map((r) => [r.video_id, r]));
@@ -162,6 +165,9 @@ function download(ids, dlDir, height, channel) {
     '--channel', channel,
     '--only-ids', ids.join(','),
     '--dl-dir', dlDir,
+    // A video that was throttled is recorded in the checkpoint's errored map.
+    // Retry those rather than treating the earlier failure as final.
+    '--retry-errored',
   ];
   if (fs.existsSync(path.join(PROJECT, cookiesFile))) {
     args.push('--cookies', cookiesFile);
@@ -178,19 +184,67 @@ function probe(file) {
   return (r.stdout || '').trim();
 }
 
-function verify(dir, ids, wantW, wantH) {
+/**
+ * Verify a batch of files against an expected HEIGHT.
+ *
+ * Height, not exact dimensions: YouTube's "1080p" uploads are not uniform.
+ * The revere frames measure 1670x1080, 1728x1080, 1920x1078 and 1920x1080
+ * across a four-video sample. Comparing against a hardcoded 1920x1080 would
+ * fail every one of them; so would an exact-height check, because 1078 is a
+ * crop of 1080. A small tolerance on the height is the right test.
+ */
+const HEIGHT_TOLERANCE = 4;
+
+function verify(dir, ids, wantHeight) {
   const results = [];
   for (const id of ids) {
-    const prefix = dir.split('/').pop();
     // The downloader names files <upload_date>_<id>.mp4 when a date is known.
     const found = fs.readdirSync(dir).filter((f) => f.endsWith(`_${id}.mp4`) || f === `${id}.mp4`);
     if (!found.length) { results.push({ id, ok: false, why: 'no file' }); continue; }
     const file = path.join(dir, found[0]);
     const dims = probe(file);
-    const ok = dims === `${wantW},${wantH}`;
+    const height = Number((dims.split(',')[1] || 0));
+    const ok = Math.abs(height - wantHeight) <= HEIGHT_TOLERANCE;
     results.push({ id, ok, dims, file: path.basename(file) });
   }
   return results;
+}
+
+/** Which of `ids` the downloader recorded as successful in `dlDir`'s checkpoint. */
+function checkpointDone(dlDir) {
+  try {
+    const cp = JSON.parse(fs.readFileSync(path.join(dlDir, '_qmg_1080p_checkpoint.json'), 'utf8'));
+    return new Set((cp.done || []).map((e) => (typeof e === 'string' ? e : e.id)));
+  } catch (_) {
+    return new Set();
+  }
+}
+
+/**
+ * Does this video actually offer a 1080p stream?
+ *
+ * "Requested format is not available" is ambiguous: on the hardcoded
+ * 720p-only IDs it means the upload genuinely has no 1080p stream, but on
+ * ANY other video YouTube is usually throttling and lying. Confirmed on
+ * 2026-10-24: `i-FvQ9bD9S8` failed its 1080p attempt yet `--list-formats`
+ * shows format 137 present.
+ *
+ * So before downgrading anything to 720p, ask YouTube what the ladder
+ * actually contains. Only a video with no 137 gets the 720p copy; the rest
+ * stay errored for a later retry with fresh cookies.
+ */
+function has1080pStream(videoId) {
+  const r = spawnSync(PY, ['-3', '-m', 'yt_dlp', '--no-playlist', '-j',
+    '--js-runtimes', 'node',
+    '--extractor-args', 'youtube:player_client=visionos',
+    ...(fs.existsSync(path.join(PROJECT, cookiesFile))
+      ? ['--cookies', path.join(PROJECT, cookiesFile)] : []),
+    `https://www.youtube.com/watch?v=${videoId}`],
+    { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  if (r.status !== 0) return null;              // could not tell
+  let info;
+  try { info = JSON.parse(r.stdout); } catch (_) { return null; }
+  return (info.formats || []).some((f) => f.format_id === '137');
 }
 
 // ---------------------------------------------------------------------------
@@ -209,9 +263,9 @@ console.log('[redownload] still lost   : ' +
   '  (' + scopes.qmg1080.length + ' @1080p, ' + scopes.other720.length + ' @720p)');
 
 if (dryRun) {
-  console.log('\n[redownload] DRY RUN — next 1080p ids:');
+  console.log('\n[redownload] DRY RUN — next 1080p ids (pool 1):');
   console.log(scopes.qmg1080.slice(0, batchSize).map((r) => r.video_id).join(','));
-  console.log('\n[redownload] DRY RUN — next 720p ids:');
+  console.log('\n[redownload] DRY RUN — next ids (pool 2, 1080p first, 720p fallback):');
   console.log(scopes.other720.slice(0, batchSize).map((r) => r.video_id).join(','));
   process.exit(0);
 }
@@ -233,39 +287,95 @@ while (true) {
     break;
   }
 
-  // 1080p-eligible qullamaggie videos first; the 720p scope (revere plus the
-  // known 720p-only IDs) afterwards, because it needs a different height.
-  const use720 = scopes.qmg1080.length === 0;
-  const pool = use720 ? scopes.other720 : scopes.qmg1080;
+  // 1080p-eligible qullamaggie videos first, then the "other" scope (the 26
+  // qullamaggie + 151 revere videos that originally sat in downloads_hires).
+  //
+  // The ledger's scope records which DIRECTORY the original file was in, not
+  // what YouTube offers. Probing revere on 2026-10-23 showed format 137
+  // (1080p) IS available for revere uploads — one comes down as 1670x1080,
+  // not 1920x1080. So the whole "other" scope is attempted at 1080p first and
+  // only the videos that genuinely have no 1080p stream fall back to 720p.
+  const useOther = scopes.qmg1080.length === 0;
+  const pool = useOther ? scopes.other720 : scopes.qmg1080;
   if (!pool.length) {
     console.log('[redownload] nothing left to download.');
     break;
   }
   const batch = pool.slice(0, batchSize);
   const ids = batch.map((r) => r.video_id);
-  const dlDir = use720 ? DL_720 : DL_1080;
-  const height = use720 ? 720 : 1080;
-  const channel = use720 ? 'any' : 'qullamaggie';
+  const channel = useOther ? 'any' : 'qullamaggie';
 
   console.log('\n[redownload] === batch ' + (batches + 1) + ' === ' +
-    ids.length + ' videos @' + height + 'p (' + channel + ') -> ' + dlDir);
+    ids.length + ' videos @1080p (' + channel + ') -> ' + DL_1080);
   console.log('[redownload] free before: ' + freeGb(PROJECT).toFixed(1) + ' GB');
 
   resetRows(ids);
-  download(ids, dlDir, height, channel);
+  download(ids, DL_1080, 1080, channel);
 
-  const check = verify(dlDir, ids, height === 720 ? 1280 : 1920, 1080);
+  const landed1080 = checkpointDone(DL_1080);
+  const failedAt1080 = ids.filter((id) => !landed1080.has(id));
+
+  // Anything that failed at 1080p gets checked against YouTube's real format
+  // ladder before being downgraded. A video that DOES offer 137 was throttled,
+  // not downgraded-worthy — it stays errored for a later retry with fresh
+  // cookies, because a 720p copy is strictly worse than what was lost.
+  let badIds = failedAt1080;
+  const retryIds = [];
+  if (failedAt1080.length) {
+    console.log('[redownload] ' + failedAt1080.length +
+      ' video(s) failed at 1080p; checking which genuinely lack a 1080p stream.');
+    const genuine720 = [];
+    const throttled = [];
+    for (const id of failedAt1080) {
+      const has1080 = has1080pStream(id);
+      if (has1080 === false) genuine720.push(id);
+      else if (has1080 === true) throttled.push(id);
+      else throttled.push(id);                   // could not tell — assume throttled
+    }
+    if (throttled.length) {
+      retryIds.push(...throttled);
+      console.log('[redownload] ' + throttled.length +
+        ' video(s) DO offer 1080p but the attempt failed (throttled); left errored ' +
+        'for a later retry, NOT downgraded: ' + throttled.join(','));
+    }
+    if (genuine720.length) {
+      console.log('[redownload] ' + genuine720.length +
+        ' video(s) genuinely have no 1080p stream; fetching them at 720p.');
+      resetRows(genuine720);
+      download(genuine720, DL_720, 720, 'any');
+      const landed720 = checkpointDone(DL_720);
+      const ok720 = genuine720.filter((id) => landed720.has(id));
+      const check720 = verify(DL_720, ok720, 720);
+      verified720 += check720.filter((c) => c.ok).length;
+      badIds = throttled.concat(genuine720.filter((id) => !landed720.has(id)));
+      console.log('[redownload] 720p fallback: ' + check720.filter((c) => c.ok).length +
+        ' verified @720p, ' + badIds.length + ' still missing');
+    } else {
+      badIds = throttled;
+    }
+  }
+
+  const check = verify(DL_1080, ids.filter((id) => landed1080.has(id)), 1080);
   const okIds = check.filter((c) => c.ok).map((c) => c.id);
-  const badIds = check.filter((c) => !c.ok).map((c) => c.id);
-  if (use720) verified720 += okIds.length; else verified1080 += okIds.length;
+  verified1080 += okIds.length;
   failed += badIds.length;
   console.log('[redownload] batch ' + (batches + 1) + ': ' + okIds.length +
-    ' verified @' + (height === 720 ? '1280x720' : '1920x1080') + ', ' +
-    badIds.length + ' not verified' + (badIds.length ? ' (' + badIds.join(',') + ')' : ''));
+    ' verified @1080p, ' + badIds.length + ' not verified' +
+    (badIds.length ? ' (' + badIds.join(',') + ')' : ''));
 
-  // Remove the batch from the pool either way, so a video that cannot be
-  // fetched at this height does not wedge the loop forever.
+  // Remove the batch from the pool, but put back anything that was merely
+  // throttled — it still has a 1080p stream waiting to be fetched, so it must
+  // not be silently abandoned. Genuinely unavailable videos are dropped, so a
+  // video that cannot be fetched does not wedge the loop forever.
   pool.splice(0, ids.length);
+  for (const id of retryIds) {
+    const row = rows.find((r) => r.video_id === id);
+    if (row) pool.unshift(row);
+  }
+  if (retryIds.length) {
+    console.log('[redownload] requeued ' + retryIds.length +
+      ' throttled video(s) for a later attempt: ' + retryIds.join(','));
+  }
 
   batches += 1;
   console.log('[redownload] cumulative verified: ' + verified1080 + ' @1080p, ' +

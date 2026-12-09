@@ -38,7 +38,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { getDownloadDir, ensureDownloadDirs } = require('../src/video/mediaRoots');
+const { ensureDownloadDirs } = require('../src/video/mediaRoots');
+const { mediaRoot } = require('./mediaRoot.js');
 
 const {
   CANDIDATE_SQL,
@@ -84,16 +85,14 @@ if (![720, 1080].includes(height)) {
 const formatCode = String(height === 720 ? '136' : '137');
 
 const dbPath = path.resolve('data/video_pipeline/state.sqlite');
-// Where new files land. --dl-dir is the older flag (the re-download docs);
-// --out-dir is the current one. Either one overrides the media-root default,
-// so a 720p pass does not land in the 1080p library.
+// Where new files land. --dl-dir is the older flag; --out-dir is the current
+// one. With neither, land outside the git tree (mediaRoot), never in
+// data/video_pipeline/ — a sparse-checkout prune destroyed in-tree media.
 const outDirArg = readFlag(argv, '--out-dir') || readFlag(argv, '--dl-dir');
-const dlDir = outDirArg ? path.resolve(outDirArg) : getDownloadDir('1080p');
+const dlDir = outDirArg
+  ? path.resolve(outDirArg)
+  : path.join(mediaRoot(), height === 720 ? 'downloads_720p' : 'downloads_1080p');
 ensureDownloadDirs();
-// The checkpoint name is per-height, not fixed. A 720p pass and a 1080p pass
-// share this file otherwise, and one pass's successes would silently become
-// the other pass's successes -- which is how a 720p file ends up recorded as
-// a completed 1080p download.
 const checkpointFileArg = readFlag(argv, '--checkpoint-file');
 const checkpointPath = checkpointFileArg
   ? path.resolve(checkpointFileArg)
@@ -302,10 +301,18 @@ for (const row of todo) {
   const expected = path.join(dlDir, `${uploadDate ? uploadDate + '_' : ''}${videoId}.mp4`);
   if (r.status !== 0 || !fs.existsSync(expected) || fs.statSync(expected).size < 1024 * 1024) {
     errored += 1;
+    // "Sign in to confirm your age" is NOT throttling. It means the video is
+    // genuinely age-restricted and the cookie file has no logged-in session
+    // (no SID/HSID/APISID) to confirm the age. Retrying with the same
+    // cookies fails identically, so it is recorded as its own reason.
+    const output = `${r.stdout || ''}\n${r.stderr || ''}`;
+    const ageRestricted = /Sign in to confirm your age|age-restricted/i.test(output);
     checkpoint.errored[videoId] = {
       upload_date: uploadDate,
       last_error_at: new Date().toISOString(),
       exit_code: r.status,
+      reason: ageRestricted ? 'age_restricted' : 'download_failed',
+      needs_login_cookies: ageRestricted,
       failed_on: RUN_MACHINE,
     };
     saveCheckpoint();
