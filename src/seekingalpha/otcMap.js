@@ -17,6 +17,23 @@ const { loadStandingWatchlist } = require('./watchlist');
 const ROOT = path.resolve(__dirname, '../..');
 const MAP_PATH = path.join(ROOT, 'config', 'sa_global_to_otc.json');
 
+
+const US_FALSE_FRIENDS = new Set([
+  'AM','BA','B','C','F','T','V','M','K','D','O','X','P','S','L','GE','GM','GS','MS','BDX','ASB','ALE','AST','GRN','RARE','JEDI','CAT','DIS','IBM','KO','PEP','WMT','XOM','CVX',
+]);
+
+function isAcceptableSaSymbol(slug, exchange) {
+  const s = String(slug || '').toUpperCase();
+  if (!s || s.includes('DEFUNCT')) return false;
+  if (US_FALSE_FRIENDS.has(s)) return false;
+  // Prefer ADR-looking tickers (ending Y) or multi-letter OTC-ish, or explicit OTC exchange
+  const ex = String(exchange || '').toUpperCase();
+  if (/OTC|PINK|NASDAQ|NYSE|AMEX|ARCA/.test(ex)) return true;
+  if (s.length >= 4) return true; // e.g. BYDDY, IMPUY, ABILF
+  if (s.length === 3 && !US_FALSE_FRIENDS.has(s)) return true;
+  return false;
+}
+
 function loadManualMap() {
   if (!fs.existsSync(MAP_PATH)) return {};
   try {
@@ -42,7 +59,10 @@ async function resolveGlobalSymbol(client, row) {
   let r = await client.api(`/api/v3/symbols/${encodeURIComponent(row.symbol.toLowerCase())}`);
   if (r.ok && r.json && r.json.data && r.json.data.attributes) {
     const slug = r.json.data.attributes.slug || row.symbol;
-    return { saSymbol: String(slug).toUpperCase(), method: 'direct_symbol', key };
+    const up = String(slug).toUpperCase();
+    const ex = (r.json.data.attributes && (r.json.data.attributes.exchange || r.json.data.attributes.exchangeName)) || '';
+    if (isAcceptableSaSymbol(up, ex)) return { saSymbol: up, method: 'direct_symbol', key, exchange: String(ex).toUpperCase() };
+    return { saSymbol: '', method: 'direct_rejected', key, exchange: String(ex).toUpperCase() };
   }
 
   // Search endpoint variants
@@ -60,14 +80,14 @@ async function resolveGlobalSymbol(client, row) {
         const exch = String(attrs.exchange || attrs.exchangeName || '').toUpperCase();
         if (!slug) continue;
         // Prefer OTC / NYSE / NASDAQ hits
-        if (/OTC|NASDAQ|NYSE|AMEX|ARCA/.test(exch) || !exch) {
+        if (isAcceptableSaSymbol(slug, exch)) {
           return { saSymbol: slug, method: `search:${pathTry.split('?')[0]}`, key, exchange: exch };
         }
       }
       if (data[0]) {
         const attrs = data[0].attributes || {};
         const slug = (attrs.slug || attrs.name || '').toUpperCase();
-        if (slug) return { saSymbol: slug, method: 'search_first', key };
+        if (isAcceptableSaSymbol(slug, '')) return { saSymbol: slug, method: 'search_first', key };
       }
     }
   }

@@ -38,3 +38,20 @@ node tools/fetchSeekingAlpha.js --per-symbol 2 --sleep-ms 900
 node tools/hygieneSeekingAlphaBodies.js
 node tools/resolveSaGlobalOtcs.js --limit 25   # OTC pilot; review map before bulk
 ```
+
+
+## Full-text rescan (after teaser bug fix)
+
+```bash
+# 1) If API returns captcha/403: open SA in browser (logged in), pass PX if asked,
+#    re-export Cookie-Editor JSON → data/seekingalpha/saCookies.txt
+
+# 2) Probe + rescan short/teaser rows only (safest)
+node tools/rescanSeekingAlphaFull.js --dry-run
+node tools/rescanSeekingAlphaFull.js --sleep-ms 1200
+
+# 3) Full watchlist rescan (US + resolved OTC), chunked; stops on captcha
+node tools/rescanSeekingAlphaFull.js --all-watchlist --chunk 15 --sleep-ms 1200
+```
+
+Stops immediately on captcha so we do not deepen the ban.

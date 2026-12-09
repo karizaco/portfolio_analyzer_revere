@@ -143,10 +143,10 @@ async function main() {
       tickers=excluded.tickers,
       is_paywalled=excluded.is_paywalled,
       is_locked_pro=excluded.is_locked_pro,
-      summary_text=excluded.summary_text,
-      body_html=excluded.body_html,
-      body_text=excluded.body_text,
-      body_chars=excluded.body_chars,
+      body_html=CASE WHEN excluded.body_chars >= seekingalpha_articles.body_chars THEN excluded.body_html ELSE seekingalpha_articles.body_html END,
+      body_text=CASE WHEN excluded.body_chars >= seekingalpha_articles.body_chars THEN excluded.body_text ELSE seekingalpha_articles.body_text END,
+      body_chars=CASE WHEN excluded.body_chars >= seekingalpha_articles.body_chars THEN excluded.body_chars ELSE seekingalpha_articles.body_chars END,
+      summary_text=CASE WHEN excluded.body_chars >= seekingalpha_articles.body_chars THEN excluded.summary_text ELSE seekingalpha_articles.summary_text END,
       raw_path=excluded.raw_path,
       fetched_at=excluded.fetched_at,
       parser_version=excluded.parser_version
@@ -196,42 +196,42 @@ async function main() {
       seen.add(item.sa_id);
 
       let full = item;
-      // CRITICAL (measured 2026-12-09): analysis list items arrive as type
-      // `fullArticle` with a TEASER in attributes.content (~2k HTML / ~200-300
-      // plain chars). isPaywalled/isLockedPro stay false. Skipping the
-      // /articles/:id fetch left 191 teaser rows in the first full pull.
-      // Always full-fetch non-news; for news, only skip if body already long.
+      // ALWAYS hit the typed endpoint. List `content` is a teaser for analysis
+      // (type fullArticle, ~2k HTML). News ids MUST use /news/:id — /articles/:id
+      // is a different namespace and returns unrelated docs.
       const type = String(full.content_type || '').toLowerCase();
       const isNews = type === 'news' || type === 'warning';
-      const htmlLen = (full.body_html || '').length;
-      const needsFull = !isNews || htmlLen < 2500;
-      if (needsFull) {
-        const res = isNews
-          ? await client.newsById(item.sa_id)
-          : await client.articleById(item.sa_id);
-        await sleep(options.sleepMs);
-        if (!res.ok || res.captcha) {
-          summary.errors.push({ symbol, sa_id: item.sa_id, step: 'article', status: res.status, captcha: res.captcha });
-          continue;
-        }
-        const got = articleItem(res.json, symbol);
-        if (got) {
-          // Prefer longer body; never clobber a full body with a shorter teaser.
-          const nextHtml = got.body_html || '';
-          full = {
-            ...item,
-            ...got,
-            body_html: nextHtml.length >= (item.body_html || '').length ? nextHtml : (item.body_html || nextHtml),
-          };
-        }
-        const rawPath = path.join(RAW_DIR, `${item.sa_id}.json`);
-        fs.writeFileSync(rawPath, JSON.stringify(res.json, null, 2), 'utf8');
-        full.raw_path = rawPath;
-      } else {
-        const rawPath = path.join(RAW_DIR, `${item.sa_id}.json`);
-        fs.writeFileSync(rawPath, JSON.stringify({ list_partial: true, item }, null, 2), 'utf8');
-        full.raw_path = rawPath;
+      const res = isNews
+        ? await client.newsById(item.sa_id)
+        : await client.articleById(item.sa_id);
+      await sleep(options.sleepMs);
+      if (!res.ok || res.captcha) {
+        summary.errors.push({
+          symbol,
+          sa_id: item.sa_id,
+          step: isNews ? 'newsById' : 'articleById',
+          status: res.status,
+          captcha: res.captcha,
+        });
+        continue;
       }
+      let got = articleItem(res.json, symbol);
+      if ((!got || !(got.body_html || '').length) && res.json && res.json.data) {
+        const fromList = listItems({ data: [res.json.data], included: res.json.included || [] }, symbol);
+        got = fromList[0] || got;
+      }
+      if (got) {
+        const nextHtml = got.body_html || '';
+        // Prefer longer body; never replace a long DB body via upsert of a teaser.
+        full = {
+          ...item,
+          ...got,
+          body_html: nextHtml.length >= (item.body_html || '').length ? nextHtml : (item.body_html || nextHtml),
+        };
+      }
+      const rawPath = path.join(RAW_DIR, `${isNews ? 'news' : 'article'}_${item.sa_id}.json`);
+      fs.writeFileSync(rawPath, JSON.stringify(res.json, null, 2), 'utf8');
+      full.raw_path = rawPath;
 
       const bodyText = htmlToText(full.body_html);
       if (bodyText.length < 200) {

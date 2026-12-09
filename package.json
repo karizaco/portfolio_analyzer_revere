@@ -222,6 +222,7 @@
     "seekingalpha:hygiene": "node tools/hygieneSeekingAlphaBodies.js",
     "seekingalpha:backfill-shorts": "node tools/backfillSeekingAlphaShorts.js",
     "seekingalpha:otc-resolve": "node tools/resolveSaGlobalOtcs.js",
+    "seekingalpha:rescan": "node tools/rescanSeekingAlphaFull.js",
     "podcast:transcripts": "node tools/fetchPodcastTranscripts.js --show tradecz-plechac",
     "ccswitch:models": "node tools/ccSwitchCodexModels.js --status",
     "ccswitch:models:sync": "node tools/ccSwitchCodexModels.js --sync",
