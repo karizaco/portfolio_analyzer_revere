@@ -56,6 +56,31 @@ node tools/rescanSeekingAlphaFull.js --all-watchlist --chunk 15 --sleep-ms 1200
 
 Stops immediately on captcha so we do not deepen the ban.
 
+## Measured block rule (2026-12-09, this machine)
+
+Two different things, both with `isPaywalled: false` and `isLockedPro: false`.
+
+**Soft teaser, every 3rd symbol.** On a fresh burst, the first
+`/api/v3/articles/:id` of symbol 3, 6, 9, … returns `isMpwLocked: true`
+and **1.8–2.3k HTML** (median 2062). News calls are not affected. A retry
+a few seconds later returns the full body. The phase resets when the
+process stops: every run in this session hit it on the 3rd symbol, then
+every 3rd after that. A 20s pause every 5 symbols did not move the phase,
+so this is a request counter, not a clock. One symbol is 6 calls (news
+list, analysis list, 2 news bodies, 2 analysis bodies); the teaser lands
+on the first analysis body of every 3rd symbol, i.e. about every 18th call.
+
+**Sticky session wall.** After ~60 symbols / ~28 minutes / ~360 calls, the
+same teaser stuck. The control article (`4972285`, previously 30k HTML)
+stayed at 2062 bytes across probes 15–75s apart, and was still locked
+after the process had exited. That is the wall from the evening note.
+Do not keep probing it — the probes hold the lock. Stop, wait several
+minutes with no SA requests, then one probe. If it is still ~2k HTML,
+re-export cookies after opening a full article in the browser.
+
+A single teaser is not the wall. The wall is the control article staying
+at ~2k HTML after the client has gone quiet.
+
 
 ## isMpwLocked — the real full-text gate (2026-12-09 evening)
 
