@@ -10,6 +10,7 @@ const path = require('node:path');
 const { openCatalog } = require('../src/db/catalog');
 const { createClient, articleItem, listItems } = require('../src/seekingalpha/client');
 const { htmlToText } = require('../src/seekingalpha/htmlText');
+const { writeArticle, bodyTextOf, deleteArticle } = require('../src/seekingalpha/articleStore');
 
 const ROOT = path.resolve(__dirname, '..');
 const RAW = path.join(ROOT, 'data/seekingalpha/raw');
@@ -53,7 +54,8 @@ async function main() {
   const client = createClient();
   fs.mkdirSync(RAW, { recursive: true });
 
-  const all = db.prepare('SELECT sa_id, symbol, title, body_chars, content_type, body_text FROM seekingalpha_articles').all();
+  const all = db.prepare('SELECT sa_id, symbol, title, body_chars, content_type, body_text FROM seekingalpha_articles').all()
+    .map((row) => ({ ...row, body_text: bodyTextOf(row) }));
   const hijacks = all.filter(isHijack);
   console.log(`[sa-hygiene] total=${all.length} hijacks=${hijacks.length}`);
   if (!dry) {
@@ -61,6 +63,7 @@ async function main() {
     for (const h of hijacks) {
       console.log(`DELETE hijack ${h.symbol} ${h.sa_id} ${(h.title || '').slice(0, 70)}`);
       del.run(h.sa_id);
+      deleteArticle(h.sa_id);
     }
   } else {
     console.log('dry hijacks sample', hijacks.slice(0, 10).map(h => [h.symbol, h.sa_id, (h.title||'').slice(0,50)]));
@@ -117,7 +120,7 @@ async function main() {
         const attrs = res2.json?.data?.attributes || {};
         const rawPath = path.join(RAW, `fix_${row.sa_id}.json`);
         fs.writeFileSync(rawPath, JSON.stringify(res2.json, null, 2));
-        upd.run(html2, text2, text2.length, text2.slice(0,400), attrs.isPaywalled?1:0, attrs.isLockedPro?1:0, rawPath, new Date().toISOString(), 'seekingalpha-full-1', art2.content_type||'', title2, art2.url||'', row.sa_id);
+        upd.run('', '', text2.length, text2.slice(0,400), attrs.isPaywalled?1:0, attrs.isLockedPro?1:0, writeArticle(row.sa_id, html2, text2), new Date().toISOString(), 'seekingalpha-full-1', art2.content_type||'', title2, art2.url||'', row.sa_id);
         improved++;
         console.log(`ALT ${row.symbol} ${row.sa_id} ${row.body_chars}->${text2.length} ${title2.slice(0,50)}`);
         continue;
@@ -135,7 +138,7 @@ async function main() {
     const attrs = res.json?.data?.attributes || {};
     const rawPath = path.join(RAW, `fix_${row.sa_id}.json`);
     fs.writeFileSync(rawPath, JSON.stringify(res.json, null, 2));
-    upd.run(html, text, text.length, text.slice(0,400), attrs.isPaywalled?1:0, attrs.isLockedPro?1:0, rawPath, new Date().toISOString(), 'seekingalpha-full-1', art.content_type||'', title, art.url||'', row.sa_id);
+    upd.run('', '', text.length, text.slice(0,400), attrs.isPaywalled?1:0, attrs.isLockedPro?1:0, writeArticle(row.sa_id, html, text), new Date().toISOString(), 'seekingalpha-full-1', art.content_type||'', title, art.url||'', row.sa_id);
     improved++;
     console.log(`OK ${row.symbol} ${row.sa_id} ${row.body_chars}->${text.length}`);
   }

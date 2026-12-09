@@ -12,6 +12,7 @@ const path = require('node:path');
 const { openCatalog } = require('../src/db/catalog');
 const { createClient, articleItem, listItems } = require('../src/seekingalpha/client');
 const { htmlToText } = require('../src/seekingalpha/htmlText');
+const { writeArticle, bodyTextOf } = require('../src/seekingalpha/articleStore');
 
 const ROOT = path.resolve(__dirname, '..');
 const RAW_DIR = path.join(ROOT, 'data', 'seekingalpha', 'raw');
@@ -96,15 +97,15 @@ async function main() {
     const rawPath = path.join(RAW_DIR, `${isNews ? 'news' : 'article'}_${row.sa_id}.json`);
     fs.writeFileSync(rawPath, JSON.stringify(res.json, null, 2), 'utf8');
 
-    const corrupt = looksCorrupted(row, row.body_text || '', row.title || '');
+    const corrupt = looksCorrupted(row, bodyTextOf(row), row.title || '');
     if (text.length > row.body_chars || corrupt) {
       if (corrupt) fixedCorrupt += 1;
       else improved += 1;
       console.log(`OK ${row.symbol} ${row.sa_id} ${row.body_chars}->${text.length} ${(title || '').slice(0, 55)}`);
       upd.run(
-        html, text, text.length, text.slice(0, 400),
+        '', '', text.length, text.slice(0, 400),
         attrs.isPaywalled ? 1 : 0, attrs.isLockedPro ? 1 : 0,
-        rawPath, new Date().toISOString(), PARSER,
+        writeArticle(row.sa_id, html, text), new Date().toISOString(), PARSER,
         (art && art.content_type) || type,
         title,
         (art && art.url) || '',

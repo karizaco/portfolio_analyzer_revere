@@ -981,9 +981,11 @@ CREATE INDEX IF NOT EXISTS idx_source_registry_family
     ON source_registry(source_family);
 
 -- Seeking Alpha --------------------------------------------------------------
--- Full-content articles for tickers in the current portfolio (trader_exposures).
--- Discovery is per-symbol news + analysis lists; body comes from
--- /api/v3/articles/:id (Premium session). RSS is NOT sufficient.
+-- Index only. The article text is tracked JSON under
+-- data/seekingalpha/articles/<sa_id>.json, the same split transcripts use:
+-- the words are files, the catalog keeps a pointer. body_html and body_text
+-- stay in the table so old upserts still parse, and writers must store them
+-- empty. Filling them grows state.sqlite toward GitHub's 100 MB refusal.
 CREATE TABLE IF NOT EXISTS seekingalpha_articles (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     sa_id TEXT NOT NULL,

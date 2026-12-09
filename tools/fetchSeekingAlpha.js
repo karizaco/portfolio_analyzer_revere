@@ -21,6 +21,7 @@ const { loadPortfolioTickers } = require('../src/seekingalpha/portfolioTickers')
 const { saSymbolsFromWatchlist, loadStandingWatchlist } = require('../src/seekingalpha/watchlist');
 const { createClient, listItems, articleItem } = require('../src/seekingalpha/client');
 const { htmlToText } = require('../src/seekingalpha/htmlText');
+const { writeArticle } = require('../src/seekingalpha/articleStore');
 
 const ROOT = path.resolve(__dirname, '..');
 const RAW_DIR = path.join(ROOT, 'data', 'seekingalpha', 'raw');
@@ -366,10 +367,11 @@ async function main() {
         is_paywalled: full.is_paywalled ? 1 : 0,
         is_locked_pro: full.is_locked_pro ? 1 : 0,
         summary_text: bodyText.slice(0, 400),
-        body_html: full.body_html || '',
-        body_text: bodyText,
+        // Bodies live in data/seekingalpha/articles/<sa_id>.json, not the catalog.
+        body_html: '',
+        body_text: '',
         body_chars: bodyText.length,
-        raw_path: full.raw_path || '',
+        raw_path: writeArticle(full.sa_id, full.body_html || '', bodyText),
         fetched_at: new Date().toISOString(),
         parser_version: PARSER_VERSION,
       });

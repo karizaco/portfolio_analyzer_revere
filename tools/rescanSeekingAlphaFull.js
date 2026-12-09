@@ -16,6 +16,7 @@ const path = require('node:path');
 const { openCatalog } = require('../src/db/catalog');
 const { createClient, articleItem, listItems } = require('../src/seekingalpha/client');
 const { htmlToText } = require('../src/seekingalpha/htmlText');
+const { writeArticle } = require('../src/seekingalpha/articleStore');
 const { saSymbolsFromWatchlist } = require('../src/seekingalpha/watchlist');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -130,8 +131,6 @@ async function main() {
       stats.skipped += 1;
       return;
     }
-    const rawPath = path.join(RAW, `${isNews ? 'news' : 'article'}_${art.sa_id}.json`);
-    fs.writeFileSync(rawPath, JSON.stringify(raw, null, 2));
     const pub = String(art.publish_at || '');
     upsert.run({
       sa_id: art.sa_id,
@@ -147,10 +146,10 @@ async function main() {
       is_paywalled: art.is_paywalled ? 1 : 0,
       is_locked_pro: art.is_locked_pro ? 1 : 0,
       summary_text: text.slice(0, 400),
-      body_html: html,
-      body_text: text,
+      body_html: '',
+      body_text: '',
       body_chars: text.length,
-      raw_path: rawPath,
+      raw_path: writeArticle(art.sa_id, html, text),
       fetched_at: new Date().toISOString(),
       parser_version: 'seekingalpha-full-1',
     });

@@ -12,6 +12,7 @@ const path = require('node:path');
 const { openCatalog } = require('../src/db/catalog');
 const { createClient, articleItem } = require('../src/seekingalpha/client');
 const { htmlToText } = require('../src/seekingalpha/htmlText');
+const { writeArticle } = require('../src/seekingalpha/articleStore');
 
 const ROOT = path.resolve(__dirname, '..');
 const RAW_DIR = path.join(ROOT, 'data', 'seekingalpha', 'raw');
@@ -92,13 +93,13 @@ async function main() {
       console.log(`[sa-backfill] ${row.symbol} ${row.sa_id} ${row.body_chars} -> ${text.length} ${((art && art.title) || row.title || '').slice(0, 50)}`);
     }
     upd.run(
-      html,
-      text,
+      '',
+      '',
       text.length,
       text.slice(0, 400),
       attrs.isPaywalled ? 1 : 0,
       attrs.isLockedPro ? 1 : 0,
-      rawPath,
+      writeArticle(row.sa_id, html, text),
       new Date().toISOString(),
       PARSER_VERSION,
       (art && art.content_type) || '',

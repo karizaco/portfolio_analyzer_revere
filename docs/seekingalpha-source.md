@@ -56,7 +56,18 @@ node tools/rescanSeekingAlphaFull.js --all-watchlist --chunk 15 --sleep-ms 1200
 
 Stops immediately on captcha so we do not deepen the ban.
 
-## Measured block rule (2026-12-09, this machine)
+## Where the text lives
+
+Article bodies are not in `state.sqlite`. That file is the catalog, budgeted
+at 60 MB (`test/catalogSizeGuard.test.js`) because GitHub refuses a file
+over 100 MB. `derived.sqlite` is the other tracked database, and it is
+already against the same budget, so the bodies do not go there either.
+
+The split is the transcript one: one tracked JSON file per article at
+`data/seekingalpha/articles/<sa_id>.json`. The catalog row keeps the index
+(symbol, title, `body_chars`, `raw_path`) and stores `body_html` /
+`body_text` empty. The API dump under `data/seekingalpha/raw/` stays
+gitignored.
 
 Two different things, both with `isPaywalled: false` and `isLockedPro: false`.
 
