@@ -55,3 +55,43 @@ node tools/rescanSeekingAlphaFull.js --all-watchlist --chunk 15 --sleep-ms 1200
 ```
 
 Stops immediately on captcha so we do not deepen the ban.
+
+
+## isMpwLocked — the real full-text gate (2026-12-09 evening)
+
+After heavy fetching, every `/api/v3/articles/:id` response began returning:
+
+- `isPaywalled: false`
+- `isLockedPro: false`
+- **`isMpwLocked: true`**
+- `content` ≈ **2.0–2.1k HTML** (teaser only)
+
+So the account still looks “Premium” via `has_paid_subscription`, but the
+**multi-platform wall (MPW)** is locked and API content is truncated.
+
+### What you must do to unlock full text again
+
+1. In a normal browser, log into Seeking Alpha with this Premium account.
+2. Open any **full analysis article** until you can scroll the whole body.
+3. If a captcha/challenge appears, complete it.
+4. Re-export Cookie-Editor **JSON** over `data/seekingalpha/saCookies.txt`
+   (replace the file; do not paste into chat).
+5. Probe:
+   ```bash
+   node tools/rescanSeekingAlphaFull.js --dry-run
+   node -e "const {createClient}=require('./src/seekingalpha/client');(async()=>{const c=createClient();const r=await c.articleById('4972285');const a=r.json.data.attributes;console.log({mpw:a.isMpwLocked,len:(a.content||'').length});})();"
+   ```
+   Want: `isMpwLocked: false` and `content` length **>> 3000**.
+6. Then rescan:
+   ```bash
+   node tools/rescanSeekingAlphaFull.js --sleep-ms 1200
+   node tools/rescanSeekingAlphaFull.js --all-watchlist --chunk 12 --sleep-ms 1200
+   ```
+
+### Non-US names
+
+Auto OTC resolve only safely found a few ADR-like slugs (`ABILF`, `FPLSF`,
+`CMBT`). Bare local tickers often map to wrong US names or DEFUNCT slugs.
+Prefer real OTC/ADR symbols on the standing list (e.g. already-present
+`BYDDY`, `IMPUY`) or paste known ADR tickers into
+`config/sa_global_to_otc.json`.

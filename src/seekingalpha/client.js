@@ -135,6 +135,7 @@ function listItems(payload, symbol) {
       publish_at: String(attrs.publishOn || ''),
       is_paywalled: attrs.isPaywalled ? 1 : 0,
       is_locked_pro: attrs.isLockedPro ? 1 : 0,
+      is_mpw_locked: attrs.isMpwLocked ? 1 : 0,
       body_html: String(attrs.content || ''),
       author_name: authorName,
       author_id: authorId,
