@@ -176,8 +176,218 @@ const LOW_CONFIDENCE_THRESHOLD = 60;
 
 const PREFILTER_PROFILE_DEFAULT = 'whiteboard';
 
+// Sevcik trade-signal columns ---------------------------------------------
+//
+// The signal table's own shape. `evidence_text` is in it, and that is not
+// decoration: a signal without the words it was read from cannot be
+// checked, and an unchecked claim in a portfolio report is worth nothing.
+
+const TRADE_SIGNAL_COLUMNS = [
+  'video_id',
+  'upload_date',
+  'provider',
+  'event_time_sec',
+  'ticker',
+  'action',
+  'bias', 'claim_kind', 'confidence_label',
+  'confidence_score',
+  'entry_price',
+  'target_price_low',
+  'target_price_high',
+  'stop_price',
+  'horizon_text',
+  'rationale',
+  'evidence_text',
+  'parser_version'
+];
+
+const TRADE_SIGNAL_DAILY_COLUMNS = [
+  'upload_date',
+  'video_id',
+  'title',
+  'provider',
+  'signal_count',
+  'bullish_count',
+  'bearish_count',
+  'neutral_count',
+  'mixed_count',
+  'unique_tickers',
+  'avg_confidence',
+  'high_confidence_count',
+  'signals_with_entry',
+  'signals_with_target',
+  'tickers'
+];
+
+const TRADE_SIGNAL_TICKER_COLUMNS = [
+  'ticker',
+  'signal_count',
+  'bullish_count',
+  'bearish_count',
+  'neutral_count',
+  'mixed_count',
+  'video_count',
+  'first_date',
+  'last_date',
+  'avg_confidence',
+  'max_confidence',
+  'high_confidence_count',
+  'signals_with_entry',
+  'signals_with_target',
+  'avg_entry_price',
+  'avg_target_price',
+  'bullish_ratio'
+];
+
+// The SETUPS -- what the speaker is talking about.
+//
+// A setup is not a signal. The speaker does not disclose positions; he
+// describes setups and ideas. So the columns are the LIFECYCLE of a
+// setup, not a trade's entry and target.
+const SEVCIK_SETUP_COLUMNS = [
+  'video_id',
+  'upload_date',
+  'provider',
+  'ticker',
+  'spoken_name',
+  'state',
+  'states',
+  'mentions',
+  'event_time_sec',
+  'certainty_level',
+  'certainty_confidence',
+  'certainty_marker',
+  'probability',
+  'direction_uncertain',
+  'still_running',
+  'invalidated',
+  'worked', 'failed', 'claim_kind', 'bias', 'is_prediction', 'evidence_text',
+  'parser_version'
+];
+
+// One row per stream -- how many setups it carried, and what became of
+// them.
+const SEVCIK_SETUP_DAILY_COLUMNS = [
+  'upload_date',
+  'video_id',
+  'title',
+  'provider',
+  'setup_count',
+  'tickers',
+  'new_count',
+  'running_count',
+  'worked_count',
+  'failed_count',
+  'invalidated_count',
+  'still_running_count',
+  'avg_certainty',
+  'high_certainty_count',
+  'conditional_count',
+  'direction_uncertain_count'
+];
+
+// One row per ticker -- how this source has talked about this name.
+const SEVCIK_SETUP_TICKER_COLUMNS = [
+  'ticker',
+  'spoken_name',
+  'setup_count',
+  'video_count',
+  'first_date',
+  'last_date',
+  'worked_count',
+  'failed_count',
+  'invalidated_count',
+  'still_running_count',
+  'avg_certainty',
+  'high_certainty_count',
+  'conditional_count',
+  'even_count',
+  'low_certainty_count',
+  'direction_uncertain_count',
+  'mentions'
+];
+
+// The O'Connell source: a paid newsletter read as documents.
+//
+// A SETUP is what the author said he was watching -- a ticker, a kind of
+// setup, a direction where he states one, and his thesis. A POSITION is
+// what he HELD -- a lot, with its entry date, size, stop, risk and
+// R-multiple target. They are different record types and they are
+// written to different files.
+const OCONNELL_SETUP_COLUMNS = [
+  'doc_id',
+  'source_date',
+  'ticker',
+  'setup_label',
+  'setup_kind',
+  'direction',
+  'section',
+  'evidence_page',
+  'evidence_quality',
+  'thesis',
+  'evidence_text'
+];
+
+const OCONNELL_POSITION_COLUMNS = [
+  'doc_id',
+  'source_date',
+  'instrument',
+  'ticker',
+  'contract',
+  'setup_label',
+  'entry_date',
+  'trade_length_days',
+  'cost_basis',
+  'price',
+  'gain_loss_pct',
+  'size_stars',
+  'stop_price',
+  'risk_pct',
+  'r2_price',
+  'sma20',
+  'sma50',
+  'beta',
+  'delta',
+  'change_pct',
+  'underlying_change_pct',
+  'option_change_pct',
+  'exits',
+  'exit_price'
+];
+
+const OCONNELL_DAILY_COLUMNS = [
+  'source_date',
+  'setups',
+  'equity_positions',
+  'option_positions',
+  'distinct_tickers',
+  'cash_pct',
+  'invested_pct',
+  'trend_model',
+  'win_rate_stock_pct',
+  'win_rate_options_pct'
+];
+
+const OCONNELL_TICKER_COLUMNS = [
+  'ticker',
+  'setups',
+  'long_setups',
+  'short_setups',
+  'position_rows',
+  'equity_lots',
+  'option_lots',
+  'first_seen',
+  'last_seen',
+  'average_gain_loss_pct',
+  'average_risk_pct'
+];
+
 module.exports = {
   LOW_CONFIDENCE_THRESHOLD,
+  OCONNELL_DAILY_COLUMNS,
+  OCONNELL_POSITION_COLUMNS,
+  OCONNELL_SETUP_COLUMNS,
+  OCONNELL_TICKER_COLUMNS,
   PREFILTER_PROFILE_DEFAULT,
   PORTFOLIO_ACTION_COLUMNS,
   PERFORMANCE_REVIEW_COLUMNS,
@@ -185,6 +395,12 @@ module.exports = {
   POSITION_EVENT_COLUMNS,
   POSITION_PERFORMANCE_COLUMNS,
   POSITION_PERFORMANCE_SUMMARY_COLUMNS,
+  SEVCIK_SETUP_COLUMNS,
+  SEVCIK_SETUP_DAILY_COLUMNS,
+  SEVCIK_SETUP_TICKER_COLUMNS,
   SNAPSHOT_COLUMNS,
+  TRADE_SIGNAL_COLUMNS,
+  TRADE_SIGNAL_DAILY_COLUMNS,
+  TRADE_SIGNAL_TICKER_COLUMNS,
   WHITEBOARD_OBSERVATION_COLUMNS
 };

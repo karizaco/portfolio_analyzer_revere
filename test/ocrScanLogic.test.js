@@ -14,7 +14,10 @@ const {
   formatDuration,
   groupContiguousCandidates,
   inferDateKey,
+  PREFILTER_HEIGHT,
+  PREFILTER_WIDTH,
   scoreFramePrefilter,
+  scoreFramePrefilterBreakdown,
   scoreSnapshotCandidate,
   scoreWhiteboardCandidate,
   scoreWhiteboardCandidateBreakdown,
@@ -224,6 +227,55 @@ test('analyzeFrameBeforeOcr can score a generated bright frame', async () => {
   assert.ok(scoreFramePrefilter(stats, 'whiteboard') > 10);
 });
 
+test('analyzeFrameBeforeOcr honours a resolution override, and the default is unchanged', async () => {
+  const sharp = require('sharp');
+  const tempDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'ocr-prefilter-res-'));
+  const filePath = path.join(tempDirectory, 'frame.png');
+  const width = 640;
+  const height = 360;
+  const pixels = Buffer.alloc(width * height * 3, 30);
+
+  // A block of mid-tone text in the bottom-right corner — the shape the
+  // 2023-era sidebar's position list has.
+  for (let rowIndex = 200; rowIndex < 340; rowIndex += 6) {
+    for (let columnIndex = 520; columnIndex < 620; columnIndex += 4) {
+      const pixelIndex = ((rowIndex * width) + columnIndex) * 3;
+      pixels[pixelIndex] = 120;
+      pixels[pixelIndex + 1] = 120;
+      pixels[pixelIndex + 2] = 120;
+    }
+  }
+  await sharp(pixels, { raw: { width, height, channels: 3 } }).png().toFile(filePath);
+
+  const region = { left: 0.82, top: 0.6 };
+
+  // The default is the pipeline's own resolution, and passing it explicitly
+  // changes nothing.
+  const byDefault = await analyzeFrameBeforeOcr(filePath, region);
+  const byExplicit = await analyzeFrameBeforeOcr(filePath, region, {
+    width: PREFILTER_WIDTH,
+    height: PREFILTER_HEIGHT
+  });
+  assert.equal(byDefault.tickerRegionPixels, byExplicit.tickerRegionPixels);
+  assert.equal(byDefault.midToneRatioTickerRegion, byExplicit.midToneRatioTickerRegion);
+
+  // At the default 160x90 the sidebar's ticker rectangle is a handful of
+  // pixels, which is the whole reason the mid-tone signal is degenerate
+  // there (CLAUDE.md § 'The prefilter's rectangle'). A larger working
+  // resolution gives the same rectangle more pixels, and that is the point
+  // of the override: it lets the resolution be MEASURED.
+  const large = await analyzeFrameBeforeOcr(filePath, region, { width: 640, height: 360 });
+  assert.ok(
+    large.tickerRegionPixels > byDefault.tickerRegionPixels * 10,
+    `the larger resolution should give the region far more pixels `
+    + `(${large.tickerRegionPixels} vs ${byDefault.tickerRegionPixels})`
+  );
+
+  // A nonsense override falls back to the default rather than throwing.
+  const nonsense = await analyzeFrameBeforeOcr(filePath, region, { width: 0, height: -5 });
+  assert.equal(nonsense.tickerRegionPixels, byDefault.tickerRegionPixels);
+});
+
 test('groupContiguousCandidates and chooseBestWindow prefer longer later windows', () => {
   const windows = groupContiguousCandidates([
     { frameIndex: 1, score: 12, timestamp: 1 },
@@ -376,6 +428,71 @@ test('scoreWhiteboardCandidateBreakdown exposes additive components and matches 
   assert.equal(breakdown.components.keyword_guard, 0);
   // ocrConfidence 80 / 20 = 4
   assert.equal(breakdown.components.ocr_confidence_bonus, 4);
+});
+
+test('scoreFramePrefilterBreakdown matches the wrapper total, term for term', () => {
+  // The breakdown is what tells the resolution sweep WHICH term moves a
+  // ranking, so it has to be the SAME score — not a close one. The two
+  // scale-bound terms (`rowDensityTarget` 150 and
+  // `multiColStripeCountTarget` 3) are raw counts, so their contribution
+  // changes with the working resolution, and that is exactly what the
+  // measurement has to see.
+  const stats = {
+    brightRatio: 0.031,
+    darkRatio: 0.72,
+    edgeRatio: 0.104,
+    stdDev: 48,
+    meanLuma: 41,
+    rowDensity: 112,
+    multiColStripeCount: 27,
+    midToneRatioTicker: 0.31,
+    horizontalEdgeRatio: 0.07,
+    verticalEdgeRatio: 0.13
+  };
+
+  for (const profile of ['whiteboard', 'chart_stream', 'position_table', 'tale_of_the_tape']) {
+    for (const decay of [0, 1800]) {
+      const breakdown = scoreFramePrefilterBreakdown(stats, 'snapshot', profile, decay, 400);
+      assert.equal(
+        breakdown.total,
+        scoreFramePrefilter(stats, 'snapshot', profile, decay, 400),
+        `the breakdown and the wrapper disagree for ${profile} at decay ${decay}`
+      );
+      const componentSum = Object.values(breakdown.components).reduce((sum, value) => sum + value, 0);
+      assert.ok(
+        Math.abs(componentSum - breakdown.total) < 0.05,
+        `components ${componentSum} should match total ${breakdown.total}`
+      );
+    }
+  }
+
+  // The two terms the resolution question is about are reported separately,
+  // and they are the two that are SCALE-BOUND rather than scale-invariant.
+  const breakdown = scoreFramePrefilterBreakdown(stats, 'snapshot', 'chart_stream', 0, 400);
+  assert.ok(breakdown.components.rowDensity > 0, 'the row-density term is missing');
+  assert.ok(breakdown.components.stripes > 0, 'the stripe term is missing');
+  // 27 stripes against a target of 3 saturates the term.
+  assert.equal(breakdown.components.stripes, 20);
+  // 112 row transitions against a target of 150 does not.
+  assert.ok(breakdown.components.rowDensity < 10);
+  // The temporal boost is off when the decay is 0.
+  assert.equal(breakdown.components.temporal, 0);
+  // …and on when it is not.
+  const withDecay = scoreFramePrefilterBreakdown(stats, 'snapshot', 'chart_stream', 1800, 400);
+  assert.ok(withDecay.components.temporal > 0, 'the temporal boost is missing');
+});
+
+test('scoreFramePrefilterBreakdown leaves the shipped score unchanged', () => {
+  // The shipped score is pinned by the numbers the whole project quotes, so
+  // the refactor that produced the breakdown must not have moved it.
+  const bright = Buffer.alloc(160 * 90, 235);
+  for (let rowIndex = 20; rowIndex < 70; rowIndex += 8) {
+    for (let columnIndex = 10; columnIndex < 150; columnIndex += 3) {
+      bright[(rowIndex * 160) + columnIndex] = 20;
+    }
+  }
+  const stats = summarizeLumaBuffer(bright, 160, 90);
+  assert.equal(scoreFramePrefilter(stats, 'whiteboard'), scoreFramePrefilterBreakdown(stats, 'whiteboard').total);
 });
 
 test('extractTickersFromOcrText returns the seed-lexicon tickers present in OCR text', () => {

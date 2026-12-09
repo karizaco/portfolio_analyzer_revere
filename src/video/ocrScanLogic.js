@@ -65,6 +65,10 @@ function formatDateKey(year, month, day) {
   if (month < 1 || month > 12 || day < 1 || day > 31) {
     return null;
   }
+  const daysInMonth = new Date(year, month, 0).getDate();
+  if (day > daysInMonth) {
+    return null;
+  }
   return `${String(year).padStart(4, '0')}${String(month).padStart(2, '0')}${String(day).padStart(2, '0')}`;
 }
 
@@ -349,7 +353,7 @@ function scoreChartLikeness(stats) {
   return 0;
 }
 
-function summarizeLumaBuffer(buffer, width, height) {
+function summarizeLumaBuffer(buffer, width, height, region) {
   let total = 0;
   let totalSquares = 0;
   let brightPixels = 0;
@@ -358,20 +362,46 @@ function summarizeLumaBuffer(buffer, width, height) {
   let verticalEdgeHits = 0;
   let horizontalComparisons = 0;
   let verticalComparisons = 0;
-  // Quullamaggie position list sits in the bottom-right of the frame
+  // Qullamaggie position list sits in the bottom-right of the frame
   // (roughly x=1700-1920, y=600-1080 at 1080p, which is the right ~10%
   // and bottom ~45% of the frame). Count row density AND mid-tone density
   // (chart candle highlights) ONLY in that region to avoid the high-contrast
   // photo overlay in Google Drive etc.
-  const tickerColLeft = Math.floor(width * 0.85);
+  //
+  // The `position_table` profile widens this rectangle upward, because the
+  // 2023-era sidebar puts the table higher up the frame (measured x
+  // 1606-1648, y 444-708 of 1920x1080 — docs/qmg-positions-layout-findings.md,
+  // § 'Measured geometry per corpus frame').
+  const tickerLeft = region && Number.isFinite(region.left) ? region.left : 0.85;
+  const tickerTop = region && Number.isFinite(region.top) ? region.top : 0.55;
+  const tickerColLeft = Math.floor(width * tickerLeft);
   const tickerColRight = width;
-  const tickerRowTop = Math.floor(height * 0.55);
+  const tickerRowTop = Math.floor(height * tickerTop);
   const tickerRowBottom = height;
   // Mid-tone density: count pixels in 51-150 brightness range within the
   // ticker region. The position list has ticker text (mid-tone) on dark
   // background; a clean Google Drive frame has almost no mid-tone pixels.
   let midToneTicker = 0;
   let totalTickerPixels = 0;
+  // The ticker REGION's own area, and the mid-tone pixels inside it, counted
+  // independently of the bright-pixel branch below.
+  //
+  // The comment above and the name `midToneRatioTicker` both describe "the
+  // fraction of the ticker rectangle that is mid-tone" — but the counters in
+  // the branch below cannot supply that: they are nested inside
+  // `if (value >= 130)`, so `totalTickerPixels` counts only the region's
+  // BRIGHT pixels and `midToneTicker` counts only those that are merely
+  // bright (130-150). The ratio is therefore "of the bright pixels here, how
+  // many are just-bright" — a different quantity, and one whose denominator is
+  // 7 or 17 pixels at the prefilter's 160x90 scale.
+  //
+  // These two counters compute the quantity the name describes, WITHOUT
+  // changing any existing number. `midToneRatioTickerRegion` is a DIAGNOSTIC:
+  // nothing scores it yet, because doing so changes the scale of every tuned
+  // constant in scoreFramePrefilter. tools/measurePrefilterRegion.js measures
+  // what the corrected signal's ranking would be.
+  let tickerRegionPixels = 0;
+  let tickerMidTonePixels = 0;
   const rowTopsByCol = new Array(width).fill(0);
   let rowTransitions = 0;
   // Track leftmost & rightmost bright column for ticker-column detection.
@@ -422,6 +452,16 @@ function summarizeLumaBuffer(buffer, width, height) {
         }
       }
     }
+
+    // The region's own area and its mid-tone content — every pixel, not just
+    // the bright ones. See the comment on the counter declarations.
+    if (rowIndex >= tickerRowTop && rowIndex < tickerRowBottom &&
+        columnIndex >= tickerColLeft && columnIndex < tickerColRight) {
+      tickerRegionPixels += 1;
+      if (value >= 51 && value <= 150) {
+        tickerMidTonePixels += 1;
+      }
+    }
   }
 
   for (let rowIndex = 0; rowIndex < height - 1; rowIndex += 1) {
@@ -444,7 +484,7 @@ function summarizeLumaBuffer(buffer, width, height) {
     }
   }
 
-  // Sum row tops across columns. Quullamaggie position list has ~10-15 rows
+  // Sum row tops across columns. Qullamaggie position list has ~10-15 rows
   // of white text on dark background, so totalRowTops should be high.
   let totalRowTops = 0;
   // multiColStripeCount: how many columns have ≥2 row-top transitions.
@@ -480,6 +520,12 @@ function summarizeLumaBuffer(buffer, width, height) {
     brightColumnLeft: leftmostBright,
     brightColumnRight: rightmostBright,
     midToneRatioTicker: totalTickerPixels > 0 ? midToneTicker / totalTickerPixels : 0,
+    // The quantity `midToneRatioTicker` is NAMED for: the fraction of the
+    // ticker RECTANGLE that is mid-tone. It is a diagnostic until a wide
+    // measurement says it should be scored — scoring it changes the scale of
+    // every tuned constant in scoreFramePrefilter.
+    midToneRatioTickerRegion: tickerRegionPixels > 0 ? tickerMidTonePixels / tickerRegionPixels : 0,
+    tickerRegionPixels,
     stdDev: Math.sqrt(variance),
     verticalComparisons,
     verticalEdgeHits,
@@ -487,30 +533,80 @@ function summarizeLumaBuffer(buffer, width, height) {
   };
 }
 
-async function analyzeFrameBeforeOcr(framePath) {
+async function analyzeFrameBeforeOcr(framePath, region, options = {}) {
+  // The prefilter's working resolution. 160x90 is the pipeline's default and
+  // every tuned constant in scoreFramePrefilter was fitted at that scale.
+  //
+  // It is also the scale at which the sidebar era's signals stop meaning
+  // anything: the 2023-era ticker rectangle is 29x29 prefilter pixels, so
+  // `midToneRatioTicker`'s denominator is 7 or 17, and the row/stripe signals
+  // are inverted (measured 2026-11-02, CLAUDE.md § 'The prefilter's
+  // rectangle'). The override exists so that ALTERNATIVE resolutions can be
+  // MEASURED without changing what the pipeline does; the pipeline still
+  // calls this with no options.
+  const width = Number(options.width) > 0 ? Math.trunc(options.width) : PREFILTER_WIDTH;
+  const height = Number(options.height) > 0 ? Math.trunc(options.height) : PREFILTER_HEIGHT;
   const { data, info } = await sharp(framePath)
     .flatten({ background: '#ffffff' })
     .grayscale()
     .resize({
       background: '#ffffff',
       fit: 'contain',
-      height: PREFILTER_HEIGHT,
-      width: PREFILTER_WIDTH
+      height,
+      width
     })
     .raw()
     .toBuffer({ resolveWithObject: true });
 
-  return summarizeLumaBuffer(data, info.width, info.height);
+  return summarizeLumaBuffer(data, info.width, info.height, region);
 }
 
-function scoreFramePrefilter(stats, outputKind, profile = 'whiteboard', temporalDecay = Infinity, timestamp = undefined) {
+/**
+ * The prefilter's score, broken into its additive components.
+ *
+ * WHY A BREAKDOWN
+ *
+ * The prefilter's score is a sum of independently-tuned terms, and two of them
+ * are SCALE-BOUND rather than scale-invariant: `rowDensityTarget` (150) and
+ * `multiColStripeCountTarget` (3) are raw counts, so they mean different
+ * things at every working resolution. A ranking can therefore be right or
+ * wrong for reasons that only a per-term view exposes — a term that saturates
+ * on one frame and not another moves the ranking by more than every other
+ * term combined.
+ *
+ * `tools/sweepPrefilterResolution.js` measures the ranking at several
+ * resolutions and has to say WHICH term does the damage, which a single
+ * number cannot.
+ *
+ * The total is bit-identical to `scoreFramePrefilter`: the components are
+ * summed in the same order the original function added them, so the floating
+ * point result is the same value, not merely a close one.
+ *
+ * @returns {{components: object, total: number}}
+ */
+function scoreFramePrefilterBreakdown(stats, outputKind, profile = 'whiteboard', temporalDecay = Infinity, timestamp = undefined) {
   const table = PREFILTER_PROFILES[profile] || PREFILTER_PROFILES.whiteboard;
-  let score = 0;
+  const components = {
+    bright: 0,
+    dark: 0,
+    edge: 0,
+    stdDev: 0,
+    rowDensity: 0,
+    stripes: 0,
+    midTone: 0,
+    meanLumaFloor: 0,
+    brightRatioFloor: 0,
+    darkRatioFloor: 0,
+    darkRatioCeil: 0,
+    snapshotEdge: 0,
+    chartLikeness: 0,
+    temporal: 0
+  };
 
-  score += Math.max(0, table.brightWeight - (Math.abs(stats.brightRatio - table.brightTarget) * table.brightSlope));
-  score += Math.max(0, table.darkWeight - (Math.abs(stats.darkRatio - table.darkTarget) * table.darkSlope));
-  score += Math.max(0, table.edgeWeight - (Math.abs(stats.edgeRatio - table.edgeTarget) * table.edgeSlope));
-  score += Math.max(0, table.stdDevWeight - (Math.abs(stats.stdDev - table.stdDevTarget) / table.stdDevSlope));
+  components.bright = Math.max(0, table.brightWeight - (Math.abs(stats.brightRatio - table.brightTarget) * table.brightSlope));
+  components.dark = Math.max(0, table.darkWeight - (Math.abs(stats.darkRatio - table.darkTarget) * table.darkSlope));
+  components.edge = Math.max(0, table.edgeWeight - (Math.abs(stats.edgeRatio - table.edgeTarget) * table.edgeSlope));
+  components.stdDev = Math.max(0, table.stdDevWeight - (Math.abs(stats.stdDev - table.stdDevTarget) / table.stdDevSlope));
 
   // Row density: for chart_stream, the position list has many horizontal
   // text bands. Higher row density → better candidate. Linear-reward
@@ -521,7 +617,7 @@ function scoreFramePrefilter(stats, outputKind, profile = 'whiteboard', temporal
     const rowD = Number(stats.rowDensity || 0);
     const target = Number(table.rowDensityTarget || 1);
     const fraction = target > 0 ? Math.min(1.0, rowD / target) : 0;
-    score += table.rowDensityWeight * fraction;
+    components.rowDensity = table.rowDensityWeight * fraction;
   }
 
   // Multi-column stripe count: how many columns have ≥2 row-top transitions.
@@ -532,7 +628,7 @@ function scoreFramePrefilter(stats, outputKind, profile = 'whiteboard', temporal
     const stripes = Number(stats.multiColStripeCount || 0);
     const target = Number(table.multiColStripeCountTarget || 3);
     const fraction = target > 0 ? Math.min(1.0, stripes / target) : 0;
-    score += table.multiColStripeCountWeight * fraction;
+    components.stripes = table.multiColStripeCountWeight * fraction;
   }
 
   // Mid-tone ratio in the ticker region: the position list has ticker text
@@ -545,27 +641,27 @@ function scoreFramePrefilter(stats, outputKind, profile = 'whiteboard', temporal
     // Linear reward: 0 mid-tone = 0 contribution, 1.0 mid-tone = full
     // weight. The position list reliably scores 0.5-0.85; Google Drive
     // and other distractions score < 0.05.
-    score += table.midToneWeight * Math.min(1.0, mtr);
+    components.midTone = table.midToneWeight * Math.min(1.0, mtr);
   }
 
   if (stats.meanLuma < table.meanLumaFloor) {
-    score -= table.meanLumaPenalty;
+    components.meanLumaFloor = -table.meanLumaPenalty;
   }
 
   if (stats.brightRatio < table.brightRatioFloor) {
-    score -= table.brightRatioPenalty;
+    components.brightRatioFloor = -table.brightRatioPenalty;
   }
 
   if (stats.darkRatio < table.darkRatioFloor) {
-    score -= table.darkRatioFloorPenalty;
+    components.darkRatioFloor = -table.darkRatioFloorPenalty;
   }
 
   if (stats.darkRatio > table.darkRatioCeil) {
-    score -= table.darkRatioCeilPenalty;
+    components.darkRatioCeil = -table.darkRatioCeilPenalty;
   }
 
   if (outputKind === 'snapshot') {
-    score += Math.min(stats.edgeRatio * table.snapshotEdgeBoost, table.snapshotEdgeBoostCap);
+    components.snapshotEdge = Math.min(stats.edgeRatio * table.snapshotEdgeBoost, table.snapshotEdgeBoostCap);
   }
 
   // Defense-in-depth chart rejection: subtract a small chart-likeness
@@ -580,9 +676,11 @@ function scoreFramePrefilter(stats, outputKind, profile = 'whiteboard', temporal
   // because the content we want to OCR IS a candlestick frame. Boost instead
   // of penalize, but keep it bounded so wildly off-profile frames still drop.
   if (table.chartLikenessBoost > 0) {
-    score += scoreChartLikeness(stats) * (table.chartLikenessBoost / 6);
+    // scoreChartLikeness is negative for chart-like geometry. For chart_stream
+    // (boost > 0) invert so chart-like frames contribute positively.
+    components.chartLikeness = -scoreChartLikeness(stats) * (table.chartLikenessBoost / 6);
   } else {
-    score += scoreChartLikeness(stats);
+    components.chartLikeness = scoreChartLikeness(stats);
   }
 
   // Temporal boost: frames near the start of the stream get a bonus that
@@ -593,16 +691,78 @@ function scoreFramePrefilter(stats, outputKind, profile = 'whiteboard', temporal
   // Revere whiteboard scans pick their capture by a completely different
   // signal. Applying it to whiteboard would silently re-rank every Revere
   // capture toward the first 30 minutes of the stream.
-  if (isFinite(temporalDecay) && temporalDecay > 0 && profile === 'chart_stream') {
+  if (isFinite(temporalDecay) && temporalDecay > 0
+    && (profile === 'chart_stream' || profile === 'position_table')) {
     const tsCandidate = timestamp !== undefined ? timestamp : (stats && stats.timestamp);
     const ts = Number(tsCandidate);
     if (Number.isFinite(ts)) {
       const temporalBoost = Math.max(0, 1 - ts / temporalDecay) * 6;
-      score += temporalBoost;
+      components.temporal = temporalBoost;
     }
   }
 
-  return Number(score.toFixed(2));
+  const total = Object.values(components).reduce((sum, value) => sum + value, 0);
+  return { components, total: Number(total.toFixed(2)) };
+}
+
+/**
+ * Rank a series of values, "1224" style.
+ *
+ * Equal values share the AVERAGE of the ranks they span, and the ranks are
+ * 1-based.
+ *
+ * @param {number[]} values
+ * @returns {number[]} the rank of each value, in the input order
+ */
+function rankValues(values) {
+  const indexed = values.map((value, index) => ({ value, index }));
+  indexed.sort((a, b) => (a.value - b.value) || (a.index - b.index));
+  const ranks = new Array(values.length).fill(0);
+  let cursor = 0;
+  while (cursor < indexed.length) {
+    let end = cursor;
+    while (end + 1 < indexed.length && indexed[end + 1].value === indexed[cursor].value) {
+      end += 1;
+    }
+    const rank = ((cursor + end) / 2) + 1;
+    for (let index = cursor; index <= end; index += 1) {
+      ranks[indexed[index].index] = rank;
+    }
+    cursor = end + 1;
+  }
+  return ranks;
+}
+
+/**
+ * Spearman's rho between two series.
+ *
+ * BOTH series are ranked first, which is the whole point of the statistic:
+ * the formula `1 - 6·Σd²/(n(n²-1))` is a statement about RANKS, so feeding
+ * it a raw measurement (a holding count, say) instead of that measurement's
+ * rank is not an approximation — it is a different statistic, and it can
+ * leave the [-1, 1] range entirely.
+ *
+ * Used here to ask whether the prefilter's ranking agrees with the number of
+ * holdings each frame actually read. A NEGATIVE rho is GOOD: a low rank (a
+ * frame the prefilter likes) should carry a high holding count.
+ *
+ * @param {Array<[number, number]>} pairs  [first, second] pairs
+ * @returns {number|null} the correlation, or null for fewer than two pairs
+ */
+function spearman(pairs) {
+  const n = pairs.length;
+  if (n < 2) return null;
+  const rankA = rankValues(pairs.map((pair) => pair[0]));
+  const rankB = rankValues(pairs.map((pair) => pair[1]));
+  let sumD2 = 0;
+  for (let index = 0; index < n; index += 1) {
+    sumD2 += (rankA[index] - rankB[index]) ** 2;
+  }
+  return 1 - (6 * sumD2) / (n * (n * n - 1));
+}
+
+function scoreFramePrefilter(stats, outputKind, profile = 'whiteboard', temporalDecay = Infinity, timestamp = undefined) {
+  return scoreFramePrefilterBreakdown(stats, outputKind, profile, temporalDecay, timestamp).total;
 }
 
 // Prefilter score profiles. Each profile is a flat table of weights
@@ -664,7 +824,7 @@ const PREFILTER_PROFILES = Object.freeze({
     stdDevWeight: 3,
     stdDevTarget: 55,
     stdDevSlope: 12,
-    // Row density: Quullamaggie position list has 10-15 rows of white text on
+    // Row density: Qullamaggie position list has 10-15 rows of white text on
     // dark background. The total row-density score counts dark-to-bright
     // transitions across all columns. Linear reward: rowD / target. (The
     // previous |rowD-target|/slope formula was dead because target=150 was
@@ -703,6 +863,59 @@ const PREFILTER_PROFILES = Object.freeze({
     snapshotEdgeBoostCap: 2,
     // Positive boost: chart-likeness is GOOD. Score 0–6 instead of -6 to 0.
     chartLikenessBoost: 8,
+    prefilterThresholdDefault: 8
+  }),
+  // The positions TABLE reader (src/video/positionTableScan.js). Same
+  // content as chart_stream — a TradingView candlestick frame with the
+  // position list in the right-hand panel — but read by a different
+  // pipeline, so it gets its own profile.
+  //
+  // The one real difference is the ticker rectangle. chart_stream watches
+  // the bottom-right corner, which is where the 2022-era floating panel
+  // sits. The 2023-era SIDEBAR puts the table much higher up (measured
+  // x 1606-1648, y 444-708 of 1920x1080 —
+  // docs/qmg-positions-layout-findings.md, § 'Measured geometry per corpus
+  // frame'), so the rectangle is
+  // widened upward and leftward to cover both layouts.
+  //
+  // The weights are inherited from chart_stream rather than tuned from
+  // scratch: the table reader validates its own input (it looks for a
+  // title bar and refuses to claim a table it cannot identify), so the
+  // prefilter only has to get the frames into the right neighbourhood.
+  position_table: Object.freeze({
+    brightWeight: 4,
+    brightTarget: 0.04,
+    brightSlope: 30,
+    darkWeight: 3,
+    darkTarget: 0.55,
+    darkSlope: 20,
+    edgeWeight: 3,
+    edgeTarget: 0.10,
+    edgeSlope: 100,
+    stdDevWeight: 3,
+    stdDevTarget: 55,
+    stdDevSlope: 12,
+    rowDensityWeight: 10,
+    rowDensityTarget: 150,
+    rowDensitySlope: 0.05,
+    multiColStripeCountWeight: 20,
+    multiColStripeCountTarget: 3,
+    midToneWeight: 30,
+    midToneTarget: 0.5,
+    midToneSlope: 0.2,
+    meanLumaFloor: 30,
+    meanLumaPenalty: 6,
+    brightRatioFloor: 0.005,
+    brightRatioPenalty: 6,
+    darkRatioFloor: 0.20,
+    darkRatioFloorPenalty: 4,
+    darkRatioCeil: 0.92,
+    darkRatioCeilPenalty: 6,
+    snapshotEdgeBoost: 25,
+    snapshotEdgeBoostCap: 2,
+    chartLikenessBoost: 8,
+    // The rectangle the mid-tone and row-density signals are measured in.
+    tickerRegion: Object.freeze({ left: 0.78, top: 0.28 }),
     prefilterThresholdDefault: 8
   }),
   // Tale of the Tape (ToTT) format: the Positions table sits in the
@@ -753,8 +966,11 @@ const PREFILTER_PROFILES = Object.freeze({
 function groupContiguousCandidates(candidates) {
   const windows = [];
   let currentWindow = [];
+  const orderedCandidates = candidates
+    .slice()
+    .sort((left, right) => left.frameIndex - right.frameIndex);
 
-  for (const candidate of candidates) {
+  for (const candidate of orderedCandidates) {
     if (!currentWindow.length) {
       currentWindow = [candidate];
       continue;
@@ -832,8 +1048,16 @@ function selectFramesForOcr(prefilterRows, options = {}) {
     return [];
   }
 
-  const rowsByIndex = new Map(prefilterRows.map((row) => [row.frameIndex, row]));
-  const sortedByScore = prefilterRows
+  const validRows = prefilterRows.filter((row) =>
+    Number.isFinite(Number(row.frameIndex))
+    && Number.isFinite(Number(row.prefilterScore))
+  );
+  if (!validRows.length) {
+    return [];
+  }
+
+  const rowsByIndex = new Map(validRows.map((row) => [row.frameIndex, row]));
+  const sortedByScore = validRows
     .slice()
     .sort((left, right) => {
       if (right.prefilterScore !== left.prefilterScore) {
@@ -872,14 +1096,14 @@ function selectFramesForOcr(prefilterRows, options = {}) {
     // ~10 s of video. Trade-line slides are typically visible for 30-90 s
     // so a stride wider than ~20 s risks missing them entirely.
     let strideBasedReserve = baseline;
-    if (prefilterRows.length > 0) {
-      const sample = prefilterRows[Math.min(1, prefilterRows.length - 1)];
+    if (validRows.length > 0) {
+      const sample = validRows[Math.min(1, validRows.length - 1)];
       const secondsPerStep = sample.frameIndex > 0
         ? sample.timestamp / sample.frameIndex
         : 4;
-      const secondsPerStrideAtBaseline = (prefilterRows.length / baseline) * secondsPerStep;
+      const secondsPerStrideAtBaseline = (validRows.length / baseline) * secondsPerStep;
       if (secondsPerStrideAtBaseline > 10) {
-        strideBasedReserve = Math.ceil(prefilterRows.length / Math.max(1, Math.floor(10 / secondsPerStep)));
+        strideBasedReserve = Math.ceil(validRows.length / Math.max(1, Math.floor(10 / secondsPerStep)));
       }
     }
     if (thresholdRelaxed) {
@@ -928,10 +1152,10 @@ function selectFramesForOcr(prefilterRows, options = {}) {
   // The uniform sample is budgeted BEFORE the seed loop so it cannot be
   // starved by an early burst of high-scoring chart frames.
   if (uniformReserve > 0) {
-    const totalRows = prefilterRows.length;
+    const totalRows = validRows.length;
     const stride = Math.max(1, Math.floor(totalRows / uniformReserve));
     for (let offset = 0; offset < totalRows && selected.size < maxFrames; offset += stride) {
-      const row = prefilterRows[offset];
+      const row = validRows[offset];
       if (!selected.has(row.frameIndex)) {
         selected.set(row.frameIndex, row);
       }
@@ -939,6 +1163,64 @@ function selectFramesForOcr(prefilterRows, options = {}) {
   }
 
   return [...selected.values()].sort((left, right) => left.frameIndex - right.frameIndex);
+}
+
+/**
+ * Swap the best-scoring prefilter frame into a selected frame set.
+ *
+ * WHY THIS EXISTS
+ *
+ * `selectFramesForOcr` reserves its budget for a uniform time-stride, and
+ * the stride-based reserve is sized to keep each stride under ~10 s of
+ * video. For a long video that reserve alone fills the whole budget, so
+ * the SEED branch never runs -- and the seed branch is the only part of
+ * the selector that consults the prefilter score. The frames that get
+ * OCR'd are therefore a blind stride, and `--prefilter-threshold` has no
+ * effect at all.
+ *
+ * Measured on 20220218 (689 frames sampled at 0.25 fps, chart_stream
+ * defaults): the 12 selected frames are a 228-second stride, and the
+ * best-scoring frame in the video -- t=132 s, score 22.27 -- is not one
+ * of them. Five of the twelve score below the profile's own absolute
+ * threshold of 8, and the last four score below zero.
+ *
+ * WHAT IT DOES
+ *
+ * The frame the profile scored highest takes the slot of the LEAST legible
+ * selected frame. The best frame is gated by the profile's threshold, with
+ * the same 60 % relaxation `selectFramesForOcr` applies, so a video whose
+ * frames all score low gets no swap.
+ *
+ * The eviction rule is "lowest score", NOT the table profile's "nearest
+ * frame". The table profile's budget is 3 frames taken seconds apart, so
+ * its nearest uniform frame is redundant with the best one; the
+ * chart-stream frames are MINUTES apart, so no selected frame is redundant
+ * with another, and the one that should give up its slot is the least
+ * legible one.
+ *
+ * `selectedRows` is mutated in place and returned, so the caller keeps
+ * its reference to the array it passes to the OCR stage.
+ *
+ * @returns {{swapped: boolean, evicted: object|null, index: number, threshold: number}}
+ */
+function swapInBestPrefilterFrame(selectedRows, bestRow, options = {}) {
+  const minScore = Number(options.minScore || 0);
+  const bestScore = Number(bestRow && bestRow.prefilterScore || 0);
+  const effectiveThreshold = bestScore >= minScore ? minScore : minScore * 0.6;
+  const noSwap = { swapped: false, evicted: null, index: -1, threshold: effectiveThreshold };
+  if (!Array.isArray(selectedRows) || !selectedRows.length || !bestRow) return noSwap;
+  if (selectedRows.some((row) => row.frameIndex === bestRow.frameIndex)) return noSwap;
+  if (!(bestScore >= effectiveThreshold)) return noSwap;
+
+  let evictIndex = 0;
+  for (let index = 1; index < selectedRows.length; index += 1) {
+    if (Number(selectedRows[index].prefilterScore || 0) < Number(selectedRows[evictIndex].prefilterScore || 0)) {
+      evictIndex = index;
+    }
+  }
+  const evicted = selectedRows[evictIndex];
+  selectedRows[evictIndex] = bestRow;
+  return { swapped: true, evicted, index: evictIndex, threshold: effectiveThreshold };
 }
 
 function inferDateKey(videoPath, explicitDateKey = '') {
@@ -963,6 +1245,12 @@ function inferDateKey(videoPath, explicitDateKey = '') {
 
 function allocateOutputPath(outputRoot, outputKind, dateKey, suffix = null, basename = 'revere') {
   const safeBasename = String(basename || 'revere').replace(/[^a-zA-Z0-9_-]/g, '').toLowerCase() || 'revere';
+  if (!['whiteboard', 'snapshot'].includes(outputKind)) {
+    throw new Error(`Unsupported output kind: ${outputKind}`);
+  }
+  if (typeof outputRoot !== 'string' || !outputRoot.trim()) {
+    throw new Error('outputRoot must be a non-empty path.');
+  }
   const targetDirectory = path.join(outputRoot, outputKind === 'snapshot' ? 'snapshots' : 'screenshots');
   fs.mkdirSync(targetDirectory, { recursive: true });
 
@@ -1001,6 +1289,8 @@ function allocateOutputPath(outputRoot, outputKind, dateKey, suffix = null, base
 
 module.exports = {
   PREFILTER_PROFILES,
+  PREFILTER_WIDTH,
+  PREFILTER_HEIGHT,
   TEXT_DENSITY_KEYWORDS,
   allocateOutputPath,
   analyzeFrameBeforeOcr,
@@ -1014,11 +1304,15 @@ module.exports = {
   inferDateKey,
   scoreChartLikeness,
   scoreFramePrefilter,
+  scoreFramePrefilterBreakdown,
   scoreSnapshotCandidate,
+  swapInBestPrefilterFrame,
   scoreTextDensity,
   scoreWhiteboardCandidate,
   scoreWhiteboardCandidateBreakdown,
   selectFramesForOcr,
   splitIssueCodes,
+  rankValues,
+  spearman,
   summarizeLumaBuffer
 };

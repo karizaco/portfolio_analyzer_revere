@@ -1,0 +1,47 @@
+{
+  "doc_id": "oconnell_20250227",
+  "generated_at": "2026-11-14T15:00:39.372Z",
+  "notes": [
+    " lot(s) refused: their cost, price and gain disagree"
+  ],
+  "parser_version": "oconnell-positions-2",
+  "positions": [],
+  "rejected": [
+    {
+      "beta": null,
+      "change_pct": null,
+      "contract": "",
+      "cost_basis": null,
+      "delta": null,
+      "entry_date": "",
+      "exit_price": null,
+      "exits": "",
+      "gain_loss_pct": null,
+      "instrument": "equity",
+      "option_change_pct": null,
+      "price": 3.19,
+      "r2_price": null,
+      "risk_pct": 11.284,
+      "setup_label": "",
+      "size_stars": 0,
+      "sma20": "",
+      "sma50": "",
+      "stop_price": null,
+      "ticker": "MS.S.",
+      "trade_length_days": null,
+      "underlying_change_pct": null,
+      "lot_key": "equity|MS.S.|||",
+      "reading_check": "no usable cost basis"
+    }
+  ],
+  "source_date": "20250227",
+  "source_image": "oconnell_20250227_embedded.png",
+  "source_kind": "pdf_embedded",
+  "snapshot": {
+    "cash_pct": 21,
+    "invested_pct": 79,
+    "win_rate_stock_pct": 67,
+    "win_rate_options_pct": 100
+  },
+  "title": "Folding My Cards"
+}

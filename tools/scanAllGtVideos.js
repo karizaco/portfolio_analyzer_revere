@@ -1,6 +1,6 @@
 'use strict';
 
-// Run the chart-stream scan on every Quullamaggie video that has
+// Run the chart-stream scan on every Qullamaggie video that has
 // ground-truth annotations in data/qmg_ground_truth.json. Each video's
 // output is written to a unique run-tag directory under
 // data/video_scan_test/_rerun/<runTag>/.
@@ -12,7 +12,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { spawn } = require('node:child_process');
+const { superviseChild } = require('./qmg_scan_daemon_support');
 const {
   getGroundTruthForCapture,
   getGroundTruthMode,
@@ -54,7 +54,16 @@ function findVideo(dateKey) {
   return files.find((f) => f.startsWith(dateKey));
 }
 
-function runScan(dateKey, videoFile, runTag, options) {
+// EasyOCR is about 60s a frame, and this tool's default budget is 12 frames,
+// so a 300s kill fires mid-OCR on every video. On Windows that leaves ffmpeg
+// and EasyOCR grandchildren running, and the next video's frame extraction
+// stalls behind them — the freeze CLAUDE.md documents. The batch runner's
+// budget is 40 minutes. Tesseract at these flags fits the old 300s budget.
+function timeoutMsForEngine(ocrEngine) {
+  return String(ocrEngine || '').toLowerCase() === 'easyocr' ? 40 * 60 * 1000 : 300 * 1000;
+}
+
+async function runScan(dateKey, videoFile, runTag, options) {
   const cmd = [
     'node',
     path.join(ROOT, 'tools', 'scanVideoWithOcr.js'),
@@ -71,25 +80,31 @@ function runScan(dateKey, videoFile, runTag, options) {
     '--prefilter-max-frames', String(options.prefilterMaxFrames),
     '--ocr-engine', String(options.ocrEngine),
   ];
-  return new Promise((resolve) => {
-    const child = spawn(cmd[0], cmd.slice(1), { stdio: ['ignore', 'pipe', 'pipe'] });
-    let stdout = '';
-    let stderr = '';
-    child.stdout.on('data', (d) => { stdout += d.toString(); });
-    child.stderr.on('data', (d) => { stderr += d.toString(); });
-    const killTimer = setTimeout(() => {
-      child.kill('SIGTERM');
-      resolve({ stdout, stderr, status: -1, timedOut: true });
-    }, 300 * 1000);
-    child.on('close', (code) => {
-      clearTimeout(killTimer);
-      resolve({ stdout, stderr, status: code, timedOut: false });
-    });
-    child.on('error', (err) => {
-      clearTimeout(killTimer);
-      resolve({ stdout, stderr: stderr + (err.message || ''), status: -1, timedOut: false });
-    });
+  // superviseChild() DRAINS the child's stdout AND kills the whole process
+  // TREE on timeout. Both matter here:
+  //
+  //   - The drain: the scan tool prints its whole result object to stdout at
+  //     the very end -- hundreds of kilobytes -- and a Windows pipe holds
+  //     about 64 KB. An undrained stdout blocks the child AFTER it has
+  //     written a complete probe log, so it never exits.
+  //   - The tree kill: on Windows, killing the direct child does NOT kill
+  //     its ffmpeg and EasyOCR grandchildren. They become zombies, and the
+  //     NEXT video's frame extraction stalls behind their I/O -- which is
+  //     what looked like a frozen machine (CLAUDE.md, 'Scan orchestration
+  //     safety (Windows)').
+  const { status, code, stdoutTail, stderr } = await superviseChild(cmd, process.env, {
+    timeoutMs: timeoutMsForEngine(options.ocrEngine),
   });
+
+  return {
+    stdout: stdoutTail,
+    stderr,
+    // A timeout used to report status -1; keep that, so the caller's
+    // `status !== 0` test and the `timedOut` flag both still mean what they
+    // meant before.
+    status: status === 'TIMEOUT' ? -1 : (code === null ? -1 : code),
+    timedOut: status === 'TIMEOUT',
+  };
 }
 
 function loadSummary(runTag, dateKey) {
@@ -153,8 +168,8 @@ async function main() {
   let dates = Object.keys(gt).filter((k) => !k.startsWith('_') && !k.includes('(batch'));
   if (opts.dates) dates = dates.filter((d) => opts.dates.includes(d));
   if (opts.modes) dates = dates.filter((d) => opts.modes.includes(getGroundTruthMode(d)));
-  console.log(`Re-running scan on ${dates.length} Quullamaggie videos with new chart_stream prefilter`);
-  console.log(`Parallelism: ${opts.parallel} workers; fps=${opts.fps}; max-captures=${opts.maxCaptures}; prefilter-max-frames=${opts.prefilterMaxFrames}; ocr-engine=${opts.ocrEngine}`);
+  console.log(`Re-running scan on ${dates.length} Qullamaggie videos with new chart_stream prefilter`);
+  console.log(`Parallelism: ${opts.parallel} workers; fps=${opts.fps}; max-captures=${opts.maxCaptures}; prefilter-max-frames=${opts.prefilterMaxFrames}; ocr-engine=${opts.ocrEngine}; timeout=${timeoutMsForEngine(opts.ocrEngine) / 1000}s`);
   console.log(`Output: ${OUT_ROOT}`);
   console.log('');
 
@@ -246,7 +261,12 @@ async function main() {
   }
 }
 
-main().catch((e) => {
-  console.error('FATAL:', e && e.stack || e);
-  process.exit(1);
-});
+module.exports = { timeoutMsForEngine };
+
+// Requiring this file (a test of the timeout rule) must not start a sweep.
+if (require.main === module) {
+  main().catch((e) => {
+    console.error('FATAL:', e && e.stack || e);
+    process.exit(1);
+  });
+}

@@ -12,61 +12,268 @@
  *   node tools/runQmgOcrBatch.js --dates 20220218,20220318,20220321,20220323,20220330 --parallel 4
  *   node tools/runQmgOcrBatch.js --chunk 1 --parallel 4
  *   node tools/runQmgOcrBatch.js --all-unscanned --parallel 4
+ *
+ *   --max-frames <n>    EasyOCR frames per video (default 12). Lower it to retry
+ *                       a video that hit the 40-minute timer.
+ *   --max-captures <n>  captures kept per video (default 2, production profile).
+ *
+ *   --cluster-rule shipped|corroborated|corroborated-strict|supported
+ *                  |supported+corroborated|video-supported
+ *                  |video-supported+corroborated|swallowed
+ *                  |corroborated+swallowed
+ *     Which canonical-selection rule the clusterer runs. The names are the
+ *     ones `tools/evalParserReplay.js --cluster-rule` uses, so a measurement
+ *     and the scan that follows it are named the same way. Default
+ *     `corroborated+swallowed` (the current production default). Use `corroborated`
+ *     to omit the swallowed-holdings recovery, or `shipped` only
+ *     when reproducing pre-2026-11-03 output.
  */
 
 const fs = require('node:fs');
 const path = require('path');
-const { spawn, execSync } = require('node:child_process');
+const { isRightSidebarDate } = require('../src/video/chartStreamCrop');
+const {
+  PROFILE_ID,
+  QMG_PRODUCTION_OCR_PROFILE,
+  productionScanFlags,
+} = require('../src/video/qmgProductionOcrProfile');
+const {
+  recordOcrScanOutcome,
+  resolveOutcomeVideoId,
+} = require('../src/video/ocrScanOutcomeStore');
+const { videoIdFromMediaPath } = require('../src/video/analysisState');
+const {
+  findMedia,
+  findMediaForDate,
+  getMediaRoots,
+  resolveMediaPath,
+} = require('../src/video/mediaRoots');
+// The child supervisor lives in the shared daemon-support module, so every
+// tool that spawns the scan tool drains its stdout the same way. It was
+// duplicated here first, and the three sibling daemons still had the
+// stderr-only drain that causes the deadlock.
+const {
+  checkFreeSpace,
+  superviseChild,
+  STDOUT_TAIL_CHARS,
+} = require('./qmg_scan_daemon_support');
 
 const ROOT = path.resolve(__dirname, '..');
-const VIDEO_DIR_1080 = path.join(ROOT, 'data', 'video_pipeline', 'downloads_1080p');
-const VIDEO_DIR_HIRES = path.join(ROOT, 'data', 'video_pipeline', 'downloads_hires');
+// Media dirs come from src/video/mediaRoots.js (repo default, or
+// PORTFOLIO_* env / data/video_pipeline/media_roots.json for another drive).
+const MEDIA = getMediaRoots();
+const VIDEO_DIR_1080 = MEDIA.downloads_1080p;
+const VIDEO_DIR_HIRES = MEDIA.downloads_hires;
 const OUT_ROOT = path.join(ROOT, 'data', 'video_scan_test', '_rerun');
 
-// Per-video timeout: EasyOCR at ~60-90s/frame × 6 frames = 360-540s; give 40 min for longer videos
+// Per-video timeout: EasyOCR at ~60-90s/frame Ã— 6 frames = 360-540s; give 40 min for longer videos
 const PER_VIDEO_TIMEOUT_MS = 40 * 60 * 1000;
 
-const DEFAULT_FLAGS = [
-  '--prefilter-profile', 'chart_stream',
-  '--chart-stream-parser',
-  '--basename', 'qmg',
-  '--output-kind', 'snapshot',
-  '--ocr-engine', 'easyocr',
-  '--fps', '0.25',
-  '--prefilter-max-frames', '12',
-  '--max-captures', '3',
+// Locked production defaults. Overrides still work via --max-frames /
+// --max-captures / --cluster-rule; the profile id is what outcomes record.
+const BASE_FLAGS = productionScanFlags();
+const DEFAULT_MAX_CAPTURES = QMG_PRODUCTION_OCR_PROFILE.maxCaptures;
+const DEFAULT_CLUSTER_RULE = QMG_PRODUCTION_OCR_PROFILE.clusterRule;
+const DEFAULT_PROFILE_ID = PROFILE_ID;
+
+// Batch-snapshot mode extracts N frames within a window of the PREFILTER'S
+// BEST-SCORING FRAME and REPLACES the uniform selection with them. That is
+// only sound when the best-scoring frame is the frame the position list is
+// visible on â€” and MEASURED, it is not.
+//
+// On 20230609 (production scan, 2026-11-02) the prefilter's best frame was
+// ts=3100, score 25.9, and it read ZERO holdings. The frame that read the
+// date's 13 ground-truth holdings exactly was ts=1944, whose prefilter score
+// was -3.36 â€” near the bottom of the six candidates. Batch mode would have
+// centred on ts=3100 and OCR'd a window around it, and because it REPLACES
+// the selected rows, the good frame would never have been read at all.
+//
+// The 2022-era measurement says the same thing: on 20220218 the best-scoring
+// prefilter frame (t=40) read 7 tickers while t=912 read 12.
+//
+// So the uniform selection is what actually finds the list, and batch mode
+// is what would throw it away. It stays OFF for every era. The 2023 measurement
+// is above; the 2022 confirmation is 20220421 (2026-11-04), where the window
+// OCR'd 8 frames and kept 1 capture of a list that changes during the video.
+const BATCH_SNAPSHOT_FLAGS = [
   '--batch-snapshots',
   '--batch-count', '8',
   '--batch-window', '4',
-  '--temporal-decay', '1800', // Boost early frames — verified better on 20220218 (6/10 vs 4/7)
 ];
-
-// 2023-era videos use a wider position-list table that overflows the default crop
-// (x=0.86, w=0.14). The ticker column starts further left, so we widen the crop
-// to capture the full table. Dates confirmed to need wide crop: 20230518, 20230522,
-// 20230523, 20230602, 20230605, 20230608, 20230609. Additional nearby dates are
-// included based on layout era (mid-2023 onward). See qmg_ground_truth.json _meta.
-const WIDE_CROP_DATES = new Set([
-  '20230518', '20230521', '20230522', '20230523', '20230524',
-  '20230525', '20230526', '20230527', '20230531',
-  '20230601', '20230602', '20230605', '20230606', '20230607',
-  '20230608', '20230609', '20230613', '20230614',
-  '20230615', '20230616', '20230620', '20230621', '20230622',
-  '20230623', '20230626', '20230627', '20230628', '20230629', '20230630',
-]);
 
 // 2022-era (pre-mid-2023): position lists appear early in the stream (ts=40-390).
 // 2023-era (mid-2023+): position lists appear later (ts=1940-5627).
 // Use --temporal-decay 1800 for 2022-era (boost early frames) and
 // --temporal-decay 0 for 2023-era (no bias, let prefilter score decide).
+//
+// The CROP is no longer set here. It used to be, with a hand-listed set of
+// 29 dates and the rectangle `0.83,0.55,0.17,0.45` â€” but that list missed
+// 20231201 and 20231215, whose ticker column starts further LEFT still (source
+// x 1586-1613, so x=0.83 shaves the first glyph off every ticker). The crop is
+// now derived from the upload date inside the scan tool itself
+// (src/video/chartStreamCrop.js), so the era rule lives in ONE place and a
+// date cannot be mis-classified by a stale list.
+//
+// The era question here comes from the SAME function the crop uses, so a date
+// can never get the sidebar crop and the floating-panel flags. An unknown
+// date is the sidebar era for both â€” the safer of the two, because the
+// sidebar rectangle still contains the 2022-era floating panel.
 function getFlagsForDate(dateKey) {
   const extraFlags = [];
-  if (WIDE_CROP_DATES.has(dateKey)) {
-    extraFlags.push('--phash-region-fraction', '0.83,0.55,0.17,0.45');
+  if (isRightSidebarDate(dateKey)) {
     extraFlags.push('--temporal-decay', '0'); // 2023-era: position list appears late
   }
-  // 2022-era gets the default --temporal-decay 1800 from DEFAULT_FLAGS
+  // 2022-era gets the default --temporal-decay 1800, which is the tool's own
+  // default (src/video/ocrScanArgs.js) rather than something set here.
   return extraFlags;
+}
+
+// The cluster rules the batch runner can ask the scan tool for.
+//
+// The NAMES are the ones `tools/evalParserReplay.js --cluster-rule` uses, so
+// the measurement and the production scan are named the same way and cannot
+// drift apart. The default is the currently selected production rule;
+// experimental alternatives stay available by explicit name.
+//
+// The corroboration rule and threshold-4 swallowed-holdings recovery are the
+// production default now. The older named rules turn both features OFF
+// explicitly where needed, so a named measurement cannot silently inherit a
+// newer default.
+const CLUSTER_RULE_FLAGS = {
+  shipped: ['--no-cluster-corroboration', '--no-cluster-swallowed-holdings'],
+  corroborated: ['--no-cluster-swallowed-holdings'],
+  'corroborated-strict': ['--cluster-strict-corroboration', '--no-cluster-swallowed-holdings'],
+  supported: ['--cluster-supported', '--no-cluster-corroboration', '--no-cluster-swallowed-holdings'],
+  'supported+corroborated': ['--cluster-supported', '--no-cluster-swallowed-holdings'],
+  'video-supported': ['--cluster-video-supported', '--no-cluster-corroboration', '--no-cluster-swallowed-holdings'],
+  'video-supported+corroborated': ['--cluster-video-supported', '--no-cluster-swallowed-holdings'],
+  swallowed: ['--cluster-swallowed-holdings', '--no-cluster-corroboration'],
+  'corroborated+swallowed': ['--cluster-swallowed-holdings'],
+};
+
+// Replace the value that follows `flag` in a flag list.
+function setFlagValue(flags, flag, value) {
+  const i = flags.indexOf(flag);
+  if (i === -1 || i + 1 >= flags.length) throw new Error(`${flag} is not in the base flag list`);
+  flags[i + 1] = String(value);
+}
+
+// Duration-aware OCR budget.
+//
+// Long 2020-era QMG streams are 1.5-3 h. At the default 12-frame EasyOCR
+// budget they hit the 40-minute kill timer and write no probe log
+// (handoff 2026-11-17). The duration budget keeps long videos inside the
+// timer without requiring a hand-built command: fewer frames, same
+// capture count unless the video is very long, and a slightly longer
+// timeout so a slow frame still finishes.
+//
+// Explicit CLI --max-frames / --max-captures / --timeout-minutes always win.
+// No ffprobe (or unknown duration) leaves the production defaults alone.
+const LONG_VIDEO_SECONDS = 90 * 60;       // 1.5 h
+const VERY_LONG_VIDEO_SECONDS = 150 * 60; // 2.5 h
+const LONG_MAX_FRAMES = 8;
+const VERY_LONG_MAX_FRAMES = 6;
+const VERY_LONG_MAX_CAPTURES = 1;
+const LONG_TIMEOUT_MS = 50 * 60 * 1000;
+const VERY_LONG_TIMEOUT_MS = 55 * 60 * 1000;
+
+/**
+ * @param {number|null|undefined} durationSec
+ * @param {{maxFrames?: number|null, maxCaptures?: number|null, timeoutMs?: number|null}} [overrides]
+ * @returns {{maxFrames: number|null, maxCaptures: number|null, timeoutMs: number|null, reason: string}}
+ */
+function budgetForDurationSeconds(durationSec, overrides = {}) {
+  const out = {
+    maxFrames: overrides.maxFrames != null ? overrides.maxFrames : null,
+    maxCaptures: overrides.maxCaptures != null ? overrides.maxCaptures : null,
+    timeoutMs: overrides.timeoutMs != null ? overrides.timeoutMs : null,
+    reason: 'default',
+  };
+  const hasExplicit = overrides.maxFrames != null
+    || overrides.maxCaptures != null
+    || overrides.timeoutMs != null;
+  if (hasExplicit) {
+    out.reason = 'cli-override';
+    return out;
+  }
+  const sec = Number(durationSec);
+  if (!Number.isFinite(sec) || sec <= 0) {
+    out.reason = 'unknown-duration';
+    return out;
+  }
+  if (sec >= VERY_LONG_VIDEO_SECONDS) {
+    out.maxFrames = VERY_LONG_MAX_FRAMES;
+    out.maxCaptures = VERY_LONG_MAX_CAPTURES;
+    out.timeoutMs = VERY_LONG_TIMEOUT_MS;
+    out.reason = 'very-long-video';
+    return out;
+  }
+  if (sec >= LONG_VIDEO_SECONDS) {
+    out.maxFrames = LONG_MAX_FRAMES;
+    out.timeoutMs = LONG_TIMEOUT_MS;
+    out.reason = 'long-video';
+    return out;
+  }
+  out.reason = 'short-or-normal';
+  return out;
+}
+
+/**
+ * Probe the media duration in seconds. Returns null when ffprobe is missing
+ * or the file cannot be read -- the batch then keeps production defaults.
+ *
+ * @param {string} videoPath
+ * @returns {number|null}
+ */
+function probeDurationSeconds(videoPath) {
+  if (!videoPath || !fs.existsSync(videoPath)) return null;
+  try {
+    const { resolveFfprobeBin } = require('../src/video/ffmpegBin');
+    const { execFileSync } = require('node:child_process');
+    const ffprobe = resolveFfprobeBin(null);
+    if (!ffprobe) return null;
+    const out = execFileSync(ffprobe, [
+      '-v', 'error',
+      '-show_entries', 'format=duration',
+      '-of', 'default=noprint_wrappers=1:nokey=1',
+      videoPath,
+    ], { encoding: 'utf8', windowsHide: true, timeout: 15000 });
+    const sec = Number(String(out || '').trim());
+    return Number.isFinite(sec) && sec > 0 ? sec : null;
+  } catch {
+    return null;
+  }
+}
+
+// The full flag list for one date.
+//
+
+// `budget` lowers the per-video OCR budget: `maxFrames` is
+// `--prefilter-max-frames` (EasyOCR frames per video) and `maxCaptures` is
+// `--max-captures`. The defaults (12 / 2) take ~25-40 min per video on the
+// low-CPU path and can hit the 40-minute kill timer: 20230601 did, on
+// 2026-11-04, and wrote no probe log. A smaller budget is a retry that fits.
+function flagsForDate(dateKey, clusterRule = DEFAULT_CLUSTER_RULE, budget = {}) {
+  const base = [...BASE_FLAGS];
+  if (budget.maxFrames != null) setFlagValue(base, '--prefilter-max-frames', budget.maxFrames);
+  if (budget.maxCaptures != null) setFlagValue(base, '--max-captures', budget.maxCaptures);
+  const flags = [...base, ...getFlagsForDate(dateKey)];
+  // Batch-snapshot mode is OFF for every era. It replaces the uniform
+  // frame spread with a window around the prefilter's best frame, and that
+  // frame is not where the list is. Measured: on 20230609 the best frame
+  // read zero holdings, and on 20220421 the window OCR'd 8 frames and kept
+  // 1 capture, so a list that changes during the video was read at one
+  // moment. BATCH_SNAPSHOT_FLAGS remains for a deliberate one-off.
+  flags.push(...(CLUSTER_RULE_FLAGS[clusterRule] || []));
+  return flags;
+}
+
+function parsePositiveInt(flag, raw) {
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 1) {
+    throw new Error(`${flag} needs a positive integer, got: ${raw === undefined ? '(nothing)' : raw}`);
+  }
+  return n;
 }
 
 function parseArgs(argv) {
@@ -76,7 +283,13 @@ function parseArgs(argv) {
     chunk: null,
     allUnscanned: false,
     dryRun: false,
-    lowCpu: false,
+    // Production EasyOCR path defaults to low-cpu (CLAUDE.md). Opt out with --no-low-cpu.
+    lowCpu: QMG_PRODUCTION_OCR_PROFILE.lowCpu,
+    runTag: null,
+    clusterRule: DEFAULT_CLUSTER_RULE,
+    maxFrames: null,
+    maxCaptures: null,
+    timeoutMinutes: null,
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -86,22 +299,83 @@ function parseArgs(argv) {
     else if (a === '--all-unscanned') args.allUnscanned = true;
     else if (a === '--dry-run') args.dryRun = true;
     else if (a === '--low-cpu') args.lowCpu = true;
+    else if (a === '--no-low-cpu') args.lowCpu = false;
+    else if (a === '--run-tag') args.runTag = argv[++i] || null;
+    else if (a === '--cluster-rule') args.clusterRule = argv[++i] || DEFAULT_CLUSTER_RULE;
+    else if (a === '--max-frames') args.maxFrames = parsePositiveInt(a, argv[++i]);
+    else if (a === '--max-captures') args.maxCaptures = parsePositiveInt(a, argv[++i]);
+    else if (a === '--timeout-minutes') args.timeoutMinutes = parsePositiveInt(a, argv[++i]);
+  }
+  if (!Object.prototype.hasOwnProperty.call(CLUSTER_RULE_FLAGS, args.clusterRule)) {
+    throw new Error(
+      `unknown --cluster-rule: ${args.clusterRule} `
+      + `(expected one of: ${Object.keys(CLUSTER_RULE_FLAGS).join(', ')})`
+    );
   }
   return args;
 }
 
-function findVideo(dateKey) {
-  // Prefer 1080p
-  const files1080 = fs.readdirSync(VIDEO_DIR_1080);
-  const match1080 = files1080.find(f => f.startsWith(dateKey + '_') && f.endsWith('.mp4'));
-  if (match1080) return { file: match1080, dir: VIDEO_DIR_1080, resolution: '1080p' };
-
-  const filesHires = fs.readdirSync(VIDEO_DIR_HIRES);
-  const matchHires = filesHires.find(f => f.startsWith(dateKey + '_') && f.endsWith('.mp4'));
-  if (matchHires) return { file: matchHires, dir: VIDEO_DIR_HIRES, resolution: '720p' };
-
-  return null;
+/**
+ * Catalog map dateKey -> { video_id, download_path } for QMG (and any channel).
+ * Lets findVideo resolve files that live only on an extra drive via download_path.
+ */
+let _catalogByDate = null;
+function loadCatalogByDate() {
+  if (_catalogByDate) return _catalogByDate;
+  _catalogByDate = new Map();
+  const dbPath = path.join(ROOT, 'data', 'video_pipeline', 'state.sqlite');
+  if (!fs.existsSync(dbPath)) return _catalogByDate;
+  try {
+    process.removeAllListeners('warning');
+    // eslint-disable-next-line global-require
+    const { DatabaseSync } = require('node:sqlite');
+    const db = new DatabaseSync(dbPath, { readOnly: true });
+    const rows = db.prepare(
+      `SELECT video_id, upload_date, download_path FROM videos
+       WHERE upload_date IS NOT NULL AND upload_date != '' AND upload_date != 'NA'`
+    ).all();
+    db.close();
+    for (const row of rows) {
+      const key = String(row.upload_date).trim();
+      if (!key) continue;
+      // Prefer a row whose download_path resolves on disk; otherwise keep first.
+      const prev = _catalogByDate.get(key);
+      const resolved = row.download_path ? resolveMediaPath(row.download_path) : null;
+      const onDisk = resolved && fs.existsSync(resolved);
+      if (!prev) {
+        _catalogByDate.set(key, row);
+      } else if (onDisk) {
+        const prevResolved = prev.download_path ? resolveMediaPath(prev.download_path) : null;
+        if (!(prevResolved && fs.existsSync(prevResolved))) {
+          _catalogByDate.set(key, row);
+        }
+      }
+    }
+  } catch (err) {
+    console.warn(`[runQmgOcrBatch] catalog load failed: ${err.message}`);
+  }
+  return _catalogByDate;
 }
+
+function findVideo(dateKey) {
+  const catalog = loadCatalogByDate().get(String(dateKey));
+  const hit = findMedia({
+    dateKey,
+    videoId: catalog && catalog.video_id,
+    downloadPath: catalog && catalog.download_path,
+  }) || findMediaForDate(dateKey, {
+    downloadPath: catalog && catalog.download_path,
+  });
+  if (!hit) return null;
+  return {
+    file: hit.file,
+    dir: hit.dir,
+    resolution: hit.resolution,
+    path: hit.path,
+    videoId: hit.videoId || (catalog && catalog.video_id) || null,
+  };
+}
+
 
 function loadGT() {
   return JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'qmg_ground_truth.json'), 'utf8'));
@@ -145,7 +419,18 @@ function walkDir(dir, out) {
 }
 
 function scoreResult(log, gtEntry) {
-  const gtSet = new Set(Object.values(gtEntry).flat());
+  const gtTickers = [];
+  if (Array.isArray(gtEntry)) {
+    gtTickers.push(...gtEntry);
+  } else if (gtEntry && typeof gtEntry === 'object') {
+    // Ground truth has both legacy capture arrays and the newer capture
+    // objects ({ tickers, crop }). Never include crop coordinates as tickers.
+    for (const capture of Object.values(gtEntry)) {
+      if (Array.isArray(capture)) gtTickers.push(...capture);
+      else if (capture && Array.isArray(capture.tickers)) gtTickers.push(...capture.tickers);
+    }
+  }
+  const gtSet = new Set(gtTickers);
   const merged = new Set(log.merged_position_list || []);
   const hit = [...merged].filter(t => gtSet.has(t));
   const miss = [...gtSet].filter(t => !merged.has(t));
@@ -162,7 +447,23 @@ function scoreResult(log, gtEntry) {
   };
 }
 
-async function runScan(dateKey, video, runTag, extraFlags = []) {
+/**
+ * Spawn a child and supervise it until it exits or the timeout fires.
+ *
+ * The child's stdout MUST be drained here. A Windows pipe holds about 64 KB,
+ * and the scan tool prints its whole result object to stdout at the end --
+ * hundreds of kilobytes. An undrained stdout blocks the child AFTER it has
+ * written a complete probe log and BEFORE its `finally` block runs, so the
+ * child never exits, `close` never fires, the kill timer fires instead, and
+ * the batch records a TIMEOUT for a video that was read successfully.
+ *
+ * The implementation is shared with the other scan daemons -- see
+ * tools/qmg_scan_daemon_support.js.
+ *
+ * Returns { status, code, stdoutTail, stderr }.
+ */
+
+async function runScan(dateKey, video, runTag, clusterRule = DEFAULT_CLUSTER_RULE, budget = {}) {
   const videoPath = path.join(video.dir, video.file);
   const env = {
     ...process.env,
@@ -171,6 +472,15 @@ async function runScan(dateKey, video, runTag, extraFlags = []) {
     MKL_NUM_THREADS: '1',
   };
 
+  // Resolve a per-video budget. CLI overrides win; otherwise long videos
+  // get a reduced frame count so they finish inside the kill timer.
+  const durationSec = probeDurationSeconds(videoPath);
+  const resolved = budgetForDurationSeconds(durationSec, budget);
+  if (resolved.reason === 'long-video' || resolved.reason === 'very-long-video') {
+    const mins = durationSec != null ? (durationSec / 60).toFixed(0) : '?';
+    console.log(`[${dateKey}] duration budget: ${resolved.reason} (~${mins} min) -> frames=${resolved.maxFrames} captures=${resolved.maxCaptures ?? 'default'} timeout=${Math.round((resolved.timeoutMs || PER_VIDEO_TIMEOUT_MS) / 60000)}m`);
+  }
+
   const cmd = [
     'node',
     path.join(ROOT, 'tools', 'scanVideoWithOcr.js'),
@@ -178,60 +488,73 @@ async function runScan(dateKey, video, runTag, extraFlags = []) {
     '--date', dateKey,
     '--output-root', OUT_ROOT,
     '--run-tag', runTag,
-    ...DEFAULT_FLAGS,
-    ...extraFlags,
+    ...flagsForDate(dateKey, clusterRule, resolved),
   ];
 
-  return new Promise((resolve) => {
-    console.log(`[${dateKey}] Starting ${video.file} (${video.resolution})`);
-    const start = Date.now();
-    const child = spawn(cmd[0], cmd.slice(1), { env, stdio: ['ignore', 'pipe', 'pipe'] });
+  console.log(`[${dateKey}] Starting ${video.file} (${video.resolution})`);
+  const start = Date.now();
 
-    let killed = false;
-    const killTimer = setTimeout(() => {
-      console.log(`[${dateKey}] TIMEOUT after ${PER_VIDEO_TIMEOUT_MS/1000}s — killing`);
-      killed = true;
-      // On Windows, kill process tree
-      try {
-        execSync(`taskkill /PID ${child.pid} /T /F`, { stdio: 'ignore' });
-      } catch {}
-      child.kill('SIGTERM');
-    }, PER_VIDEO_TIMEOUT_MS);
-
-    let stderr = '';
-    child.stderr.on('data', d => { stderr += d.toString(); });
-
-    child.on('close', (code) => {
-      clearTimeout(killTimer);
-      const elapsed = ((Date.now() - start) / 1000).toFixed(0);
-      const status = killed ? 'TIMEOUT' : code === 0 ? 'OK' : 'ERROR';
-
-      if (killed || code !== 0) {
-        console.log(`[${dateKey}] ${status} after ${elapsed}s (code=${code})`);
-        resolve({ dateKey, status, elapsed: parseInt(elapsed), error: stderr.slice(0, 200) });
-        return;
-      }
-
-      // Read result
-      const logFile = path.join(OUT_ROOT, runTag, 'ocr_probe', 'logs');
-      let log = null;
-      try {
-        const files = fs.readdirSync(logFile).filter(f => f.startsWith(dateKey + '_'));
-        if (files.length) {
-          log = JSON.parse(fs.readFileSync(path.join(logFile, files[0]), 'utf8'));
-        }
-      } catch {}
-
-      console.log(`[${dateKey}] OK after ${elapsed}s | captures=${log?.captured_count || '?'}`);
-      resolve({ dateKey, status: 'OK', elapsed: parseInt(elapsed), log });
-    });
-
-    child.on('error', (err) => {
-      clearTimeout(killTimer);
-      console.log(`[${dateKey}] SPAWN ERROR: ${err.message}`);
-      resolve({ dateKey, status: 'ERROR', error: err.message });
-    });
+  const timeoutMs = resolved.timeoutMs || PER_VIDEO_TIMEOUT_MS;
+  const { status, code, stdoutTail, stderr } = await superviseChild(cmd, env, {
+    timeoutMs,
+    onTimeout: () => console.log(`[${dateKey}] TIMEOUT after ${timeoutMs/1000}s â€” killing`),
   });
+
+  const elapsed = ((Date.now() - start) / 1000).toFixed(0);
+
+  if (status !== 'OK') {
+    console.log(`[${dateKey}] ${status} after ${elapsed}s (code=${code})`);
+    const videoPathFailed = path.join(video.dir, video.file);
+    const videoIdFailed = videoIdFromMediaPath(videoPathFailed) || '';
+    const outcomeStatus = status === 'TIMEOUT' ? 'timeout' : 'error';
+    recordOcrScanOutcome({
+      videoId: videoIdFailed,
+      uploadDate: dateKey,
+      runTag,
+      profileId: DEFAULT_PROFILE_ID,
+      engine: QMG_PRODUCTION_OCR_PROFILE.engine,
+      clusterRule,
+      maxCaptures: resolved.maxCaptures != null ? resolved.maxCaptures : DEFAULT_MAX_CAPTURES,
+      status: outcomeStatus,
+      tickers: [],
+      elapsedMs: Date.now() - start,
+      detail: String(stderr || '').slice(0, 500),
+    });
+    return { dateKey, status, elapsed: parseInt(elapsed), error: stderr.slice(0, 200), stdoutTail: stdoutTail.slice(-2000), videoId: videoIdFailed };
+  }
+
+  // Read result
+  const logFile = path.join(OUT_ROOT, runTag, 'ocr_probe', 'logs');
+  let log = null;
+  let logPath = '';
+  try {
+    const files = fs.readdirSync(logFile).filter(f => f.startsWith(dateKey + '_'));
+    if (files.length) {
+      logPath = path.join(logFile, files[0]);
+      log = JSON.parse(fs.readFileSync(logPath, 'utf8'));
+    }
+  } catch {}
+
+  const videoIdOk = resolveOutcomeVideoId({ videoId: log && log.video_id }, videoPath);
+  const tickers = Array.isArray(log && log.merged_position_list) ? log.merged_position_list : [];
+  if (log && log.log_path) logPath = log.log_path;
+  recordOcrScanOutcome({
+    videoId: videoIdOk,
+    uploadDate: dateKey,
+    runTag,
+    profileId: DEFAULT_PROFILE_ID,
+    engine: (log && log.ocr_engine) || QMG_PRODUCTION_OCR_PROFILE.engine,
+    clusterRule,
+    maxCaptures: resolved.maxCaptures != null ? resolved.maxCaptures : DEFAULT_MAX_CAPTURES,
+    status: 'ok',
+    tickers,
+    logPath,
+    elapsedMs: Date.now() - start,
+    detail: '',
+  });
+
+  console.log(`[${dateKey}] OK after ${elapsed}s | captures=${log?.captured_count || '?'}`);
+  return { dateKey, status: 'OK', elapsed: parseInt(elapsed), log, videoId: videoIdOk };
 }
 
 // Semaphore-based worker pool
@@ -271,6 +594,7 @@ async function main() {
     console.error('   or: node runQmgOcrBatch.js --all-unscanned [--parallel N]');
     console.error('   or: node runQmgOcrBatch.js --chunk N [--parallel N]');
     console.error('   or: node runQmgOcrBatch.js --low-cpu --chunk N [--parallel N]');
+    console.error('   --run-tag <tag>   names the output directory (default qmg-easyocr-<date>)');
     process.exit(1);
   }
 
@@ -279,11 +603,29 @@ async function main() {
     ? Math.min(args.parallel, 2)
     : args.parallel;
 
-  const runTag = `qmg-easyocr-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}`;
+  // The run tag names the RUN, and a re-run with different parameters has to
+  // be distinguishable from the one it supersedes without opening the
+  // directory (CLAUDE.md, Â§ 'Scan output directories'). The default is the
+  // date; `--run-tag` overrides it for a run whose parameters differ.
+  const runTag = args.runTag || `qmg-easyocr-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}`;
   console.log(`\n=== QMG EasyOCR Batch ===`);
+  console.log(`Production profile: ${DEFAULT_PROFILE_ID}`);
+  console.log(`Media 1080p: ${VIDEO_DIR_1080}`);
+  console.log(`Media hires: ${VIDEO_DIR_HIRES}`);
+  if (MEDIA.extra_dirs && MEDIA.extra_dirs.length) {
+    console.log(`Media extra: ${MEDIA.extra_dirs.join('; ')}`);
+  }
   console.log(`Run tag: ${runTag}`);
   console.log(`Dates: ${dates.join(', ')}`);
   console.log(`Parallelism: ${parallel}${args.lowCpu ? ' (low-cpu mode)' : ''}`);
+  const budget = {
+    maxFrames: args.maxFrames,
+    maxCaptures: args.maxCaptures,
+    timeoutMs: args.timeoutMinutes ? args.timeoutMinutes * 60 * 1000 : null,
+  };
+  if (budget.maxFrames != null || budget.maxCaptures != null) {
+    console.log(`Budget: ${budget.maxFrames ?? 'default'} frames, ${budget.maxCaptures ?? 'default'} captures`);
+  }
   console.log(`Output: ${OUT_ROOT}/${runTag}/\n`);
 
   if (args.dryRun) {
@@ -297,11 +639,17 @@ async function main() {
   // Ensure output dir exists
   fs.mkdirSync(path.join(OUT_ROOT, runTag), { recursive: true });
 
+  // Preflight the disk. A volume that fills mid-run kills ffmpeg with
+  // "No space left on device", which surfaces as a misleading per-video
+  // failure rather than as a disk problem. This is the shared guard
+  // (`tools/qmg_scan_daemon_support.js`) every scan daemon must use.
+  checkFreeSpace(path.join(OUT_ROOT, runTag));
+
   const jobs = dates.map(d => ({ date: d, video: findVideo(d) }))
     .filter(j => j.video !== null);
 
   const results = await runPool(jobs, parallel, async ({ date, video }, idx) => {
-    return runScan(date, video, runTag, getFlagsForDate(date));
+    return runScan(date, video, runTag, args.clusterRule, budget);
   });
 
   // Report
@@ -309,18 +657,25 @@ async function main() {
   let totalHit = 0, totalGt = 0, totalFp = 0;
   for (const r of results) {
     if (r.status !== 'OK' || !r.log) {
-      console.log(`  ${r.date}: ${r.status}`);
+      console.log(`  ${r.dateKey}: ${r.status}`);
       continue;
     }
-    const gtEntry = gt[r.date];
+    const gtEntry = gt[r.dateKey];
     if (!gtEntry) continue;
     const s = scoreResult(r.log, gtEntry);
     totalHit += s.hit;
     totalGt += s.hit + s.miss;
     totalFp += s.fp;
-    console.log(`  ${r.date}: recall=${s.recall} (${s.recallPct}%) | FP=${s.fpTickers.join(',') || 'none'} | time=${r.elapsed}s`);
+    console.log(`  ${r.dateKey}: recall=${s.recall} (${s.recallPct}%) | miss=${s.missTickers.join(',') || 'none'} | FP=${s.fpTickers.join(',') || 'none'} | time=${r.elapsed}s`);
   }
   console.log(`\nOverall: ${totalHit}/${totalGt} = ${Math.round(100*totalHit/totalGt)}% recall, ${totalFp} FPs`);
 }
 
-main().catch(e => { console.error(e); process.exit(1); });
+// Only run the batch when this file is the entry point. A test that requires
+// the module to reach `superviseChild` must not start a scan.
+if (require.main === module) {
+  main().catch(e => { console.error(e); process.exit(1); });
+}
+
+module.exports = { superviseChild, STDOUT_TAIL_CHARS, scoreResult, flagsForDate, parseArgs, budgetForDurationSeconds, probeDurationSeconds, BASE_FLAGS, DEFAULT_PROFILE_ID, DEFAULT_MAX_CAPTURES, LONG_VIDEO_SECONDS, VERY_LONG_VIDEO_SECONDS, findVideo, VIDEO_DIR_1080, VIDEO_DIR_HIRES };
+

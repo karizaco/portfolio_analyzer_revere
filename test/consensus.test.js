@@ -1,0 +1,180 @@
+﻿'use strict';
+
+// The consensus, and the ledger's row shape.
+//
+// The clustering is a PURE function, so it can be pinned without a
+// database and without a network -- and it is the part of the ledger
+// where a mistake silently changes a verdict, so it is the part that most
+// needs pinning.
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+const { buildConsensus, callKey, withinWindow } = require('../src/sources/consensus');
+const { callRow, normaliseTicker, toClaimKind, toIsoDate } = require('../src/sources/callRow');
+
+/**
+ * A call, in the ledger's shape.
+ */
+function call(source_id, source_family, ticker, direction, call_date, extra = {}) {
+  return {
+    source_id,
+    source_family,
+    ticker,
+    direction,
+    call_date,
+    call_kind: 'call',
+    action: 'buy',
+    claim_kind: 'forward',
+    source_claim_kind: 'forward',
+    confidence: null,
+    evidence_text: `${ticker} ${direction}`,
+    ref_table: 'test',
+    ref_id: Math.random(),
+    ...extra,
+  };
+}
+
+test('two independent families that agree make a cluster', () => {
+  const built = buildConsensus([
+    call('a', 'famA', 'NVDA', 'bullish', '2026-01-05'),
+    call('b', 'famB', 'NVDA', 'bullish', '2026-01-06'),
+  ], { windowDays: 5 });
+  assert.equal(built.signals.length, 1);
+  assert.equal(built.signals[0].family_count, 2);
+  assert.equal(built.signals[0].source_count, 2);
+  assert.equal(built.signals[0].direction, 'bullish');
+});
+
+test('two sources of the SAME family are one voice, not a consensus', () => {
+  const built = buildConsensus([
+    call('a', 'famA', 'NVDA', 'bullish', '2026-01-05'),
+    call('b', 'famA', 'NVDA', 'bullish', '2026-01-05'),
+  ], { windowDays: 5 });
+  assert.equal(built.signals.length, 0, 'one family cannot confirm itself');
+});
+
+test('a lone call is not a consensus', () => {
+  const built = buildConsensus([
+    call('a', 'famA', 'NVDA', 'bullish', '2026-01-05'),
+  ], { windowDays: 5 });
+  assert.equal(built.signals.length, 0);
+});
+
+test('calls that are too far apart do not cluster', () => {
+  const built = buildConsensus([
+    call('a', 'famA', 'NVDA', 'bullish', '2026-01-05'),
+    call('b', 'famB', 'NVDA', 'bullish', '2026-03-05'),
+  ], { windowDays: 5 });
+  assert.equal(built.signals.length, 0);
+});
+
+test('a call belongs to at most one cluster', () => {
+  const built = buildConsensus([
+    call('a', 'famA', 'NVDA', 'bullish', '2026-01-05'),
+    call('b', 'famB', 'NVDA', 'bullish', '2026-01-05'),
+    call('c', 'famC', 'NVDA', 'bullish', '2026-01-06'),
+  ], { windowDays: 5 });
+  assert.equal(built.signals.length, 1, 'the three calls are ONE cluster, not two');
+  assert.equal(built.signals[0].family_count, 3);
+});
+
+test('a disagreement inside the window is a conflict, not a discarded row', () => {
+  const built = buildConsensus([
+    call('a', 'famA', 'NVDA', 'bullish', '2026-01-05'),
+    call('b', 'famB', 'NVDA', 'bullish', '2026-01-05'),
+    call('c', 'famC', 'NVDA', 'bearish', '2026-01-05'),
+  ], { windowDays: 5 });
+  assert.equal(built.signals.length, 1);
+  assert.equal(built.signals[0].conflicting_families, 1);
+  assert.equal(built.stats.conflicts, 1);
+});
+
+test('a RETROSPECTIVE claim is excluded: it is a call being graded', () => {
+  const calls = [
+    call('a', 'famA', 'NVDA', 'bullish', '2026-01-05'),
+    call('b', 'famB', 'NVDA', 'bullish', '2026-01-05'),
+  ];
+  assert.equal(buildConsensus(calls, { windowDays: 5 }).signals.length, 1);
+
+  const graded = calls.map((row) => ({ ...row, claim_kind: 'retrospective' }));
+  const built = buildConsensus(graded, { windowDays: 5 });
+  assert.equal(built.signals.length, 0, 'a graded call cannot be scored');
+  assert.equal(built.stats.calls_excluded, 2);
+});
+
+test('an undecided call is not a side', () => {
+  const built = buildConsensus([
+    call('a', 'famA', 'NVDA', 'neutral', '2026-01-05'),
+    call('b', 'famB', 'NVDA', 'bullish', '2026-01-05'),
+  ], { windowDays: 5 });
+  assert.equal(built.signals.length, 0);
+  assert.equal(built.stats.calls_considered, 1, 'only the decisive one is considered');
+});
+
+test('an idea is not a call', () => {
+  const built = buildConsensus([
+    call('a', 'famA', 'NVDA', 'bullish', '2026-01-05', { call_kind: 'idea' }),
+    call('b', 'famB', 'NVDA', 'bullish', '2026-01-05'),
+  ], { windowDays: 5 });
+  assert.equal(built.signals.length, 0);
+});
+
+test('the window is in days, both ways', () => {
+  assert.equal(withinWindow({ call_date: '2026-01-05' }, { call_date: '2026-01-10' }, 5), true);
+  assert.equal(withinWindow({ call_date: '2026-01-05' }, { call_date: '2026-01-11' }, 5), false);
+});
+
+test('a call\'s identity includes its evidence, so two calls can be told apart', () => {
+  const a = call('a', 'famA', 'NVDA', 'bullish', '2026-01-05', { ref_id: 1 });
+  const b = call('a', 'famA', 'NVDA', 'bullish', '2026-01-05', { ref_id: 2 });
+  assert.notEqual(callKey(a), callKey(b));
+});
+
+test('the ledger writes one instrument three ways', () => {
+  assert.equal(normaliseTicker('BTC-USD'), 'BTC');
+  assert.equal(normaliseTicker('BTC.X'), 'BTC');
+  assert.equal(normaliseTicker('btc'), 'BTC');
+  // A share class keeps its dot: BRK and BRK.B are different instruments.
+  assert.equal(normaliseTicker('BRK.B'), 'BRK.B');
+});
+
+test('a date is read from the shapes the corpus uses', () => {
+  assert.equal(toIsoDate('20261104'), '2026-11-04');
+  assert.equal(toIsoDate('2026-11-04'), '2026-11-04');
+  assert.equal(toIsoDate('2026-11-04T12:00:00.000Z'), '2026-11-04');
+  assert.equal(toIsoDate(''), '');
+});
+
+test('the claim kinds are the corpus\'s own vocabulary, kept', () => {
+  assert.equal(toClaimKind('forward'), 'forward');
+  assert.equal(toClaimKind('retrospective'), 'retrospective');
+  assert.equal(toClaimKind('reported'), 'reported');
+  // 'plan' and 'present' are forward-looking; the source's word survives
+  // in `source_claim_kind`.
+  assert.equal(toClaimKind('plan'), 'forward');
+  assert.equal(toClaimKind('present'), 'forward');
+});
+
+test('a row keeps the source\'s own claim kind', () => {
+  const row = callRow({ source_id: 'x', source_family: 'x', ticker: 'NVDA', direction: 'bullish', claim_kind: 'plan' });
+  assert.equal(row.claim_kind, 'forward');
+  assert.equal(row.source_claim_kind, 'plan');
+});
+
+test('TradeCZ quality tags survive toClaimKind (not collapsed to forward)', () => {
+  for (const kind of ['other_person', 'screen', 'narrative', 'false_positive', 'ambiguous']) {
+    assert.equal(toClaimKind(kind), kind);
+    const row = callRow({
+      source_id: 'transcript:tradecz',
+      source_family: 'tradecz',
+      ticker: 'NVDA',
+      direction: 'bullish',
+      claim_kind: kind,
+      evidence_text: 'x',
+    });
+    assert.equal(row.claim_kind, kind);
+    assert.equal(row.source_claim_kind, kind);
+  }
+});
+

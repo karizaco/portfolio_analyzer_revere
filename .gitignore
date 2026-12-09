@@ -1,8 +1,42 @@
 node_modules/
 eng.traineddata
+# Local credentials. The values live here and are never committed.
+# .env.example is tracked and holds no secrets.
+.env
+.env.local
+.env.*.local
 data/extract_run.log
-data/video_pipeline/
+# Ignore video_pipeline contents, but keep state DB + transcripts trackable.
+# (Must use trailing /* so git can re-include children; ignoring the dir itself blocks negation.)
+#
+# state.sqlite is the CATALOG and stays tracked; transcript_segments.sqlite is
+# the transcript-segment CACHE and deliberately does NOT -- it is 98 MB of rows
+# derived from the tracked transcript JSON below, and keeping it in the tracked
+# file pushed that file past GitHub's 100 MB limit. See
+# tools/migrateTranscriptSegments.js.
+data/video_pipeline/*
 !data/video_pipeline/state.sqlite
+# The interpretation tables, split out of state.sqlite so neither tracked
+# file approaches GitHub's 100 MB limit. It is tracked, not a cache.
+!data/video_pipeline/derived.sqlite
+!data/video_pipeline/transcripts/
+!data/video_pipeline/transcripts/**
+# The raw caption VTT is an INTERMEDIATE: the fetch tool writes it, the
+# normaliser reads it, and nothing downstream ever opens it. The normalised
+# JSON beside it is the artifact, and the VTT can be re-fetched.
+#
+# Benzinga's VTTs carry the channel in the name and are NOT tracked: the
+# decision for that corpus (2026-11-11) was "track json only", and its
+# VTTs are ~144 KB each -- ~360 MB at the corpus's full size. The other
+# channels keep their VTTs tracked, so the rule names one channel rather
+# than every VTT.
+data/video_pipeline/transcripts/*.captions.benzinga.*.vtt
+data/video_pipeline/transcripts/*.captions.martinlukkt.*.vtt
+data/video_pipeline/transcripts/*.captions.fundedmind.*.vtt
+# KryptoSpace: the raw VTT is an intermediate (tools/fetchKryptospaceCaptions.js
+# deletes it after reading). The normalized `<id>.captions.json` IS tracked:
+# it is the fallback transcript, and a re-fetch is not the same file.
+data/video_pipeline/transcripts/*.captions.kryptospace.*.vtt
 data/video_pipeline_*/
 data/video_ocr_probe/
 data/my_videos/
@@ -18,6 +52,24 @@ data/video_scan_*/fix-final/screenshots/
 data/video_scan_*/**/ocr_probe/frames/
 # Test runs and probes — temporary artifacts
 data/video_scan_test/
+# The same family, spelled out: a one-off crop/frame experiment. Nothing
+# outside the directory references it, and the frames it was cut from live
+# under the gitignored data/video_scan_test/ tree.
+data/video_scan_1080p_test/
+# Captured stdout of a one-off run. Every video id in these is already in
+# the catalog, and the tool that produced them is tools/fetchCaptions.js --
+# its real output goes to data/video_pipeline/transcripts/.
+data/fetch_captions_*.log
+# Scratch written at the root of data/ by one-off download campaigns: the
+# stdout of the parallel workers, and the id slices that split the work
+# between them. Every id in them is in the catalog.
+data/.download_logs/
+data/.download_slices.json
+data/_*.txt
+# Scratch output roots the e2e scan tests create under data/. They are removed
+# in a finally block, but an interrupted run leaves them behind.
+data/video_ocr_e2e_*/
+data/video_ocr_chart_e2e_*/
 **/__pycache__/
 data/discord_pipeline/.cache/
 # Bundled binaries
@@ -36,3 +88,257 @@ state.sqlite2
 # Transient download-run artifacts
 data/_download_*.log
 data/_target_ids.txt
+# Scratch written at the repository ROOT during one-off investigations. The
+# findings live in docs/ and in the src/ modules; the scratch itself is
+# recoverable from git history, so it does not belong in the tree.
+# Anchored at the root on purpose: tools/ and test/ keep their own
+# underscore-prefixed helpers on purpose.
+/PLAN_*.md
+/Usersadmin.claudeplans*.md
+/*.log
+/_*.js
+/_*.py
+/debug_*.py
+# One-off diagnostic scripts written at the repo root while working out the
+# Qullamaggie position-list geometry. Their findings live in
+# docs/qmg-positions-layout-findings.md and the src/video/position*.js modules.
+dbg_*.js
+dbg_*.cjs
+# Throwaway diagnostic scripts written while chasing a specific bug.
+*_tmp.js
+*_tmp.cjs
+*Tmp.js
+# Manual crop of position-panel regions, kept only for visual inspection.
+# No tool writes these; the frames they were cut from live under the
+# gitignored data/video_scan_test/ tree.
+data/qmg_corpus_crops/
+# Labelled corpus built by tools/buildPositionCorpus.js. It is a tool output,
+# so it stays out of git by default — BUT it cannot be rebuilt from a clean
+# clone, because the frames it was measured from live under the gitignored
+# data/video_scan_test/ tree. Once it has entries, commit it explicitly:
+#   git add -f data/qmg_position_corpus.json
+data/qmg_position_corpus.json
+# Channel listings and the work lists built from them, used to fill in the
+# upload_date of videos the catalog could not resolve. Both are regenerated
+# in a couple of minutes with one yt-dlp --flat-playlist call.
+data/catalog_flat/
+# The OCR of the frames tools/evalRevere.js replays. It is a cache, written by
+#   node tools/evalRevere.js --replay --ocr-cache data/revere_ocr_cache.json
+# and its only purpose is to let two parser versions be compared over the SAME
+# OCR -- Tesseract is not deterministic, so a re-OCR would mix parser change
+# with OCR noise. It cannot be rebuilt on a fresh clone (the media is not in
+# git), so commit it explicitly if it is ever worth sharing:
+#   git add -f data/revere_ocr_cache.json
+data/revere_ocr_cache.json
+# Sevcik derived rollups/report (regenerated from DB + transcripts).
+# Catalog export and transcripts ARE tracked:
+#   data/sevcik_catalog.json
+#   data/video_pipeline/transcripts/*.json
+# Signals/setups live in tracked state.sqlite; CSV/JSON/HTML rollups stay local.
+data/sevcik_signals.csv
+data/sevcik_daily_summary.csv
+data/sevcik_ticker_summary.csv
+data/sevcik_setups.csv
+data/sevcik_setup_daily_summary.csv
+data/sevcik_setup_ticker_summary.csv
+data/sevcik_signals.json
+data/sevcik_report.html
+data/sevcik_outcomes.csv
+data/sevcik_outcomes.json
+data/sevcik_outcome_ticker_summary.csv
+
+# The prefilter-resolution sweep's output. The TWO canonical result files are
+# committed explicitly (git add -f), because they are the measurement record
+# behind the numbers CLAUDE.md quotes, and they cannot be rebuilt on a fresh
+# clone -- the probe logs and the media they measure are both untracked.
+# Every OTHER sweep file is an intermediate run (a partial pass, a single-date
+# probe, a print check) and stays out.
+data/prefilter_resolution_sweep.json
+data/prefilter_resolution_sweep_*.json
+!data/prefilter_resolution_sweep_2022.json
+!data/prefilter_resolution_sweep_2023.json
+
+# One-off Sevcik fetch stdout (scratch). Transcripts are tracked under
+# data/video_pipeline/transcripts/.
+data/sevcik_fetch_log.txt
+
+# Sevcik TA evaluation rollups (regenerable)
+data/sevcik_ta_features.json
+data/sevcik_ta_features.csv
+data/sevcik_ta_summary.json
+
+# T3Live derived rollups (regenerated from DB + transcripts), same rule as the
+# Sevcik ones above: signals live in tracked state.sqlite, and the CSV/JSON/HTML
+# rollups stay local.
+data/t3live_signals*.csv
+data/t3live_signals*.json
+data/t3live_daily_summary.csv
+data/t3live_ticker_summary.csv
+data/t3live_outcomes.csv
+data/t3live_outcomes*.json
+data/t3live_outcome_summary.json
+data/t3live_outcome_ticker_summary.csv
+data/t3live_report.html
+
+# T3Live and Sevcik run logs (scratch -- one-off fetch/extract stdout).
+data/sevcik_*_log*.txt
+data/t3live_*_log*.txt
+data/t3live_dryrun_new.txt
+data/t3live_names_survey.txt
+data/t3live_filldates_misc.txt
+
+# The name survey's candidates file. It is a measurement input, regenerable
+# with `npm run t3live:names`, and not the record of a decision -- the
+# confirmed names themselves are in config/ticker_names_confirmed.csv.
+data/t3live_name_candidates.csv
+
+# Per-run id lists for the caption/Deepgram fetches (work lists, regenerable).
+data/catalog_flat/t3live_ids_sample_*.txt
+data/catalog_flat/t3live_misc_needs_date.tsv
+
+# Benzinga derived rollups (regenerated from DB + transcripts), same rule as
+# the Sevcik and T3Live ones above: the signals and the readings live in the
+# tracked state.sqlite, and the CSV/JSON/HTML rollups stay local.
+data/benzinga_signals*.csv
+data/benzinga_signals*.json
+data/benzinga_daily_summary.csv
+data/benzinga_ticker_summary.csv
+data/benzinga_readings.csv
+data/benzinga_outcomes.csv
+data/benzinga_outcomes*.json
+data/benzinga_outcome_summary.json
+data/benzinga_outcome_ticker_summary.csv
+data/benzinga_report.html
+
+# Benzinga run logs (scratch -- one-off fetch/extract stdout) and the pilot's
+# work lists (regenerable with `npm run benzinga:survey`).
+data/benzinga_*_log*.txt
+data/benzinga_pilot_fetch_log.txt
+data/catalog_flat/benzinga_pilot_*.txt
+data/catalog_flat/benzinga_pilot_*.tsv
+
+# AsymTrading derived rollups (regenerated from DB + transcripts), same rule
+# as the Sevcik and T3Live ones above: the catalog and the transcript JSON
+# are tracked, and the CSV/JSON/HTML rollups stay local.
+data/asym_articles.csv
+data/asym_signals.csv
+data/asym_daily_summary.csv
+data/asym_ticker_summary.csv
+data/asym_signals.json
+data/asym_outcomes.csv
+data/asym_outcomes*.json
+data/asym_outcome_summary.json
+data/asym_outcome_ticker_summary.csv
+data/asym_report.html
+
+# AsymTrading run logs (scratch -- one-off download/extract stdout).
+data/asym_*_log*.txt
+
+# AsymTrading frames (regenerable from the remote MP4 in ~10 minutes).
+data/video_pipeline/frames_asym/
+
+# AsymTrading sector rollups (regenerable from the frames + the article).
+data/asym_sector_consistency.csv
+data/asym_sectors.json
+data/asym_sectors.csv
+
+# AsymTrading Market Monitor sheets (regenerable from the public CSV export).
+data/video_pipeline/sheets_asym/
+
+# AsymTrading sector ETF outcomes (regenerated from the DB + prices).
+data/asym_sector_outcomes.csv
+data/asym_sector_outcome_summary.json
+
+# The O'Connell source. The rule is the OPPOSITE of the other sources, and
+# the reason is the corpus: the newsletter is PAID and its PDFs live OUTSIDE
+# this repository, so a fresh clone cannot re-derive a single record from
+# it. The extracted records are therefore the only recoverable copy, and
+# they are TRACKED:
+#
+#   data/oconnell_records/        the setups and the positions, per issue
+#   data/oconnell_manifest.json   what was read: every document, its
+#                                 checksum, its kind and its publish time
+#
+# What stays out is the working material and the derived rollups. The
+# working PNGs are the rasterised pages, and the rollups are the
+# interpretations the aggregate builds from the tracked records.
+data/oconnell_work/
+
+# The Komar source's working material: the card images extracted from
+# the PDFs, which are regenerable from the corpus at any time.
+data/komar_work/
+data/oconnell_signals.json
+data/oconnell_setups.csv
+data/oconnell_positions.csv
+data/oconnell_daily_summary.csv
+data/oconnell_ticker_summary.csv
+data/oconnell_outcomes.csv
+data/oconnell_outcomes.json
+data/oconnell_outcome_summary.json
+data/oconnell_outcome_ticker_summary.csv
+data/oconnell_report.html
+
+# Discord traders derived rollups/report (regenerated from the parsed tables).
+data/discord_traders.json
+data/discord_episodes.csv
+data/discord_traders.html
+data/discord_monoszon.json
+data/discord_monoszon_outcomes.csv
+data/discord_martinklass.json
+data/discord_martinklass_outcomes.csv
+data/discord_hariseldon_options.json
+data/discord_hariseldon_options_outcomes.csv
+data/entry_rule_measurement.json
+# QMG background-job runtime state (rewritten on every chunk).
+data/qmg_ocr_queue_progress.json
+data/qmg_download_stages.json
+
+# X (x.com) source -- docs/x-source-plan.md. The post ARCHIVE is tracked (it is
+# the record: posts get deleted and the API costs money). Raw captures, the
+# downloaded images, the rebuildable index and the crawl lock are not.
+data/x_pipeline/raw/
+data/x_pipeline/media/
+data/x_pipeline/x_index.sqlite
+data/x_pipeline/x_index.sqlite-*
+data/x_pipeline/.browser.lock
+data/x_*.csv
+data/x_*.json
+data/x_report.html
+data/retail_trader_dashboard.html
+
+# Discord attachment media (re-downloadable via tools/clementBackfillAndDownload.py; ~90MB+ binary)
+data/discord_pipeline/media/
+
+
+# Telegram, StockTwits and eToro sources -- docs/telegram-stocktwits-etoro-podcasts.md.
+# The CATALOGUES are tracked (the posts, the messages, the profiles and the
+# podcast episodes live in the tracked SQLite files). The rollups stay local,
+# exactly as the sources above.
+data/telegram_dashboard.html
+data/stocktwits_dashboard.html
+data/etoro_dashboard.html
+data/podcast_catalog.json
+
+# eToro's captured portfolio payloads (data/copytrading/raw/) -- what the
+# logged-in page actually served, kept so the positions parse can be checked
+# against it rather than guessed. Regenerable by `npm run etoro:positions`.
+data/copytrading/raw/
+
+# The cross-source consensus ledger -- docs/consensus-ledger-plan.md.
+# The LEDGER itself is derived and tracked (source_calls, consensus_signals
+# in derived.sqlite, the registry in state.sqlite). The rollups stay local.
+data/consensus_dashboard.html
+data/consensus_outcomes.csv
+
+# The TradeCZ channel's caption VTTs. The VTT is an INTERMEDIATE -- yt-dlp
+# writes it, the tool reads it once, the normaliser turns it into the JSON,
+# and nothing downstream ever opens it. The JSON is the artifact, and it is
+# tracked. The channel is in the name so this rule can name it, exactly as
+# the Benzinga rule does.
+data/video_pipeline/transcripts/*.captions.tradecz.*.vtt
+
+# Seeking Alpha session cookies (Premium). Never commit.
+data/seekingalpha/saCookies.txt
+data/seekingalpha/saCookies.netscape.txt
+data/seekingalpha/*.cookies*
+data/seekingalpha/raw/

@@ -57,11 +57,53 @@ function toUnixSeconds(value, addOneDay = false) {
   return Math.floor(parsed.getTime() / 1000);
 }
 
+// Yahoo share classes use a dash (BRK.B -> BRK-B). Exchange suffixes
+// must keep the dot (CEZ.PR, RHM.DE, VOD.L). Blindly swapping every dot
+// for a dash breaks non-US listings.
+const YAHOO_EXCHANGE_SUFFIXES = new Set([
+  'PR', 'DE', 'L', 'TO', 'HK', 'PA', 'AS', 'SW', 'MI', 'MC', 'VI', 'ST',
+  'CO', 'HE', 'OL', 'T', 'AX', 'NZ', 'JO', 'SA', 'MX', 'KS', 'KQ', 'TW',
+  'SS', 'SZ', 'BO', 'NS', 'JK', 'SI', 'BR', 'LS', 'AT', 'IR', 'IC', 'F', 'NYB',
+]);
+
+// The VENDOR's suffixes, not the market's.
+//
+// A broker writes the exchange it trades on and Yahoo writes its own name
+// for the same exchange, so the same instrument has two spellings:
+// `RHM.XETRA` and `RHM.DE`, `IDUS.LSE` and `IDUS.L`, `MC.PA` and `MC.PA`.
+//
+// Measured 2026-11-26 over every form a Czech broker's position screen
+// carried: all nine `.XETRA` forms and all ten `.LSE` forms return HTTP
+// 404 from Yahoo, and every one of their equivalents resolves. So the
+// vendor suffix is translated here, where the symbol that is FETCHED is
+// decided, and a reader may keep the broker's own spelling in its
+// record.
+const VENDOR_EXCHANGE_SUFFIXES = new Map([
+  ['LSE', 'L'],      // London Stock Exchange -> Yahoo's .L
+  ['UK', 'L'],       // and the .UK spelling of the same exchange
+  ['XETRA', 'DE'],   // the Xetra cash market -> Yahoo's .DE
+]);
+
 function normalizeTickerSymbol(ticker) {
-  return String(ticker || '')
-    .trim()
-    .toUpperCase()
-    .replace(/\./g, '-');
+  const raw = String(ticker || '').trim().toUpperCase();
+  if (!raw) return '';
+  const exchangeMatch = raw.match(/\.([A-Z]{1,4})$/);
+  if (exchangeMatch && YAHOO_EXCHANGE_SUFFIXES.has(exchangeMatch[1])) {
+    return raw;
+  }
+  const vendorMatch = raw.match(/\.([A-Z]{1,6})$/);
+  if (vendorMatch && VENDOR_EXCHANGE_SUFFIXES.has(vendorMatch[1])) {
+    return `${raw.slice(0, vendorMatch.index)}.${VENDOR_EXCHANGE_SUFFIXES.get(vendorMatch[1])}`;
+  }
+  const match = raw.match(/^([A-Z0-9]+)[\.\-]([A-Z]{1,4})$/);
+  if (!match) return raw.replace(/\./g, '-');
+  const base = match[1];
+  const suffix = match[2];
+  if (YAHOO_EXCHANGE_SUFFIXES.has(suffix)) {
+    return base + '.' + suffix;
+  }
+  // Share class: BRK.B / BRK-B -> BRK-B
+  return base + '-' + suffix;
 }
 
 function buildCacheFilePath(cacheDirectory, symbol) {
@@ -178,12 +220,16 @@ function buildPricePoints(responsePayload) {
   }
 
   const timestamps = result.timestamp;
-  const closeSeries = result.indicators
+  const quote = result.indicators
     && Array.isArray(result.indicators.quote)
     && result.indicators.quote[0]
-    && Array.isArray(result.indicators.quote[0].close)
-    ? result.indicators.quote[0].close
-    : [];
+    ? result.indicators.quote[0]
+    : {};
+  const closeSeries = Array.isArray(quote.close) ? quote.close : [];
+  const openSeries = Array.isArray(quote.open) ? quote.open : [];
+  const highSeries = Array.isArray(quote.high) ? quote.high : [];
+  const lowSeries = Array.isArray(quote.low) ? quote.low : [];
+  const volumeSeries = Array.isArray(quote.volume) ? quote.volume : [];
   const adjustedSeries = result.indicators
     && Array.isArray(result.indicators.adjclose)
     && result.indicators.adjclose[0]
@@ -196,6 +242,10 @@ function buildPricePoints(responsePayload) {
     const timestamp = timestamps[index];
     const adjustedClose = Number(adjustedSeries[index]);
     const close = Number(closeSeries[index]);
+    const open = Number(openSeries[index]);
+    const high = Number(highSeries[index]);
+    const low = Number(lowSeries[index]);
+    const volume = Number(volumeSeries[index]);
     const price = Number.isFinite(adjustedClose)
       ? adjustedClose
       : close;
@@ -206,6 +256,11 @@ function buildPricePoints(responsePayload) {
     points.push({
       date: formatDateKey(new Date(timestamp * 1000)),
       price: Number(price.toFixed(6)),
+      open: Number.isFinite(open) ? Number(open.toFixed(6)) : null,
+      high: Number.isFinite(high) ? Number(high.toFixed(6)) : null,
+      low: Number.isFinite(low) ? Number(low.toFixed(6)) : null,
+      close: Number.isFinite(close) ? Number(close.toFixed(6)) : Number(price.toFixed(6)),
+      volume: Number.isFinite(volume) ? volume : null,
       source: Number.isFinite(adjustedClose) ? 'adjclose' : 'close'
     });
   }
@@ -507,10 +562,33 @@ function createYahooPriceProvider(options = {}) {
     await Promise.all(Array.from({ length: workerCount }, () => worker()));
   }
 
+  async function getOhlcvSeries(ticker, fromDate, toDate) {
+    const series = await loadTickerSeries(ticker, fromDate, toDate);
+    const prices = Array.isArray(series.prices) ? series.prices : [];
+    return {
+      symbol: series.symbol || normalizeTickerSymbol(ticker),
+      status: series.status || (prices.length ? 'ok' : 'no_market_data'),
+      from_date: series.from_date || fromDate || '',
+      to_date: series.to_date || toDate || '',
+      bars: prices.map((point) => ({
+        date: point.date,
+        open: Number.isFinite(point.open) ? point.open : (Number.isFinite(point.price) ? point.price : null),
+        high: Number.isFinite(point.high) ? point.high : (Number.isFinite(point.price) ? point.price : null),
+        low: Number.isFinite(point.low) ? point.low : (Number.isFinite(point.price) ? point.price : null),
+        close: Number.isFinite(point.close) ? point.close : (Number.isFinite(point.price) ? point.price : null),
+        price: Number.isFinite(point.price) ? point.price : null,
+        volume: Number.isFinite(point.volume) ? point.volume : null,
+        source: point.source || 'close',
+      })),
+    };
+  }
+
   return {
     prefetchTickers,
     getPositionPrices,
-    getPricePoint
+    getPricePoint,
+    getOhlcvSeries,
+    loadTickerSeries,
   };
 }
 

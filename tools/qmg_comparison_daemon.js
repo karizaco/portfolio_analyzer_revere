@@ -5,8 +5,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { spawn } = require('child_process');
-const { checkFreeSpace, lowCpuEnv, writeResults } = require('./qmg_scan_daemon_support');
+const { checkFreeSpace, lowCpuEnv, readExistingJson, superviseChild, writeResults } = require('./qmg_scan_daemon_support');
 
 const ROOT = path.resolve(__dirname, '..');
 const BATCH_FILE = path.join(ROOT, 'data', 'qmg_comparison_batch.json');
@@ -44,8 +43,9 @@ const ALT_FLAGS = [
   '--ocr-engine', 'easyocr',
 ];
 
-const VIDEO_DIR_1080 = path.join(ROOT, 'data/video_pipeline/downloads_1080p');
-const VIDEO_DIR_HIRES = path.join(ROOT, 'data/video_pipeline/downloads_hires');
+const MEDIA = getMediaRoots();
+const VIDEO_DIR_1080 = MEDIA.downloads_1080p;
+const VIDEO_DIR_HIRES = MEDIA.downloads_hires;
 
 function findVideoFile(videoId) {
   for (const dir of [VIDEO_DIR_1080, VIDEO_DIR_HIRES]) {
@@ -70,39 +70,50 @@ async function runScan(video, flags, label) {
   console.log(`[${label}] Starting ${date} ${path.basename(file)}`);
   const start = Date.now();
 
-  return new Promise((resolve) => {
-    const child = spawn('node', [path.join(ROOT, 'tools', 'scanVideoWithOcr.js'), '--video', file, '--date', date, ...flags], { stdio: ['ignore', 'pipe', 'pipe'], env: lowCpuEnv() });
-    let stderr = '';
-    child.stderr.on('data', (d) => { stderr += d.toString(); });
-    const timer = setTimeout(() => {
-      child.kill('SIGTERM');
-      console.log(`[${label}] TIMEOUT ${date} ${video_id}`);
-      resolve({ videoId: video_id, date, status: 'timeout', label });
-    }, TIMEOUT_MS);
-    child.on('close', (code) => {
-      clearTimeout(timer);
-      const elapsed = ((Date.now() - start) / 1000).toFixed(0);
-      if (code === 0) {
-        console.log(`[${label}] OK ${date} ${video_id} after ${elapsed}s`);
-        resolve({ videoId: video_id, date, status: 'ok', elapsed: Number(elapsed), label });
-      } else {
-        console.log(`[${label}] ERROR ${date} ${video_id} exit ${code}`);
-        resolve({ videoId: video_id, date, status: 'error', label, error: `exit ${code}`, stderr: stderr.slice(-200) });
-      }
-    });
-    child.on('error', (err) => {
-      clearTimeout(timer);
-      console.log(`[${label}] SPAWN ERR ${date} ${video_id} ${err.message}`);
-      resolve({ videoId: video_id, date, status: 'error', label, error: err.message });
-    });
-  });
+  // superviseChild() DRAINS the child's stdout. The scan tool prints its
+  // whole result object to stdout at the very end -- hundreds of kilobytes --
+  // and a Windows pipe holds about 64 KB. An undrained stdout blocks the
+  // child AFTER it has written a complete probe log and BEFORE its `finally`
+  // block runs, so the child never exits and this daemon records a TIMEOUT
+  // for a video that was read successfully. See tools/qmg_scan_daemon_support.js.
+  const { status, code, stdoutTail, stderr } = await superviseChild(
+    ['node', path.join(ROOT, 'tools', 'scanVideoWithOcr.js'), '--video', file, '--date', date, ...flags],
+    lowCpuEnv(),
+    {
+      timeoutMs: TIMEOUT_MS,
+      onTimeout: () => console.log(`[${label}] TIMEOUT ${date} ${video_id}`),
+    }
+  );
+
+  const elapsed = ((Date.now() - start) / 1000).toFixed(0);
+
+  if (status === 'OK') {
+    console.log(`[${label}] OK ${date} ${video_id} after ${elapsed}s`);
+    return { videoId: video_id, date, status: 'ok', elapsed: Number(elapsed), label };
+  }
+  if (status === 'TIMEOUT') {
+    return { videoId: video_id, date, status: 'timeout', label, elapsed: Number(elapsed) };
+  }
+  console.log(`[${label}] ERROR ${date} ${video_id} exit ${code}`);
+  return {
+    videoId: video_id,
+    date,
+    status: 'error',
+    label,
+    elapsed: Number(elapsed),
+    error: `exit ${code}`,
+    stderr: stderr.slice(-200),
+    stdoutTail: stdoutTail.slice(-2000),
+  };
 }
 
 async function getMergedList(logPath) {
+  if (!fs.existsSync(logPath)) return null;
   try {
     const d = JSON.parse(fs.readFileSync(logPath, 'utf8'));
     return d.merged_position_list || [];
-  } catch {
+  } catch (error) {
+    console.warn(`[comparison] unreadable probe log ${logPath}: ${error.message}`);
     return null;
   }
 }
@@ -114,9 +125,7 @@ async function main() {
   // Resume support: a leg that already succeeded for a video is not re-run.
   // (The 2026-10-19 run produced 10/10 baseline logs before dying on the alt
   // leg, and re-running the baseline wasted ~45 minutes of OCR.)
-  const prior = fs.existsSync(RESULTS_FILE)
-    ? (() => { try { return JSON.parse(fs.readFileSync(RESULTS_FILE, 'utf8')); } catch (_) { return null; } })()
-    : null;
+  const prior = readExistingJson(RESULTS_FILE);
   const priorBaseline = new Map((prior?.baseline || []).filter(r => r.status === 'ok').map(r => [r.videoId, r]));
   const priorAlt = new Map((prior?.alt || []).filter(r => r.status === 'ok').map(r => [r.videoId, r]));
 

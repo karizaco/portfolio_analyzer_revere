@@ -1,0 +1,255 @@
+# The spoken company names that are CONFIRMED as a ticker.
+#
+# WHY THIS TABLE EXISTS
+#
+# The generated table (config/ticker_company_names.csv) has 10,410
+# rows, and the SEC's registrant names include a lot of small companies
+# whose names are ordinary English words:
+#
+#   "Apple"   -> AAPL ("apple") and APLE ("apple hospitality reit")
+#   "Market"  -> BAGZ        "Energy"  -> KTH
+#   "Trader"  -> ATDRF       "Monte"   -> BMDPF
+#   "HIV"     -> HIVE        "New"     -> NRK
+#   "Long"    -> CPZ         "Super"   -> SLE
+#
+# So the generated table PROPOSES a ticker, and this table CONFIRMS it.
+# A name that resolves through the generated table and is not confirmed
+# here is reported as an unresolved name -- which is what lets this table
+# grow from measurement instead of from assumption.
+#
+# EVERY ROW HERE WAS CHECKED AGAINST THE TRANSCRIPT. The count is how
+# often the name was heard in the corpus (2026-11-04, 12 streams, 10,847
+# segments), and the "note" says how it was verified.
+#
+# The rows that are NOT here are the interesting ones:
+#
+#   "Super"    20   an adjective -- "Super." on its own, never a company
+#   "Trader"    5   "Meta Trader" is trading SOFTWARE, not Meta Platforms
+#   "Energy"   13   "Vistra Energy Group" -- the company, but the SEC name
+#                    is "Vistra" and the word alone is too generic
+#   "Long"    204   a DIRECTION, and the single most common word
+#   "Market"    4   "MKL Market Group" -- not the company meant
+#   "HIV"       2   "HIVE Digital" -- the ticker, not the disease
+#   "Relie"     3   "Reliance" -- the company, but the SEC name differs
+#   "Relie"     3   "Fidelity" -- a different company
+#
+# source: measured from the fetched transcripts, and checked against them
+# spoken,ticker,count,note
+apple,AAPL,16,"Apple / Applu -- the company he holds (stated outright in the disclaimer)"
+tesla,TSLA,30,"Tesla / Tesly"
+microsoft,MSFT,42,"Microsoft / Microsoftu"
+intel,INTC,39,"Intel / Intelu"
+amazon,AMZN,38,"Amazon / Amazonu"
+google,GOOG,32,"Google / Googlu / Alphabet"
+netflix,NFLX,19,"Netflix / Netflixu"
+adobe,ADBE,13,"Adobe"
+ipr,IPR,15,"IPN International -- a Prague-listed name the SEC list cannot reach"
+meta,META,12,"Meta / Facebooku -- but NOT the MetaTrader software"
+moneta,MONETA,12,"Moneta Money Bank -- a Prague-listed bank"
+amd,AMD,9,"AMD"
+iren,IREN,7,"IREN -- an Australian-listed miner"
+sofy,SOFI,6,"SoFi"
+nvda,NVDA,5,"NVDA / NVIDIA"
+spcx,SPCX,7,"SPCX -- a spoken symbol"
+vcr,VICR,3,"VICR"
+# gab was REMOVED: spoken "gab/gapy" is Czech chart jargon for a price GAP, not ticker GAB.
+psx,PSX,3,"PSX"
+spy,SPY,1,"SPY"
+ubs,UBS,1,"UBS"
+ups,UPS,1,"UPS"
+usb,USB,1,"USB"
+rna,RNA,2,"RNA -- in mRNA, the medicine"
+btc,BTC,2,"BTC"
+rhm,RHM,1,"Rheinmetall -- a German name, priced in euros"
+wix,WIX,4,"Wix"
+csg,CSGNF,4,"CSG"
+cvs,CVS,2,"CVS"
+ibm,IBM,1,"IBM"
+# trump / trumpovi / trumpovým -> DJT were REMOVED on 2026-11-09. All 40
+# Sevcik signals they produced were about the PERSON ("prezident Trump",
+# "Trumpův daňový balíček" -- the tax package); 0 of the 40 evidence texts
+# mention Trump Media, Truth Social or DJT. The symbol itself stays
+# confirmed, so a spoken or written "DJT" still counts.
+djt,DJT,0,"DJT -- the symbol; the person's name is not the stock"
+nvidia,NVDA,5,"Nvidia / Nvidii"
+alphabet,GOOG,2,"Alphabet -- the registrant; the speaker says Google too"
+amdčko,AMD,9,"AMDčko / AMDčka / AMDčku / AMDčkou -- the Czech shortening of AMD"
+teslech,TSLA,3,"Teslech -- the genitive plural; replaced it in Teslas"
+teslulu,TSLA,1,"Teslulu -- the accusative; here we have Teslas"
+teslanu,TSLA,1,"Teslanu -- here I have Tesla"
+amazonem,AMZN,5,"Amazonem -- the instrumental; the main hit together with Amazon, which invests in Anthropic"
+googlem,GOOG,2,"Googlem -- the instrumental; long-term contracts with Google"
+microsoftnu,MSFT,1,"Microsoftnu -- and for the Microsoft shares"
+nvidám,NVDA,1,"NVIDám -- the ASR reading of Nvidia plus the Czech ending"
+nvidjá,NVDA,1,"Nvidjá -- how the ASR writes Nvidia"
+csgčko,CSGNF,1,"CSGčko -- the Czech shortening; excluded it from the global ETF"
+sofij,SOFI,2,"Sofij / Sofiy -- the Czech plural of SoFi; Sofijs are in his stocks"
+sofit,SOFI,1,"Sofit -- I have SoFit; the same name as Sofij"
+berkshire,BRK-B,12,"Berkshire / Berkshir / Berchsir -- ASR variants of Berkshire Hathaway; the speaker says Buffett's firm buys Alphabet"
+buffett,BRK-B,4,"Buffett / Buffet -- he names the firm by its founder"
+buffet,BRK-B,3,"Buffet -- ASR spelling without the double t"
+# -- THE ENGLISH NAMES (T3Live, 2026-11-09) ------------------------------
+#
+# The table above was grown from the CZECH corpus, so an English stream
+# resolved almost nothing: over 811 T3Live transcripts only 19 tickers came
+# back, and 1,357 spoken names were reported as candidates and dropped.
+#
+# The Options In Play series produced almost no signals for exactly this
+# reason -- the names were being FOUND and then thrown away, not missed.
+#
+# EVERY ROW HERE WAS CHECKED AGAINST ITS TRANSCRIPT CONTEXT. The count is how
+# many times the corpus says it.
+#
+# The rows that resolve to the RIGHT ticker but were unconfirmed are the
+# plain ones; the rows that resolve to the WRONG ticker through the SEC list
+# are the multi-word names, where a single word matches several registrants
+# and the longest match is not the company meant ("morgan stanley" -> EDD,
+# "chase" -> WHLT, "baba" -> BABB).
+sandisk,SNDK,86,"SanDisk -- the storage company, said as a name"
+micron,MU,51,"Micron -- the memory company"
+dell,DELL,48,"Dell -- the computer company"
+oracle,ORCL,47,"Oracle -- the software company"
+uber,UBER,43,"Uber -- the company, said as a name"
+boeing,BA,41,"Boeing -- the aircraft company"
+reddit,RDDT,76,"Reddit -- the company, said as a name"
+robinhood,HOOD,36,"Robinhood -- the broker, said as a name"
+mara,MARA,58,"Mara -- the crypto miner, said as a name"
+iron,IREN,46,"Iron -- IREN Ltd, said the way traders say it; named beside NBIS and CIFR, its peer group, and the corpus trades $50-60 options on it while IRHO is a $10 SPAC with no volume"
+rocket,RKLB,39,"Rocket -- Rocket Lab Corp; the corpus says Rocket Lab / Rocket Labs. RCKT is Rocket Pharmaceuticals, which this corpus never mentions"
+rocket lab,RKLB,39,"Rocket Lab -- the space company, said in full"
+rocket labs,RKLB,39,"Rocket Labs -- the same company, said with the plural the hosts use"
+goldman sachs,GS,65,"Goldman Sachs -- GOLDMAN SACHS GROUP INC. GJS is a STRATS trust whose registrant merely contains the bank's name"
+goldman,GS,80,"Goldman -- the bank, said as a name"
+sachs,GS,65,"Sachs -- Goldman Sachs, said as a name"
+wells fargo,WFC,60,"Wells Fargo -- the bank"
+wells,WFC,60,"Wells -- Wells Fargo, said as a name"
+fargo,WFC,60,"Fargo -- Wells Fargo, said as a name"
+morgan stanley,MS,105,"Morgan Stanley -- the bank; the single word matches several registrants"
+morgan,MS,105,"Morgan -- Morgan Stanley, said as a name"
+stanley,MS,105,"Stanley -- Morgan Stanley, said as a name"
+jpmorgan chase,JPM,60,"JPMorgan Chase -- the bank"
+jpmorgan,JPM,60,"JPMorgan -- the bank, said as a name"
+baba,BABA,92,"Baba -- Alibaba, said as a name"
+facebook,META,203,"Facebook -- the company; the speaker says Meta and Facebook for the same one"
+iron mountain,IRM,20,"Iron Mountain -- the REIT, said as a name"
+
+# The Benzinga corpus, added 2026-11-13.
+#
+# Every row was read against the sentence it was said in, because a
+# name table cannot be audited by reading it: "bloom" is also the
+# ordinary word ("when the BLOOM could potentially fall"), "travelers"
+# is also the ordinary word ("the record of most TRAVELERS ever
+# screened"), and "vista" is a city in California. So those rows are
+# keyed on the PAIR the corpus actually capitalises, and "vista" was
+# rejected outright.
+
+coreweave,CRWV,15,"CoreWeave -- the AI data-centre company, said as a name"
+nike,NKE,11,"Nike -- the athletic-apparel company, said as a name"
+palo,PANW,4,"Palo Alto -- Palo Alto Networks, the cyber-security company, said as a name"
+arm,ARM,2,"Arm -- Arm Holdings, the chip company, said as a name"
+eli,LLY,3,"Eli Lilly -- the pharma company, said as a name"
+cisco,CSCO,3,"Cisco -- the networking company, said as a name"
+amgen,AMGN,3,"Amgen -- the biotech, said as a name"
+walmart,WMT,7,"Walmart -- the retailer, said as a name"
+palantir,PLTR,10,"Palantir -- the data/AI company, said as a name"
+qualcomm,QCOM,9,"Qualcomm -- the chip company, said as a name"
+blackberry,BB,10,"Blackberry -- BlackBerry Ltd, the software company, said as a name"
+tilray,TLRY,6,"Tilray -- Tilray Brands, the cannabis company, said as a name"
+schwab,SCHW,6,"Schwab -- Charles Schwab, the brokerage, said as a name"
+pfizer,PFE,6,"Pfizer -- the pharma company, said as a name"
+draftkings,DKNG,5,"DraftKings -- the sports-betting company, said as a name"
+airbnb,ABNB,4,"Airbnb -- the travel platform, said as a name"
+crowdstrike,CRWD,4,"CrowdStrike -- the cyber-security company, said as a name"
+hertz,HTZ,4,"Hertz -- the car-rental company, said as a name"
+marvell,MRVL,4,"Marvell -- Marvell Technology, the chip company, said as a name"
+wendy's,WEN,4,"Wendy's -- the restaurant chain, said as a name (the corpus also says 'Wendy' for a market nickname, which is not the company)"
+dropbox,DBX,3,"Dropbox -- the cloud-storage company, said as a name"
+servicenow,NOW,3,"ServiceNow -- the enterprise-software company, said as a name"
+vistra,VST,3,"Vistra -- Vistra Corp, the power company, said as a name"
+spotify,SPOT,3,"Spotify -- the streaming company, said as a name"
+roku,ROKU,3,"Roku -- the streaming-device company, said as a name"
+cerebras,CBRS,2,"Cerebras -- Cerebras Systems, the AI-chip company, said as a name"
+tempest,TEM,2,"Tempest AI -- Tempus AI, the diagnostics company; the transcript writes the name 'Tempest' and the ticker 'TEM'"
+zeta,ZETA,2,"Zeta -- Zeta Global Holdings, the software name, said as a name"
+telefonica,VIV,2,"Telefonica Brasil -- Telefonica Brasil, the telecom; VIV is its NYSE ADR"
+webull,BULL,2,"WeBull -- the Webull brokerage, said as a name"
+alcon,ALC,2,"Alcon -- the eye-care company, said as a name"
+lululemon,LULU,2,"Lululemon -- the athletic-apparel company, said as a name"
+peloton,PTON,2,"Peloton -- the connected-fitness company, said as a name"
+applovin,APP,2,"AppLovin -- the ad-tech company, said as a name"
+duolingo,DUOL,2,"Duolingo -- the language app, said as a name"
+zillow,Z,2,"Zillow -- the real-estate platform, said as a name"
+shopify,SHOP,2,"Shopify -- the e-commerce platform, said as a name"
+twilio,TWLO,2,"Twilio -- the communications platform, said as a name"
+etsy,ETSY,2,"Etsy -- the marketplace, said as a name"
+ballard,BLDP,2,"Ballard Power -- the fuel-cell company, said as a name"
+citigroup,C,2,"Citigroup -- the bank, said as a name"
+kroger,KR,2,"Kroger -- the grocer, said as a name"
+travelers group,TRV,2,"Travelers Group -- the insurer; the bare word is also the ordinary one"
+generac,GNRC,2,"Generac -- the generator maker, said as a name"
+paypal,PYPL,2,"PayPal -- the payments company, said as a name"
+exxon,XOM,2,"Exxon Mobil -- the oil major, said as a name"
+verizon,VZ,5,"Verizon -- the telecom, said as a name"
+coinbase,COIN,5,"Coinbase -- the crypto exchange, said as a name"
+lockheed,LMT,2,"Lockheed Martin -- the defence contractor, said as a name"
+cloudflare,NET,2,"Cloudflare -- the cloud/CDN company, said as a name"
+lam research,LRCX,2,"Lam Research -- the chip-equipment maker, said in full"
+mastercard,MA,2,"MasterCard -- the payments network, said as a name"
+caterpillar,CAT,2,"Caterpillar -- the machinery company, said as a name"
+bloom energy,BE,2,"Bloom Energy -- the hydrogen-power company, said in full"
+alibaba,BABA,3,"Alibaba -- the Chinese e-commerce company, said as a name"
+riot,RIOT,2,"Riot -- Riot Platforms, the crypto miner, said as a name"
+southwest,LUV,3,"Southwest -- Southwest Airlines, the airline, said as a name"
+lucid,LCID,2,"Lucid -- Lucid Group, the EV maker, said as a name"
+visa,V,2,"Visa -- the payments network, said as a name"
+salesforce,CRM,2,"Salesforce -- the enterprise-software company, said as a name"
+seagate,STX,2,"Seagate -- Seagate Technology, the storage company, said as a name"
+crocs,CROX,2,"Crocs -- the footwear company, said as a name"
+broadcom,AVGO,2,"Broadcom -- the chip company, said as a name"
+cipher,CIFR,6,"Cipher -- Cipher Mining, the crypto miner, said as a name"
+
+# The 2014-2020 era, added 2026-11-14.
+#
+# These are the guest-interview era's names: the old PreMarket Prep
+# shows with "Brian Sozzi of Belus Capital", "Rick Ackerman" and
+# the rest. Each row was read against the sentence it was said in,
+# and checked against EVERY corpus before it was added -- the rule
+# from the Sevcik bug: a name row whose word the Czech corpus also
+# says captures that word. The three words the Czech corpus also says
+# (Microsoft, Adobe, Salesforce) are the same company in both, so they
+# were already there and are not re-added.
+
+chipotle,CMG,5,"Chipotle -- the restaurant chain, said as a name"
+pepsi,PEP,3,"Pepsi -- PepsiCo, said as a name"
+ford,F,3,"Ford -- Ford Motor Co, said as a name"
+macys,M,3,"Macy's -- the retailer, said as a name"
+costco,COST,2,"Costco -- the wholesale club, said as a name"
+autodesk,ADSK,2,"Autodesk -- the design-software company, said as a name"
+hasbro,HAS,2,"Hasbro -- the toy company, said as a name"
+archer,ACHR,2,"Archer -- Archer Aviation, the air-taxi company; the context is 'more bullish Archer'"
+johnson johnson,JNJ,2,"Johnson & Johnson -- the pharma company, said in full"
+costco wholesale,COST,2,"Costco Wholesale -- the company, said in full"
+fortinet,FTNT,1,"Fortinet -- the security company"
+disney,DIS,2,"Disney -- the entertainment company"
+starbucks,SBUX,1,"Starbucks -- the coffee chain"
+chipotle mexican grill,CMG,2,"Chipotle Mexican Grill -- the company, said in full"
+travelers,TRV,1,"Travelers -- the insurer, in a Dow-components list"
+harley davidson,HOG,1,"Harley-Davidson -- the motorcycle company"
+steel dynamics,STX,1,"Steel Dynamics -- the steelmaker, said in full"
+
+# The T3Live corpus, added 2026-11-14.
+#
+# T3Live's hosts bring their analysts on by name and trade by name,
+# so the names are how the corpus is read at all. Each row was read
+# against the sentence it was said in and checked against EVERY
+# corpus -- the rule from the Sevcik bug. The words the Czech corpus
+# also says (Micron, Dell, Oracle, Uber, Boeing, Palantir, PayPal,
+# Nike, Ford) are the same company in both, so those rows are safe.
+#
+# Two rows were DROPPED and are recorded here rather than silently
+# omitted: "sandisk corp" is never said as a pair (the corpus says
+# "Sandisk" and "Sandisk Corp" but never the pair), and "roku" is the
+# Czech genitive of "rok" (a year) -- "od roku 1930", since the year
+# 1930 -- which the denial already covers.
+
+cadence,CDNS,24,"Cadence -- the design-software company, said as a name"

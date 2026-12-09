@@ -14,9 +14,10 @@
  *   node tools/qmg_ocr_batch_daemon.js b
  */
 
-const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
+const { readExistingJson, superviseChild } = require('./qmg_scan_daemon_support');
+const { findMediaForVideoId, getDownloadDir } = require('../src/video/mediaRoots');
 
 const ROOT = path.resolve(__dirname, '..');
 const BATCH = process.argv[2] || 'a';
@@ -32,13 +33,11 @@ console.log(`Daemon batch ${BATCH}: ${total} videos — PID ${process.pid}`);
 // Load prior results to resume
 let done = new Set();
 let results = [];
-if (fs.existsSync(RESULTS_FILE)) {
-  try {
-    const prior = JSON.parse(fs.readFileSync(RESULTS_FILE, 'utf-8'));
-    results = prior.results || [];
-    done = new Set(results.filter((r) => r.status === 'ok').map((r) => r.videoId));
-    console.log(`Resuming: ${done.size}/${total} already done`);
-  } catch (_) {}
+const prior = readExistingJson(RESULTS_FILE);
+if (prior) {
+  results = prior.results || [];
+  done = new Set(results.filter((r) => r.status === 'ok').map((r) => r.videoId));
+  console.log(`Resuming: ${done.size}/${total} already done`);
 }
 
 const remaining = videos.filter((v) => !done.has(v.video_id));
@@ -69,21 +68,8 @@ const SCAN_FLAGS = [
 // Search downloads_1080p first, then downloads_hires as fallback.
 // Returns just the filename (for scanVideoWithOcr.js to join with VIDEO_DIR).
 function findVideoFile(videoId) {
-  const dirs = [
-    path.join(ROOT, 'data/video_pipeline/downloads_1080p'),
-    path.join(ROOT, 'data/video_pipeline/downloads_hires'),
-  ];
-  for (const dir of dirs) {
-    try {
-      const files = fs.readdirSync(dir);
-      const found = files.find((f) => {
-        const m = f.match(/^(?:\d{8}|NA)_(.+)\.mp4$/);
-        return m && m[1] === videoId;
-      });
-      if (found) return found;
-    } catch (_) {}
-  }
-  return null;
+  const hit = findMediaForVideoId(videoId);
+  return hit ? hit.file : null;
 }
 
 function log(msg) {
@@ -97,39 +83,37 @@ async function runScan(videoId, date) {
   const videoFile = findVideoFile(videoId);
   if (!videoFile) return { videoId, date, status: 'not_found', elapsed: 0 };
 
-  const videoPath = path.join(ROOT, 'data/video_pipeline/downloads_1080p', videoFile);
+  const hit = findMediaForVideoId(videoId);
+  const videoPath = hit ? hit.path : path.join(getDownloadDir('1080p'), videoFile);
   const started = Date.now();
 
-  return new Promise((resolve) => {
-    const child = spawn('node', [
-      path.join(ROOT, 'tools/scanVideoWithOcr.js'),
-      '--video', videoPath,
-      '--date', date,
-      ...SCAN_FLAGS,
-    ], { stdio: ['ignore', 'pipe', 'pipe'] });
+  // superviseChild() DRAINS the child's stdout. The scan tool prints its
+  // whole result object to stdout at the very end -- hundreds of kilobytes --
+  // and a Windows pipe holds about 64 KB. An undrained stdout blocks the
+  // child AFTER it has written a complete probe log and BEFORE its `finally`
+  // block runs, so the child never exits and this daemon records a timeout
+  // for a video that was read successfully. See tools/qmg_scan_daemon_support.js.
+  const { status, code, stdoutTail, stderr } = await superviseChild(
+    ['node', path.join(ROOT, 'tools/scanVideoWithOcr.js'), '--video', videoPath, '--date', date, ...SCAN_FLAGS],
+    process.env,
+    { timeoutMs: TIMEOUT_MS }
+  );
 
-    let stderr = '';
-    child.stderr.on('data', (d) => { stderr += d.toString(); });
+  const elapsed = ((Date.now() - started) / 1000).toFixed(1);
 
-    const killTimer = setTimeout(() => {
-      child.kill('SIGTERM');
-      resolve({ videoId, date, status: 'timeout', elapsed: (Date.now() - started) / 1000 });
-    }, TIMEOUT_MS);
-
-    child.on('close', (code) => {
-      clearTimeout(killTimer);
-      const elapsed = ((Date.now() - started) / 1000).toFixed(1);
-      if (code !== 0) {
-        resolve({ videoId, date, status: `exit_${code}`, elapsed: Number(elapsed) });
-      } else {
-        resolve({ videoId, date, status: 'ok', elapsed: Number(elapsed) });
-      }
-    });
-    child.on('error', (err) => {
-      clearTimeout(killTimer);
-      resolve({ videoId, date, status: `error_${err.message}`, elapsed: (Date.now() - started) / 1000 });
-    });
-  });
+  if (status === 'OK') {
+    return { videoId, date, status: 'ok', elapsed: Number(elapsed) };
+  }
+  if (status === 'TIMEOUT') {
+    return { videoId, date, status: 'timeout', elapsed: Number(elapsed) };
+  }
+  return {
+    videoId,
+    date,
+    status: code === null ? `error_${stderr.slice(0, 80)}` : `exit_${code}`,
+    elapsed: Number(elapsed),
+    stdoutTail: stdoutTail.slice(-2000),
+  };
 }
 
 function saveResults() {

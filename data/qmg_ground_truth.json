@@ -1,17 +1,66 @@
 {
+  "20220126": {
+    "0": [],
+    "1": ["TQQQ", "SOXL"],
+    "2": ["SOXL"]
+  },
+  "20220127": {
+    "0": [],
+    "1": [],
+    "2": []
+  },
+  "20220128": {
+    "0": [],
+    "1": [],
+    "2": []
+  },
+  "20220131": {
+    "0": ["TQQQ"],
+    "1": ["TQQQ"],
+    "2": []
+  },
+  "20220202": {
+    "0": ["SOXL", "KRBN", "TQQQ", "FNGU", "XOP", "HUBS", "GUSH", "MOS", "DWAC", "NRGU"],
+    "1": ["KRBN", "TQQQ", "FNGU", "XOP", "HUBS", "GUSH", "MOS", "DWAC", "NRGU"],
+    "2": ["DWAC", "NRGU", "MOS", "GUSH", "SOXL", "XOP", "FNGU", "TQQQ", "HUBS"]
+  },
+  "20220203": {
+    "0": ["KRBN", "TQQQ", "NRGU", "MOS", "GUSH", "XOP", "DWAC", "SPXL"],
+    "1": ["KRBN", "TQQQ", "NRGU", "MOS", "GUSH", "XOP", "DWAC", "SPXL"],
+    "2": ["KRBN", "GUSH", "XOP", "DWAC", "NRGU", "MOS", "TQQQ"]
+  },
+  "20220204": {
+    "0": ["DWAC", "KRBN", "XOP", "NRGU", "MOS", "GUSH", "SPXL"],
+    "1": ["DWAC", "KRBN", "XOP", "NRGU", "MOS", "GUSH", "SPXL"],
+    "2": ["KRBN", "GUSH", "XOP", "NRGU", "DWAC", "MOS", "SPXL"]
+  },
+  "20220207": {
+    "0": ["MARA", "DWAC", "MOS", "KRBN", "HOOD", "XOP", "SNAP", "NRGU", "GUSH"],
+    "1": ["MARA", "DWAC", "MOS", "KRBN", "HOOD", "XOP", "SNAP", "NRGU", "GUSH"],
+    "2": ["DWAC", "GUSH", "MOS", "HOOD", "XOP", "KRBN", "NRGU", "SNAP"]
+  },
+  "20220208": {
+    "0": ["MOS", "KRBN", "COPX", "XOP", "GUSH", "NRGU", "DWAC"],
+    "1": ["MOS", "KRBN", "COPX", "XOP", "GUSH", "NRGU", "DWAC"],
+    "2": ["MOS", "KRBN", "COPX", "NRGU", "DWAC"]
+  },
+  "20220209": {
+    "0": ["DCFC", "DWAC", "FCX", "MOS", "COPX", "NRGU", "KRBN"],
+    "1": ["DCFC", "FCX", "TQQQ", "COPX", "MOS", "DWAC", "KRBN", "NRGU"],
+    "2": ["DCFC", "DWAC", "FCX", "MOS", "COPX", "NRGU", "KRBN"]
+  },
+  "20220211": {
+    "0": ["DCFC", "NRGU", "DWAC", "TSLA", "ALB", "COPX", "FCX", "MOS", "DDOG"],
+    "1": ["FCX", "COPX", "MOS", "ALB", "DWAC", "DDOG", "NRGU", "DCFC"],
+    "2": ["DCFC", "NRGU", "DWAC", "TSLA", "ALB", "COPX", "FCX", "MOS", "DDOG"]
+  },
+  "20220217": {
+    "0": ["LAC", "COPX", "FCX", "NRGU", "DWAC", "MOS", "DVN", "KWEB", "RIVN", "UPST"],
+    "1": ["LAC", "COPX", "FCX", "NRGU", "DWAC", "MOS", "DVN", "KWEB", "RIVN", "UPST"],
+    "2": ["LAC", "COPX", "FCX", "NRGU", "DWAC", "MOS", "DVN", "RIVN", "UPST"]
+  },
   "20220218": {
     "0": [
-      "UPST",
-      "DVN",
-      "NRGU",
-      "MOS",
-      "TQQQ",
-      "TSLA",
-      "FCX",
-      "DWAC",
-      "COPX"
-    ],
-    "1": [
       "ROKU",
       "TQQQ",
       "TSLA",
@@ -22,6 +71,17 @@
       "DWAC",
       "DVN"
     ],
+    "1": [
+      "UPST",
+      "DVN",
+      "NRGU",
+      "MOS",
+      "TQQQ",
+      "TSLA",
+      "FCX",
+      "DWAC",
+      "COPX"
+    ],
     "2": [
       "UPST",
       "DVN",
@@ -29,6 +89,7 @@
       "MOS",
       "TQQQ",
       "TSLA",
+      "FCX",
       "DWAC",
       "COPX"
     ]
@@ -62,34 +123,92 @@
       "TSLA"
     ]
   },
+  "20220228": {
+    "0": ["X", "MP", "FCX", "ERX", "GUSH", "COPX"],
+    "1": ["X", "MP", "FCX", "ERX", "GUSH", "COPX"],
+    "2": ["X", "MP", "FCX", "ERX", "GUSH", "COPX"]
+  },
   "20220301": {
     "0": [
-      "IBKR",
-      "CRH",
-      "XLV",
-      "KRE",
+      "GUSH",
+      "ERX",
+      "NUGT",
+      "COPX",
+      "FCX",
+      "X",
+      "MP"
+    ],
+    "1": [
+      "GUSH",
+      "ERX",
+      "FCX",
+      "X",
+      "COPX",
+      "MP"
+    ],
+    "2": [
+      "GUSH",
       "MP",
       "NUGT",
-      "EDV",
+      "ERX",
       "RSX",
+      "X",
       "FCX",
-      "VLO",
       "COPX"
     ]
   },
   "20220302": {
     "0": [
+      "GUSH",
+      "ERX",
+      "COPX",
+      "X",
+      "FCX",
+      "NUGT"
+    ],
+    "1": [
       "NUGT",
+      "GUSH",
       "FCX",
       "X",
       "ERX",
-      "EDV",
       "COPX",
       "AGQ"
+    ],
+    "2": [
+      "NUGT",
+      "GUSH",
+      "FCX",
+      "X",
+      "ERX",
+      "COPX",
+      "AGQ",
+      "RSX"
     ]
   },
   "20220318": {
     "0": [
+      "X",
+      "NUGT",
+      "FCX",
+      "REGN",
+      "URA",
+      "COPX",
+      "URNM",
+      "KWEB"
+    ],
+    "1": [
+      "X",
+      "NUGT",
+      "FCX",
+      "REGN",
+      "URA",
+      "COPX",
+      "URNM",
+      "KWEB"
+    ],
+    "2": [
+      "X",
       "NUGT",
       "FCX",
       "REGN",
@@ -101,14 +220,37 @@
   },
   "20220321": {
     "0": [
-      "DIDI",
-      "NUGT",
+      "KWEB",
+      "WEAT",
+      "NEM",
+      "JNUG",
       "COPX",
       "URNM",
+      "URA",
       "REGN",
       "FCX",
-      "NUZE",
+      "NUGT",
       "X"
+    ],
+    "1": [
+      "URNM",
+      "X",
+      "URA",
+      "NUGT",
+      "COPX",
+      "REGN",
+      "FCX",
+      "KWEB"
+    ],
+    "2": [
+      "URNM",
+      "X",
+      "URA",
+      "NUGT",
+      "COPX",
+      "REGN",
+      "FCX",
+      "KWEB"
     ]
   },
   "20220323": {
@@ -186,17 +328,30 @@
       "X",
       "NUGT",
       "FCX"
+    ],
+    "1": [
+      "NFLX",
+      "REGN",
+      "KWEB",
+      "LABU",
+      "COPX",
+      "X",
+      "FCX",
+      "NUGT",
+      "MU",
+      "JNUG"
     ]
   },
   "20220331": {
     "0": [
-      "COPX",
+      "TQQQ",
       "KWEB",
       "SPXL",
-      "TQQQ",
-      "X",
       "REGN",
+      "NEM",
+      "COPX",
       "FCX",
+      "X",
       "NUGT"
     ]
   },
@@ -213,6 +368,22 @@
       "FCX",
       "NUGT",
       "X"
+    ],
+    "1": [
+      "GGPI",
+      "REGN",
+      "COPX",
+      "FCX",
+      "TAN",
+      "NEM",
+      "LMT",
+      "X",
+      "LHX",
+      "JNUG",
+      "NUGT",
+      "ERX",
+      "URNM",
+      "URA"
     ]
   },
   "20220406": {
@@ -258,6 +429,20 @@
       "REGN",
       "NUGT",
       "JNUG"
+    ],
+    "1": [
+      "REGN",
+      "LMT",
+      "X",
+      "LHX",
+      "COPX",
+      "URA",
+      "URNM",
+      "FCX",
+      "NUGT",
+      "WEAT",
+      "JNUG",
+      "GUSH"
     ]
   },
   "20220413": {
@@ -342,10 +527,49 @@
       "FTNT",
       "BOIL",
       "TSLA"
+    ],
+    "1": [
+      "FCX",
+      "JNUG",
+      "NUGT",
+      "COPX",
+      "WEAT",
+      "VERU",
+      "URNM",
+      "URA",
+      "REGN",
+      "X",
+      "GUSH",
+      "LAC",
+      "FTNT",
+      "BOIL",
+      "TSLA"
+    ],
+    "2": [
+      "FCX",
+      "NUGT",
+      "JNUG",
+      "VERU",
+      "WEAT",
+      "COPX",
+      "X",
+      "URNM",
+      "URA",
+      "REGN",
+      "GUSH",
+      "LAC",
+      "TSLA",
+      "BOIL"
     ]
   },
   "20220425": {
     "0": [
+      "KOLD",
+      "WEAT",
+      "VERU",
+      "BOIL"
+    ],
+    "1": [
       "KOLD",
       "WEAT",
       "VERU",
@@ -383,6 +607,9 @@
     },
     "8": {
       "tickers": [
+        "KOLD",
+        "WEAT",
+        "TSLA",
         "BOIL"
       ],
       "crop": [
@@ -394,7 +621,26 @@
     },
     "9": {
       "tickers": [
+        "TSLA",
+        "BOIL",
+        "WEAT",
         "KOLD"
+      ],
+      "crop": [
+        1776,
+        653,
+        1916,
+        1023
+      ]
+    },
+    "11": {
+      "tickers": [
+        "TSLA",
+        "BOIL",
+        "WEAT",
+        "KOLD",
+        "KWEB",
+        "CWEB"
       ],
       "crop": [
         1776,
@@ -452,13 +698,33 @@
     "0": [
       "WEAT",
       "GUSH",
+      "UCO",
       "TSLA",
       "X",
       "SWN"
+    ],
+    "1": [
+      "WEAT",
+      "GUSH",
+      "UCO",
+      "TSLA"
+    ],
+    "2": [
+      "WEAT",
+      "TSLA",
+      "UCO",
+      "X",
+      "GUSH"
     ]
   },
   "20220506": {
     "0": [
+      "UCO",
+      "WEAT",
+      "TSLA",
+      "LTHM"
+    ],
+    "1": [
       "UCO",
       "WEAT",
       "TSLA",
@@ -503,13 +769,14 @@
   },
   "20220517": {
     "0": [
-      "FNGU",
-      "TQQQ",
       "OXY",
-      "COIN",
       "ERX",
       "AR",
-      "WEAT"
+      "WEAT",
+      "AVGO",
+      "TQQQ",
+      "FNGU",
+      "COIN"
     ]
   },
   "20220606": {
@@ -544,7 +811,7 @@
       "NFLX"
     ],
     "3": [
-      "BOIL",
+      "GOVX",
       "LABU",
       "UCO",
       "ALB",
@@ -554,7 +821,7 @@
       "NFLX"
     ],
     "4": [
-      "GOVX",
+      "BOIL",
       "LABU",
       "UCO",
       "ALB",
@@ -564,14 +831,13 @@
       "NFLX"
     ],
     "5": [
-      "GOVX",
       "LABU",
-      "UCO",
-      "ALB",
-      "CBIO",
-      "VLO",
       "TNA",
-      "NFLX"
+      "NFLX",
+      "VLO",
+      "CBIO",
+      "UCO",
+      "SIGA"
     ],
     "6": [
       "GOVX",
@@ -584,7 +850,7 @@
       "NFLX"
     ],
     "7": [
-      "GOVX",
+      "BOIL",
       "LABU",
       "UCO",
       "ALB",
@@ -594,14 +860,13 @@
       "NFLX"
     ],
     "8": [
-      "GOVX",
       "LABU",
-      "UCO",
-      "ALB",
-      "CBIO",
-      "VLO",
       "TNA",
-      "NFLX"
+      "NFLX",
+      "VLO",
+      "CBIO",
+      "UCO",
+      "SIGA"
     ],
     "9": [
       "GOVX",
@@ -614,7 +879,7 @@
       "NFLX"
     ],
     "10": [
-      "GOVX",
+      "BOIL",
       "LABU",
       "UCO",
       "ALB",
@@ -624,8 +889,18 @@
       "NFLX"
     ],
     "11": [
+      "LABU",
+      "TNA",
+      "NFLX",
+      "VLO",
+      "CBIO",
+      "UCO",
+      "SIGA"
+    ],
+    "12": [
       "GOVX",
       "LABU",
+      "COIN",
       "UCO",
       "ALB",
       "CBIO",
@@ -661,6 +936,17 @@
       "NFLX",
       "TNA",
       "LTHM"
+    ],
+    "3": [
+      "BOIL",
+      "LTHM",
+      "WEAT",
+      "ALB",
+      "VLO",
+      "TNA",
+      "NFLX",
+      "UCO",
+      "TQQQ"
     ]
   },
   "20220608": {
@@ -676,25 +962,29 @@
       "AERC"
     ],
     "1": [
-      "SIGA",
-      "TNA",
-      "VLO",
-      "UCO",
-      "NFLX",
-      "ALB",
+      "RBLX",
+      "COIN",
       "BOIL",
+      "NFLX",
       "LTHM",
+      "TQQQ",
+      "UCO",
+      "ALB",
+      "VLO",
+      "TNA",
       "AERC"
     ],
     "2": [
-      "SIGA",
-      "TNA",
-      "VLO",
-      "UCO",
-      "NFLX",
-      "ALB",
+      "RBLX",
+      "COIN",
       "BOIL",
+      "NFLX",
       "LTHM",
+      "TQQQ",
+      "UCO",
+      "ALB",
+      "VLO",
+      "TNA",
       "AERC"
     ]
   },
@@ -710,12 +1000,19 @@
       "UCO"
     ],
     "2": [
+      "UVXY",
       "VLO",
       "UCO"
     ]
   },
   "20221104": {
     "0": [
+      "OIH"
+    ],
+    "1": [
+      "OIH"
+    ],
+    "2": [
       "OIH"
     ]
   },
@@ -779,111 +1076,145 @@
   },
   "20230518": {
     "0": [
-      "APLD",
-      "AI",
       "PLTR",
-      "CVNA",
-      "IMGN",
+      "LI",
+      "AI",
       "SHOP",
       "MNDY",
-      "LI"
+      "IMGN",
+      "APLD",
+      "CVNA"
     ]
   },
+  "20230519": {
+    "0": ["CVNA", "APLD", "SOUN", "IMGN", "AI", "FTCH", "PLTR", "SHOP", "LI"],
+    "1": ["CVNA", "APLD", "SOUN", "IMGN", "AI", "FTCH", "PLTR", "SHOP", "LI"],
+    "2": ["CVNA", "APLD", "SOUN", "IMGN", "AI", "PLTR", "SHOP", "LI"]
+  },
   "20230522": {
-    "0": ["LI","IMGN","SOUN","AI","CVNA","APLD","PLTR"]
+    "0": [
+      "LI",
+      "IMGN",
+      "SOUN",
+      "AI",
+      "CVNA",
+      "APLD",
+      "PLTR"
+    ]
   },
   "20220323 (batch t=1020s)": {
-    "0": ["BOIL","JNUG","NUGT","X","URA","FCX","WEAT","COPX","URNM","REGN","KWEB"],
-    "1": ["BOIL","JNUG","NUGT","X","URA","FCX","WEAT","COPX","URNM","REGN","KWEB"],
-    "2": ["BOIL","JNUG","NUGT","X","URA","FCX","WEAT","COPX","URNM","REGN","KWEB"],
-    "3": ["BOIL","JNUG","NUGT","X","URA","FCX","WEAT","COPX","URNM","REGN","KWEB"],
-    "4": ["BOIL","JNUG","NUGT","X","URA","FCX","WEAT","COPX","URNM","REGN","KWEB"]
+    "0": [
+      "BOIL",
+      "JNUG",
+      "NUGT",
+      "X",
+      "URA",
+      "FCX",
+      "WEAT",
+      "COPX",
+      "URNM",
+      "REGN",
+      "KWEB"
+    ],
+    "1": [
+      "BOIL",
+      "JNUG",
+      "NUGT",
+      "X",
+      "URA",
+      "FCX",
+      "WEAT",
+      "COPX",
+      "URNM",
+      "REGN",
+      "KWEB"
+    ],
+    "2": [
+      "BOIL",
+      "JNUG",
+      "NUGT",
+      "X",
+      "URA",
+      "FCX",
+      "WEAT",
+      "COPX",
+      "URNM",
+      "REGN",
+      "KWEB"
+    ],
+    "3": [
+      "BOIL",
+      "JNUG",
+      "NUGT",
+      "X",
+      "URA",
+      "FCX",
+      "WEAT",
+      "COPX",
+      "URNM",
+      "REGN",
+      "KWEB"
+    ],
+    "4": [
+      "BOIL",
+      "JNUG",
+      "NUGT",
+      "X",
+      "URA",
+      "FCX",
+      "WEAT",
+      "COPX",
+      "URNM",
+      "REGN",
+      "KWEB"
+    ]
   },
   "20220428 (batch t=1300s)": {
-    "0": ["CWEB","KWEB","TSLA","WEAT"],
-    "1": ["CWEB","KWEB","TSLA","WEAT"],
-    "2": ["CWEB","KWEB","TSLA","WEAT"],
-    "3": ["CWEB","KWEB","TSLA","WEAT"],
-    "4": ["CWEB","KWEB","TSLA","WEAT"]
-  },
-  "20220218": {
-    "0": ["UPST","DVN","NRGU","MOS","TQQQ","TSLA","FCX","DWAC","COPX"],
-    "1": ["ROKU","TQQQ","TSLA","FCX","COPX","MOS","NRGU","DWAC","DVN"],
-    "2": ["UPST","DVN","NRGU","MOS","TQQQ","TSLA","DCX","DWAC","COPX"]
-  },
-  "20220318": {
-    "0": ["NUGT","FCX","REGN","URA","COPX","URNM","KWEB"]
-  },
-  "20220413": {
-    "0": ["WEAT","LHX","REGN","LMT","X","FCX","COPX","NUGT","JNUG","URA","URNM"]
-  },
-  "20220517": {
-    "0": ["FNGU","TQQQ","OXY","COIN","ERX","AR","WEAT"]
+    "0": [
+      "CWEB",
+      "KWEB",
+      "TSLA",
+      "WEAT"
+    ],
+    "1": [
+      "CWEB",
+      "KWEB",
+      "TSLA",
+      "WEAT"
+    ],
+    "2": [
+      "CWEB",
+      "KWEB",
+      "TSLA",
+      "WEAT"
+    ],
+    "3": [
+      "CWEB",
+      "KWEB",
+      "TSLA",
+      "WEAT"
+    ],
+    "4": [
+      "CWEB",
+      "KWEB",
+      "TSLA",
+      "WEAT"
+    ]
   },
   "20230605": {
-    "0": ["IMGN","ARQQ","CVNA","IOT","PLTR","GSIT","MNDY","APLD","AI","QBTS","DNA"]
-  },
-  "20220222": {
-    "0": ["NRGU","DVN","MOS","COPX","TQQQ","FCX","TSLA"],
-    "1": ["NRGU","DVN","MOS","COPX","TQQQ","FCX","TSLA"],
-    "2": ["NDGU","DVN","MOS","COPX","TQQQ","FCX","TSLA"]
-  },
-  "20220301": {
-    "0": ["IBKR","CRH","XLV","KRE","MP","NUGT","EDV","RSX","FCX","VLO","COPX"]
-  },
-  "20220302": {
-    "0": ["NUGT","FCX","X","ERX","EDV","COPX","AGQ"]
-  },
-  "20220321": {
-    "0": ["DIDI","NUGT","COPX","URNM","REGN","FCX","NUZE","X"]
-  },
-  "20220331": {
-    "0": ["COPX","KWEB","SPXL","TQQQ","X","REGN","FCX","NUGT"]
-  },
-  "20220406": {
-    "0": ["X","FCX","REGN","COPX","NUGT","NEM","LHX"],
-    "1": ["X","FCX","REGN","COPX","NUGT","NEM","LHX"],
-    "2": ["FCX","COPX","X","LHX","NUGT","LMT","NEM","REGN"]
-  },
-  "20220414": {
-    "0": ["NUGT","JNUG","WEAT","GUSH","COPX","URA","URNM","X","REGN","FCX","LMT"]
-  },
-  "20220418": {
-    "0": ["VERU","WEAT","URA","URNM","FCX","LMT","COPX","REGN","GUSH","X","NUGT","JNUG"]
-  },
-  "20220419": {
-    "0": ["VERU","URNM","URA","REGN","JNUG","LMT","NUGT","X","COPX","WEAT","FCX","GUSH","BOIL","KOLD"]
-  },
-  "20220421": {
-    "0": ["FCX","JNUG","NUGT","COPX","WEAT","VERU","URNM","URA","REGN","X","GUSH","LAC","UCO","FTNT","BOIL","TSLA"],
-    "1": ["FCX","JNUG","NUGT","COPX","WEAT","VERU","URNM","URA","REGN","X","GUSH","LAC","FTNT","BOIL","TSLA"],
-    "2": ["FCX","JNUG","NUGT","COPX","WEAT","VERU","URNM","URA","REGN","X","GUSH","LAC","FTNT","BOIL","TSLA"]
-  },
-  "20220425": {
-    "0": ["KOLD","WEAT","VERU","BOIL"],
-    "1": ["KOLD","WEAT","VERU","BOIL"]
-  },
-  "20220429": {
-    "0": ["WEAT","GUSH","TSLA","X","SWN"]
-  },
-  "20220506": {
-    "0": ["UCO","WEAT","TSLA","LTHM"],
-    "1": ["UCO","WEAT","TSLA","LTHM"]
-  },
-  "20221104": {
-    "0": ["OIH"],
-    "2": ["OIH"]
-  },
-  "20230518": {
-    "0": ["PLTR","LI","AI","SHOP","MNDY","IMGN","APLD"]
-  },
-  "20220412": {
-    "0": ["LHX","LMT","URA","URNM","WEAT","X","COPX","FCX","REGN","NUGT","JNUG"]
-  },
-  "20220426": {
-    "0": ["BOIL","WEAT"],
-    "1": ["BOIL","WEAT"],
-    "2": ["BOIL","WEAT"]
+    "0": [
+      "IMGN",
+      "ARQQ",
+      "CVNA",
+      "IOT",
+      "PLTR",
+      "GSIT",
+      "MNDY",
+      "APLD",
+      "AI",
+      "QBTS",
+      "DNA"
+    ]
   },
   "20230523": {
     "0": [
@@ -911,6 +1242,18 @@
       "PLTR",
       "IMGN",
       "MNDY"
+    ],
+    "1": [
+      "AI",
+      "SOUN",
+      "IONQ",
+      "PLTR",
+      "APLD",
+      "MNDY",
+      "IMGN",
+      "QBTS",
+      "DNA",
+      "CVNA"
     ]
   },
   "20230602": {
@@ -927,21 +1270,36 @@
       "DNA",
       "GSIT",
       "CVNA"
-    ]
-  },
-  "20230605": {
-    "0": [
-      "IMGN",
-      "ARQQ",
-      "CVNA",
+    ],
+    "1": [
       "IOT",
+      "QBTS",
+      "ARQQ",
+      "RGTI",
+      "IMGN",
       "PLTR",
-      "GSIT",
+      "CVNA",
       "MNDY",
       "APLD",
+      "DNA",
+      "IONQ",
       "AI",
+      "GSIT"
+    ],
+    "2": [
+      "IOT",
       "QBTS",
-      "DNA"
+      "ARQQ",
+      "RGTI",
+      "IMGN",
+      "PLTR",
+      "CVNA",
+      "MNDY",
+      "APLD",
+      "DNA",
+      "IONQ",
+      "AI",
+      "GSIT"
     ]
   },
   "20230608": {
@@ -962,125 +1320,161 @@
     ]
   },
   "20230609": {
-    "0": ["RGTI","QBTS","IMGN","CVNA","IOT","ARQQ","AI","PLTR","DNA","GTLB","GSIT","APLD","MNDY"]
-  },
-  "20220323 (batch t=1020s)": {
     "0": [
-      "BOIL",
-      "JNUG",
-      "NUGT",
-      "X",
-      "URA",
-      "FCX",
-      "WEAT",
-      "COPX",
-      "URNM",
-      "REGN",
-      "KWEB"
-    ],
-    "1": [
-      "BOIL",
-      "JNUG",
-      "NUGT",
-      "X",
-      "URA",
-      "FCX",
-      "WEAT",
-      "COPX",
-      "URNM",
-      "REGN",
-      "KWEB"
+      "RGTI",
+      "QBTS",
+      "IMGN",
+      "CVNA",
+      "IOT",
+      "ARQQ",
+      "AI",
+      "PLTR",
+      "DNA",
+      "GTLB",
+      "GSIT",
+      "APLD",
+      "MNDY"
     ],
     "2": [
-      "BOIL",
-      "JNUG",
-      "NUGT",
-      "X",
-      "URA",
-      "FCX",
-      "WEAT",
-      "COPX",
-      "URNM",
-      "REGN",
-      "KWEB"
-    ],
-    "3": [
-      "BOIL",
-      "JNUG",
-      "NUGT",
-      "X",
-      "URA",
-      "FCX",
-      "WEAT",
-      "COPX",
-      "URNM",
-      "REGN",
-      "KWEB"
-    ],
-    "4": [
-      "BOIL",
-      "JNUG",
-      "NUGT",
-      "X",
-      "URA",
-      "FCX",
-      "WEAT",
-      "COPX",
-      "URNM",
-      "REGN",
-      "KWEB"
+      "RGTI",
+      "QBTS",
+      "IMGN",
+      "CVNA",
+      "IOT",
+      "ARQQ",
+      "AI",
+      "PLTR",
+      "DNA",
+      "GTLB",
+      "GSIT",
+      "APLD",
+      "MNDY"
     ]
   },
-  "20220428 (batch t=1300s)": {
+  "20231201": {
     "0": [
-      "CWEB",
-      "KWEB",
-      "TSLA",
-      "WEAT"
+      "SYM",
+      "PDD",
+      "PLTR",
+      "PINS",
+      "DKNG",
+      "DDOG",
+      "BITX",
+      "PATH"
     ],
     "1": [
-      "CWEB",
-      "KWEB",
-      "TSLA",
-      "WEAT"
+      "SYM",
+      "PDD",
+      "PLTR",
+      "PINS",
+      "DKNG",
+      "DDOG",
+      "BITX",
+      "PATH"
     ],
     "2": [
-      "CWEB",
-      "KWEB",
-      "TSLA",
-      "WEAT"
-    ],
-    "3": [
-      "CWEB",
-      "KWEB",
-      "TSLA",
-      "WEAT"
-    ],
-    "4": [
-      "CWEB",
-      "KWEB",
-      "TSLA",
-      "WEAT"
+      "PDD",
+      "SYM",
+      "PLTR",
+      "DKNG",
+      "DDOG",
+      "PINS",
+      "BITX"
     ]
   },
-  "_meta": "Per-capture GT. Keys are dateKey (YYYYMMDD) → capture-index (0=qmg_*.png, 1=qmg_*_2.png, 2=qmg_*_3.png). crop: [x1,y1,x2,y2] in source-frame pixels. Note: 20230518+ videos use wider table layout — default crop (0.86,0.14) may cut off left edge; use 0.83,0.17 for newer videos. 20230519/20231201/20231215 are Revere earnings frames, not Quullamaggie position lists.",
+  "20231215": {
+    "0": [
+      "DDOG",
+      "LMND",
+      "VKTX",
+      "GME",
+      "PDD",
+      "PINS",
+      "SMCI",
+      "DKNG",
+      "GTLB",
+      "ALT",
+      "SYM",
+      "BITX"
+    ],
+    "1": [
+      "BITX",
+      "LMND",
+      "GTLB",
+      "DKNG",
+      "GME",
+      "PINS",
+      "PDD",
+      "VKTX",
+      "DDOG",
+      "SMCI",
+      "ALT",
+      "SYM"
+    ],
+    "2": [
+      "BITX",
+      "LMND",
+      "GTLB",
+      "DKNG",
+      "GME",
+      "PINS",
+      "PDD",
+      "VKTX",
+      "DDOG",
+      "SMCI",
+      "ALT",
+      "SYM"
+    ]
+  },
+  "_meta": "Per-capture GT. Keys are dateKey (YYYYMMDD) → capture-index (0=qmg_*.png, 1=qmg_*_2.png, 2=qmg_*_3.png). THE CAPTURE INDEX IS RUN-RELATIVE: the file qmg_<date>_<n>.png holds a DIFFERENT image in every run directory, so a capture index means nothing on its own — it means nothing without the run directory it was read in. Where a date has been corrected, its _notes entry names the run the entry is anchored to. The positions panel prints its own row count in its footer ('N Items in Personal WatchList', or 'K of N' when scrolled), and that count is the cheapest audit of a hand-made ground truth: a capture listing more tickers than the panel counts is wrong, and one listing fewer is missing a holding. crop: [x1,y1,x2,y2] in source-frame pixels.  The 141 captures that have pinned pixels live in test/fixtures/qmg_ground_truth/ -- a crop of the panel showing the ticker column AND the footer count, md5-pinned in manifest.json -- and tools/checkGroundTruthConsistency.js checks this file against that manifest. Each manifest case also records WHICH panel it was read from ('panel'), because the 2022-era frame carries three right-hand widgets and the upper watchlist prints the same footer form as the positions table. This file must not carry a duplicate top-level key: JSON.parse keeps the last one silently, and this file shipped with 24 dates each appearing twice. Note: 20230518+ videos use wider table layout — default crop (0.86,0.14) may cut off left edge; use 0.83,0.17 for newer videos. 20231201 and 20231215 are NOT Revere earnings frames, as an earlier note here claimed: every capture of both dates shows Qullamaggie's TC2000 'A - Positions' panel (verified against the pixels 2026-11-04, see their _notes). 20230519 was added 2026-11-06 (see its _notes entry). 20220204, 20220207, 20220208, 20220209, 20220211 and 20220217 were added 2026-11-06 (see their _notes). 20220128, 20220131, 20220202 and 20220203 were added 2026-11-06 too; 20220128 is the corpus's first date whose positions panel is EMPTY, and an empty panel is a reading, not a missing one -- every ticker published on such a date is a false positive. 20220126 and 20220127 were added 2026-11-06 too, and both hold positions the panel's footer confirms: 20220127 is empty in all three frames, and 20220126 has one row in its earliest frame and two in its latest.",
   "_source": "Verified by visual inspection of crop_comparison.html snapshots.",
   "_notes": {
-    "20220421": "capture 0 includes UCO; captures 1/2 replace UCO with no extra ticker visible.",
+    "20230602": "Captures 1 and 2 ADDED 2026-11-04, read off the pixels of data/video_scan_test/_rerun/qmg-easyocr-20261103-swallowed/snapshots/qmg_20230602_2.png (clock 15:56) and qmg_20230602_3.png (clock 15:52); the same run's qmg_20230602.png (15:59) reads the same rows. Thirteen rows - IOT, QBTS, ARQQ, RGTI, IMGN, PLTR, CVNA, MNDY, APLD, DNA, IONQ, AI, GSIT - footer '13 Items in Personal WatchList'. IOT is a REAL holding on this date, opened after the twelve-row moment that capture 0 (pinned, 12 rows) was read from; the parser's IOT was scored as a false positive only because the ground truth stopped at the earlier list. The list grew during the session.",
+    "20230601": "Capture 1 ADDED 2026-11-04, read off the pixels of data/video_scan_test/_rerun/qmg-easyocr-20261104-prod-6frames/snapshots/qmg_20230601.png: ten rows - AI, SOUN, IONQ, PLTR, APLD, MNDY, IMGN, QBTS, DNA, CVNA - footer '10 Items in Personal WatchList'. Capture 0's nine-row reading predates the pixel audit and lacks SOUN; its anchor frame is not known, so it was left unchanged rather than overwritten.",
+    "20231201": "ADDED 2026-11-04, read off the pixels of data/video_scan_test/_rerun/qmg-easyocr-20261104-prod/snapshots/qmg_20231201{,_2,_3}.png. Capture 0 (t=2360 s, clock 15:55) and capture 1 (t=2124 s, clock 15:51) read eight rows - SYM, PDD, PLTR, PINS, DKNG, DDOG, BITX, PATH - footer '8 Items in Personal WatchList'. Capture 2 (t=708 s, clock 15:28) reads seven - PATH was opened later - footer '7 Items in Personal WatchList'. The first row SYM is a real holding (Symbotic), not the column header, which reads 'Sym' in mixed case one row above.",
+    "20231215": "ADDED 2026-11-04, read off the pixels of data/video_scan_test/_rerun/qmg-easyocr-20261104-prod/snapshots/qmg_20231215{,_2,_3}.png (clocks 15:35, 15:38, 15:44). All three read the same twelve holdings - BITX, LMND, GTLB, DKNG, GME, PINS, PDD, VKTX, DDOG, SMCI, ALT, SYM - in a % Change sort order that moves between frames; footers '#10 of 12' and '#1 of 12 Items in Personal WatchList'. The ticker in the panel title bar (ALT, BITX) is the SELECTED row, not an extra holding.",
+    "20220421": "CORRECTED 2026-11-01. capture 0 includes UCO; captures 1/2 replace UCO with no extra ticker visible. Capture 2 additionally lacked FTNT: the anchor frame (data/video_ocr_probe/qmg-1080p-batch1, t=132 s, clock 15:27) reads fourteen rows and its own footer says '3 of 14 Items in Personal WatchList'. The hand reading had fifteen rows for it -- the same fifteen it recorded for capture 1 -- which is the copied-column signature. Capture 0 is sixteen rows (UCO present), capture 1 is fifteen (FTNT present), capture 2 is fourteen (FTNT not yet opened). The list GREW during the session -- fourteen rows at 15:27, fifteen at 15:32 when FTNT was opened, sixteen at 15:57 when UCO was opened -- so the panel's row count is a per-capture check, not a per-date one. The capture indices run BACKWARDS in wall-clock time here: capture 0 is the latest frame and capture 2 the earliest, because the index counts the run's snapshot files rather than the session.",
     "20220425": "capture 1 (_2) has the same 4 GT tickers as capture 0.",
     "20220506": "capture 1 (_2) matches capture 0 (UCO, WEAT, TSLA, LTHM).",
-    "20220323": "11 GT tickers consistent across captures",
-    "20220330": "8 GT tickers consistent",
-    "20220405": "11 GT tickers — GGPI/NEM rare tickers; OCR-difficult",
+    "20220323": "11 GT tickers consistent across captures. VERIFIED 2026-11-01 against the pixels: the three distinct frames of the batch2 run (its files 4/5/6 are byte-identical copies of 1/2/3) all read the same eleven rows, and the panel's own footer says '11 Items in Personal WatchList'. A repeated column here is a genuine steady list, not a copied one.",
+    "20220330": "8 GT tickers consistent. VERIFIED 2026-11-01 against the pixels (data/video_ocr_probe/qmg-lowcpu-test/snapshots/qmg_20220330.png, clock 15:25): KWEB, LABU, NFLX, REGN, COPX, NUGT, FCX, X, footer '8 Items in Personal WatchList'. EXTENDED 2026-11-05: capture 1 is a later moment (qmg-easyocr-20261105-long, taskbar 16:17, chart 10:17) with ten rows — the same eight plus MU and JNUG, footer '10 Items in Personal WatchList'. ERX is in the left watchlist, not the positions table.",
+    "20220405": "11 GT tickers — GGPI/NEM rare tickers; OCR-difficult. VERIFIED 2026-11-01 against the pixels (data/video_ocr_probe/qmg-lowcpu-test/snapshots/qmg_20220405.png, clock 15:29): the eleven rows are CWEB, REGN, KWEB, JNUG, GGPI, TAN, NEM, COPX, FCX, NUGT, X, footer '11 Items in Personal WatchList'. The last glyph of GGPI is a plain stem, not the flagged digit '1' that the same frame's own '1 Item in WatchList' footer uses. EXTENDED 2026-11-06: capture 1 is a later moment (qmg-easyocr-20261105-long, taskbar 16:04) with fourteen rows — GGPI, REGN, COPX, FCX, TAN, NEM, LMT, X, LHX, JNUG, NUGT, ERX, URNM, URA, footer '14 of 14 Items in Personal WatchList'. All three frames of that run show the same fourteen rows. ERX, LHX, LMT, URA and URNM are real holdings at that moment.",
     "20220427": "qmg_20220427.png has [TSLA, BOIL, WEAT, KOLD]. Earlier captures (frames 7/8/9 from different scan) had different positions.",
     "20220428": "4 GT tickers (CWEB, KWEB, TSLA, WEAT) — same across all 3 captures shown",
-    "20220510": "captures 0/1 (qmg_20220510.png and _2.png) only have TSLA. capture 2 (_3.png) has [VRM, TSLA]. VRM is transient — only briefly visible.",
-    "20220606": "capture 0 shows GOVX...VLO; capture 1 (_2) shows BOIL instead of GOVX/VLO; capture 2 (_3) keeps BOIL and restores VLO.",
+    "20220510": "captures 0/1 (qmg_20220510_3.png at 15:28 and qmg_20220510.png at 15:30) only have TSLA. capture 2 (qmg_20220510_2.png at 15:36) has [VRM, TSLA]. VRM is transient — only briefly visible. The file names in the original note were wrong: it named qmg_20220510.png/_2.png for captures 0/1 and _3.png for capture 2, but the panel that shows VRM is _2.png. The capture index is flat over the file names, so the note was pointing the wrong way round.",
+    "20220606": "capture 0 shows GOVX...VLO; capture 1 (_2) shows BOIL instead of GOVX/VLO; capture 2 (_3) keeps BOIL and restores VLO. EXTENDED 2026-11-05: capture 12 is a later moment (qmg-easyocr-20261105-stale, taskbar 16:04) with nine rows — GOVX, LABU, COIN, UCO, ALB, CBIO, VLO, TNA, NFLX, footer '9 Items in Personal WatchList'. COIN is a real holding at that moment. The left watchlist's own '8 Items' footer is a different widget.",
     "20220614": "captures 0/1 have [UVXY, VLO, UCO]. capture 2 has only [VLO, UCO] — UVXY was dropped (likely closed before capture).",
     "20221104": "capture 2 (_3) confirms sparse single-name list with only OIH visible.",
     "20230609": "capture 2 (_3) matches capture 0 for the 13-name newer-UI list.",
-    "20220330": "8 GT tickers consistent",
-    "20220405": "11 GT tickers — GGPI/NEM rare tickers; OCR-difficult",
-    "20230522": "7 GT tickers (LI, IMGN, SOUN, AI, CVNA, APLD, PLTR) — AI/SOUN/IMGN newer tickers, OCR-difficult"
-  }
+    "20230522": "7 GT tickers (LI, IMGN, SOUN, AI, CVNA, APLD, PLTR) — AI/SOUN/IMGN newer tickers, OCR-difficult",
+    "20220301": "CORRECTED 2026-10-31. The old entry (IBKR, CRH, XLV, KRE, MP, NUGT, EDV, RSX, FCX, VLO, COPX) was read off the WRONG panel: IBKR/CRH/XLV/KRE/EDV/VLO are rows of the 'N Items in WatchList' panel ABOVE the positions table (CRH and VLO are visibly in it), and they appear in no probe log in the whole corpus. The 'A - Positions' panel holds 7/6/8 rows across the three captures, and its own footer says so ('5 of 7 Items in Personal WatchList', '6 Items in Personal WatchList', '8 Items in Personal WatchList'). Verified on the source frames data/video_scan_test/_rerun/qmg-easyocr-20261011/snapshots/qmg_20220301{,_2,_3}.png.",
+    "20220302": "CORRECTED 2026-10-31. EDV was never in the positions panel: it is a row of the watchlist panel above it, and it appears in no probe log in the corpus. The panel holds 6/7/8 rows across the three captures (its own footer agrees: '6 Items', '7 Items', '8 Items in Personal WatchList'); AGQ and RSX enter later in the video and were missing from the old entry.",
+    "20220429": "CORRECTED 2026-11-01. The three captures are anchored to TWO DIFFERENT RUNS, and the pixels force it. Capture 0 is the batch2 frame (data/video_ocr_probe/qmg-1080p-batch2/snapshots/qmg_20220429.png): six rows - WEAT, GUSH, UCO, TSLA, X, SWN - and its footer reads '6 Items in Personal WatchList'. Capture 1 is batch2 qmg_20220429_2.png: four rows (WEAT, GUSH, UCO, TSLA), footer '4 Items in Personal WatchList'; the 1017 run's capture 1 shows the same four rows, so this reading is not run-specific. Capture 2 is the 1017 frame (data/video_scan_test/_rerun/qmg-easyocr-20261017/snapshots/qmg_20220429_3.png): five rows - WEAT, TSLA, UCO, X, GUSH - and its footer reads '2 of 5 Items in Personal WatchList'; batch2's capture 2 shows SWN instead of X, so it is not this capture. The previous note claimed all three captures came from the 1017 run's qmg_20220429{,_2,_3}.png - that was FALSE for capture 0, whose 1017 frame shows only four rows. Pinned by test/fixtures/qmg_ground_truth/ (crops of the panel with its own footer count) and checked by tools/checkGroundTruthConsistency.js.",
+    "20220218": "CORRECTED 2026-11-01. (a) The capture index is RUN-RELATIVE and these entries are now anchored to the run the benchmark pins: data/video_scan_test/_rerun/qmg-easyocr-20261011/snapshots/qmg_20220218{,_2,_3}.png. In that run capture 0 shows the ROKU list and captures 1 and 2 the UPST list; the OLD entries had 0 and 1 the other way round, so the pinned benchmark frame (qmg_20220218_2.png, md5 d6a45e350aeacf16c704d324f0ed18a5) was being scored against the wrong capture. (b) 'DCX' in capture 2 was a misread of FCX — all six 20220218 frames in the corpus read FCX in that row, and the panel's own footer says '9 Items in Personal WatchList' (9 rows, no DCX). The panel prints its row count, so a ground truth that names a ticker the panel does not have is checkable.",
+    "20220126": "ADDED 2026-11-06, anchored to data/video_scan_test/_rerun/qmg-easyocr-20261106-jan3. Capture 0 (chart clock 09:35:33) holds nothing -- the panel shows its header row and no data rows, footer '0 Items in Personal WatchList'. Capture 1 (10:06:43) holds two rows, TQQQ and SOXL, footer '2 Items'. Capture 2 (10:02:21, the earliest frame) holds one, SOXL, footer '1 Item in Personal WatchList' -- the singular follows the total. DNA, FCEL and RIOT are the widget above ('2 of 19 Items in Personal WatchList'). The union is two tickers.",
+    "20220127": "ADDED 2026-11-06, anchored to data/video_scan_test/_rerun/qmg-easyocr-20261106-jan3. The positions panel is EMPTY in all three frames (chart clocks 09:25:00, 09:55:15, 09:44:03), footer '0 Items in Personal WatchList'. The scan published SYIN, G, GT, SAM and X; all are chart ink.",
+    "20220128": "ADDED 2026-11-06, anchored to data/video_scan_test/_rerun/qmg-easyocr-20261106-jan2. The 'A - Positions' panel is EMPTY in all three frames (chart clocks 09:28:00, 09:31:04, 09:39:17): it shows its header row -- Flag, Sym, % Change, Pre Buzz -- and no data rows, and its own footer reads '0 Items in Personal WatchList'. This is the first date in the corpus with no holdings at all, and it is worth pinning precisely because of that: it is the only kind of date on which every published ticker is provably a false positive. The scan published SYM and X, both chart ink.",
+    "20220131": "ADDED 2026-11-06, anchored to data/video_scan_test/_rerun/qmg-easyocr-20261106-jan2. Captures 0 and 1 (chart clocks 09:53:31 and 09:42:43) hold ONE row, TQQQ, footer '1 Item in Personal WatchList' -- the singular follows the total. Capture 2 (09:35:31, the earliest frame) is empty, footer '0 Items'. The union is one ticker. The U the scan published is a row of the widget ABOVE the table (SEDG, CHWY, U; '6 of 33 Items in Personal WatchList'), and the X is chart ink.",
+    "20220202": "ADDED 2026-11-06, anchored to data/video_scan_test/_rerun/qmg-easyocr-20261106-jan2. Capture 0 (chart clock 09:57:22) holds ten rows -- SOXL, KRBN, TQQQ, FNGU, XOP, HUBS, GUSH, MOS, DWAC, NRGU -- footer '10 Items'. Capture 1 (10:08:42) holds nine: SOXL has been closed. Capture 2 (09:46:02, the earliest frame) holds nine: SOXL is held and KRBN is not a row yet. The union is ten. The scan published XOM for XOP and dropped KRBN as no_canonical; both are fixed by the seed rows added the same day. XLE/XLRE and SPXL/IVW are rows of the widget above.",
+    "20220203": "ADDED 2026-11-06, anchored to data/video_scan_test/_rerun/qmg-easyocr-20261106-jan2. Captures 0 and 1 (chart clocks 10:10:26 and 10:05:46) hold eight rows -- KRBN, TQQQ, NRGU, MOS, GUSH, XOP, DWAC, SPXL -- footer '8 Items'. Capture 2 (09:37:46, the earliest frame) holds seven: SPXL is not a row yet, footer '7 Items'. The scan published XOM for XOP, dropped KRBN as no_canonical, and read TQQQ as TOOQ on one frame.",
+    "20220204": "ADDED 2026-11-06, anchored to data/video_scan_test/_rerun/qmg-easyocr-20261106-feb2. All three frames hold the same seven rows -- DWAC, KRBN, XOP, NRGU, MOS, GUSH, SPXL -- footer '7 Items in Personal WatchList'. Capture 2 is re-sorted and its chart date reads 2022-02-03; the video is the 20220204 upload. The scan published XOM where the panel says XOP, and dropped KRBN (not in the seed lexicon). XOP is the SPDR oil-and-gas exploration ETF, not Exxon.",
+    "20220207": "ADDED 2026-11-06, anchored to data/video_scan_test/_rerun/qmg-easyocr-20261106-feb2. Captures 0 and 1 hold nine rows -- MARA, DWAC, MOS, KRBN, HOOD, XOP, SNAP, NRGU, GUSH -- footers '9 Items' and '6 of 9' (XOP selected). Capture 2 (chart clock 09:23) holds eight: MARA is not a row yet, footer '8 of 8' (SNAP selected). AMD, NVDA, MELI and NET, FCEL, APPS are rows of the watchlist widget above, not of this table. The chart date on capture 1 reads 2022-02-08; the video is the 20220207 upload.",
+    "20220208": "ADDED 2026-11-06, anchored to data/video_scan_test/_rerun/qmg-easyocr-20261106-feb2. Captures 0 and 1 hold seven rows -- MOS, KRBN, COPX, XOP, GUSH, NRGU, DWAC -- footers '6 of 7' (NRGU selected) and '7 Items'. Capture 2 (chart clock 10:21) holds five: XOP and GUSH are not rows there, footer '5 Items'. VTI, XLK and QQQ are the watchlist widget above.",
+    "20220209": "ADDED 2026-11-06, anchored to data/video_scan_test/_rerun/qmg-easyocr-20261106-feb2. Captures 0 and 2 hold seven rows -- DCFC, DWAC, FCX, MOS, COPX, NRGU, KRBN -- footer '7 Items'. Capture 1 holds eight: TQQQ is a row there and is the selected row, so the footer reads '3 of 8'. TSLA and FTNT on capture 0 are the watchlist widget above ('22 Items in Personal WatchList'), not this table. DCFC is Tritium DCFC Limited, which listed on NASDAQ under that ticker in January 2022; KRBN is the KraneShares Global Carbon ETF. Neither is in the seed lexicon, which is why the scan dropped both as no_canonical.",
+    "20220211": "ADDED 2026-11-06, anchored to data/video_scan_test/_rerun/qmg-easyocr-20261106-feb. Captures 0 and 2 hold nine rows -- DCFC, NRGU, DWAC, TSLA, ALB, COPX, FCX, MOS, DDOG -- footers '9 Items' and '9 of 9' (DDOG selected). Capture 1 holds eight: TSLA is not a row there, footer '3 of 8' (MOS selected). The fourth row of captures 0 and 2 is TSLA; the scan published TSM there, which is a seed ticker and therefore not reachable by a shared alias row.",
+    "20220217": "ADDED 2026-11-06, anchored to data/video_scan_test/_rerun/qmg-easyocr-20261106-feb. Captures 0 and 1 hold ten rows -- LAC, COPX, FCX, NRGU, DWAC, MOS, DVN, KWEB, RIVN, UPST -- footer '10 Items'. Capture 2 (chart clock 09:44, the earliest frame) holds nine: KWEB is not a row yet, footer '7 of 9' (DVN selected). The scan's merged list was the ten-row union exactly.",
+    "20220222": "CORRECTED 2026-11-01. 'NDGU' in capture 2 was a misread of NRGU (the same misread the original reading recorded in its own note); the panel reads NRGU in that row in all three captures of data/video_scan_test/_rerun/qmg-easyocr-20261011/snapshots/qmg_20220222{,_2,_3}.png, and its footer says '7 Items in Personal WatchList'.",
+    "20220228": "ADDED 2026-11-06, anchored to data/video_scan_test/_rerun/qmg-easyocr-20261106-nogt (the first production scan of the date with the current pipeline; the older logs are Tesseract-era). All three frames show the same six rows -- X, MP, FCX, ERX, GUSH, COPX -- and the footer counts six ('6 Items', '3 of 6 Items', '6 Items'). The scan's merged list was exact. The tickers the clusterer dropped (SOFI, ENPH, MTIR) are rows of the WatchList widget ABOVE the positions table, not holdings.",
+    "20230519": "ADDED 2026-11-06, anchored to data/video_scan_test/_rerun/qmg-easyocr-20261106-nogt (a 2023-era sidebar date, never scanned before). Captures 0 and 1 show nine rows -- CVNA, APLD, SOUN, IMGN, AI, FTCH, PLTR, SHOP, LI -- footer '9 Items'. Capture 2 (the earliest frame, t=744) shows eight: FTCH is not a row yet; footer '8 Items'. The union is therefore nine tickers. Every capture's reading was exact, including the one-edit pair AI/LI.",
+    "20230518": "CORRECTED 2026-11-01. CVNA was missing. The 'A - Positions' panel on data/video_scan_test/_rerun/qmg-easyocr-20261017/snapshots/qmg_20230518.png holds 8 rows (APLD, AI, PLTR, CVNA, IMGN, SHOP, MNDY, LI) and its own footer says '8 Items in Personal WatchList' — the count matches the rows, and the old entry listed only 7. (The widget ABOVE the table is a different panel and reads '5 Items in WatchList'; the two counts must not be confused.)",
+    "20220331": "CORRECTED 2026-11-01. NEM was missing. The 'A - Positions' panel on data/video_ocr_probe/qmg-lowcpu-test/snapshots/qmg_20220331.png (clock 15:33) and on data/video_scan_test/_rerun/qmg-easyocr-20261011/snapshots/qmg_20220331.png (clock 15:40) both read nine rows — TQQQ, KWEB, SPXL, REGN, NEM, COPX, FCX, X, NUGT — and the panel's own footer says '9 Items in Personal WatchList'. The old entry listed eight.",
+    "20220412": "VERIFIED 2026-11-01 against the pixels, and NOT changed. The only run holding this date has a single frame, data/video_ocr_probe/qmg-lowcpu-test/snapshots/qmg_20220412.png (clock 15:19), and it reads exactly the eleven rows recorded here with the footer '11 Items in Personal WatchList'. A twelve-row frame carrying GUSH exists at t=936 s of the same video, but it is a later moment (clock 15:34) and is not the frame this capture was read from — the capture index is run-relative, so a plausible reading from the wrong frame is not a correction. EXTENDED 2026-11-05: that later moment is now capture 1 (qmg-easyocr-20261105-long, taskbar 15:36): REGN, LMT, X, LHX, COPX, URA, URNM, FCX, NUGT, WEAT, JNUG, GUSH, footer '1 of 12 Items in Personal WatchList'. GUSH is a real holding at that moment, so the union includes it.",
+    "20220419": "VERIFIED 2026-11-01 against the pixels, and NOT changed. The anchor frame — data/video_ocr_probe/qmg-1080p-batch1, t=288 s, clock 15:33 — reads fourteen rows including KOLD and its footer says '13 of 14 Items in Personal WatchList'. The list changed twice during the session (thirteen rows without KOLD at 15:39, fourteen with it again at 15:55), so a thirteen-row frame of the same video is not evidence against the fourteen here.",
+    "20220517": "CORRECTED 2026-11-01. AVGO was missing. Three frames of the video read the same eight rows — OXY, ERX, AR, WEAT, AVGO, TQQQ, FNGU, COIN — with the footer '8 Items in Personal WatchList' (t=420 s clock 15:35, t=480 s clock 15:36, t=600 s clock 15:38 of data/video_pipeline/downloads_1080p/20220517_eX7XDCdoa0c.mp4, and the batch2 snapshot of the same day). The old entry listed seven.",
+    "20220607": "VERIFIED 2026-11-01 against the pixels, and NOT changed. All three anchor frames of the qmg-1080p-batch1 run (t=672 s clock 15:39, t=2660 s clock 16:12, t=2744 s clock 16:13) read the same seven rows — UCO, VLO, ALB, BOIL, NFLX, TNA, LTHM — with the footer '7 Items in Personal WatchList'. A repeated column here is a genuine steady list, not a copied one. EXTENDED 2026-11-05: capture 3 is a later moment (qmg-easyocr-20261105-stale2, taskbar 15:32) with nine rows — BOIL, LTHM, WEAT, ALB, VLO, TNA, NFLX, UCO, TQQQ, footer '3 of 9 Items in Personal WatchList'. WEAT and TQQQ are real holdings at that moment.",
+    "20220608": "CORRECTED 2026-11-01. This date was a COPIED COLUMN: the hand reading gave all three captures the same nine rows, and the panel's own count contradicts that. Capture 0 (qmg-1080p-batch1, t=780 s, clock 15:32) really is nine rows — SIGA, TNA, VLO, UCO, NFLX, ALB, BOIL, LTHM, AERC, '9 Items in Personal WatchList'. But captures 1 and 2 (t=2700 s clock 16:04 and t=3330 s clock 16:14) are ELEVEN rows each — RBLX, COIN, BOIL, NFLX, LTHM, TQQQ, UCO, ALB, VLO, TNA, AERC, '11 Items in Personal WatchList'. SIGA was closed and RBLX, COIN and TQQQ were opened during the session. The day's union therefore has twelve tickers, not nine.",
+    "20230126": "VERIFIED 2026-11-01 against the pixels, and NOT changed. All three anchor frames of the qmg-1080p-batch1 run (t=3052 s clock 16:14, t=1120 s clock 15:41, t=2044 s clock 15:57) read the same eight rows — CVNA, FCX, TNA, CWEB, YINN, PDD, MDGL, GNS — with the footer '8 Items in Personal WatchList'. The 'K of N' form marks the SELECTED row (GNS, CVNA and TNA respectively), not a scroll range.",
+    "20230608": "13 GT tickers — CVNA/QBTS/RGTI/GTLB/GSIT newer tickers, OCR-difficult"
+  },
+  "_gt_corrections": "2024-10-17: Removed phantom DCX from 20220218[2]. Fixed NDGU→NRGU in 20220222[2]. Removed hallucination FAULL from 20220427[7] (capture 7 is not a valid QMG position list frame)."
 }

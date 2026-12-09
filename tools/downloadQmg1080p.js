@@ -12,11 +12,22 @@
 // pipeline picks them up automatically.
 //
 // Resumability:
-//   1. SQLite `status='done'` rows are skipped.
-//   2. Already-on-disk hires mp4s are skipped (also flipped to `status='done'`).
+//   1. SQLite `status='done'` rows are skipped — a `done` row has been OCR'd,
+//      so there is nothing here for a downloader to do.
+//   2. Already-on-disk 1080p mp4s are skipped. The row's status is set to
+//      `scanning`, NOT to `done`: `scanning` is the state that means "the
+//      media is on disk, the OCR queue has not run on it yet", and it is what
+//      tools/runAllOcr.js selects.
 //   3. A checkpoint file (`_download_checkpoint.json`) remembers which ids
 //      have succeeded and which have errored. Re-running the script mid-batch
 //      picks up exactly where it left off, even after a hard kill.
+//
+// THE TRAP IN RULE 1
+// `done` records that a pass finished. It says nothing about whether the file
+// is still on disk. A row that was OCR'd and whose mp4 was later deleted is
+// therefore skipped here forever: neither re-fetched nor reported as
+// missing. `tools/reconcileCatalogStatus.js` is the repair; see
+// src/video/videoStatus.js for what each status means.
 //
 // Usage:
 //   node tools/downloadQmg1080p.js                 # qullamaggie 1080p
@@ -27,12 +38,26 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { getDownloadDir, ensureDownloadDirs } = require('../src/video/mediaRoots');
+
+const {
+  CANDIDATE_SQL,
+  selectDownloadCandidates,
+  toPortablePath,
+} = require('../src/video/downloadCandidates');
+const { KNOWN_720P_ONLY_IDS } = require('../src/video/known720pOnly');
+// The candidate query's status list lives in src/video/videoStatus.js, which
+// is where each status's meaning is written down.
 
 const argv = process.argv.slice(2);
 const limit = Number(readFlag(argv, '--limit')) || 30;
 const height = Number(readFlag(argv, '--height')) || 1080;
 const retryErrored = argv.includes('--retry-errored');
-const cookiesFile = readFlag(argv, '--cookies') || null;
+// Print what WOULD be downloaded and exit. No download, no SQLite write.
+const dryRun = argv.includes('--dry-run');
+const defaultCookies = path.resolve('data/video_pipeline/downloads_1080p/youtubeCookies.txt');
+const cookiesFile = readFlag(argv, '--cookies')
+  || (fs.existsSync(defaultCookies) ? defaultCookies : null);
 // Which channel to pull from. The 2026-10-21 re-download covers qullamaggie
 // at 1080p and revere at 720p (revere only ever had 720p uploads here).
 const channel = readFlag(argv, '--channel') || 'qullamaggie';
@@ -59,12 +84,24 @@ if (![720, 1080].includes(height)) {
 const formatCode = String(height === 720 ? '136' : '137');
 
 const dbPath = path.resolve('data/video_pipeline/state.sqlite');
-// Where the mp4s land. Defaults to the historic in-tree location, but the
-// 2026-10-21 loss showed the media must NOT live inside the git working tree
-// — a sparse-checkout prune took 718 untracked mp4s with it and git could
-// not restore them. Pass --dl-dir to redirect the downloads outside the repo.
-const dlDir = path.resolve(readFlag(argv, '--dl-dir') || 'data/video_pipeline/downloads_1080p');
-const checkpointPath = path.join(dlDir, '_qmg_1080p_checkpoint.json');
+// Where new files land. --dl-dir is the older flag (the re-download docs);
+// --out-dir is the current one. Either one overrides the media-root default,
+// so a 720p pass does not land in the 1080p library.
+const outDirArg = readFlag(argv, '--out-dir') || readFlag(argv, '--dl-dir');
+const dlDir = outDirArg ? path.resolve(outDirArg) : getDownloadDir('1080p');
+ensureDownloadDirs();
+// The checkpoint name is per-height, not fixed. A 720p pass and a 1080p pass
+// share this file otherwise, and one pass's successes would silently become
+// the other pass's successes -- which is how a 720p file ends up recorded as
+// a completed 1080p download.
+const checkpointFileArg = readFlag(argv, '--checkpoint-file');
+const checkpointPath = checkpointFileArg
+  ? path.resolve(checkpointFileArg)
+  : path.join(dlDir, `_qmg_${height}p_checkpoint.json`);
+// The repository root, derived from the database's own location
+// (`<root>/data/video_pipeline/state.sqlite`). Stored paths are relative to
+// it, so it is what they have to be resolved against.
+const repoRoot = path.resolve(path.dirname(dbPath), '..', '..');
 
 if (!fs.existsSync(dbPath)) {
   console.error(`No SQLite at ${dbPath}. Run 'npm run video:init' first.`);
@@ -150,28 +187,17 @@ const script = `
 import json, sqlite3, sys
 c = sqlite3.connect(r"${dbPath.replace(/\\/g, '/')}")
 c.row_factory = sqlite3.Row
-channel_filter = ${JSON.stringify(channel)}
-if channel_filter and channel_filter != "any":
-    rows = c.execute(
-        "SELECT video_id, upload_date, title, download_path FROM videos "
-        "WHERE status IN ('pending','scanning','pending') AND download_path NOT LIKE '%downloads_1080p%' "
-        "AND channel = ? "
-        "ORDER BY upload_date DESC, video_id ASC",
-        (channel_filter,)
-    ).fetchall()
-else:
-    rows = c.execute(
-        "SELECT video_id, upload_date, title, download_path FROM videos "
-        "WHERE status IN ('pending','scanning','pending') AND download_path NOT LIKE '%downloads_1080p%' "
-        "ORDER BY upload_date DESC, video_id ASC"
-    ).fetchall()
-out = [dict(r) for r in rows]
-json.dump(out, sys.stdout)
+rows = c.execute(${JSON.stringify(CANDIDATE_SQL.replace("channel = 'qullamaggie'", 'channel = ?'))}, (${JSON.stringify(channel)},)).fetchall()
+done_rows = c.execute("SELECT COUNT(*) FROM videos WHERE channel=? AND status='done'", (${JSON.stringify(channel)},)).fetchone()[0]
+json.dump({"rows": [dict(r) for r in rows], "status_done": done_rows}, sys.stdout)
 `;
 const qRes = spawnSync(py, ['-3', '-c', script], { encoding: 'utf8' });
 if (qRes.status !== 0) { console.error(qRes.stderr); process.exit(1); }
-const allRows = JSON.parse(qRes.stdout);
+const qData = JSON.parse(qRes.stdout);
+const allRows = Array.isArray(qData) ? qData : qData.rows;
+const statusDoneRows = Array.isArray(qData) ? 0 : (qData.status_done || 0);
 console.log(`[qmg1080] ${allRows.length} candidate rows in SQLite${onlyIds.size ? ` (after --only-ids filter: ${onlyIds.size} requested)` : ''}`);
+console.log(`[qmg1080] ${statusDoneRows} row(s) excluded because the catalog says the OCR pass already ran`);
 
 if (onlyIds.size) {
   const filtered = allRows.filter((r) => onlyIds.has(String(r.video_id || '').toLowerCase()));
@@ -182,27 +208,66 @@ if (onlyIds.size) {
   console.log(`[qmg1080] after explicit allow-list: ${allRows.length} rows`);
 }
 
-const todo = [];
-let skippedDone = 0;
-let skippedDisk = 0;
-let skippedCheckpoint = 0;
-let skippedErrored = 0;
-for (const row of allRows) {
-  const { video_id: videoId, upload_date: uploadDate } = row;
-  if (checkpoint.done.some((e) => (typeof e === 'string' ? e : e.id) === videoId)) { skippedCheckpoint += 1; continue; }
-  if (!retryErrored && checkpoint.errored[videoId]) { skippedErrored += 1; continue; }
-  if (checkpoint.blocked.includes(videoId)) { skippedErrored += 1; continue; }
-  const expected = path.join(dlDir, `${uploadDate ? uploadDate + '_' : ''}${videoId}.mp4`);
-  if (fs.existsSync(expected) && fs.statSync(expected).size > 1024 * 1024) {
-    skippedDisk += 1;
-    finalizeRow(videoId, expected);
-    checkpoint.done.push(videoId);
-    continue;
+// The catalog's `download_path` is a POINTER, and it goes stale: it records
+// where a file was when some machine downloaded it, and nothing updates it
+// when the file is later deleted. Of the 541 QMG rows that point into
+// downloads_1080p, only 27 still resolve on disk — the other 514 are
+// pointers to files that are gone.
+//
+// So "is this video already downloaded?" has to be answered by the
+// FILESYSTEM, not by the string in the column. The old query answered it
+// with `download_path NOT LIKE '%downloads_1080p%'`, which excluded every
+// row whose pointer mentioned the target directory — including the 514
+// whose file is gone. That selected 47 of 588 QMG rows and made the
+// missing videos impossible to re-fetch with the tool meant to fetch them.
+//
+// The selection logic lives in src/video/downloadCandidates.js so it can be
+// tested without running a download.
+// THE ORDER IS THE FIX.
+//
+// The checkpoint used to be consulted BEFORE the filesystem, so any id the
+// checkpoint had recorded as done was skipped without ever asking whether
+// the file was still there. Measured on 2026-11-17: 181 of the checkpoint's
+// 457 done ids had no file anywhere on disk, and all 181 were skipped
+// forever -- never re-fetched, never reported missing.
+//
+// Now the FILESYSTEM answers "is it already downloaded?" and the checkpoint
+// only answers "did we already try?". selectDownloadCandidates() holds that
+// order, and it lives in src/video/downloadCandidates.js so it can be tested
+// without running a download.
+//
+// The known 720p-only videos are excluded from the 1080p pass: they have no
+// 1080p upload, so every run would spend a request proving that again and
+// bury the real failures in noise. They are fetched by a separate 720p pass.
+const excludeIds = height === 1080 ? KNOWN_720P_ONLY_IDS : [];
+const selection = selectDownloadCandidates(allRows, checkpoint, {
+  dir: dlDir,
+  retryErrored,
+  excludeIds,
+});
+const todo = selection.todo.slice(0, limit > 0 ? limit : undefined);
+
+if (dryRun) {
+  console.log(`[qmg1080] DRY RUN -- ${todo.length} video(s) would be downloaded:`);
+  for (const row of todo.slice(0, 60)) {
+    console.log(`  ${row.upload_date || '???????'} ${row.video_id} ${String(row.title || '').slice(0, 60)}`);
   }
-  todo.push(row);
-  if (limit > 0 && todo.length >= limit) break;
+  if (todo.length > 60) console.log(`  ... and ${todo.length - 60} more`);
+  process.exit(0);
 }
-console.log(`[qmg1080] skipped: done=${skippedDone} disk=${skippedDisk} checkpoint=${skippedCheckpoint} errored=${skippedErrored}`);
+
+// A file on disk satisfies the work whatever the checkpoint says. Record the
+// ids the checkpoint had not seen, so the checkpoint converges on the truth.
+for (const s of selection.satisfied) {
+  if (!s.alreadyInCheckpoint) checkpoint.done.push(stampMachine(s.row.video_id));
+  finalizeRow(s.row.video_id, s.path);
+}
+
+console.log(`[qmg1080] skipped: disk=${selection.satisfied.length} errored=${selection.skippedErrored} blocked=${selection.skippedBlocked} excluded=${selection.skippedExcluded}`);
+if (selection.stranded.length) {
+  console.log(`[qmg1080] RE-DOWNLOADING ${selection.stranded.length} id(s) the checkpoint called done but whose file is gone`);
+  console.log(`[qmg1080]   (the checkpoint records that a run finished, not that the file survived)`);
+}
 console.log(`[qmg1080] to download: ${todo.length}`);
 
 if (!todo.length) {
@@ -227,6 +292,8 @@ for (const row of todo) {
     '--js-runtimes', 'node',
     '--extractor-args', `youtube:player_client=${playerClient}`,
     ...(cookiesFile ? ['--cookies', cookiesFile] : []),
+    '--sleep-requests', '2',
+    '--sleep-interval', '1',
     '-o', outTemplate,
     `https://www.youtube.com/watch?v=${videoId}`
   ], { encoding: 'utf8', stdio: 'inherit' });
@@ -260,10 +327,12 @@ const summary = {
   format_code: formatCode,
   downloaded,
   errored,
-  skipped_done: skippedDone,
-  skipped_disk: skippedDisk,
-  skipped_checkpoint: skippedCheckpoint,
-  skipped_errored: skippedErrored,
+  skipped_done: statusDoneRows,
+  skipped_disk: selection.satisfied.length,
+  skipped_errored: selection.skippedErrored,
+  skipped_blocked: selection.skippedBlocked,
+  skipped_excluded: selection.skippedExcluded,
+  stranded_redownloaded: selection.stranded.length,
   total_elapsed_s: Number(totalElapsed),
   ended_at: new Date().toISOString()
 };
@@ -274,10 +343,14 @@ console.log(`[qmg1080] to resume: re-run with the same args (the same checkpoint
 console.log(`[qmg1080] to retry the errored list: --retry-errored`);
 
 function finalizeRow(videoId, hiresPath) {
+  // The catalog is committed to git, so the pointer it holds has to mean
+  // something on another machine: a path inside the repository is stored
+  // relative to its root.
+  const stored = toPortablePath(hiresPath, repoRoot);
   const update = `
 import sqlite3
 c = sqlite3.connect(r"${dbPath.replace(/\\/g, '/')}")
-c.execute("UPDATE videos SET download_path=?, status='scanning', error='' WHERE video_id=?", (${JSON.stringify(hiresPath)}, ${JSON.stringify(videoId)}))
+c.execute("UPDATE videos SET download_path=?, status='scanning', error='' WHERE video_id=?", (${JSON.stringify(stored)}, ${JSON.stringify(videoId)}))
 c.commit()
 `;
   const u = spawnSync(py, ['-3', '-c', update], { encoding: 'utf8' });
@@ -286,9 +359,20 @@ c.commit()
 
 function saveCheckpoint() {
   try {
+    // Dedupe BY ID. The entries are objects ({ id, downloaded_by }), so
+    // `new Set(done)` compares them by reference and lets duplicate ids
+    // through -- the file grew a little on every run.
+    const seenIds = new Set();
+    const doneEntries = [];
+    for (const entry of checkpoint.done) {
+      const id = typeof entry === 'string' ? entry : (entry && entry.id);
+      if (!id || seenIds.has(id)) continue;
+      seenIds.add(id);
+      doneEntries.push(stampMachine(entry));
+    }
     fs.writeFileSync(checkpointPath, JSON.stringify({
       height: checkpoint.height,
-      done: [...new Set(checkpoint.done)],
+      done: doneEntries,
       errored: checkpoint.errored,
       blocked: checkpoint.blocked || []
     }, null, 2));

@@ -238,6 +238,10 @@
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/tools/guardDestructiveBash.js\"",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/limit-processes.ps1"
           }
         ]
       }

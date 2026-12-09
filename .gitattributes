@@ -1,0 +1,8 @@
+# The X archive is the record, and re-importing it must leave it byte-identical,
+# so it is LF on every checkout whatever core.autocrlf says.
+data/x_pipeline/archive/**/*.jsonl text eol=lf
+
+# Optional Git LFS (enable only after: git lfs install && team agreement).
+# The catalog sqlite files already exceed GitHub's 50 MB soft warning on every push.
+# data/video_pipeline/state.sqlite filter=lfs diff=lfs merge=lfs -text
+# data/video_pipeline/derived.sqlite filter=lfs diff=lfs merge=lfs -text

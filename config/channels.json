@@ -1,0 +1,163 @@
+{
+  "revere": {
+    "channel": "revere",
+    "handle": "@revereasset",
+    "platform": "youtube",
+    "sourceUrls": [
+      "https://www.youtube.com/@revereasset/videos"
+    ],
+    "transcript": null,
+    "inferPatterns": [
+      "@revereasset",
+      "/revereasset"
+    ],
+    "note": "An OCR channel: the whiteboard. It has no module of its own yet -- these facts are the only copy outside the Python worker."
+  },
+  "qullamaggie": {
+    "channel": "qullamaggie",
+    "handle": "@Qullamaggie",
+    "platform": "youtube",
+    "sourceUrls": [
+      "https://www.youtube.com/@Qullamaggie/videos"
+    ],
+    "transcript": null,
+    "inferPatterns": [
+      "@qullamaggie",
+      "/qullamaggie"
+    ],
+    "note": "An OCR channel: the chart stream. Same as revere -- no module of its own yet."
+  },
+  "davidsevcik": {
+    "channel": "davidsevcik",
+    "handle": "@davidsevcik-sved4697",
+    "platform": "youtube",
+    "sourceUrls": [
+      "https://www.youtube.com/@davidsevcik-sved4697/streams"
+    ],
+    "transcript": {
+      "subLangs": "cs-orig,en",
+      "deepgramLanguage": "cs",
+      "vttSuffix": ""
+    },
+    "inferPatterns": [
+      "@davidsevcik-sved4697",
+      "/davidsevcik-sved4697"
+    ],
+    "note": ""
+  },
+  "t3live": {
+    "channel": "t3live",
+    "handle": "@t3live",
+    "platform": "youtube",
+    "sourceUrls": [
+      "https://www.youtube.com/@t3live/streams",
+      "https://www.youtube.com/@t3live/videos"
+    ],
+    "transcript": {
+      "subLangs": "en",
+      "deepgramLanguage": "en",
+      "vttSuffix": ""
+    },
+    "inferPatterns": [
+      "@t3live",
+      "/t3live"
+    ],
+    "note": ""
+  },
+  "benzinga": {
+    "channel": "benzinga",
+    "handle": "@Benzinga",
+    "platform": "youtube",
+    "sourceUrls": [
+      "https://www.youtube.com/@Benzinga/streams",
+      "https://www.youtube.com/@Benzinga/videos",
+      "https://www.youtube.com/@Benzinga/shorts",
+      "https://www.youtube.com/@Benzinga/playlists"
+    ],
+    "transcript": {
+      "subLangs": "en",
+      "deepgramLanguage": "en",
+      "vttSuffix": "benzinga"
+    },
+    "inferPatterns": [
+      "@benzinga"
+    ],
+    "note": ""
+  },
+  "martinlukkt": {
+    "channel": "martinlukkt",
+    "handle": "@martinlukkt",
+    "platform": "youtube",
+    "sourceUrls": [
+      "https://www.youtube.com/@martinlukkt/streams",
+      "https://www.youtube.com/@martinlukkt/videos"
+    ],
+    "transcript": {
+      "subLangs": "en",
+      "deepgramLanguage": "en",
+      "vttSuffix": "martinlukkt"
+    },
+    "inferPatterns": [
+      "@martinlukkt"
+    ],
+    "note": ""
+  },
+  "fundedmind": {
+    "channel": "fundedmind",
+    "handle": "@FundedMind",
+    "platform": "youtube",
+    "sourceUrls": [
+      "https://www.youtube.com/@FundedMind/streams",
+      "https://www.youtube.com/@FundedMind/videos"
+    ],
+    "transcript": {
+      "subLangs": "sk-orig,cs-orig,cs,en",
+      "deepgramLanguage": "cs",
+      "vttSuffix": "fundedmind"
+    },
+    "inferPatterns": [
+      "@fundedmind"
+    ],
+    "note": ""
+  },
+  "tradecz": {
+    "channel": "tradecz",
+    "handle": "@tradecz-petrplechac",
+    "platform": "youtube",
+    "sourceUrls": [
+      "https://www.youtube.com/@tradecz-petrplechac/streams",
+      "https://www.youtube.com/@tradecz-petrplechac/videos"
+    ],
+    "transcript": {
+      "subLangs": "cs-orig,cs",
+      "deepgramLanguage": "cs",
+      "vttSuffix": "tradecz"
+    },
+    "inferPatterns": [
+      "@tradecz-petrplechac",
+      "/tradecz-petrplechac"
+    ],
+    "note": "The TradeCZ podcast's YouTube mirror -- the SAME PERSON as the Discord and Telegram sources, so the tradecz family. The captions are FREE (cs-orig), which matters while the Deepgram account is out of credit."
+  },
+  "kryptospace": {
+    "channel": "kryptospace",
+    "handle": "@KryptoSpaceCZ",
+    "platform": "podcast",
+    "sourceUrls": [],
+    "transcript": null,
+    "inferPatterns": [
+      "feed.podbean.com/kryptospace",
+      "@kryptospacecz"
+    ],
+    "note": "A PODCAST: the catalogue is its RSS feed, not a YouTube listing. The YouTube handle is only its mirror."
+  },
+  "telegram": {
+    "channel": "telegram",
+    "handle": "",
+    "platform": "telegram",
+    "sourceUrls": [],
+    "transcript": null,
+    "inferPatterns": [],
+    "note": "Not a YouTube channel: the catalogue is the public preview at t.me/s/<handle>, per channel."
+  }
+}
