@@ -56,6 +56,8 @@ const ALLOWED = [
   ['sparse-checkout list (read-only)', 'git ' + 'sparse-checkout' + ' list'],
   ['sparse-checkout disable (materializes more)', 'git ' + 'sparse-checkout' + ' disable'],
   ['git add -A', 'git add -A'],
+  // Under the 60 MB budget this is allowed, and it is the path that runs the size guard.
+  ['git commit while the catalog is inside its budget', 'git commit -m "size guard is wired"'],
   ['rm -rf in /tmp', 'rm -rf /tmp/my_scratch'],
   ['rm -rf of frames inside the project', 'find data/video_scan_test -name frames -prune -exec rm -rf {} +'],
   ['ordinary ls', 'ls -la data/'],

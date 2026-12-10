@@ -24,6 +24,7 @@
  */
 
 const fs = require('node:fs');
+const { checkRepo } = require('./checkCatalogSize');
 
 const PROJECT_DIR = 'C:/Users/Admin/Projects/portfolio_analyzer_revere';
 
@@ -175,6 +176,19 @@ function findViolation(command) {
         target + '). The user\'s other drives and personal files are not ours to delete. ' +
         'Ask the user to approve the exact paths instead.',
     };
+  }
+
+  // 6. A commit or a push must pass the catalog size guard. The test file
+  //    alone does not run unless someone remembers it; this hook does.
+  if (/\bgit\s+(commit|push)\b/.test(cmd)) {
+    const root = process.env.CLAUDE_PROJECT_DIR || process.cwd();
+    const problems = checkRepo(root);
+    if (problems.length) {
+      return {
+        rule: 'catalog-size',
+        reason: 'BLOCKED: catalog size guard\n' + problems.join('\n'),
+      };
+    }
   }
 
   return null;

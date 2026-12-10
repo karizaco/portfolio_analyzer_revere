@@ -1,0 +1,4 @@
+#!/bin/sh
+# A commit that is already over the budget must not be published.
+node tools/checkCatalogSize.js
+exit $?

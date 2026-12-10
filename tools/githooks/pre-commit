@@ -1,0 +1,6 @@
+#!/bin/sh
+# Runs on every commit. core.hooksPath points here.
+# The same check also runs from tools/guardDestructiveBash.js on
+# `git commit` and `git push`, so a Claude session cannot skip it either.
+node tools/checkCatalogSize.js
+exit $?
