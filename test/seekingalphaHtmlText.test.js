@@ -39,3 +39,7 @@ test('htmlToText still strips HTML tags', () => {
     'Hello world'
   );
 });
+
+test('htmlToText decodes decimal apostrophe entities', () => {
+  assert.equal(htmlToText('it&#39;s'), "it's");
+});

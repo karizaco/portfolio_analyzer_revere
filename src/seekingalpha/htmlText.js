@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 
 /**
  * HTML body → plain text for Seeking Alpha articles.
@@ -8,6 +8,31 @@
  * @param {string} html
  * @returns {string}
  */
+const NAMED_ENTITIES = {
+  nbsp: ' ',
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  rsquo: '’',
+  lsquo: '‘',
+  rdquo: '”',
+  ldquo: '“',
+  ndash: '–',
+  mdash: '—',
+  hellip: '…',
+  copy: '©',
+  reg: '®',
+  trade: '™',
+  euro: '€',
+  pound: '£',
+  bull: '•',
+  middot: '·',
+  laquo: '«',
+  raquo: '»',
+};
+
 function htmlToText(html) {
   let text = String(html || '');
   text = text.replace(/<script[\s\S]*?<\/script>/gi, ' ');
@@ -19,7 +44,6 @@ function htmlToText(html) {
   text = text.replace(/<[^>]+>/g, ' ');
   text = text.replace(/&(#\d+|#x[0-9a-f]+|[a-z][a-z0-9]*);/gi, (entity, code) => {
     const lower = String(code).toLowerCase();
-    if (lower === '#39') return "'";
 
     if (lower.startsWith('#x')) {
       const cp = Number.parseInt(code.slice(2), 16);
@@ -39,31 +63,7 @@ function htmlToText(html) {
       return String.fromCodePoint(cp);
     }
 
-    const named = {
-      nbsp: ' ',
-      amp: '&',
-      lt: '<',
-      gt: '>',
-      quot: '"',
-      apos: "'",
-      rsquo: '’',
-      lsquo: '‘',
-      rdquo: '”',
-      ldquo: '“',
-      ndash: '–',
-      mdash: '—',
-      hellip: '…',
-      copy: '©',
-      reg: '®',
-      trade: '™',
-      euro: '€',
-      pound: '£',
-      bull: '•',
-      middot: '·',
-      laquo: '«',
-      raquo: '»',
-    };
-    return Object.prototype.hasOwnProperty.call(named, lower) ? named[lower] : entity;
+    return Object.prototype.hasOwnProperty.call(NAMED_ENTITIES, lower) ? NAMED_ENTITIES[lower] : entity;
   });
   text = text.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n');
   return text.replace(/[ \t]{2,}/g, ' ').trim();
