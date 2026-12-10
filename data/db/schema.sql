@@ -1011,6 +1011,20 @@ CREATE TABLE IF NOT EXISTS seekingalpha_articles (
     fetched_at TEXT NOT NULL DEFAULT '',
     parser_version TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    author_slug TEXT NOT NULL DEFAULT '',
+    last_modified TEXT NOT NULL DEFAULT '',
+    is_exclusive INTEGER NOT NULL DEFAULT 0,
+    is_transcript INTEGER NOT NULL DEFAULT 0,
+    is_mpw_locked INTEGER NOT NULL DEFAULT 0,
+    -- bullish | bearish | neutral, from include=sentiments. Not a price target.
+    sentiment_type TEXT NOT NULL DEFAULT '',
+    sentiment_at TEXT NOT NULL DEFAULT '',
+    -- Author's own summary bullets, newline-joined. Targets live in this prose.
+    summary_bullets TEXT NOT NULL DEFAULT '',
+    -- Theme slugs, pipe-separated (upgrade, deep-value, spin-off).
+    themes TEXT NOT NULL DEFAULT '',
+    primary_company TEXT NOT NULL DEFAULT '',
+    primary_exchange TEXT NOT NULL DEFAULT '',
     UNIQUE(sa_id)
 );
 
@@ -1018,3 +1032,18 @@ CREATE INDEX IF NOT EXISTS idx_sa_articles_symbol_date
     ON seekingalpha_articles(symbol, publish_date);
 CREATE INDEX IF NOT EXISTS idx_sa_articles_date
     ON seekingalpha_articles(publish_date);
+
+-- The sentiment index is created by ensureSeekingAlphaSchema, after the
+-- column exists. Creating it here fails on a catalog that predates the column.
+
+-- Ticker tags named on the article. A pipe of symbols drops the exchange
+-- and the defunct flag, which is how a dead slug gets treated as live.
+CREATE TABLE IF NOT EXISTS seekingalpha_article_tickers (
+    sa_id TEXT NOT NULL,
+    symbol TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT '',
+    company TEXT NOT NULL DEFAULT '',
+    exchange TEXT NOT NULL DEFAULT '',
+    is_defunct INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (sa_id, symbol, role)
+);

@@ -60,8 +60,10 @@ async function main() {
   console.log(`[sa-hygiene] total=${all.length} hijacks=${hijacks.length}`);
   if (!dry) {
     const del = db.prepare('DELETE FROM seekingalpha_articles WHERE sa_id = ?');
+    const delTags = db.prepare('DELETE FROM seekingalpha_article_tickers WHERE sa_id = ?');
     for (const h of hijacks) {
       console.log(`DELETE hijack ${h.symbol} ${h.sa_id} ${(h.title || '').slice(0, 70)}`);
+      delTags.run(h.sa_id);
       del.run(h.sa_id);
       deleteArticle(h.sa_id);
     }
