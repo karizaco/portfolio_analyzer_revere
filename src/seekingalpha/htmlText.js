@@ -8,6 +8,31 @@
  * @param {string} html
  * @returns {string}
  */
+const NAMED_ENTITIES = {
+  nbsp: ' ',
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  rsquo: '’',
+  lsquo: '‘',
+  rdquo: '”',
+  ldquo: '“',
+  ndash: '–',
+  mdash: '—',
+  hellip: '…',
+  copy: '©',
+  reg: '®',
+  trade: '™',
+  euro: '€',
+  pound: '£',
+  bull: '•',
+  middot: '·',
+  laquo: '«',
+  raquo: '»',
+};
+
 function htmlToText(html) {
   let text = String(html || '');
   text = text.replace(/<script[\s\S]*?<\/script>/gi, ' ');
@@ -17,15 +42,29 @@ function htmlToText(html) {
   text = text.replace(/<\/h[1-6]>/gi, '\n\n');
   text = text.replace(/<\/li>/gi, '\n');
   text = text.replace(/<[^>]+>/g, ' ');
-  text = text
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)));
+  text = text.replace(/&(#\d+|#x[0-9a-f]+|[a-z][a-z0-9]*);/gi, (entity, code) => {
+    const lower = String(code).toLowerCase();
+
+    if (lower.startsWith('#x')) {
+      const cp = Number.parseInt(code.slice(2), 16);
+      if (!Number.isInteger(cp) || cp <= 0 || cp > 0x10FFFF
+        || (cp >= 0xD800 && cp <= 0xDFFF)) {
+        return entity;
+      }
+      return String.fromCodePoint(cp);
+    }
+
+    if (lower.startsWith('#')) {
+      const cp = Number.parseInt(code.slice(1), 10);
+      if (!Number.isInteger(cp) || cp <= 0 || cp > 0x10FFFF
+        || (cp >= 0xD800 && cp <= 0xDFFF)) {
+        return entity;
+      }
+      return String.fromCodePoint(cp);
+    }
+
+    return Object.prototype.hasOwnProperty.call(NAMED_ENTITIES, lower) ? NAMED_ENTITIES[lower] : entity;
+  });
   text = text.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n');
   return text.replace(/[ \t]{2,}/g, ' ').trim();
 }
