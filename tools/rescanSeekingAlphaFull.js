@@ -18,6 +18,7 @@ const { createClient, articleItem, listItems } = require('../src/seekingalpha/cl
 const { htmlToText } = require('../src/seekingalpha/htmlText');
 const { writeArticle } = require('../src/seekingalpha/articleStore');
 const { saSymbolsFromWatchlist } = require('../src/seekingalpha/watchlist');
+const { prepareArticleWriter, articleCatalogParams } = require('../src/seekingalpha/catalogWrite');
 
 const ROOT = path.resolve(__dirname, '..');
 const RAW = path.join(ROOT, 'data/seekingalpha/raw');
@@ -91,32 +92,7 @@ async function main() {
     return;
   }
 
-  const upsert = db.prepare(`
-    INSERT INTO seekingalpha_articles (
-      sa_id, content_type, title, url, author_name, author_id,
-      publish_at, publish_date, symbol, tickers,
-      is_paywalled, is_locked_pro, summary_text, body_html, body_text, body_chars,
-      raw_path, fetched_at, parser_version
-    ) VALUES (
-      @sa_id, @content_type, @title, @url, @author_name, @author_id,
-      @publish_at, @publish_date, @symbol, @tickers,
-      @is_paywalled, @is_locked_pro, @summary_text, @body_html, @body_text, @body_chars,
-      @raw_path, @fetched_at, @parser_version
-    )
-    ON CONFLICT(sa_id) DO UPDATE SET
-      title=excluded.title,
-      url=excluded.url,
-      content_type=excluded.content_type,
-      body_html=CASE WHEN excluded.body_chars >= seekingalpha_articles.body_chars THEN excluded.body_html ELSE seekingalpha_articles.body_html END,
-      body_text=CASE WHEN excluded.body_chars >= seekingalpha_articles.body_chars THEN excluded.body_text ELSE seekingalpha_articles.body_text END,
-      body_chars=CASE WHEN excluded.body_chars >= seekingalpha_articles.body_chars THEN excluded.body_chars ELSE seekingalpha_articles.body_chars END,
-      summary_text=CASE WHEN excluded.body_chars >= seekingalpha_articles.body_chars THEN excluded.summary_text ELSE seekingalpha_articles.summary_text END,
-      is_paywalled=excluded.is_paywalled,
-      is_locked_pro=excluded.is_locked_pro,
-      raw_path=excluded.raw_path,
-      fetched_at=excluded.fetched_at,
-      parser_version=excluded.parser_version
-  `);
+  const writer = prepareArticleWriter(db);
 
   const stats = { improved: 0, skipped: 0, fail: 0, captcha_stop: false };
 
@@ -132,27 +108,17 @@ async function main() {
       return;
     }
     const pub = String(art.publish_at || '');
-    upsert.run({
-      sa_id: art.sa_id,
+    writer.run(articleCatalogParams(art, {
       content_type: art.content_type || (isNews ? 'news' : 'fullArticle'),
-      title: art.title || '',
       url: art.url || `https://seekingalpha.com/${isNews ? 'news' : 'article'}/${art.sa_id}`,
-      author_name: art.author_name || '',
-      author_id: art.author_id || '',
-      publish_at: art.publish_at || '',
       publish_date: /^\d{4}-\d{2}-\d{2}/.test(pub) ? pub.slice(0, 10) : '',
       symbol,
-      tickers: (art.tickers || [symbol]).join('|'),
-      is_paywalled: art.is_paywalled ? 1 : 0,
-      is_locked_pro: art.is_locked_pro ? 1 : 0,
       summary_text: text.slice(0, 400),
-      body_html: '',
-      body_text: '',
       body_chars: text.length,
       raw_path: writeArticle(art.sa_id, html, text),
       fetched_at: new Date().toISOString(),
       parser_version: 'seekingalpha-full-1',
-    });
+    }));
     stats.improved += 1;
     console.log(`[sa-rescan] ${symbol} ${art.sa_id} chars=${text.length} ${(art.title || '').slice(0, 55)}`);
   }

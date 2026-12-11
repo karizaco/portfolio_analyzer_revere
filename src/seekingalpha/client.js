@@ -11,6 +11,12 @@
 const { loadSaCookies } = require('./cookies');
 
 const BASE = 'https://seekingalpha.com';
+const INCLUDE = 'author,sentiments,primaryTickers,secondaryTickers';
+
+function withInclude(pathAndQuery) {
+  const sep = pathAndQuery.includes('?') ? '&' : '?';
+  return `${pathAndQuery}${sep}include=${INCLUDE}`;
+}
 
 /**
  * @param {object} [options]
@@ -53,7 +59,7 @@ function createClient(options = {}) {
   async function symbolNews(symbol, pageSize = 5) {
     const sym = encodeURIComponent(String(symbol).toLowerCase());
     return api(
-      `/api/v3/symbols/${sym}/news?page[size]=${pageSize}&include=author,primaryTickers,secondaryTickers`,
+      withInclude(`/api/v3/symbols/${sym}/news?page[size]=${pageSize}`),
       { referer: `${BASE}/symbol/${String(symbol).toUpperCase()}` },
     );
   }
@@ -61,14 +67,14 @@ function createClient(options = {}) {
   async function symbolAnalysis(symbol, pageSize = 5) {
     const sym = encodeURIComponent(String(symbol).toLowerCase());
     return api(
-      `/api/v3/symbols/${sym}/analysis?page[size]=${pageSize}&include=author,primaryTickers,secondaryTickers`,
+      withInclude(`/api/v3/symbols/${sym}/analysis?page[size]=${pageSize}`),
       { referer: `${BASE}/symbol/${String(symbol).toUpperCase()}` },
     );
   }
 
   async function articleById(id) {
     return api(
-      `/api/v3/articles/${encodeURIComponent(id)}?include=author,primaryTickers,secondaryTickers`,
+      withInclude(`/api/v3/articles/${encodeURIComponent(id)}`),
       { referer: `${BASE}/` },
     );
   }
@@ -80,7 +86,7 @@ function createClient(options = {}) {
    */
   async function newsById(id) {
     return api(
-      `/api/v3/news/${encodeURIComponent(id)}?include=author,primaryTickers,secondaryTickers`,
+      withInclude(`/api/v3/news/${encodeURIComponent(id)}`),
       { referer: `${BASE}/` },
     );
   }
@@ -93,6 +99,59 @@ function createClient(options = {}) {
     articleById,
     newsById,
   };
+}
+
+function includedRow(included, rel) {
+  if (!rel) return null;
+  return included.get(`${rel.type}:${rel.id}`)
+    || included.get(`tag:${rel.id}`)
+    || included.get(`author:${rel.id}`)
+    || included.get(`sentiment:${rel.id}`)
+    || null;
+}
+
+function relList(rel) {
+  if (!rel) return [];
+  return Array.isArray(rel) ? rel : [rel];
+}
+
+function tickerTag(included, rel, role) {
+  const inc = includedRow(included, rel);
+  const attrs = inc?.attributes || {};
+  const symbol = String(attrs.name || attrs.slug || '').toUpperCase();
+  if (!symbol) return null;
+  return {
+    symbol,
+    role,
+    company: String(attrs.company || ''),
+    exchange: String(attrs.exchange || ''),
+    is_defunct: attrs.isDefunct ? 1 : 0,
+  };
+}
+
+function sentimentOf(row, included) {
+  const types = [];
+  let at = '';
+  for (const rel of relList(row.relationships?.sentiments?.data)) {
+    const inc = includedRow(included, rel);
+    const attrs = inc?.attributes || {};
+    const type = String(attrs.type || attrs.sentiment || attrs.name || '').toLowerCase();
+    if (type && !types.includes(type)) types.push(type);
+    if (!at) at = String(attrs.createdAt || attrs.publishOn || attrs.created_at || '');
+  }
+  return { sentiment_type: types.join('|'), sentiment_at: at };
+}
+
+function summaryBullets(attrs) {
+  const summary = attrs.summary;
+  if (Array.isArray(summary)) return summary.map((line) => String(line || '').trim()).filter(Boolean).join('\n');
+  return String(summary || '');
+}
+
+function themeSlugs(attrs) {
+  const themes = attrs.themes;
+  if (!themes || typeof themes !== 'object' || Array.isArray(themes)) return '';
+  return Object.keys(themes).sort().join('|');
 }
 
 /**
@@ -113,21 +172,24 @@ function listItems(payload, symbol) {
     const authorRel = row.relationships?.author?.data;
     let authorName = '';
     let authorId = '';
+    let authorSlug = '';
     if (authorRel) {
       authorId = String(authorRel.id || '');
-      const a = included.get(`author:${authorRel.id}`) || included.get(`${authorRel.type}:${authorRel.id}`);
+      const a = includedRow(included, authorRel);
       authorName = a?.attributes?.nick || a?.attributes?.name || '';
+      authorSlug = String(a?.attributes?.slug || '');
     }
-    const tickers = new Set([String(symbol || '').toUpperCase()].filter(Boolean));
-    for (const key of ['primaryTickers', 'secondaryTickers']) {
-      const rel = row.relationships?.[key]?.data;
-      const list = Array.isArray(rel) ? rel : (rel ? [rel] : []);
-      for (const t of list) {
-        const inc = included.get(`tag:${t.id}`) || included.get(`ticker:${t.id}`) || included.get(`${t.type}:${t.id}`);
-        const name = inc?.attributes?.name || inc?.attributes?.slug || '';
-        if (name) tickers.add(String(name).toUpperCase());
+    const tickerTags = [];
+    for (const [role, key] of [['primary', 'primaryTickers'], ['secondary', 'secondaryTickers']]) {
+      for (const rel of relList(row.relationships?.[key]?.data)) {
+        const tag = tickerTag(included, rel, role);
+        if (tag) tickerTags.push(tag);
       }
     }
+    const tickers = new Set([String(symbol || '').toUpperCase()].filter(Boolean));
+    for (const tag of tickerTags) tickers.add(tag.symbol);
+    const primary = tickerTags.find((tag) => tag.role === 'primary') || null;
+    const sentiment = sentimentOf(row, included);
     return {
       sa_id: String(row.id),
       content_type: String(row.type || ''),
@@ -136,11 +198,22 @@ function listItems(payload, symbol) {
       is_paywalled: attrs.isPaywalled ? 1 : 0,
       is_locked_pro: attrs.isLockedPro ? 1 : 0,
       is_mpw_locked: attrs.isMpwLocked ? 1 : 0,
+      is_exclusive: attrs.isExclusive ? 1 : 0,
+      is_transcript: attrs.isTranscript ? 1 : 0,
+      last_modified: String(attrs.lastModified || ''),
       body_html: String(attrs.content || ''),
       author_name: authorName,
       author_id: authorId,
+      author_slug: authorSlug,
       symbol: String(symbol || '').toUpperCase(),
       tickers: [...tickers].filter(Boolean).sort(),
+      ticker_tags: tickerTags,
+      primary_company: primary ? primary.company : '',
+      primary_exchange: primary ? primary.exchange : '',
+      summary_bullets: summaryBullets(attrs),
+      themes: themeSlugs(attrs),
+      sentiment_type: sentiment.sentiment_type,
+      sentiment_at: sentiment.sentiment_at,
       path: attrs.path || attrs.slug || '',
     };
   });
@@ -170,6 +243,8 @@ function articleItem(payload, symbol) {
 }
 
 module.exports = {
+  INCLUDE,
+  withInclude,
   createClient,
   listItems,
   articleItem,

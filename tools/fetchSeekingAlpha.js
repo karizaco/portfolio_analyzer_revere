@@ -22,6 +22,7 @@ const { saSymbolsFromWatchlist, loadStandingWatchlist } = require('../src/seekin
 const { createClient, listItems, articleItem } = require('../src/seekingalpha/client');
 const { htmlToText } = require('../src/seekingalpha/htmlText');
 const { writeArticle } = require('../src/seekingalpha/articleStore');
+const { prepareArticleWriter, articleCatalogParams } = require('../src/seekingalpha/catalogWrite');
 
 const ROOT = path.resolve(__dirname, '..');
 const RAW_DIR = path.join(ROOT, 'data', 'seekingalpha', 'raw');
@@ -125,39 +126,7 @@ async function main() {
   fs.mkdirSync(RAW_DIR, { recursive: true });
   const db = openCatalog();
   ensureSchema(db);
-
-  const upsert = db.prepare(`
-    INSERT INTO seekingalpha_articles (
-      sa_id, content_type, title, url, author_name, author_id,
-      publish_at, publish_date, symbol, tickers,
-      is_paywalled, is_locked_pro, summary_text, body_html, body_text, body_chars,
-      raw_path, fetched_at, parser_version
-    ) VALUES (
-      @sa_id, @content_type, @title, @url, @author_name, @author_id,
-      @publish_at, @publish_date, @symbol, @tickers,
-      @is_paywalled, @is_locked_pro, @summary_text, @body_html, @body_text, @body_chars,
-      @raw_path, @fetched_at, @parser_version
-    )
-    ON CONFLICT(sa_id) DO UPDATE SET
-      content_type=excluded.content_type,
-      title=excluded.title,
-      url=excluded.url,
-      author_name=excluded.author_name,
-      author_id=excluded.author_id,
-      publish_at=excluded.publish_at,
-      publish_date=excluded.publish_date,
-      symbol=excluded.symbol,
-      tickers=excluded.tickers,
-      is_paywalled=excluded.is_paywalled,
-      is_locked_pro=excluded.is_locked_pro,
-      body_html=CASE WHEN excluded.body_chars >= seekingalpha_articles.body_chars THEN excluded.body_html ELSE seekingalpha_articles.body_html END,
-      body_text=CASE WHEN excluded.body_chars >= seekingalpha_articles.body_chars THEN excluded.body_text ELSE seekingalpha_articles.body_text END,
-      body_chars=CASE WHEN excluded.body_chars >= seekingalpha_articles.body_chars THEN excluded.body_chars ELSE seekingalpha_articles.body_chars END,
-      summary_text=CASE WHEN excluded.body_chars >= seekingalpha_articles.body_chars THEN excluded.summary_text ELSE seekingalpha_articles.summary_text END,
-      raw_path=excluded.raw_path,
-      fetched_at=excluded.fetched_at,
-      parser_version=excluded.parser_version
-  `);
+  const writer = prepareArticleWriter(db);
 
   const summary = {
     tickers: tickers.length,
@@ -353,28 +322,16 @@ async function main() {
         ? (full.path.startsWith('http') ? full.path : `https://seekingalpha.com${full.path.startsWith('/') ? '' : '/'}${full.path}`)
         : `https://seekingalpha.com/article/${full.sa_id}`);
 
-      upsert.run({
-        sa_id: full.sa_id,
-        content_type: full.content_type || '',
-        title: full.title || '',
+      writer.run(articleCatalogParams(full, {
         url,
-        author_name: full.author_name || '',
-        author_id: full.author_id || '',
-        publish_at: full.publish_at || '',
         publish_date: publishDate(full.publish_at),
         symbol: full.symbol || symbol,
-        tickers: (full.tickers || [symbol]).join('|'),
-        is_paywalled: full.is_paywalled ? 1 : 0,
-        is_locked_pro: full.is_locked_pro ? 1 : 0,
         summary_text: bodyText.slice(0, 400),
-        // Bodies live in data/seekingalpha/articles/<sa_id>.json, not the catalog.
-        body_html: '',
-        body_text: '',
         body_chars: bodyText.length,
         raw_path: writeArticle(full.sa_id, full.body_html || '', bodyText),
         fetched_at: new Date().toISOString(),
         parser_version: PARSER_VERSION,
-      });
+      }));
       summary.stored += 1;
       console.log(`[seekingalpha] stored ${symbol} ${full.sa_id} ${full.content_type} chars=${bodyText.length} ${full.title.slice(0, 60)}`);
     }
