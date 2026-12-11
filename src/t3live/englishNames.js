@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 
 // Find company names in an ENGLISH transcript.
 //
@@ -12,8 +12,8 @@
 // normal sentence-start capitalisation rule). So the Czech rule would
 // INCORRECTLY drop names at sentence starts:
 //
-//   "Apple is breaking out today" → "Apple" dropped (sentence start)
-//   "Nvidia looks extended" → "Nvidia" dropped (sentence start)
+//   "Apple is breaking out today" â†’ "Apple" dropped (sentence start)
+//   "Nvidia looks extended" â†’ "Nvidia" dropped (sentence start)
 //
 // In English, the evidence for a company name is simpler:
 //
@@ -104,6 +104,32 @@ const ENGLISH_SYMBOL_STOPLIST = new Set([
   // "the 200 MA", "20 MA on the daily" -- the moving average, not
   // Mastercard. 38 swing-show signals were MA before this row.
   'MA',
+  // English function / trading words that are also ticker-shaped. Measured
+  // on Keith McCullough X claims 2026-12-11: without these, A/S/FOR/YOU/ARE
+  // dominated the ledger. Keep real single-letter tickers out of cashtag-less
+  // prose; cashtags still win via the extractor when present.
+  'A', 'I', 'S', 'M', 'C', 'F', 'T', 'B', 'D', 'E', 'G', 'K', 'L', 'N', 'O',
+  'P', 'R', 'U', 'V', 'W', 'X', 'Y', 'Z',
+  'FOR', 'YOU', 'ARE', 'THE', 'AND', 'BUT', 'NOT', 'HAS', 'HAD', 'HAVE', 'WAS',
+  'WERE', 'BEEN', 'BEING', 'THIS', 'THAT', 'WITH', 'FROM', 'YOUR', 'OUR', 'HIS',
+  'HER', 'ITS', 'THEY', 'THEM', 'WHAT', 'WHEN', 'WHERE', 'WHICH', 'WHO', 'WHY',
+  'HOW', 'CAN', 'WILL', 'JUST', 'MORE', 'MOST', 'SOME', 'SUCH', 'THAN', 'THEN',
+  'ALSO', 'INTO', 'OVER', 'AFTER', 'BEFORE', 'ABOUT', 'HERE', 'THERE', 'VERY',
+  'MUCH', 'MANY', 'LIKE', 'LOVE', 'WANT', 'NEED', 'MAKE', 'MADE', 'TAKE', 'TOOK',
+  'COME', 'CAME', 'GOING', 'STILL', 'EVEN', 'BACK', 'ONLY', 'OTHER', 'INTO',
+  'OUT', 'OFF', 'DOWN', 'UNDER', 'AGAIN', 'ONCE', 'TOO', 'SO', 'IF', 'OR',
+  'AS', 'AT', 'BY', 'OF', 'ON', 'TO', 'IN', 'IS', 'IT', 'AN', 'BE', 'DO', 'DID',
+  'DOES', 'DON', 'GET', 'GOT', 'SAY', 'SAYS', 'SAID', 'SEE', 'SEEN', 'KNOW',
+  'BULL', 'BEAR', 'LONG', 'SHORT', 'CALL', 'PUTS', 'PUT', 'HOLD', 'BUY', 'SELL',
+  'ADD', 'TRIM', 'EXIT', 'OPEN', 'CLOSE', 'HIGH', 'LOW', 'FLAT', 'CASH',
+  'QUAD', 'MACRO', 'TREND', 'SIGNAL', 'TODAY', 'TOMORROW', 'YESTERDAY',
+  'WEEK', 'MONTH', 'YEAR', 'DAY', 'RED', 'GREEN', 'REAL', 'NEXT', 'LAST',
+  'BEST', 'GOOD', 'BAD', 'BIG', 'NEW', 'OLD', 'SAME', 'OWN', 'WAY', 'MAY',
+  'ONE', 'TWO', 'THREE', 'FIRST', 'SECOND', 'PER', 'VIA', 'VS', 'ETC',
+  'IMO', 'FYI', 'CEO', 'CFO', 'IPO', 'ETF', 'EPS', 'GDP', 'CPI', 'FED',
+  'ROC', // rate of change in Keith/Hedgeye prose, not the ticker
+  'NAT', // "NAT GAS" spoken form -- not a ticker by itself
+  'HAS', 'MEME', 'COIN', 'COINS',
 ]);
 
 /**

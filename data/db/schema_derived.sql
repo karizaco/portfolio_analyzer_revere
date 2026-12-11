@@ -2267,3 +2267,84 @@ CREATE INDEX IF NOT EXISTS idx_consensus_signals_ticker
 CREATE INDEX IF NOT EXISTS idx_consensus_signals_date
     ON consensus_signals(signal_date);
 
+
+-- Generic podcast claims (Hedgeye and other non-KryptoSpace shows)
+-- KryptoSpace keeps kryptospace_claims (speaker + crypto scope).
+CREATE TABLE IF NOT EXISTS podcast_claims (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    parser_version TEXT NOT NULL,
+    show_key TEXT NOT NULL,
+    episode_guid TEXT NOT NULL DEFAULT '',
+    episode_id TEXT NOT NULL DEFAULT '',
+    call_date TEXT NOT NULL DEFAULT '',
+    ticker TEXT NOT NULL DEFAULT '',
+    direction TEXT NOT NULL DEFAULT '',
+    action TEXT NOT NULL DEFAULT '',
+    confidence REAL,
+    claim_kind TEXT NOT NULL DEFAULT 'forward',
+    person TEXT NOT NULL DEFAULT '',
+    evidence_text TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(show_key, episode_guid, ticker, direction, action, evidence_text, parser_version)
+);
+
+CREATE INDEX IF NOT EXISTS idx_podcast_claims_show_date
+    ON podcast_claims(show_key, call_date);
+CREATE INDEX IF NOT EXISTS idx_podcast_claims_ticker
+    ON podcast_claims(ticker, call_date);
+
+-- Unified desk projections (docs/unified-positions-dashboard-plan.md)
+CREATE TABLE IF NOT EXISTS desk_holdings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    parser_version TEXT NOT NULL,
+    person_key TEXT NOT NULL DEFAULT '',
+    source_id TEXT NOT NULL,
+    source_family TEXT NOT NULL DEFAULT '',
+    book_id TEXT NOT NULL DEFAULT '',
+    ticker TEXT NOT NULL,
+    side TEXT NOT NULL DEFAULT 'long',
+    qty_basis TEXT NOT NULL DEFAULT 'unknown',
+    qty_value REAL,
+    as_of_date TEXT NOT NULL DEFAULT '',
+    as_of_basis TEXT NOT NULL DEFAULT '',
+    still_open INTEGER NOT NULL DEFAULT 1,
+    confidence REAL,
+    row_verified INTEGER NOT NULL DEFAULT 0,
+    snapshot_complete INTEGER NOT NULL DEFAULT 0,
+    claim_kind TEXT NOT NULL DEFAULT 'holding',
+    evidence_text TEXT NOT NULL DEFAULT '',
+    ref_table TEXT NOT NULL DEFAULT '',
+    ref_id INTEGER,
+    url TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(parser_version, source_id, book_id, ticker, side, as_of_date, ref_table, ref_id)
+);
+CREATE INDEX IF NOT EXISTS idx_desk_holdings_person_date ON desk_holdings(person_key, as_of_date);
+CREATE INDEX IF NOT EXISTS idx_desk_holdings_ticker ON desk_holdings(ticker, as_of_date);
+CREATE INDEX IF NOT EXISTS idx_desk_holdings_source ON desk_holdings(source_id, as_of_date);
+
+CREATE TABLE IF NOT EXISTS desk_trades (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    parser_version TEXT NOT NULL,
+    person_key TEXT NOT NULL DEFAULT '',
+    source_id TEXT NOT NULL,
+    source_family TEXT NOT NULL DEFAULT '',
+    book_id TEXT NOT NULL DEFAULT '',
+    ticker TEXT NOT NULL,
+    side TEXT NOT NULL DEFAULT 'long',
+    event TEXT NOT NULL DEFAULT 'open',
+    event_date TEXT NOT NULL DEFAULT '',
+    price REAL,
+    weight_delta REAL,
+    return_pct REAL,
+    still_open INTEGER NOT NULL DEFAULT 0,
+    evidence_text TEXT NOT NULL DEFAULT '',
+    ref_table TEXT NOT NULL DEFAULT '',
+    ref_id INTEGER,
+    url TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(parser_version, source_id, book_id, ticker, side, event, event_date, ref_table, ref_id)
+);
+CREATE INDEX IF NOT EXISTS idx_desk_trades_person_date ON desk_trades(person_key, event_date);
+CREATE INDEX IF NOT EXISTS idx_desk_trades_ticker ON desk_trades(ticker, event_date);
+CREATE INDEX IF NOT EXISTS idx_desk_trades_source ON desk_trades(source_id, event_date);

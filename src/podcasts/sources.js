@@ -51,6 +51,18 @@
  */
 
 const SHOWS = {
+  hedgeye: {
+    title: 'Hedgeye Podcasts',
+    // Resolved from Apple Podcasts id 1216703941 (feedUrl via iTunes lookup).
+    // Catalog measures episode count and media_kind on first fetch.
+    feed: 'https://rss.buzzsprout.com/88009.rss',
+    language: 'en',
+    hosts: 'Keith McCullough',
+    publisher: 'buzzsprout',
+    apple_id: '1216703941',
+    person_key: 'mccullough',
+    note: 'Apple Podcasts id 1216703941. Keith McCullough / Hedgeye Risk Management. Real Conversations and related series; 5+ year history. Measured catalog 2026-12-11: 623 audio episodes, 2010-05-22..2026-12-08, feed https://rss.buzzsprout.com/88009.rss (iTunes id 1216703941).',
+  },
   'tradecz-plechac': {
     title: 'TradeCZ - Petr Plecháč',
     feed: 'https://anchor.fm/s/dd27c968/podcast/rss',

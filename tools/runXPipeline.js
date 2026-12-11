@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 
 /**
  * The X (x.com) source CLI. See docs/x-source-plan.md.
@@ -13,9 +13,10 @@
  *                                                       API count requests ($0.01 each): posts and read cost per year
  *   crawl --route api --handle H --budget-usd N --yes [--since D] [--until D] [--unit year|month] [--max-posts N] [--incremental]
  *   crawl --route browser --handle H [--since D] [--until D] [--unit month|week] [--max-windows N] [--window-id ID]
- *         [--concurrency 1|2] [--headed] [--query all|split|originals] [--report json]
- *                                                       free (the user's own session, no API credits); headless by
- *                                                       default, --headed shows the window; at most 2 tabs at once;
+ *         [--concurrency 1|2] [--headed|--headless] [--human] [--query all|split|originals] [--report json]
+ *                                                       free (the user's own session, no API credits). Default headless + moderate pace.
+ *                                                       --human: one headed tab, slower jittered scrolls, reading pauses,
+ *                                                       longer cool-downs, fatter rate reserve (fewer challenges).
  *                                                       originals asks only for posts that are not replies
  *   crawl --route agent --handle H                      print the agentic runbook / prompt and the import command
  *   browser-import-cookies [--file EXPORT.json] [--headed]
@@ -74,6 +75,19 @@ function parseArgs(argv) {
 function fail(message, code = 1) {
   console.error(`[x] ${message}`);
   process.exit(code);
+}
+
+/** node:sqlite DatabaseSync has no better-sqlite3 .transaction(); use BEGIN/COMMIT. */
+function runImmediate(db, fn) {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const result = fn();
+    db.exec('COMMIT');
+    return result;
+  } catch (error) {
+    try { db.exec('ROLLBACK'); } catch (_) { /* ignore */ }
+    throw error;
+  }
 }
 
 function requireAccount(catalogDb, args) {
@@ -369,21 +383,34 @@ async function main() {
           }
           // eslint-disable-next-line global-require
           const { crawlBrowserWindows } = require('../src/x/crawlBrowser');
+          // eslint-disable-next-line global-require
+          const { resolveBrowserPacing } = require('../src/x/browser/humanProfile');
           loadEnv();
           const session = sessionCookiesFromEnv();
+          const pacing = resolveBrowserPacing({
+            human: Boolean(args.human),
+            concurrency: args.concurrency !== undefined ? Number(args.concurrency) : undefined,
+            headed: args.headed ? true : undefined,
+            headless: args.headless ? true : (args.headed ? false : undefined),
+            'pause-ms': args['pause-ms'],
+            'cooldown-ms': args['cooldown-ms'],
+            'scroll-delta': args['scroll-delta'],
+            'rate-reserve': args['rate-reserve'],
+            'reading-every': args['reading-every'],
+            'reading-pause-ms': args['reading-pause-ms'],
+          });
           const report = await crawlBrowserWindows({
             catalogDb, indexDb, account, runId, rawDir,
-            // The .env session, when one is there; otherwise the profile's own.
             sessionCookies: session.missing.length || session.malformed.length ? [] : session.cookies,
             since: args.since ? String(args.since) : undefined,
             until: args.until ? String(args.until) : undefined,
             unit: args.unit ? String(args.unit) : undefined,
             maxWindows: args['max-windows'] ? Number(args['max-windows']) : undefined,
             windowId: args['window-id'] ? Number(args['window-id']) : undefined,
-            // The user's choices (2026-11-22): no window on their screen, and
-            // never more than two tabs at once (clamped in src/x/browser/pacing.js).
-            headless: !args.headed,
-            concurrency: args.concurrency ? Number(args.concurrency) : 1,
+            human: pacing.human,
+            pacing,
+            headless: pacing.headless,
+            concurrency: pacing.concurrency,
             queryMode: args.query === 'split' ? 'split' : (args.query === 'originals' ? 'originals' : 'all_own'),
             log: args.report === 'json' ? (line) => console.error(line) : console.log,
           });
@@ -496,7 +523,7 @@ async function main() {
 
       if (!args['dry-run'] && !args.dryRun && claims.length) {
         const stmt = catalogDb.prepare(`
-          INSERT INTO x_signals (
+          INSERT INTO derived.x_signals (
             account_id, handle, post_id, posted_at, as_of_date, ticker, bias, action,
             confidence, claim_kind, evidence_text, evidence_index, parser_version
           ) VALUES (
@@ -508,8 +535,13 @@ async function main() {
             confidence = excluded.confidence,
             action = excluded.action
         `);
-        const tx = catalogDb.transaction((rows) => {
-          for (const row of rows) {
+        runImmediate(catalogDb, () => {
+          // Full-handle replace for this parser so dropped false positives leave.
+          if (!(Number(args.limit) > 0)) {
+            catalogDb.prepare('DELETE FROM derived.x_signals WHERE handle = ? AND parser_version = ?')
+              .run(account.handle, PARSER_VERSION);
+          }
+          for (const row of claims) {
             stmt.run({
               account_id: account.account_id || '',
               handle: row.handle || account.handle,
@@ -527,7 +559,6 @@ async function main() {
             });
           }
         });
-        tx(claims);
       }
 
       if (args.json) console.log(JSON.stringify({ handle: account.handle, posts: posts.length, claims }, null, 2));
@@ -602,7 +633,7 @@ async function main() {
         const hasLimit = Number(args.limit) > 0;
         const deleteAccount = catalogDb.prepare('DELETE FROM x_setups WHERE handle = ?');
         const deletePost = catalogDb.prepare('DELETE FROM x_setups WHERE handle = ? AND post_id = ?');
-        const tx = catalogDb.transaction(() => {
+        runImmediate(catalogDb, () => {
           if (!hasLimit) {
             // A full rebuild replaces every parser generation and removes
             // setups that the current parser no longer recognizes.
@@ -637,7 +668,7 @@ async function main() {
             });
           }
         });
-        tx();
+
       }
       if (args.json) console.log(JSON.stringify({ handle: account.handle, posts: posts.length, setups }, null, 2));
       else {
@@ -702,7 +733,7 @@ async function main() {
         const hasLimit = Number(args.limit) > 0;
         const deleteAccount = catalogDb.prepare('DELETE FROM x_outcomes WHERE handle = ?');
         const deletePost = catalogDb.prepare('DELETE FROM x_outcomes WHERE handle = ? AND post_id = ?');
-        const tx = catalogDb.transaction(() => {
+        runImmediate(catalogDb, () => {
           if (!hasLimit) {
             // Outcomes are derived and fully reproducible from x_signals.
             // Replacing the account also drops stale parser generations.
@@ -734,7 +765,7 @@ async function main() {
             });
           }
         });
-        tx();
+
       }
       if (args.json) console.log(JSON.stringify({ handle: account.handle, claims: claims.length, outcomes, byHandle }, null, 2));
       else {

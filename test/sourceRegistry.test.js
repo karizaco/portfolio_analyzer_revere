@@ -67,6 +67,11 @@ test('MEASURED: t3live and Benzinga are ONE family', () => {
   assert.equal(familyOf('transcript:t3live'), 'benzinga_t3live');
 });
 
+test('Keith McCullough X and Hedgeye podcast are ONE family', () => {
+  assert.equal(familyOf('x:keithmccullough'), familyOf('podcast:hedgeye'));
+  assert.equal(familyOf('x:keithmccullough'), 'mccullough');
+});
+
 test('the same PERSON is one family, whatever the platform', () => {
   // Plechac is on Discord and on Telegram, and his podcast is registered
   // against the same family. Counting him twice is the mistake the

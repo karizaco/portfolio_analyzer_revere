@@ -42,6 +42,18 @@ function parseArgs(argv) {
   return out;
 }
 
+function runImmediate(db, fn) {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const result = fn();
+    db.exec('COMMIT');
+    return result;
+  } catch (error) {
+    try { db.exec('ROLLBACK'); } catch (_) {}
+    throw error;
+  }
+}
+
 function main() {
   const args = parseArgs(process.argv.slice(2));
   if (!args.handle) {
@@ -140,7 +152,7 @@ function main() {
 
   if (!args['dry-run'] && !args.dryRun) {
     const posStmt = catalogDb.prepare(`
-      INSERT INTO x_positions (
+      INSERT INTO derived.x_positions (
         parser_version, account_id, handle, snapshot_post_id, as_of_date, as_of_basis,
         source, account_label, side, ticker, weight_pct, shares, avg_cost, market_value,
         gain_pct, snapshot_complete, row_verified, verify_detail, image_md5, evidence_text
@@ -151,7 +163,7 @@ function main() {
       )
     `);
     const actStmt = catalogDb.prepare(`
-      INSERT INTO x_trade_actions (
+      INSERT INTO derived.x_trade_actions (
         parser_version, account_id, handle, post_id, as_of_date, ticker, action, side,
         price, size_pct, evidence_text
       ) VALUES (
@@ -162,7 +174,7 @@ function main() {
         evidence_text = excluded.evidence_text
     `);
     const epStmt = catalogDb.prepare(`
-      INSERT INTO x_episodes (
+      INSERT INTO derived.x_episodes (
         parser_version, account_id, handle, ticker, side, entry_date, exit_date,
         entry_weight, exit_weight, entry_price, exit_price, source, evidence_json
       ) VALUES (
@@ -171,20 +183,20 @@ function main() {
       )
     `);
 
-    const tx = catalogDb.transaction(() => {
+    runImmediate(catalogDb, () => {
       if (limit > 0) {
-        const deleteTextPosition = catalogDb.prepare("DELETE FROM x_positions WHERE handle = ? AND source = 'text_list' AND snapshot_post_id = ?");
-        const deleteAction = catalogDb.prepare('DELETE FROM x_trade_actions WHERE handle = ? AND post_id = ?');
+        const deleteTextPosition = catalogDb.prepare("DELETE FROM derived.x_positions WHERE handle = ? AND source = 'text_list' AND snapshot_post_id = ?");
+        const deleteAction = catalogDb.prepare('DELETE FROM derived.x_trade_actions WHERE handle = ? AND post_id = ?');
         for (const postId of processedPostIds) {
           deleteTextPosition.run(account.handle, postId);
           deleteAction.run(account.handle, postId);
         }
       } else {
         // Text extraction owns only text rows. Image evidence remains intact.
-        catalogDb.prepare("DELETE FROM x_positions WHERE handle = ? AND source = 'text_list'").run(account.handle);
-        catalogDb.prepare('DELETE FROM x_trade_actions WHERE handle = ?').run(account.handle);
+        catalogDb.prepare("DELETE FROM derived.x_positions WHERE handle = ? AND source = 'text_list'").run(account.handle);
+        catalogDb.prepare('DELETE FROM derived.x_trade_actions WHERE handle = ?').run(account.handle);
       }
-      catalogDb.prepare('DELETE FROM x_episodes WHERE handle = ?').run(account.handle);
+      catalogDb.prepare('DELETE FROM derived.x_episodes WHERE handle = ?').run(account.handle);
       for (const row of positions) {
         posStmt.run({
           parser_version: row.parser_version,
@@ -242,7 +254,6 @@ function main() {
         });
       }
     });
-    tx();
   }
 
   const result = {

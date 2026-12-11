@@ -114,6 +114,10 @@ const FAMILIES = {
     label: 'Komar',
     reason: 'STATED: one person, one corpus of reports.',
   },
+  mccullough: {
+    label: 'Keith McCullough / Hedgeye',
+    reason: 'STATED: one person (Keith McCullough). His X account and the Hedgeye podcasts he hosts are the SAME voice -- counting them twice would manufacture consensus. Guest claims on the podcast stay attributed to guests in extraction and do not inherit this family.',
+  },
   oconnell: {
     label: "O'Connell",
     reason: 'STATED: one person, one newsletter.',
@@ -230,10 +234,20 @@ const SOURCES = {
     adapter: 'oconnell', table: 'oconnell_setups', channel: '',
     note: '3 setups and no date column, so they cannot enter a consensus. Registered so the table is complete, not so it counts.',
   },
+    'x:keithmccullough': {
+    family: 'mccullough', label: 'Keith McCullough (X)', platform: 'x', person: 'mccullough',
+    adapter: 'x', table: 'x_signals', channel: '', handle: 'keithmccullough',
+    note: 'X.com/@KeithMcCullough (user 18378349). SAME PERSON as podcast:hedgeye. Measured 2026-12-11: ~81,650 originals since 2019 (~$408 full API). First crawl: 2,626 posts indexed (2026-10-13..2026-12-11), 221 x_signals, 38 x_positions from text. Full 5y history needs browser backfill or larger API budget.',
+  },
+  'podcast:hedgeye': {
+    family: 'mccullough', label: 'Hedgeye Podcasts', platform: 'podcast', person: 'mccullough',
+    adapter: 'podcast', table: 'podcast_claims', channel: '', show_key: 'hedgeye',
+    note: 'Apple id 1216703941 / Buzzsprout 88009. Measured 2026-12-11: 623 audio episodes 2010-05-22..2026-12-08. Guest claims must not inherit mccullough vote. Transcripts blocked until Deepgram credits (HTTP 402 on 2026-12-11).',
+  },
   'x:accounts': {
-    family: 'x', label: 'X accounts', platform: 'x', person: '',
-    adapter: 'x', table: 'x_signals', channel: '',
-    note: 'Empty today: x_signals and x_trade_actions hold 0 rows. Registered so the extractor writes into the ledger the moment it runs.',
+    family: 'x', label: 'X accounts (other)', platform: 'x', person: '',
+    adapter: 'x', table: 'x_signals', channel: '', handle: '',
+    note: 'Catch-all for enabled X handles that are not given their own source_id. Each row still carries source_id x:<handle>; person_key from x_accounts becomes the family when set.',
   },
 };
 

@@ -87,11 +87,19 @@ const DERIVED_TABLES = [
   'martinlukkt_trade_actions',
   'x_image_readings',
   'x_positions',
+  'x_signals',
+  'x_trade_actions',
+  'x_episodes',
+  'x_setups',
+  'x_outcomes',
+  'desk_holdings',
+  'desk_trades',
   'sam_swing_trades',
   'kryptospace_episodes',
   'kryptospace_speakers',
   'kryptospace_turns',
   'kryptospace_claims',
+  'podcast_claims',
 ];
 
 /**
@@ -152,11 +160,19 @@ function derivedPathFor(db, explicit) {
  * @returns {'main'|'derived'|''}
  */
 function tableHome(db, name) {
+  const attached = db.prepare('PRAGMA database_list').all()
+    .some((row) => String(row.name) === 'derived');
+  // Prefer the derived file for tables that belong there. An unqualified
+  // CREATE TABLE on the catalog connection can leave an empty MAIN shadow
+  // that would otherwise win and hide the real rows.
+  if (attached && DERIVED_TABLES.includes(String(name || ''))) {
+    if (db.prepare("SELECT 1 FROM derived.sqlite_master WHERE type='table' AND name=?").get(name)) {
+      return 'derived';
+    }
+  }
   if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(name)) {
     return 'main';
   }
-  const attached = db.prepare('PRAGMA database_list').all()
-    .some((row) => String(row.name) === 'derived');
   if (!attached) return '';
   if (db.prepare("SELECT 1 FROM derived.sqlite_master WHERE type='table' AND name=?").get(name)) {
     return 'derived';

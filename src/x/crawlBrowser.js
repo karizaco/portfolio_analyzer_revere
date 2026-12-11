@@ -1,11 +1,11 @@
-'use strict';
+﻿'use strict';
 
 /**
  * Route B1: the scripted browser crawler.
  *
  * It drives a browser with a persistent profile that holds the user's own
  * X session (`browser-import-cookies`), opens the X search page for one date
- * window at a time (`from:<handle> since:… until:…`, Latest tab), scrolls at
+ * window at a time (`from:<handle> since:â€¦ until:â€¦`, Latest tab), scrolls at
  * human pace, and CAPTURES the GraphQL timeline responses the web app
  * fetches -- the same structured posts the API returns. The page itself is
  * read only as a fallback.
@@ -18,7 +18,7 @@
  * headed one -- so the user agent is set to the browser's OWN string with
  * that one word corrected. `browser-login` stays headed: a person types there.
  *
- * WHAT KEEPS THE USER'S ACCOUNT SAFE (docs/x-source-plan.md §3.5)
+ * WHAT KEEPS THE USER'S ACCOUNT SAFE (docs/x-source-plan.md Â§3.5)
  *
  * - one crawl per session (src/x/lock.js), and at most TWO tabs in it
  *   (src/x/browser/pacing.js, the user's cap);
@@ -36,6 +36,7 @@
 
 const { DENSE_WINDOW_POSTS, planWindows, browserSearchUrl, splitDenseWindows, uncoveredRanges, windowVerdict, BROWSER_QUERY_KIND, BROWSER_SPLIT_KINDS } = require('./windows');
 const { createScrollTracker, jitter } = require('./browser/scroll');
+const { resolveBrowserPacing } = require('./browser/humanProfile');
 const { detectStopSignal, isEmptyResult, loggedInPage } = require('./browser/signals');
 const { defaultProfileDir, isInsideRepo, stripQuery, timelineOperation } = require('./browser/capture');
 const { extractVisibleArticles, readPageState } = require('./browser/domExtract');
@@ -276,12 +277,42 @@ async function crawlBrowserWindows(options) {
   const until = options.until || new Date().toISOString().slice(0, 10);
   const since = options.since || account.backfill_since || '2010-01-01';
   const maxWindows = options.maxWindows || 6;
-  const pause = options.pauseMs || [1500, 3500];
-  const cooldown = options.cooldownMs || [20000, 45000];
-  const waitOnChallengeMs = options.waitOnChallengeMs ?? 5 * 60 * 1000;
-  const stagger = options.staggerMs || [10000, 25000];
+  // Pacing profile: default or --human (and any explicit overrides).
+  const pacing = options.pacing || resolveBrowserPacing({
+    human: options.human,
+    concurrency: options.concurrency,
+    headed: options.headed,
+    headless: options.headless,
+    pauseMs: options.pauseMs,
+    cooldownMs: options.cooldownMs,
+    staggerMs: options.staggerMs,
+    scrollDeltaPx: options.scrollDeltaPx,
+    rateReserve: options.rateReserve,
+    maxRateWaitMs: options.maxRateWaitMs,
+    waitOnChallengeMs: options.waitOnChallengeMs,
+    readingEveryScrolls: options.readingEveryScrolls,
+    readingPauseMs: options.readingPauseMs,
+    mouseWiggle: options.mouseWiggle,
+    mouseWigglePx: options.mouseWigglePx,
+    noNewLimit: options.noNewLimit,
+    maxScrolls: options.maxScrolls,
+  });
+  const pause = pacing.pauseMs;
+  const cooldown = pacing.cooldownMs;
+  const waitOnChallengeMs = pacing.waitOnChallengeMs;
+  const stagger = pacing.staggerMs;
+  const scrollDelta = pacing.scrollDeltaPx;
+  const readingEvery = pacing.readingEveryScrolls;
+  const readingPause = pacing.readingPauseMs;
+  const mouseWiggle = pacing.mouseWiggle;
+  const mouseWigglePx = pacing.mouseWigglePx;
   // A test drives the loop with a fake browser and an instant clock.
   const nap = options.sleep || sleep;
+  if (pacing.human) {
+    log(`[x-browser] human pacing on: 1 tab, ${pacing.headless ? 'headless' : 'headed'}, `
+      + `scroll pause ${pause[0]}-${pause[1]}ms, window cool-down ${Math.round(cooldown[0] / 1000)}-${Math.round(cooldown[1] / 1000)}s, `
+      + `rate reserve ${pacing.rateReserve}`);
+  }
 
   // A re-plan is reduced to the part no window covers yet, exactly as the
   // API route does it: a window that exists is covering its own range,
@@ -343,13 +374,13 @@ async function crawlBrowserWindows(options) {
     return report;
   }
 
-  const concurrency = clampConcurrency(options.concurrency);
+  const concurrency = clampConcurrency(pacing.concurrency);
   const lock = acquireLock({ file: options.lockFile, label: `browser @${account.handle}${concurrency > 1 ? ` (${concurrency} tabs)` : ''}` });
   const context = options.launch
     ? await options.launch()
-    : await launchBrowser({ profileDir: options.profileDir, log, headless: options.headless });
+    : await launchBrowser({ profileDir: options.profileDir, log, headless: pacing.headless !== undefined ? pacing.headless : options.headless });
   // X's search allowance belongs to the ACCOUNT, so the tabs share one gate.
-  const rateGate = createRateGate({ reserve: options.rateReserve, maxWaitMs: options.maxRateWaitMs });
+  const rateGate = createRateGate({ reserve: pacing.rateReserve, maxWaitMs: pacing.maxRateWaitMs });
   // What the tabs share: the first stop (it ends the session for both), a
   // hold while one tab waits out a challenge, and the raw-capture counter.
   const shared = { stop: null, hold: false, captureIndex: 0 };
@@ -432,7 +463,7 @@ async function crawlBrowserWindows(options) {
         return;
       }
       registry.updateWindow(catalogDb, window.id, { status: 'running', last_run_id: runId, stop_reason: '' });
-      const tracker = createScrollTracker({ windowStart: window.window_start, maxScrolls: options.maxScrolls });
+      const tracker = createScrollTracker({ windowStart: window.window_start, maxScrolls: pacing.maxScrolls, noNewLimit: pacing.noNewLimit });
       let capturedHere = 0;
       let usedDom = false;
       let windowStop = null;
@@ -582,12 +613,24 @@ async function crawlBrowserWindows(options) {
         }
 
         try {
-          await page.mouse.wheel(0, jitter(1200, 1800));
+          if (mouseWiggle && page.mouse && page.mouse.move) {
+            // Small cursor drift before the wheel — a still cursor + perfect
+            // wheel cadence is a bot tell. Failures are ignored (fake pages).
+            const dx = jitter(mouseWigglePx[0], mouseWigglePx[1]);
+            const dy = jitter(Math.floor(mouseWigglePx[0] / 2), Math.floor(mouseWigglePx[1] / 2) || 1);
+            await page.mouse.move(jitter(200, 900), jitter(200, 700), { steps: jitter(3, 12) }).catch(() => {});
+            await page.mouse.move(jitter(200, 900) + dx, jitter(200, 700) + dy, { steps: jitter(2, 8) }).catch(() => {});
+          }
+          await page.mouse.wheel(0, jitter(scrollDelta[0], scrollDelta[1]));
         } catch (error) {
           windowStop = networkStop(error);
           break;
         }
         await nap(jitter(pause[0], pause[1]));
+        // Occasional longer pause as if reading a post (human profile).
+        if (readingEvery > 0 && tracker.scrolls > 0 && tracker.scrolls % readingEvery === 0) {
+          await nap(jitter(readingPause[0], readingPause[1]));
+        }
       }
 
       const verdict = windowVerdict({

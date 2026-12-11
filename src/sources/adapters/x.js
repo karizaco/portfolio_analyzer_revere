@@ -3,60 +3,91 @@
 /**
  * The X accounts.
  *
- * Empty today: `x_signals` and `x_trade_actions` hold no rows. The
- * adapter exists so that the moment the X extractor runs, its calls land
- * in the ledger with the right family and the right shape, and so the
- * registry's coverage report can say "registered, nothing yet" instead of
- * "missing".
+ * Each registered handle can be its own source_id (`x:keithmccullough`)
+ * with a person family, or fall through the catch-all `x:accounts`.
  *
- * An X account is a person, and the corpus already knows which account is
- * which person (`x_accounts.person_key`). The registry's family for an X
- * source is therefore the person, which is the honest unit of
- * independence there.
+ * When `x_accounts.person_key` is set, that person is the independence
+ * family -- the same rule as Discord/Telegram for one human on two
+ * platforms. Handles without a person_key stay `x:<handle>`.
  */
 
 const { callRow } = require('../callRow');
 
 /**
- * The calls of the X accounts.
- *
- * Each ACCOUNT is a source and each account is its own family: an X
- * account is a person, and the corpus already records which account is
- * which person (`x_accounts.person_key`). Two accounts that turn out to
- * be the same person would move to that person's family -- and until the
- * corpus says so, an account is its own family, which is the honest
- * reading and the conservative one.
- *
- * The table is empty today, so this reader returns nothing until the X
- * extractor runs.
- *
  * @param {import('node:sqlite').DatabaseSync} db
  * @param {object} entry
  * @returns {object[]}
  */
 function readXCalls(db, entry) {
-  const rows = db.prepare(`
-    SELECT id, handle, ticker, bias, action, confidence, claim_kind, as_of_date,
-           evidence_text
-    FROM derived.x_signals
-    ORDER BY id
-  `).all();
+  const wantedHandle = String(entry.handle || '')
+    .replace(/^@/, '')
+    .toLowerCase();
+  const isCatchAll = entry.source_id === 'x:accounts' || (!wantedHandle && entry.source_id === 'x:accounts');
 
-  return rows.map((row) => callRow({
-    source_id: `x:${row.handle}`,
-    source_family: `x:${row.handle}`,
-    call_kind: 'call',
-    ticker: row.ticker,
-    direction: row.bias,
-    action: row.action,
-    call_date: row.as_of_date,
-    confidence: row.confidence,
-    claim_kind: row.claim_kind,
-    evidence_text: row.evidence_text,
-    ref_table: 'x_signals',
-    ref_id: row.id,
-  }));
+  // Prefer a join so person_key can override the default family.
+  let rows;
+  try {
+    rows = db.prepare(`
+      SELECT s.id, s.handle, s.ticker, s.bias, s.action, s.confidence, s.claim_kind,
+             s.as_of_date, s.evidence_text, COALESCE(a.person_key, '') AS person_key
+      FROM derived.x_signals s
+      LEFT JOIN x_accounts a ON lower(a.handle) = lower(s.handle)
+      ORDER BY s.id
+    `).all();
+  } catch (_) {
+    // Derived-only scratch DBs may lack x_accounts on the main connection.
+    rows = db.prepare(`
+      SELECT id, handle, ticker, bias, action, confidence, claim_kind, as_of_date,
+             evidence_text, '' AS person_key
+      FROM derived.x_signals
+      ORDER BY id
+    `).all();
+  }
+
+  const explicitHandles = new Set();
+  // When this is the catch-all, skip handles that have their own registry entry.
+  if (entry.source_id === 'x:accounts') {
+    try {
+      const { sourceIds, source } = require('../registry');
+      for (const id of sourceIds()) {
+        if (!id.startsWith('x:') || id === 'x:accounts') continue;
+        const other = source(id);
+        if (other && other.handle) explicitHandles.add(String(other.handle).toLowerCase());
+      }
+    } catch (_) { /* registry always present in-app */ }
+  }
+
+  return rows
+    .filter((row) => {
+      const handle = String(row.handle || '').toLowerCase();
+      if (wantedHandle) return handle === wantedHandle;
+      if (entry.source_id === 'x:accounts') return !explicitHandles.has(handle);
+      // source_id x:somehandle without handle field
+      const fromId = String(entry.source_id || '').replace(/^x:/, '').toLowerCase();
+      return handle === fromId;
+    })
+    .map((row) => {
+      const handle = String(row.handle || '').toLowerCase();
+      const person = String(row.person_key || entry.person || '').trim();
+      const family = entry.source_family
+        || (person ? person : `x:${handle}`);
+      return callRow({
+        source_id: entry.source_id && entry.source_id !== 'x:accounts'
+          ? entry.source_id
+          : `x:${handle}`,
+        source_family: family,
+        call_kind: 'call',
+        ticker: row.ticker,
+        direction: row.bias,
+        action: row.action,
+        call_date: row.as_of_date,
+        confidence: row.confidence,
+        claim_kind: row.claim_kind,
+        evidence_text: row.evidence_text,
+        ref_table: 'x_signals',
+        ref_id: row.id,
+      });
+    });
 }
 
 module.exports = { readXCalls };
-
