@@ -4,20 +4,21 @@
 //
 // WHY THIS EXISTS
 //
-// The Sevcik source needs transcripts from two providers with completely
-// different shapes:
+// The transcripts come from providers with completely different shapes:
 //
 //   YouTube auto-captions   WebVTT, or the JSON `tools/fetchCaptions.js`
 //                           already writes: { start_ts, end_ts, text }
 //   Deepgram                JSON with `results.utterances[]`, each with
 //                           `start`, `end`, `transcript`, `confidence`
+//   Speechmatics, Gladia,   each its own JSON (see the normalizer of each,
+//   AssemblyAI, Whisper     and src/transcript/stt/ for the requests)
 //
 // Everything downstream -- the signal extractor, the database, the reports --
 // has to be provider-agnostic, or the provider leaks into every consumer and
-// a second provider means a second parser. So both are normalized into ONE
-// shape here:
+// a second provider means a second parser. So every one is normalized into
+// ONE shape here:
 //
-//   { start_sec, end_sec, text, confidence }
+//   { start_sec, end_sec, text, confidence, speaker? }
 //
 // `confidence` is null when the provider reports none. It is NOT invented:
 // the YouTube auto-captions carry no per-cue confidence, so a fabricated one
@@ -279,6 +280,231 @@ function groupWordsIntoSegments(words) {
 }
 
 /**
+ * A function that turns a provider's speaker labels into 0, 1, 2 ... in the
+ * order the voices first speak.
+ *
+ * Every provider labels a voice differently -- Deepgram and Gladia with an
+ * integer, Speechmatics with "S1", AssemblyAI with "A" -- and the label only
+ * ever means "the same voice within this recording". One numbering makes a
+ * stored transcript look the same whoever diarized it, so
+ * src/kryptospace/turns.js and speakers.js see one shape.
+ *
+ * @returns {(label: *) => number|undefined}
+ */
+function speakerIndexer() {
+  const seen = new Map();
+  return (label) => {
+    if (label === undefined || label === null || label === '') return undefined;
+    const key = String(label);
+    if (!seen.has(key)) seen.set(key, seen.size);
+    return seen.get(key);
+  };
+}
+
+/**
+ * Normalize a Speechmatics batch transcript (`format=json-v2`).
+ *
+ * The transcript is a flat list of items: `word`, `punctuation` and (only
+ * when entities were asked for) `entity`. Each has `start_time`/`end_time`
+ * in seconds and `alternatives[0]` with `content`, `confidence` and, when
+ * diarized, `speaker` ("S1", "S2" ...; "UU" when the voice is unknown).
+ * There is no utterance list, so the words are grouped here exactly as a
+ * Deepgram word list is: on a sentence end, a speaker change or the
+ * segment ceiling.
+ *
+ * Punctuation is an item of its own that says where it attaches
+ * (`attaches_to`: previous / next / both / none). It is glued to the word
+ * it belongs to, so a sentence-ending mark ends the segment.
+ *
+ * "UU" keeps a label of its own: it is never merged into a named voice,
+ * because a sentence attributed to the wrong person is worse than one
+ * attributed to nobody. A transcript that was not diarized carries "UU" on
+ * every word, and gets no speaker at all.
+ *
+ * @param {object|string} payload
+ * @returns {Array<{start_sec:number,end_sec:number,text:string,confidence:number|null}>}
+ */
+function normalizeSpeechmatics(payload) {
+  const body = typeof payload === 'string' ? safeParseJson(payload) : payload;
+  if (!body || !Array.isArray(body.results)) return [];
+
+  const config = (body.metadata && body.metadata.transcription_config) || {};
+  const diarized = config.diarization === 'speaker';
+  const index = speakerIndexer();
+
+  const words = [];
+  let pendingPrefix = '';
+  for (const item of body.results) {
+    const alternative = item && Array.isArray(item.alternatives) ? item.alternatives[0] : null;
+    if (!alternative) continue;
+    const content = String(alternative.content || '').trim();
+    if (!content) continue;
+
+    if (item.type === 'punctuation') {
+      if (item.attaches_to === 'next') {
+        pendingPrefix += content;
+      } else if (words.length) {
+        words[words.length - 1].punctuated += content;
+      }
+      continue;
+    }
+    if (item.type !== 'word') continue;
+
+    const confidence = Number(alternative.confidence);
+    const word = {
+      start_sec: round3(Number(item.start_time) || 0),
+      end_sec: round3(Number(item.end_time) || 0),
+      text: content,
+      confidence: Number.isFinite(confidence) ? confidence : null,
+      punctuated: `${pendingPrefix}${content}`,
+    };
+    pendingPrefix = '';
+    if (diarized) {
+      const speaker = index(alternative.speaker || 'UU');
+      if (speaker !== undefined) word.speaker = speaker;
+    }
+    words.push(word);
+  }
+
+  return groupWordsIntoSegments(words);
+}
+
+/**
+ * Normalize a Gladia pre-recorded job (`GET /v2/pre-recorded/{id}`).
+ *
+ * The utterances are at `result.transcription.utterances[]`, each with
+ * `start`, `end` (seconds), `text`, `confidence` and, when diarized,
+ * `speaker` (an integer).
+ *
+ * @param {object|string} payload
+ * @returns {Array<{start_sec:number,end_sec:number,text:string,confidence:number|null}>}
+ */
+function normalizeGladia(payload) {
+  const body = typeof payload === 'string' ? safeParseJson(payload) : payload;
+  if (!body || typeof body !== 'object') return [];
+  const transcription = (body.result && body.result.transcription) || body.transcription || {};
+  const utterances = Array.isArray(transcription.utterances) ? transcription.utterances : [];
+  const index = speakerIndexer();
+  return utterances
+    .map((utterance) => withSpeaker({
+      start_sec: round3(Number(utterance.start) || 0),
+      end_sec: round3(Number(utterance.end) || 0),
+      text: stripVttTags(utterance.text || ''),
+      confidence: Number.isFinite(Number(utterance.confidence)) ? Number(utterance.confidence) : null,
+    }, index(utterance.speaker)))
+    .filter((segment) => segment.text);
+}
+
+/**
+ * Normalize an AssemblyAI transcript (`GET /v2/transcript/{id}`).
+ *
+ * Its times are MILLISECONDS, everywhere. With speaker labels the
+ * transcript carries `utterances[]` (`start`, `end`, `text`, `confidence`,
+ * `speaker` "A", "B" ...); without them, the `words[]` list is grouped
+ * here the same way as every other word list.
+ *
+ * @param {object|string} payload
+ * @returns {Array<{start_sec:number,end_sec:number,text:string,confidence:number|null}>}
+ */
+function normalizeAssemblyAI(payload) {
+  const body = typeof payload === 'string' ? safeParseJson(payload) : payload;
+  if (!body || typeof body !== 'object') return [];
+  const ms = (value) => round3((Number(value) || 0) / 1000);
+  const index = speakerIndexer();
+
+  const utterances = Array.isArray(body.utterances) ? body.utterances : [];
+  if (utterances.length) {
+    return utterances
+      .map((utterance) => withSpeaker({
+        start_sec: ms(utterance.start),
+        end_sec: ms(utterance.end),
+        text: stripVttTags(utterance.text || ''),
+        confidence: Number.isFinite(Number(utterance.confidence)) ? Number(utterance.confidence) : null,
+      }, index(utterance.speaker)))
+      .filter((segment) => segment.text);
+  }
+
+  const words = (Array.isArray(body.words) ? body.words : [])
+    .filter((word) => word && typeof word.text === 'string' && word.text.trim())
+    .map((word) => withSpeaker({
+      start_sec: ms(word.start),
+      end_sec: ms(word.end),
+      text: word.text.trim(),
+      confidence: Number.isFinite(Number(word.confidence)) ? Number(word.confidence) : null,
+      punctuated: word.text.trim(),
+    }, index(word.speaker)));
+  return groupWordsIntoSegments(words);
+}
+
+/**
+ * Normalize a Whisper transcript as Cloudflare's Workers AI returns it
+ * (`@cf/openai/whisper-large-v3-turbo`: `text`, `segments[]` with `start`,
+ * `end` in seconds and `text`, `transcription_info`, `vtt`).
+ *
+ * Whisper reports no confidence a reader could use (`avg_logprob` is a
+ * log-probability of the decoder, not a word confidence), so `confidence`
+ * stays null rather than being invented. It never labels a speaker.
+ *
+ * @param {object|string} payload - the model's result (the `result` of the REST envelope)
+ * @returns {Array<{start_sec:number,end_sec:number,text:string,confidence:null}>}
+ */
+function normalizeWhisper(payload) {
+  const body = typeof payload === 'string' ? safeParseJson(payload) : payload;
+  if (!body || typeof body !== 'object') return [];
+  const result = body.result && typeof body.result === 'object' && !Array.isArray(body.result) ? body.result : body;
+  const segments = Array.isArray(result.segments) ? result.segments : [];
+  if (!segments.length && typeof result.text === 'string' && result.text.trim()) {
+    const duration = Number(result.transcription_info && result.transcription_info.duration) || 0;
+    return [{ start_sec: 0, end_sec: round3(duration), text: stripVttTags(result.text), confidence: null }];
+  }
+  return segments
+    .map((segment) => ({
+      start_sec: round3(Number(segment.start) || 0),
+      end_sec: round3(Number(segment.end) || 0),
+      text: stripVttTags(segment.text || ''),
+      confidence: null,
+    }))
+    .filter((segment) => segment.text);
+}
+
+/**
+ * Which provider's RAW response this is, from its shape alone, or null.
+ *
+ * A stored transcript (the project's own JSON, a `segments` array) is not a
+ * raw response and answers null -- whatever its `provider` label says.
+ *
+ * @param {object} body
+ * @returns {'deepgram'|'speechmatics'|'gladia'|'assemblyai'|'whisper'|null}
+ */
+function rawPayloadShape(body) {
+  if (!body || typeof body !== 'object') return null;
+  if (body.results && !Array.isArray(body.results) && (body.results.utterances || body.results.channels)) {
+    return 'deepgram';
+  }
+  if (Array.isArray(body.results)
+    && (typeof body.format === 'string' || body.results.some((item) => item && Array.isArray(item.alternatives)))) {
+    return 'speechmatics';
+  }
+  if ((body.result && body.result.transcription) || (body.transcription && Array.isArray(body.transcription.utterances))) {
+    return 'gladia';
+  }
+  if (Array.isArray(body.words) && typeof body.audio_url === 'string') return 'assemblyai';
+  const whisper = body.result && typeof body.result === 'object' && !Array.isArray(body.result) ? body.result : body;
+  if (whisper.transcription_info || typeof whisper.vtt === 'string' || typeof whisper.word_count === 'number') {
+    return 'whisper';
+  }
+  return null;
+}
+
+const RAW_NORMALIZERS = {
+  deepgram: normalizeDeepgram,
+  speechmatics: normalizeSpeechmatics,
+  gladia: normalizeGladia,
+  assemblyai: normalizeAssemblyAI,
+  whisper: normalizeWhisper,
+};
+
+/**
  * Normalize the transcript JSON `tools/fetchCaptions.js` already writes.
  *
  * Its shape is `{ video_id, channel, title, segments: [{ start_ts, end_ts, text }] }`,
@@ -305,38 +531,30 @@ function normalizeTranscriptJson(payload) {
 /**
  * Normalize a transcript from whichever provider produced it.
  *
- * The provider is inferred from the payload's own shape when it is not
- * given, so a mislabelled transcript still normalizes correctly.
+ * THE SHAPE DECIDES, NOT THE LABEL. A STORED transcript says
+ * `provider: 'deepgram'` (or any other provider) and carries the
+ * already-normalized `segments` -- it is not a raw response, so it has no
+ * `results`. Sending it to normalizeDeepgram returned an EMPTY list.
+ * Measured 2026-12-03: all 334 Deepgram transcript files on disk
+ * normalized to zero segments through that path, which is the path
+ * `registerDiskTranscripts` and `loadSegments` take; on a fresh clone every
+ * one of those transcripts would have produced no signals, silently. So a
+ * raw response is recognised by its own shape (`rawPayloadShape`), and
+ * everything else with a `segments` array is the project's own JSON --
+ * whichever provider made it.
  *
  * @param {object|string} payload
- * @param {string} [provider] - 'youtube_auto' | 'deepgram' | 'manual'
+ * @param {string} [provider] - the label the caller has; kept for the
+ *   callers, never trusted over the shape
  * @returns {Array<{start_sec:number,end_sec:number,text:string,confidence:number|null}>}
  */
+// eslint-disable-next-line no-unused-vars
 function normalizeTranscript(payload, provider) {
   const body = typeof payload === 'string' ? safeParseJson(payload) : payload;
   if (!body || typeof body !== 'object') return [];
 
-  // A STORED transcript says `provider: 'deepgram'` and carries the
-  // already-normalized `segments` -- it is not a raw Deepgram response,
-  // so it has no `results`. Sending it to normalizeDeepgram returned an
-  // EMPTY list. Measured 2026-12-03: all 334 Deepgram transcript files on
-  // disk normalized to zero segments through this path, which is the path
-  // `registerDiskTranscripts` and `loadSegments` take. The corpora only
-  // worked because the untracked segments cache still held the rows; on a
-  // fresh clone every one of those transcripts would have produced no
-  // signals, silently. The SHAPE decides, not the label.
-  if (provider === 'deepgram') {
-    if (!body.results && Array.isArray(body.segments)) return normalizeTranscriptJson(body);
-    return normalizeDeepgram(body);
-  }
-  if (provider === 'youtube_auto' || provider === 'manual') return normalizeTranscriptJson(body);
-
-  // Infer it. A Deepgram response has `results` -- with either utterances
-  // or a channels/alternatives word list. The project's own transcript JSON
-  // has a top-level `segments` array.
-  if (body.results && (body.results.utterances || body.results.channels)) {
-    return normalizeDeepgram(body);
-  }
+  const shape = rawPayloadShape(body);
+  if (shape) return RAW_NORMALIZERS[shape](body);
   if (Array.isArray(body.segments)) return normalizeTranscriptJson(body);
   return [];
 }
@@ -529,12 +747,18 @@ module.exports = {
   cueOverlap,
   groupWordsIntoSegments,
   isRollingCaptionTranscript,
+  normalizeAssemblyAI,
   normalizeDeepgram,
+  normalizeGladia,
+  normalizeSpeechmatics,
   normalizeTranscript,
   normalizeTranscriptJson,
   normalizeVtt,
+  normalizeWhisper,
   parseVttTimestamp,
+  rawPayloadShape,
   sourceIndexOf,
+  speakerIndexer,
   stripVttTags,
   transcriptChecksum,
   transcriptText,
