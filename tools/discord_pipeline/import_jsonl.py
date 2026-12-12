@@ -32,6 +32,7 @@ from pathlib import Path
 
 from data.discord_pipeline import bootstrap_schema, utc_now_iso
 from tools.discord_pipeline import REQUIRED_MESSAGE_KEYS
+from tools.discord_pipeline.raw_store import offload_after_ingest
 
 WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DB_PATH = str(WORKSPACE_ROOT / "data" / "video_pipeline" / "state.sqlite")
@@ -160,6 +161,8 @@ def import_lines(*, source_id, source_author_id, file_arg, limit, db_path):
                 "UPDATE discord_sources SET last_run_at = ? WHERE id = ?",
                 (utc_now_iso(), source_id))
         conn.commit()
+        # The payloads go to data/discord_pipeline/raw, not the catalog.
+        offload_after_ingest(conn, [source_id])
     finally:
         conn.close()
     return {"total_lines": total, "new_rows_inserted": new,

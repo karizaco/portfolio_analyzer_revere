@@ -144,6 +144,9 @@ def import_messages(source_name: str, channel_id: str, token: str, limit: int = 
     """, (source_id, 'user-token-import', now, now, len(messages), imported))
 
     conn.commit()
+    # The payloads go to data/discord_pipeline/raw, not the catalog.
+    from tools.discord_pipeline.raw_store import offload_after_ingest
+    offload_after_ingest(conn, [source_id])
     conn.close()
 
     print(f"Imported {imported} new messages, skipped {skipped} old ones", file=sys.stderr)

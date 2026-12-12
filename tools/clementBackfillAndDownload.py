@@ -156,6 +156,12 @@ def main() -> int:
         (source_id, "clement-full-backfill", now, now, len(messages), imported),
     )
     conn.commit()
+    # The payloads go to data/discord_pipeline/raw, not the catalog. A known
+    # row's refreshed raw_json above is the newer payload and replaces the file's.
+    import sys as _sys
+    _sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from tools.discord_pipeline.raw_store import offload_after_ingest
+    offload_after_ingest(conn, [source_id])
     print("import", {"imported": imported, "updated_existing": skipped, "newest": newest, "oldest": oldest})
     print(
         "db_total",

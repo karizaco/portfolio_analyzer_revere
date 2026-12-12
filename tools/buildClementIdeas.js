@@ -17,6 +17,7 @@ const { ensureDerivedSchema, DERIVED_DB_PATH } = require('../src/db/derivedStore
 const { DDL } = require('../src/discord/clement/schema');
 const { parseCaption, PARSER_VERSION, SOURCE_NAME } = require('../src/discord/clement/parseCaption');
 const { loadLexicon } = require('../src/discord/symbols');
+const { createRawLookup } = require('../src/discord/rawStore');
 
 const ROOT = path.resolve(__dirname, '..');
 const DB_PATH = path.join(ROOT, 'data', 'video_pipeline', 'state.sqlite');
@@ -92,13 +93,14 @@ function main() {
       WHERE source_id = ?
       ORDER BY posted_at ASC, id ASC
     `).all(source.id);
+    const rawLookup = createRawLookup(derived, { schema: 'catalog' });
 
     let posts = 0;
     let ideas = 0;
     const byKind = Object.create(null);
 
     for (const row of rows) {
-      const { imageCount, primary } = imageMeta(row.raw_json);
+      const { imageCount, primary } = imageMeta(rawLookup.jsonOf(row, source.id));
       const parsed = parseCaption(row.content || '', {
         message_id: row.id,
         discord_message_id: row.discord_message_id || '',

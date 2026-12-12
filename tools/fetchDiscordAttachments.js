@@ -25,6 +25,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
+const { createRawLookup } = require('../src/discord/rawStore');
 const https = require('node:https');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -109,12 +110,13 @@ async function main() {
   const messages = db.prepare(
     'SELECT id, discord_message_id, raw_json, posted_at FROM discord_messages WHERE source_id = ? ORDER BY posted_at',
   ).all(source.id);
+  const rawLookup = createRawLookup(db);
 
   const rows = [];
   for (const message of messages) {
     let attachments = [];
     try {
-      attachments = JSON.parse(message.raw_json || '{}').attachments || [];
+      attachments = JSON.parse(rawLookup.jsonOf(message, source.id) || '{}').attachments || [];
     } catch {
       attachments = [];
     }

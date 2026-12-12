@@ -10,3 +10,7 @@ data/x_pipeline/archive/**/*.jsonl text eol=lf
 # The git hooks are shell scripts; a CRLF checkout (core.autocrlf=true on the
 # Windows computers) can break them in sh. LF everywhere.
 tools/githooks/* text eol=lf
+
+# The Discord message payloads (tools/discord_pipeline/raw_store.py): the
+# record, rewritten sorted, so LF everywhere keeps a rewrite byte-identical.
+data/discord_pipeline/raw/**/*.jsonl text eol=lf

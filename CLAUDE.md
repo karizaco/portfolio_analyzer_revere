@@ -416,10 +416,43 @@ finished watchlist, `3b34155`):
 | rows only `--other` had, outside Seeking Alpha | 1 (`source_registry` `x:accounts`, edited here since) | kept the base's row |
 
 The catalog shrank because 14.8 MB of article text left it, the shadows
-went, and `VACUUM` reclaimed the free pages. **The biggest remaining
-consumer is `discord_messages`, ~30 MB of message text**: the same "source
-text in the catalog" that Seeking Alpha was. Moving it to tracked files is
-the next headroom when the budget is reached again.
+went, and `VACUUM` reclaimed the free pages.
+
+### The Discord payloads live in tracked files, not the catalog (2026-12-12)
+
+`discord_messages.raw_json`, the full Discord API payload of each message
+(attachments, embeds, edits), was **23.8 of the 29 MiB** the table took. The
+text itself (`content`) is 2.4 MiB. So the payloads moved to
+
+```
+data/discord_pipeline/raw/<source name>/<YYYY-MM>.jsonl
+{"id":"<discord_message_id>","posted_at":"<iso>","raw":{...}}
+```
+
+sorted by `(posted_at, id)` and LF, so a rewrite of unchanged data is
+byte-identical. The catalog row keeps every other column and an EMPTY
+`raw_json`. **The catalog went from 58.5 MiB to 28.4 MiB.** All 19,943
+payloads were read back through the reader and compared with the originals
+before the commit: 19,943 identical.
+
+* **ONE writer of the files**: `tools/discord_pipeline/raw_store.py`
+  (`offload_raw_json`). The ingest tools (`ingest_channel`, `import_jsonl`,
+  `import_channel`, `clementBackfillAndDownload`) still insert `raw_json`
+  as before and then call `offload_after_ingest`, which moves it into the
+  files and blanks the column. So a writer that forgets loses nothing: the
+  next offload sweeps its rows. A non-empty `raw_json` is the NEWER payload
+  and replaces the file's entry, which is how clement refreshes known rows.
+  A row is blanked only after its payload was read back and compared.
+* **The readers** go through `src/discord/rawStore.js`
+  (`createRawLookup(db).jsonOf(row)`). A row whose `raw_json` is still set
+  wins.
+* `test/discordRawStore.test.js` runs the real Python writer against a
+  scratch catalog, and fails when the shipped catalog carries a payload.
+
+```bash
+py -3 -m tools.discord_pipeline.raw_store --dry-run   # what would move
+py -3 -m tools.discord_pipeline.raw_store --vacuum    # move it, reclaim the pages
+```
 
 ## Data folder policy
 

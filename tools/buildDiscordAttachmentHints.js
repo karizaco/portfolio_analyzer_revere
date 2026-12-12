@@ -11,6 +11,7 @@ const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
 const { ensureDerivedSchema, DERIVED_DB_PATH } = require('../src/db/derivedStore');
 const { EXPOSURE_DDL } = require('../src/discord/shared/additiveSchema');
+const { createRawLookup } = require('../src/discord/rawStore');
 
 const PARSER = 'discord-attachment-hints-1';
 const ROOT = path.resolve(__dirname, '..');
@@ -44,6 +45,7 @@ function main() {
     FROM catalog.discord_messages
     WHERE source_id IN (${sources.map(() => '?').join(',')})
   `).all(...sources.map((s) => s.id));
+  const rawLookup = createRawLookup(db, { schema: 'catalog' });
 
   db.exec('BEGIN');
   try {
@@ -59,7 +61,7 @@ function main() {
     for (const row of rows) {
       const content = String(row.content || '').trim();
       let raw;
-      try { raw = JSON.parse(row.raw_json || '{}'); } catch { continue; }
+      try { raw = JSON.parse(rawLookup.jsonOf(row) || '{}'); } catch { continue; }
       const atts = Array.isArray(raw.attachments) ? raw.attachments : [];
       const images = atts.filter((a) => {
         const ct = String(a.content_type || '');

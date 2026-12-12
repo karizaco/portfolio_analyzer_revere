@@ -25,6 +25,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from tools.discord_pipeline.raw_store import offload_after_ingest
 from data.discord_pipeline import (
     bootstrap_schema,
     register_source,
@@ -269,6 +270,8 @@ def ingest_source(connection: sqlite3.Connection, *, name: str, limit: int,
         finished_at = utc_now_iso()
         print(f"[discord] ERROR for source={name}: {exc}", file=sys.stderr)
 
+    # The payloads go to data/discord_pipeline/raw, not the catalog.
+    offload_after_ingest(connection, [source_id])
     record_run(connection, source_id=source_id, run_tag=started_at,
                started_at=started_at, finished_at=finished_at,
                fetched_count=fetched_total, new_count=new_total,
