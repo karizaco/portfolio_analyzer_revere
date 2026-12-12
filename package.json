@@ -133,7 +133,7 @@
     "komar:catalog": "node tools/catalogKomar.js",
     "lanceb:catalog": "node tools/catalogLancebreitstein.js",
     "lanceb:catalog:dry": "node tools/catalogLancebreitstein.js --dry-run --json",
-    "lanceb:test": "node --test --test-concurrency=2 test/lancebreitsteinCatalog.test.js test/lancebreitsteinReportCard.test.js",
+    "lanceb:test": "node --test --test-concurrency=3 test/lancebreitsteinCatalog.test.js test/lancebreitsteinReportCard.test.js test/lancebreitsteinDocuments.test.js",
     "komar:catalog:dry": "node tools/catalogKomar.js --dry-run",
     "komar:documents": "node tools/extractKomarDocuments.js",
     "komar:documents:dry": "node tools/extractKomarDocuments.js --limit 1",

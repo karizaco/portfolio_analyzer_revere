@@ -223,6 +223,12 @@
  },
  {
   "type": "table",
+  "name": "lanceb_card_mentions",
+  "tbl_name": "lanceb_card_mentions",
+  "sql": "CREATE TABLE lanceb_card_mentions (\n    doc_id TEXT NOT NULL,\n    card_date TEXT NOT NULL,\n    origin TEXT NOT NULL,                    -- section:<key> | trade:<ord> | segment:<ord>\n    ticker TEXT NOT NULL,\n    mention_count INTEGER NOT NULL DEFAULT 1,\n    confirmed_by TEXT NOT NULL,              -- trade_subject | instrument | sec\n    context TEXT NOT NULL DEFAULT '',\n    parser_version TEXT NOT NULL,\n    PRIMARY KEY (doc_id, origin, ticker)\n)"
+ },
+ {
+  "type": "table",
   "name": "lanceb_card_sections",
   "tbl_name": "lanceb_card_sections",
   "sql": "CREATE TABLE lanceb_card_sections (\n    doc_id TEXT NOT NULL,\n    ord INTEGER NOT NULL,\n    section TEXT NOT NULL,                   -- goal | solution | overview | learned | changes | ...\n    label TEXT NOT NULL DEFAULT '',\n    text TEXT NOT NULL DEFAULT '',\n    PRIMARY KEY (doc_id, ord)\n)"
@@ -238,6 +244,12 @@
   "name": "lanceb_card_trades",
   "tbl_name": "lanceb_card_trades",
   "sql": "CREATE TABLE lanceb_card_trades (\n    doc_id TEXT NOT NULL,\n    ord INTEGER NOT NULL,\n    card_date TEXT NOT NULL,\n    subject TEXT NOT NULL,                   -- as written: \"BMY/CELG\", \"ACB.T\", \"OIL\"\n    tickers TEXT NOT NULL DEFAULT '',        -- comma-separated symbols, themes removed\n    themes TEXT NOT NULL DEFAULT '',         -- OIL, WEEDS, MARKET ...\n    pnl_usd REAL,\n    pnl_text TEXT NOT NULL DEFAULT '',\n    section TEXT NOT NULL DEFAULT '',        -- the section the block sat in\n    text TEXT NOT NULL DEFAULT '',\n    PRIMARY KEY (doc_id, ord)\n)"
+ },
+ {
+  "type": "table",
+  "name": "lanceb_doc_items",
+  "tbl_name": "lanceb_doc_items",
+  "sql": "CREATE TABLE lanceb_doc_items (\n    doc_id TEXT NOT NULL,\n    ord INTEGER NOT NULL,\n    doc_kind TEXT NOT NULL,                  -- top_opps | case_notes\n    heading TEXT NOT NULL DEFAULT '',\n    subject TEXT NOT NULL DEFAULT '',\n    tickers TEXT NOT NULL DEFAULT '',        -- the heading's leading all-caps run\n    themes TEXT NOT NULL DEFAULT '',         -- a mixed-case subject (\"China\")\n    event_date TEXT NOT NULL DEFAULT '',     -- YYYYMMDD from the heading, or ''\n    event_date_precision TEXT NOT NULL DEFAULT '',\n    month TEXT NOT NULL DEFAULT '',          -- YYYYMM the document covers (top_opps)\n    dates_json TEXT NOT NULL DEFAULT '[]',   -- day-dates the bullets name\n    video_id TEXT NOT NULL DEFAULT '',       -- the dissection video the range points into\n    video_start_sec INTEGER,\n    video_end_sec INTEGER,\n    bullet_count INTEGER NOT NULL DEFAULT 0,\n    text TEXT NOT NULL DEFAULT '',           -- the bullets, one per line\n    parser_version TEXT NOT NULL,\n    PRIMARY KEY (doc_id, ord)\n)"
  },
  {
   "type": "table",
@@ -817,9 +829,21 @@
  },
  {
   "type": "index",
+  "name": "idx_lanceb_card_mentions_ticker",
+  "tbl_name": "lanceb_card_mentions",
+  "sql": "CREATE INDEX idx_lanceb_card_mentions_ticker ON lanceb_card_mentions(ticker, card_date)"
+ },
+ {
+  "type": "index",
   "name": "idx_lanceb_card_trades_date",
   "tbl_name": "lanceb_card_trades",
   "sql": "CREATE INDEX idx_lanceb_card_trades_date ON lanceb_card_trades(card_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_lanceb_doc_items_date",
+  "tbl_name": "lanceb_doc_items",
+  "sql": "CREATE INDEX idx_lanceb_doc_items_date ON lanceb_doc_items(event_date)"
  },
  {
   "type": "index",

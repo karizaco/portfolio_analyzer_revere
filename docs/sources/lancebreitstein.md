@@ -32,8 +32,20 @@ on screen is how they will be dated (phase 3).
 **DUPLICATES ARE GROUPED, NOT DELETED** (`duplicate_of`, `duplicate_kind`):
 the same recording in two folders, two containers or two resolutions.
 
+**THE TOP OPPS SUMMARIES INDEX THE VIDEOS; THE CASE-NOTE TITLES LIE.** Each
+Top Opps heading carries a ticker, a date and a `(mm:ss-mm:ss)` range into
+its month's dissection video (`lanceb_doc_items.video_id`). Each case note
+carries its own date; the file title "SUNDAY SESSION APRIL 2019" heads
+Nov-Dec 2019 cases and is never used as a date.
+
+**A PROSE TICKER NEEDS AN ARBITER.** A capitalised token in a card is a
+mention only when it is 2+ characters, off the stoplist, and confirmed by
+the corpus's own trade subjects, the ETF list or the SEC list
+(`src/lancebreitstein/mentions.js`). Single letters and never-traded
+delisted names are left out on purpose: missing beats wrong.
+
 ```bash
-npm run lanceb:catalog        # catalog + parse; rewrites the six lanceb_* tables whole
+npm run lanceb:catalog        # catalog + parse; rewrites the eight lanceb_* tables whole
 npm run lanceb:catalog:dry    # the same, writing nothing
 npm run lanceb:test
 npm run derived:export        # then commit data/derived/
@@ -42,6 +54,8 @@ npm run derived:export        # then commit data/derived/
 - `src/lancebreitstein/channel.js` - identity, the namespaced ids, the corpus folder
 - `src/lancebreitstein/corpusCatalog.js` - the folder walk, the filename date grammar, classification, duplicates
 - `src/lancebreitstein/reportCard.js` - the Daily Report Card parser
-- `src/lancebreitstein/schema.js` - the six tables (declared in `data/db/schema_derived.sql`)
+- `src/lancebreitstein/documentItems.js` - the Top Opps summary and case-notes parser
+- `src/lancebreitstein/mentions.js` - the prose ticker rule (stoplist + arbiters)
+- `src/lancebreitstein/schema.js` - the eight tables (declared in `data/db/schema_derived.sql`)
 - `tools/catalogLancebreitstein.js` - the catalog tool
-- `test/lancebreitsteinCatalog.test.js`, `test/lancebreitsteinReportCard.test.js`
+- `test/lancebreitsteinCatalog.test.js`, `test/lancebreitsteinReportCard.test.js`, `test/lancebreitsteinDocuments.test.js`

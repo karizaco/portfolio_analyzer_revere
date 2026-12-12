@@ -4,7 +4,7 @@
     "application_id": 0,
     "user_version": 0
   },
-  "schema_sha256": "d22a84aa86a03d6cd2202a14478593bd17586101881725a26d378c1834b9f0d9",
+  "schema_sha256": "234649edffcb729e4344d56dac7cc5ea91beb9cea0ff27f3bc6350017ce4f2f2",
   "sqlite_sequence": {
     "asym_articles": 42,
     "asym_frames": 192,
@@ -250,6 +250,11 @@
       "rows": 6000,
       "sha256": "5fa063b9a5ef38a01c97a8249539c76530b2987128bc80f552b6b76b34ec987b"
     },
+    "lanceb_card_mentions": {
+      "file": "lanceb_card_mentions.jsonl",
+      "rows": 889,
+      "sha256": "27f96c001561baedc150199a19ec47ca223818f1c7b618c81a1f4883a3d076d8"
+    },
     "lanceb_card_sections": {
       "file": "lanceb_card_sections.jsonl",
       "rows": 1079,
@@ -265,10 +270,15 @@
       "rows": 367,
       "sha256": "3e11e943b78a312357dd0cab45d0b7c7cdb312ccb0959ad0dfe81c3c433894c1"
     },
+    "lanceb_doc_items": {
+      "file": "lanceb_doc_items.jsonl",
+      "rows": 29,
+      "sha256": "816fcb6c3444d6186232b39f42981153bc789859b45addbe069eac9673865621"
+    },
     "lanceb_documents": {
       "file": "lanceb_documents.jsonl",
       "rows": 195,
-      "sha256": "103edf7713abd45a58e2db217831a1aaa4df0eab0b7340ef97a484e7b6f71642"
+      "sha256": "9fe82e4a205d10b500a1dc4540a708303b963fc2ac0d9bb8effcc990abc62fb6"
     },
     "lanceb_report_cards": {
       "file": "lanceb_report_cards.jsonl",

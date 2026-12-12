@@ -16,6 +16,8 @@ const LANCEB_TABLES = Object.freeze([
   'lanceb_card_sections',
   'lanceb_card_segments',
   'lanceb_card_trades',
+  'lanceb_doc_items',
+  'lanceb_card_mentions',
 ]);
 
 /**

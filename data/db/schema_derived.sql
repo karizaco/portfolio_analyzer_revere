@@ -2462,3 +2462,41 @@ CREATE TABLE IF NOT EXISTS lanceb_card_trades (
     PRIMARY KEY (doc_id, ord)
 );
 CREATE INDEX IF NOT EXISTS idx_lanceb_card_trades_date ON lanceb_card_trades(card_date);
+-- The dated items of the Top Opps summaries and the case notes: a heading
+-- (subject, date, the video time range) and its bullets. RETROSPECTIVE.
+CREATE TABLE IF NOT EXISTS lanceb_doc_items (
+    doc_id TEXT NOT NULL,
+    ord INTEGER NOT NULL,
+    doc_kind TEXT NOT NULL,                  -- top_opps | case_notes
+    heading TEXT NOT NULL DEFAULT '',
+    subject TEXT NOT NULL DEFAULT '',
+    tickers TEXT NOT NULL DEFAULT '',        -- the heading's leading all-caps run
+    themes TEXT NOT NULL DEFAULT '',         -- a mixed-case subject ("China")
+    event_date TEXT NOT NULL DEFAULT '',     -- YYYYMMDD from the heading, or ''
+    event_date_precision TEXT NOT NULL DEFAULT '',
+    month TEXT NOT NULL DEFAULT '',          -- YYYYMM the document covers (top_opps)
+    dates_json TEXT NOT NULL DEFAULT '[]',   -- day-dates the bullets name
+    video_id TEXT NOT NULL DEFAULT '',       -- the dissection video the range points into
+    video_start_sec INTEGER,
+    video_end_sec INTEGER,
+    bullet_count INTEGER NOT NULL DEFAULT 0,
+    text TEXT NOT NULL DEFAULT '',           -- the bullets, one per line
+    parser_version TEXT NOT NULL,
+    PRIMARY KEY (doc_id, ord)
+);
+CREATE INDEX IF NOT EXISTS idx_lanceb_doc_items_date ON lanceb_doc_items(event_date);
+
+-- Tickers named in the report cards' prose, confirmed by the corpus's own
+-- trade subjects or the SEC list (src/lancebreitstein/mentions.js).
+CREATE TABLE IF NOT EXISTS lanceb_card_mentions (
+    doc_id TEXT NOT NULL,
+    card_date TEXT NOT NULL,
+    origin TEXT NOT NULL,                    -- section:<key> | trade:<ord> | segment:<ord>
+    ticker TEXT NOT NULL,
+    mention_count INTEGER NOT NULL DEFAULT 1,
+    confirmed_by TEXT NOT NULL,              -- trade_subject | instrument | sec
+    context TEXT NOT NULL DEFAULT '',
+    parser_version TEXT NOT NULL,
+    PRIMARY KEY (doc_id, origin, ticker)
+);
+CREATE INDEX IF NOT EXISTS idx_lanceb_card_mentions_ticker ON lanceb_card_mentions(ticker, card_date);
