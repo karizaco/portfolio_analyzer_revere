@@ -8,7 +8,9 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { openCatalog } = require('../src/db/catalog');
+// The Seeking Alpha index has its own database, never state.sqlite:
+// see src/seekingalpha/catalogDb.js.
+const { openSeekingAlphaDb } = require('../src/seekingalpha/catalogDb');
 const { articleItem, listItems } = require('../src/seekingalpha/client');
 const { ensureSeekingAlphaSchema } = require('../src/seekingalpha/catalogSchema');
 
@@ -24,7 +26,7 @@ function itemsFrom(payload) {
 }
 
 function main() {
-  const db = openCatalog();
+  const db = openSeekingAlphaDb();
   ensureSeekingAlphaSchema(db);
   const known = new Set(db.prepare('SELECT sa_id FROM seekingalpha_articles').all().map((row) => row.sa_id));
   const update = db.prepare(`

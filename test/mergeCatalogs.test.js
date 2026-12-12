@@ -157,3 +157,25 @@ test('the inputs are never written, and an existing output is refused', () => {
   assert.equal(again.status, 2);
   assert.match(again.stderr, /refusing to overwrite/);
 });
+
+test('a base without the Seeking Alpha tables (the new layout) does not get them back', () => {
+  // Since 2026-12-12 the index is data/seekingalpha/catalog.sqlite. An
+  // old-style catalog from the other computer must not put the tables back
+  // into the catalog: its rows are reported, with the command that moves them.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mergecat-'));
+  const { base, other } = makeDbs(dir);
+  const b = new DatabaseSync(base);
+  b.exec('DROP TABLE seekingalpha_articles');
+  b.close();
+  const out = path.join(dir, 'merged.sqlite');
+  const r = spawnSync(process.execPath, [TOOL, '--base', base, '--other', other, '--out', out, '--json'], { encoding: 'utf8' });
+  assert.equal(r.status, 3, r.stderr);
+  const report = JSON.parse(r.stdout.slice(r.stdout.indexOf('{')));
+  const sa = report.unmerged.find((u) => u.table === 'seekingalpha_articles');
+  assert.equal(sa.other_only_rows, 3);
+  assert.match(sa.note, /migrateSeekingAlphaCatalog\.js --from /);
+  const merged = new DatabaseSync(out, { readOnly: true });
+  const tables = merged.prepare("SELECT name FROM sqlite_master WHERE name LIKE 'seekingalpha%'").all();
+  merged.close();
+  assert.deepEqual(tables, []);
+});

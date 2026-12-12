@@ -12,6 +12,15 @@
  * three merges in a row (3ef3ec5, b16fdd6, 094a6d9) did exactly that.
  *
  * THE OWNERSHIP RULE:
+ *   - SINCE 2026-12-12 THE SEEKING ALPHA INDEX IS NOT IN THE CATALOG: it is
+ *     data/seekingalpha/catalog.sqlite (src/seekingalpha/catalogDb.js), which
+ *     only the Seeking Alpha crawl writes. When the base has no
+ *     `seekingalpha_*` tables, an old-style other catalog's Seeking Alpha rows
+ *     are REPORTED (exit 3), not copied back into the catalog: run
+ *     tools/migrateSeekingAlphaCatalog.js --from <other> to merge them into
+ *     the index. The union below still applies when both inputs carry the
+ *     tables (two old-style catalogs, or two copies of the Seeking Alpha
+ *     database itself).
  *   - `seekingalpha_*` tables belong to the OTHER catalog (the crawl). The
  *     result is the UNION of both copies by sa_id: the metadata comes from
  *     the other copy when it has the row, and the body is the LONGER of the
@@ -129,6 +138,22 @@ function articleJson(saId, html, text) {
 function mergeSeekingAlpha(db, opts, report) {
   const otherTables = tableNames(db, 'o').filter((t) => t.startsWith('seekingalpha'));
   const baseTables = new Set(tableNames(db, 'main'));
+  // The new layout: the Seeking Alpha index left the catalog for its own
+  // database (src/seekingalpha/catalogDb.js). A base without the tables must
+  // not get them back from an old-style catalog; the other copy's rows go to
+  // data/seekingalpha/catalog.sqlite through the migration, which MERGES.
+  if (!baseTables.has(SA_ARTICLES)) {
+    if (otherTables.includes(SA_ARTICLES)) {
+      const n = db.prepare(`SELECT COUNT(*) AS n FROM o.${SA_ARTICLES}`).get().n;
+      report.seekingalpha.other = n;
+      report.unmerged.push({
+        table: SA_ARTICLES,
+        other_only_rows: n,
+        note: `the Seeking Alpha index is data/seekingalpha/catalog.sqlite now: node tools/migrateSeekingAlphaCatalog.js --from ${opts.other}`,
+      });
+    }
+    return;
+  }
   // 1. Schema: tables and columns the other copy has and the base lacks.
   for (const t of otherTables) {
     if (!baseTables.has(t)) {

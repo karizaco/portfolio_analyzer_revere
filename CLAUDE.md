@@ -383,6 +383,48 @@ other's rows silently.** On 2026-12-09 three merges in a row did exactly
 that (`3ef3ec5`, `b16fdd6`, `094a6d9`). Among what fell out were the restore
 computer's `D:/projects/...` `download_path` values for 722 videos.
 
+### ONE WRITER PER FILE: the Seeking Alpha index has its own database (2026-12-12)
+
+The merge below repairs the problem after the fact. Since 2026-12-12 it is
+removed at the source instead: **the Seeking Alpha index is
+`data/seekingalpha/catalog.sqlite`** (`src/seekingalpha/catalogDb.js`,
+schema `data/db/schema_seekingalpha.sql`), and the catalog has no
+`seekingalpha_*` tables. So:
+
+| file | written by |
+|---|---|
+| `data/video_pipeline/state.sqlite`, `derived.sqlite` | this computer (X, Discord, podcasts, transcripts) |
+| `data/seekingalpha/catalog.sqlite` + `data/seekingalpha/articles/*.json` | the Seeking Alpha crawl (the restore computer) |
+
+and git never has two sides of one SQLite file to merge. The seven Seeking
+Alpha tools open `openSeekingAlphaDb()`, never `openCatalog()`
+(`test/seekingalphaCatalogDb.test.js` pins it, and that the shipped catalog
+has no Seeking Alpha tables). Moved 2026-12-12: 1,080 articles and 3,620
+ticker tags, identical column by column; the index is 2.0 MiB and the
+catalog went from 28.4 to 26.4 MiB.
+
+**THE RESTORE COMPUTER HAS TO MIGRATE ONCE**, because its own catalog holds
+the crawl's newest Seeking Alpha rows:
+
+1. Let the crawl finish, then `npm install` (it activates the git hooks).
+2. Keep a copy of its catalog **before** taking main's:
+   `cp data/video_pipeline/state.sqlite <outside the repo>/sa_local_catalog.sqlite`.
+3. Take main (its `state.sqlite` is main's; keep its own article JSON
+   files, and where git reports a conflict on one, keep the LONGER
+   `body_text`).
+4. `node tools/migrateSeekingAlphaCatalog.js --from <the copy>`: it MERGES
+   into the index (later `fetched_at` wins the metadata, the longer body
+   wins `body_chars`/`raw_path`, tags are unioned), and it is safe to run
+   twice.
+5. Commit `data/seekingalpha/` only. That computer no longer has a reason to
+   commit `state.sqlite`.
+
+If an old-style catalog arrives here anyway, `mergeCatalogs.js` reports its
+Seeking Alpha rows (exit 3) instead of putting the tables back, and prints
+the `migrateSeekingAlphaCatalog.js --from` command. If both computers ever
+write the Seeking Alpha database, `mergeCatalogs.js` with two copies of it
+still unions them by `sa_id`.
+
 **The merge is table-level, and `tools/mergeCatalogs.js` does it:**
 
 ```bash

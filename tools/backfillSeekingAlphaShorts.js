@@ -9,7 +9,9 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { openCatalog } = require('../src/db/catalog');
+// The Seeking Alpha index has its own database, never state.sqlite:
+// see src/seekingalpha/catalogDb.js.
+const { openSeekingAlphaDb } = require('../src/seekingalpha/catalogDb');
 const { createClient, articleItem } = require('../src/seekingalpha/client');
 const { htmlToText } = require('../src/seekingalpha/htmlText');
 const { writeArticle } = require('../src/seekingalpha/articleStore');
@@ -36,8 +38,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
 async function main() {
   const client = createClient();
   console.log('[sa-backfill] hasPaid', client.auth.hasPaid);
-  const db = openCatalog();
-  db.exec(fs.readFileSync(path.join(ROOT, 'data', 'db', 'schema.sql'), 'utf8'));
+  const db = openSeekingAlphaDb();
 
   let sql = `
     SELECT sa_id, symbol, title, body_chars, content_type

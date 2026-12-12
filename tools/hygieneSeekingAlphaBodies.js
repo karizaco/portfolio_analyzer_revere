@@ -7,7 +7,9 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
-const { openCatalog } = require('../src/db/catalog');
+// The Seeking Alpha index has its own database, never state.sqlite:
+// see src/seekingalpha/catalogDb.js.
+const { openSeekingAlphaDb } = require('../src/seekingalpha/catalogDb');
 const { createClient, articleItem, listItems } = require('../src/seekingalpha/client');
 const { htmlToText } = require('../src/seekingalpha/htmlText');
 const { writeArticle, bodyTextOf, deleteArticle } = require('../src/seekingalpha/articleStore');
@@ -50,7 +52,7 @@ function isHijack(row) {
 }
 
 async function main() {
-  const db = openCatalog();
+  const db = openSeekingAlphaDb();
   const client = createClient();
   fs.mkdirSync(RAW, { recursive: true });
 

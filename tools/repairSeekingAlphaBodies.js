@@ -9,7 +9,9 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { openCatalog } = require('../src/db/catalog');
+// The Seeking Alpha index has its own database, never state.sqlite:
+// see src/seekingalpha/catalogDb.js.
+const { openSeekingAlphaDb } = require('../src/seekingalpha/catalogDb');
 const { createClient, articleItem, listItems } = require('../src/seekingalpha/client');
 const { htmlToText } = require('../src/seekingalpha/htmlText');
 const { writeArticle, bodyTextOf } = require('../src/seekingalpha/articleStore');
@@ -38,8 +40,7 @@ function looksCorrupted(row, text, title) {
 
 async function main() {
   const client = createClient();
-  const db = openCatalog();
-  db.exec(fs.readFileSync(path.join(ROOT, 'data/db/schema.sql'), 'utf8'));
+  const db = openSeekingAlphaDb();
   fs.mkdirSync(RAW_DIR, { recursive: true });
 
   // Candidates: short bodies OR likely corrupted earnings-call hijacks

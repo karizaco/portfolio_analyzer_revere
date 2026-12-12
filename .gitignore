@@ -349,3 +349,8 @@ data/seekingalpha/saCookies.txt
 data/seekingalpha/saCookies.netscape.txt
 data/seekingalpha/*.cookies*
 data/seekingalpha/raw/
+# The Seeking Alpha index is TRACKED (src/seekingalpha/catalogDb.js); its
+# SQLite side files are not.
+data/seekingalpha/catalog.sqlite-journal
+data/seekingalpha/catalog.sqlite-wal
+data/seekingalpha/catalog.sqlite-shm
