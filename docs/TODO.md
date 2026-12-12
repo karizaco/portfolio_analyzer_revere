@@ -1,5 +1,38 @@
 # TODO
 
+## Open follow-ups (2026-12-12)
+
+Noted so a later session can pick them up. The docs restructure, the STATUS.md
+generator and the small fixes are on `main` (`ef5d8a6`).
+
+- **The restore computer has not run the one-time migration.** Do it before that
+  computer pushes again: `docs/runbooks/second-computer.md`.
+- **Keith McCullough's X archive is not committed.** A browser crawl (this
+  computer, `tools/runXPipeline.js`, handle KeithMcCullough) was still writing
+  `data/x_pipeline/archive/18378349/` on 2026-12-12, so that folder was left
+  out of the idle-archive commit. Commit it once the crawl has released its lock.
+- **Three X accounts have no user id:** `kirasepictrades`, `michaelpbento`,
+  `shashus007`. A lookup is a paid API call, so it was not done. The browser
+  crawl pins the id itself the next time it opens one of their windows
+  (`resolveUserId` in `src/x/registry.js`).
+- **The renamed source ids are dropped in code, not yet in the live catalog.**
+  `komar` still sits beside `web:komar` until the next `npm run consensus:calls`
+  (or `node tools/buildSourceCalls.js`). `oconnell` is cited by consensus
+  members and is kept on purpose.
+- **TradingView MCP ban is uncommitted** in the shared working tree: the
+  AGENTS.md section, `tools/runTradingviewMcpSingleton.ps1`,
+  `tools/killTradingviewMcp.ps1`, `docs/mcp-tradingview-ban.md`, and the extra
+  block in `.claude/hooks/limit-processes.ps1`. Whoever owns that work should
+  commit the section and the scripts together. AGENTS.md can then list
+  `node tools/buildStatus.js`.
+- **Deepgram is out of credit** (HTTP 402, 2026-12-08). None of the 2,014
+  podcast episodes have a transcript. Needs the account topped up.
+- **33 Seeking Alpha articles that exist only on this computer have no
+  metadata.** The crawl computer is the one that can fetch it.
+- **STATUS.md is generated, not hooked.** Run `node tools/buildStatus.js` after
+  a data commit. Wiring that into the pre-commit hook is still open.
+
+
 > **Progress 2026-12-02 (panel production trust):**
 > - Measure gate met: eras **52/52** in-order, sessions **179/182** in-order / **182/182** found.
 > - `tools/extractKomarPanel.js` loads the 12-session fixture set, replace-writes `komar_panel_positions`.
