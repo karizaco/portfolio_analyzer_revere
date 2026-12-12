@@ -13,7 +13,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 
+const { resolveFfmpegBin } = require('../src/video/ffmpegBin');
 const {
   DEFAULT_ORDER,
   TRANSCRIPT_PROVIDERS,
@@ -163,4 +165,47 @@ test('a run that needs speakers never sends the audio to Whisper', async () => {
     assert.match(result.error, /cannot label speakers/);
     assert.equal(calls.length, 0);
   });
+});
+
+/** ffmpeg, when this machine has one. */
+function ffmpegOrNull() {
+  try {
+    const bin = resolveFfmpegBin();
+    const r = spawnSync(bin, ['-version'], { encoding: 'utf8' });
+    return r.status === 0 ? bin : null;
+  } catch {
+    return null;
+  }
+}
+const FFMPEG = ffmpegOrNull();
+
+test('long audio is cut into chunks, and every chunk lands on the original clock', { skip: FFMPEG ? false : 'no ffmpeg' }, async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stt-chunks-'));
+  try {
+    // 70 seconds of tone, as the pipeline would send it.
+    const long = path.join(dir, 'long.mp3');
+    const made = spawnSync(FFMPEG, ['-y', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=70', '-ac', '1', '-ar', '16000', '-b:a', '48k', long], { encoding: 'utf8' });
+    assert.equal(made.status, 0, made.stderr);
+
+    const env = { CLOUDFLARE_API_TOKEN: 'cf', CLOUDFLARE_ACCOUNT_ID: 'acc', CLOUDFLARE_STT_CHUNK_SECONDS: '30', STT_PROVIDERS: 'cloudflare' };
+    await withFetch(() => json(200, {
+      success: true,
+      result: { text: 'tón.', transcription_info: { duration: 30 }, segments: [{ start: 1, end: 2, text: 'tón.' }] },
+    }), async (calls) => {
+      const result = await transcribe(long, { ...FAST, durationSec: undefined, env, language: 'cs' });
+      assert.equal(result.ok, true, result.error);
+      assert.equal(result.provider, 'cloudflare');
+      assert.equal(result.chunks, 3);
+      assert.equal(calls.length, 3, 'one request per chunk');
+      // Each chunk's 1.0 s lands at 1, 31 and 61 s of the original (an MP3
+      // cut is frame-aligned, so within a frame of that).
+      const starts = result.segments.map((s) => s.start_sec);
+      assert.equal(starts.length, 3);
+      starts.forEach((start, i) => assert.ok(Math.abs(start - (1 + 30 * i)) < 0.2, `chunk ${i} starts at ${start}`));
+    });
+    // The pieces are removed afterwards.
+    assert.equal(fs.existsSync(path.join(dir, 'long.chunks')), false);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

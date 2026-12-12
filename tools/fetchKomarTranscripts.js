@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Transcribe the Komar corpus with Deepgram.
+ * Transcribe the Komar corpus with speech-to-text.
  *
  * WHAT THIS STAGE DOES
  *
@@ -10,33 +10,39 @@
  * cards, the theme leaders and the trade log; the videos carry the
  * reasoning, the setups and the positions.
  *
- * There are no YouTube captions (these are local files), so Deepgram
- * is the only route. The audio is extracted, uploaded, transcribed, and
- * DELETED -- it is a byproduct, and the transcript is the corpus.
+ * There are no YouTube captions (these are local files), so
+ * speech-to-text is the only route; the provider is configuration
+ * (src/transcript/stt: STT_PROVIDERS, or `--stt-provider`). The audio is
+ * extracted, uploaded, transcribed, and DELETED -- it is a byproduct, and
+ * the transcript is the corpus. Each transcript records the provider and
+ * the model that made it.
  *
  * THE LANGUAGE IS A MODEL CHOICE, NOT A HINT
  *
- * `src/transcript/deepgramClient.js` documents the measurement: pointed
- * at the wrong acoustic model, Deepgram emits a handful of isolated
- * words instead of a transcript (measured: 15 segments of isolated
- * words on Czech audio with `language=en`, against 881 segments of
- * full sentences with `language=cs`). The module's default is `cs`
- * (Sevcik is Czech) and the repo's `.env` sets no language, so this
- * tool passes `language: 'en'` PER CALL and RECORDS the language the
- * request actually used -- the Sevcik tool had a bug where every row
- * claimed `en` whatever the request did.
+ * `src/transcript/stt/deepgram.js` documents the measurement: pointed
+ * at the wrong acoustic model, a provider emits a handful of isolated
+ * words instead of a transcript (measured on Deepgram: 15 segments of
+ * isolated words on Czech audio with `language=en`, against 881 segments
+ * of full sentences with `language=cs`). The default language is `cs`
+ * (Sevcik is Czech) and the repo's `.env` sets no language, so this tool
+ * passes `language: 'en'` PER CALL and RECORDS the language the request
+ * actually used -- the Sevcik tool had a bug where every row claimed `en`
+ * whatever the request did.
  *
  * WHAT IT COSTS
  *
- * nova-2 at the standard rate is $0.0077 a minute, so the whole
- * corpus is about $30 for 3,954 minutes. `--dry-run` prints the plan
- * and the estimate before a cent is spent, and `--limit` bounds the
- * spend.
+ * Deepgram nova-2 at the standard rate is $0.0077 a minute, so the whole
+ * corpus is about $30 for 3,954 minutes; the other providers' approximate
+ * prices are in src/transcript/stt/providers.js. `--dry-run` prints the
+ * plan and the estimate of every usable provider before a cent is spent,
+ * and `--limit` bounds the spend. When every provider is out of credit the
+ * run stops.
  *
  * Usage:
  *   node tools/fetchKomarTranscripts.js --dry-run
  *   node tools/fetchKomarTranscripts.js --limit 3
  *   node tools/fetchKomarTranscripts.js --only-ids komar_vid_weekend_226_stocks
+ *   node tools/fetchKomarTranscripts.js --stt-provider assemblyai --limit 3
  *   node tools/fetchKomarTranscripts.js --json
  */
 
@@ -46,13 +52,10 @@ const { DatabaseSync } = require('node:sqlite');
 
 const { attachDerived, DERIVED_DB_PATH } = require('../src/db/derivedStore');
 const { loadEnv } = require('../src/transcript/loadEnv');
-const {
-  DEFAULT_MODEL,
-  extractAudio,
-  hasDeepgramKey,
-  transcribeAudio,
-} = require('../src/transcript/deepgramClient');
-const { normalizeTranscript, transcriptChecksum } = require('../src/transcript/transcriptNormalize');
+const { extractAudio } = require('../src/transcript/stt/audio');
+const stt = require('../src/transcript/stt');
+const { DEFAULT_MODEL } = require('../src/transcript/stt/deepgram');
+const { transcriptChecksum } = require('../src/transcript/transcriptNormalize');
 const { komarSourceDir } = require('../src/komar/channel');
 const { loadKomarKeyterms } = require('../src/komar/lexicon');
 const { ensureKomarSchema } = require('../src/komar/schema');
@@ -71,8 +74,11 @@ const AUDIO_DIR = process.env.KOMAR_AUDIO_DIR
   : path.join(ROOT, 'data', 'komar_work', 'audio');
 const WORK_DIR = path.join(ROOT, 'data', 'komar_work');
 
-/** nova-2 at the standard rate, per minute of audio. */
+/** Deepgram nova-2 at the standard rate, per minute of audio. */
 const COST_PER_MINUTE = 0.0077;
+
+/** The corpus is English; the language selects the acoustic model. */
+const KOMAR_LANGUAGE = 'en';
 
 const argv = process.argv.slice(2);
 
@@ -88,7 +94,9 @@ const options = {
   dryRun: argv.includes('--dry-run'),
   json: argv.includes('--json'),
   keepAudio: argv.includes('--keep-audio'),
-  // Keep Deepgram's WORD LIST beside the transcript, in the working
+  // The run's own speech-to-text order (overrides STT_PROVIDERS).
+  sttProviders: readFlag(argv, '--stt-provider') || '',
+  // Keep the provider's WORD LIST beside the transcript, in the working
   // folder and NOT in the tracked transcript.
   //
   // The word list is the only thing that says where the provider's word
@@ -234,7 +242,7 @@ function writeTranscriptRow(db, video, record) {
  * The JSON file is the RECORD -- it is tracked, and the extractors
  * rebuild everything else from it -- and the row is its index. So a file
  * with no row is not missing work: it is a row that was never written,
- * and writing it costs nothing and no Deepgram call.
+ * and writing it costs nothing and no speech-to-text call.
  *
  * @param {object} db
  * @param {object} video
@@ -254,6 +262,8 @@ function registerExistingTranscript(db, video) {
     duration_sec: Number(record.duration_sec || video.duration_sec || 0),
     fetched_at: record.fetched_at || '',
     language: record.language || '',
+    // A record from before the provider was recorded is Deepgram's: it was
+    // the only provider then.
     model: record.model || DEFAULT_MODEL,
     provider: record.provider || 'deepgram',
     quality_score: Number.isFinite(Number(record.quality_score))
@@ -270,9 +280,10 @@ function registerExistingTranscript(db, video) {
  *
  * @param {object} db
  * @param {object} video
+ * @param {object} sttState - the run's speech-to-text state (src/transcript/stt)
  * @returns {Promise<object>} the outcome
  */
-async function transcribeVideo(db, video) {
+async function transcribeVideo(db, video, sttState) {
   const mediaPath = mediaPathOf(video);
   if (!mediaPath || !fs.existsSync(mediaPath)) {
     return { ok: false, video_id: video.video_id, error: 'media not found', path: mediaPath };
@@ -285,22 +296,25 @@ async function transcribeVideo(db, video) {
   }
 
   try {
-    const result = await transcribeAudio(audioPath, {
+    const result = await stt.transcribe(audioPath, {
       keyterms: options.keyterms ? loadKomarKeyterms() : [],
-      language: 'en',
+      language: KOMAR_LANGUAGE,
+      providers: options.sttProviders,
+      state: sttState,
+      durationSec: Number(video.duration_sec) || undefined,
     });
     if (!result.ok) {
-      return { ok: false, video_id: video.video_id, error: result.error };
+      return { ok: false, video_id: video.video_id, error: result.error, stopRun: Boolean(result.allExhausted) };
     }
-    const segments = normalizeTranscript(result.payload, 'deepgram');
+    const segments = result.segments;
     if (!segments.length) {
       // A transcript with no segments is a FAILURE, not a result: the
       // wrong acoustic model produces exactly this, and the corpus is
-      // English while the module's default language is Czech.
+      // English while the default language is Czech.
       return {
         ok: false,
         video_id: video.video_id,
-        error: `no segments (the request used language=${result.language})`,
+        error: `no segments from ${result.provider} (the request used language=${result.language})`,
       };
     }
 
@@ -314,9 +328,11 @@ async function transcribeVideo(db, video) {
       checksum: transcriptChecksum(segments),
       duration_sec: Number(video.duration_sec || 0),
       fetched_at: new Date().toISOString(),
-      language: result.language || 'en',
-      model: DEFAULT_MODEL,
-      provider: 'deepgram',
+      language: result.language || KOMAR_LANGUAGE,
+      // The model the request USED, which is what the provider was asked
+      // for -- not a constant that may differ from it.
+      model: result.model || '',
+      provider: result.provider,
       quality_score: confidences.length
         ? confidences.reduce((sum, value) => sum + value, 0) / confidences.length
         : null,
@@ -336,35 +352,18 @@ async function transcribeVideo(db, video) {
     if (options.keepWords) {
       const wordsDir = path.join(WORK_DIR, 'words');
       fs.mkdirSync(wordsDir, { recursive: true });
-      const alternatives = result.payload
-        && result.payload.results
-        && result.payload.results.channels
-        && result.payload.results.channels[0]
-        && result.payload.results.channels[0].alternatives;
-      const words = (alternatives && alternatives[0] && alternatives[0].words) || [];
-      const utterances = (result.payload
-        && result.payload.results
-        && result.payload.results.utterances) || [];
-      fs.writeFileSync(path.join(wordsDir, `${video.video_id}.json`), `${JSON.stringify({
-        utterances: utterances.map((utterance) => ({
-          end: utterance.end,
-          start: utterance.start,
-          transcript: utterance.transcript,
-        })),
-        video_id: video.video_id,
-        words: words.map((word) => ({
-          end: word.end,
-          punctuated: word.punctuated_word,
-          start: word.start,
-          word: word.word,
-        })),
-      }, null, 1)}\n`, 'utf8');
+      fs.writeFileSync(path.join(wordsDir, `${video.video_id}.json`), `${JSON.stringify(
+        wordListOf(video.video_id, result),
+        null,
+        1,
+      )}\n`, 'utf8');
     }
     writeTranscriptRow(db, video, record);
 
     return {
       ok: true,
       video_id: video.video_id,
+      provider: result.provider,
       segments: segments.length,
       language: record.language,
       minutes: (Number(video.duration_sec || 0) / 60),
@@ -374,6 +373,45 @@ async function transcribeVideo(db, video) {
       try { fs.unlinkSync(audioPath); } catch { /* best effort */ }
     }
   }
+}
+
+/**
+ * The provider's own word list, for `--keep-words`.
+ *
+ * Deepgram's is kept in the compact shape the word-boundary measurement
+ * reads (words with their punctuated form, and the utterances). Any other
+ * provider's response is kept WHOLE: its word list is in its own shape,
+ * and the measurement has to be taught that shape before it can use it.
+ *
+ * @param {string} videoId
+ * @param {object} result - from src/transcript/stt `transcribe`
+ * @returns {object}
+ */
+function wordListOf(videoId, result) {
+  const payload = result.payload || {};
+  if (result.provider !== 'deepgram') {
+    return { video_id: videoId, provider: result.provider, model: result.model || '', payload };
+  }
+  const alternatives = payload.results
+    && payload.results.channels
+    && payload.results.channels[0]
+    && payload.results.channels[0].alternatives;
+  const words = (alternatives && alternatives[0] && alternatives[0].words) || [];
+  const utterances = (payload.results && payload.results.utterances) || [];
+  return {
+    utterances: utterances.map((utterance) => ({
+      end: utterance.end,
+      start: utterance.start,
+      transcript: utterance.transcript,
+    })),
+    video_id: videoId,
+    words: words.map((word) => ({
+      end: word.end,
+      punctuated: word.punctuated_word,
+      start: word.start,
+      word: word.word,
+    })),
+  };
 }
 
 async function main() {
@@ -418,6 +456,7 @@ async function main() {
   const selected = options.limit > 0 ? pending.slice(0, options.limit) : pending;
   const selectedMinutes = selected.reduce((sum, video) => sum + Number(video.duration_sec || 0) / 60, 0);
 
+  const resolved = stt.resolveProviderChain({ requested: options.sttProviders, language: KOMAR_LANGUAGE });
   const plan = {
     corpus_videos: videos.length,
     already_transcribed: skipped,
@@ -427,6 +466,13 @@ async function main() {
     selected: selected.length,
     selected_minutes: Math.round(selectedMinutes),
     selected_cost_usd: Number((selectedMinutes * COST_PER_MINUTE).toFixed(2)),
+    // The cost fields above are Deepgram's; this is every usable provider's.
+    providers: resolved.chain,
+    skipped_providers: resolved.skipped,
+    selected_cost_usd_by_provider: Object.fromEntries(resolved.chain.map((name) => [
+      name,
+      Number(((selectedMinutes / 60) * stt.APPROX_USD_PER_HOUR[name]).toFixed(2)),
+    ])),
   };
 
   if (options.dryRun) {
@@ -435,8 +481,8 @@ async function main() {
     return;
   }
 
-  if (!hasDeepgramKey()) {
-    console.error('DEEPGRAM_API_KEY is not set');
+  if (!resolved.chain.length) {
+    console.error(`no speech-to-text provider is configured -- ${stt.describeChain(resolved)}`);
     db.close();
     process.exit(1);
   }
@@ -444,22 +490,28 @@ async function main() {
   fs.mkdirSync(AUDIO_DIR, { recursive: true });
   const summary = { ...plan, transcribed: 0, failed: 0, minutes: 0, cost_usd: 0, failures: [] };
   const started = Date.now();
+  const sttState = stt.createRunState((line) => console.error(`[komar-transcripts] ${line}`));
 
   try {
     for (const video of selected) {
-      const outcome = await transcribeVideo(db, video);
+      const outcome = await transcribeVideo(db, video, sttState);
       if (outcome.ok) {
         summary.transcribed += 1;
         summary.minutes += outcome.minutes;
         summary.cost_usd = Number((summary.minutes * COST_PER_MINUTE).toFixed(2));
         console.log(
-          `[${summary.transcribed}/${selected.length}] ${video.video_id}: ${outcome.segments} segments`
+          `[${summary.transcribed}/${selected.length}] ${video.video_id}: ${outcome.provider}, ${outcome.segments} segments`
           + ` (${Math.round(outcome.minutes)} min, language=${outcome.language})`
         );
       } else {
         summary.failed += 1;
         summary.failures.push({ video_id: video.video_id, error: outcome.error });
         console.log(`[${summary.failed} failed] ${video.video_id}: ${outcome.error}`);
+        // Every provider out of credit is the accounts, not the video.
+        if (outcome.stopRun) {
+          console.log('stopping: every speech-to-text provider is out of credit or refused the key');
+          break;
+        }
         // A rate limit or a transport failure is not the video's fault,
         // and hammering the endpoint makes it worse. Stop and let the
         // operator decide.

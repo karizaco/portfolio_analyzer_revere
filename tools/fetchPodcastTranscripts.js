@@ -1,26 +1,28 @@
 ﻿'use strict';
 
-// Transcribe episodes of a podcast show with Deepgram.
+// Transcribe episodes of a podcast show with speech-to-text.
 //
-// WHY DEEPGRAM, AND WHY DIARIZED
+// WHY SPEECH-TO-TEXT, AND WHY DIARIZED
 //
 // A podcast has no captions. The publisher's own MP3 is the only audio, and
-// Deepgram is the only transcriber that also says WHO spoke -- which
-// matters here, because the claims in a podcast are made by the guests as
-// often as by the host, and a score that does not know the difference is
-// a score of the show.
+// a diarizing speech-to-text provider is the only transcriber that also says
+// WHO spoke -- which matters here, because the claims in a podcast are made
+// by the guests as often as by the host, and a score that does not know the
+// difference is a score of the show. The provider is configuration
+// (src/transcript/stt: STT_PROVIDERS or `--stt-provider`); a provider that
+// cannot label speakers (Cloudflare's Whisper) is not used for a diarized run.
 //
 // THE COST, PRINTED BEFORE IT IS SPENT
 //
-// `--dry-run` prints the minutes and both rate estimates before a cent is
-// spent, the way the KryptoSpace fetcher does.
+// `--dry-run` prints the minutes and the estimate of every provider the run
+// may use before a cent is spent, the way the KryptoSpace fetcher does.
 //
 // WHAT IT WRITES, per episode
 //
 //   data/video_pipeline/transcripts/<id>.json   the transcript (tracked; the record),
 //                                               every segment with its `speaker`
 //   video_transcripts + transcript_segments     the index and the segments
-//   podcast_episodes.deepgram_*                 the route's state
+//   podcast_episodes.transcript_*               the route's state, and the provider
 //
 // The MP3 is downloaded, checked against the feed's duration, down-mixed to
 // 16 kHz mono for the upload, and deleted afterwards: the feed can always
@@ -30,6 +32,7 @@
 //   node tools/fetchPodcastTranscripts.js --show tradecz-plechac --dry-run
 //   node tools/fetchPodcastTranscripts.js --show tradecz-plechac --limit 2
 //   node tools/fetchPodcastTranscripts.js --show tradecz-plechac --limit 2 --keep-audio
+//   node tools/fetchPodcastTranscripts.js --show brokeria --stt-provider gladia,assemblyai
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -41,9 +44,9 @@ process.on('warning', () => {});
 const { DatabaseSync } = require('node:sqlite');
 const { attachDerived } = require('../src/db/derivedStore');
 const { loadEnv } = require('../src/transcript/loadEnv');
-const { extractAudio, transcribeAudio } = require('../src/transcript/deepgramClient');
-const { deepgramKeyPool, transcribeWithKeyPool } = require('../src/transcript/deepgramKeys');
-const { normalizeTranscript } = require('../src/transcript/transcriptNormalize');
+const { extractAudio } = require('../src/transcript/stt/audio');
+const stt = require('../src/transcript/stt');
+const { assertCatalogAcceptsProviders } = require('../src/transcript/stt/catalogProviders');
 const { downloadTo, progressLine } = require('../src/media/httpDownload');
 const { ensureFreeSpace, probeAudio } = require('../src/asym/mediaStore');
 const { parseFeed } = require('../src/podcast/rssFeed');
@@ -54,11 +57,6 @@ const DB_PATH = path.join(ROOT, 'data', 'video_pipeline', 'state.sqlite');
 const TRANSCRIPTS_DIR = path.join(ROOT, 'data', 'video_pipeline', 'transcripts');
 const AUDIO_DIR = path.join(ROOT, 'data', 'video_pipeline', 'audio_podcast');
 
-/** The rate the repository quotes for nova-2, per minute, in USD. */
-const NOVA_2_RATE = 0.0043;
-/** The rate CLAUDE.md quotes for the same model, per minute, in USD. */
-const NOVA_2_RATE_ALT = 0.0077;
-
 loadEnv();
 
 const argv = process.argv.slice(2);
@@ -68,11 +66,15 @@ function readFlag(name) {
   return argv[index + 1] || '';
 }
 
+const showKey = readFlag('--show') || 'tradecz-plechac';
 const options = {
-  show: readFlag('--show') || 'tradecz-plechac',
+  show: showKey,
   limit: Number(readFlag('--limit') || 2),
-  language: readFlag('--language') || 'cs',
+  // The SHOW's language unless the run names one: the language selects the
+  // acoustic model, and the shows are English, Czech and Slovak.
+  language: readFlag('--language') || (SHOWS[showKey] && SHOWS[showKey].language) || 'cs',
   diarize: !argv.includes('--no-diarize'),
+  sttProviders: readFlag('--stt-provider') || '',
   keepAudio: argv.includes('--keep-audio'),
   dryRun: argv.includes('--dry-run'),
   json: argv.includes('--json'),
@@ -157,8 +159,13 @@ async function main() {
   }
 
   const minutes = todo.reduce((sum, episode) => sum + (Number(episode.duration_sec) || 0), 0) / 60;
-  console.log(`[podcast-transcripts] show ${options.show}  episodes ${todo.length}  audio ${minutes.toFixed(1)} min`);
-  console.log(`  Deepgram nova-2 at $${NOVA_2_RATE}/min: about $${(minutes * NOVA_2_RATE).toFixed(2)}; at $${NOVA_2_RATE_ALT}/min: about $${(minutes * NOVA_2_RATE_ALT).toFixed(2)} (diarization may be billed on top)`);
+  const resolved = stt.resolveProviderChain({ requested: options.sttProviders, needDiarize: options.diarize, language: options.language });
+  console.log(`[podcast-transcripts] show ${options.show}  language ${options.language}  episodes ${todo.length}  audio ${minutes.toFixed(1)} min`);
+  console.log(`  ${stt.describeChain(resolved)}`);
+  for (const name of resolved.chain) {
+    const rate = stt.APPROX_USD_PER_HOUR[name];
+    console.log(`  ${name}: about $${((minutes / 60) * rate).toFixed(2)} at ~$${rate}/h (approximate list price, 2026-12-12)`);
+  }
   for (const episode of todo) {
     console.log(`  ${episode.publish_date} ${episode.id}  ${Number(episode.duration_sec || 0) / 60 | 0} min  ${episode.title.slice(0, 60)}`);
   }
@@ -167,11 +174,13 @@ async function main() {
     db.close();
     return;
   }
+  if (!resolved.chain.length) throw new Error(`no speech-to-text provider can do this run -- ${stt.describeChain(resolved)}`);
+  // A transcript the catalog would refuse is never paid for.
+  assertCatalogAcceptsProviders(db, resolved.chain);
 
-  // The POOL's state: which accounts are known to be out of credit, so
-  // one run does not upload to an account it already knows is empty.
-  const keyPool = deepgramKeyPool();
-  const keyState = { exhausted: new Set(), log: (line) => console.error(`[podcast-transcripts] ${line}`) };
+  // The run's state: which accounts and providers are known to be out of
+  // credit, so one run does not upload to an account it already knows is empty.
+  const sttState = stt.createRunState((line) => console.error(`[podcast-transcripts] ${line}`));
   let transcribed = 0;
   let spentMinutes = 0;
 
@@ -195,19 +204,21 @@ async function main() {
     const extracted = extractAudio(mp3, upload);
     if (!extracted.ok) throw new Error(`audio down-mix failed: ${extracted.error}`);
 
-    const result = await transcribeWithKeyPool(
-      (apiKey) => transcribeAudio(upload, { apiKey, language: options.language, diarize: options.diarize }),
-      keyPool,
-      keyState,
-    );
+    const result = await stt.transcribe(upload, {
+      language: options.language,
+      diarize: options.diarize,
+      providers: options.sttProviders,
+      state: sttState,
+      durationSec: probe.duration,
+    });
     if (!result.ok) {
-      const error = new Error(result.error || 'Deepgram failed');
+      const error = new Error(result.error || 'speech-to-text failed');
       if (result.allExhausted) error.stopRun = true;
       throw error;
     }
 
-    const segments = normalizeTranscript(result.payload, 'deepgram');
-    if (!segments.length) throw new Error('Deepgram returned no speech');
+    const segments = result.segments;
+    if (!segments.length) throw new Error(`${result.provider} returned no speech`);
     const speakers = new Set(segments.map((segment) => segment.speaker).filter((speaker) => speaker !== undefined)).size;
 
     const filePath = path.join(TRANSCRIPTS_DIR, `${episode.id}.json`);
@@ -215,7 +226,7 @@ async function main() {
     fs.writeFileSync(filePath, JSON.stringify({
       video_id: episode.id,
       show_key: options.show,
-      provider: 'deepgram',
+      provider: result.provider,
       language: result.language || options.language,
       model: result.model || '',
       diarize: Boolean(result.diarize),
@@ -233,12 +244,12 @@ async function main() {
     try {
       db.prepare(`
         INSERT INTO video_transcripts (video_id, provider, language, transcript_path, segment_count, quality_score, checksum, fetched_at)
-        VALUES (?, 'deepgram', ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(video_id) DO UPDATE SET
           provider = excluded.provider, language = excluded.language, transcript_path = excluded.transcript_path,
           segment_count = excluded.segment_count, quality_score = excluded.quality_score, checksum = excluded.checksum,
           fetched_at = excluded.fetched_at, updated_at = datetime('now')
-      `).run(episode.id, result.language || options.language, path.relative(ROOT, filePath), segments.length, quality, checksum, now);
+      `).run(episode.id, result.provider, result.language || options.language, path.relative(ROOT, filePath), segments.length, quality, checksum, now);
       const transcriptId = Number(db.prepare('SELECT id FROM video_transcripts WHERE video_id = ?').get(episode.id).id);
       db.prepare('DELETE FROM transcript_segments WHERE transcript_id = ?').run(transcriptId);
       const insert = db.prepare(
@@ -251,9 +262,9 @@ async function main() {
       db.prepare(`
         UPDATE podcast_episodes SET
           transcript_status = 'transcribed', transcript_path = ?, transcript_segments = ?,
-          transcript_speakers = ?, transcript_at = ?, transcript_provider = 'deepgram'
+          transcript_speakers = ?, transcript_at = ?, transcript_provider = ?
         WHERE show_key = ? AND guid = ?
-      `).run(path.relative(ROOT, filePath), segments.length, speakers, now, options.show, episode.guid);
+      `).run(path.relative(ROOT, filePath), segments.length, speakers, now, result.provider, options.show, episode.guid);
       db.exec('COMMIT');
     } catch (error) {
       try { db.exec('ROLLBACK'); } catch (_) { /* ignore */ }
@@ -267,7 +278,7 @@ async function main() {
 
     transcribed += 1;
     spentMinutes += probe.duration / 60;
-    console.log(`[podcast-transcripts] ${episode.id}: ${segments.length} segments, ${speakers} speaker(s), ${(probe.duration / 60).toFixed(1)} min`);
+    console.log(`[podcast-transcripts] ${episode.id}: ${result.provider} ${result.model || ''}, ${segments.length} segments, ${speakers} speaker(s), ${(probe.duration / 60).toFixed(1)} min`);
   }
 
   console.log(`[podcast-transcripts] transcribed ${transcribed} episode(s), ${spentMinutes.toFixed(1)} minutes of audio`);

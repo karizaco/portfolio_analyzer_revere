@@ -6,12 +6,16 @@
 //
 //   1. YouTube auto-captions. Free, no key, no upload, and the video's own
 //      audio never leaves the machine.
-//   2. Deepgram. Needs DEEPGRAM_API_KEY and an audio upload, and costs
+//   2. Speech-to-text (src/transcript/stt): Deepgram, Speechmatics, Gladia,
+//      AssemblyAI or Cloudflare, in the order STT_PROVIDERS (or
+//      `--stt-provider`) gives. Needs a key and an audio upload, and costs
 //      money -- but it is the only way to reach the older videos, which
 //      carry no captions at all.
 //
-// Captions are tried FIRST even when a Deepgram key is configured, because
-// they are free and instant. Deepgram is the fallback, not the default.
+// Captions are tried FIRST even when a speech-to-text key is configured,
+// because they are free and instant. Speech-to-text is the fallback, not the
+// default. When every configured provider is out of credit the run STOPS:
+// retrying the remaining videos against empty accounts only fills the log.
 //
 // WHAT IT WRITES
 //
@@ -24,16 +28,18 @@
 // the two tools cannot fight over the same video: whichever ran first
 // leaves the file, and the other sees it and skips.
 //
-// The provider is recorded in `video_transcripts.provider`, because the two
-// providers are not equally trustworthy and a later reader has to know
+// The provider (and, for speech-to-text, the model) is recorded, because
+// the providers are not equally trustworthy and a later reader has to know
 // which one a signal came from.
 //
 // Usage:
 //   node tools/fetchSevcikTranscripts.js
 //   node tools/fetchSevcikTranscripts.js --limit 6
 //   node tools/fetchSevcikTranscripts.js --video-id abc123
-//   node tools/fetchSevcikTranscripts.js --provider deepgram --limit 2
-//   node tools/fetchSevcikTranscripts.js --no-deepgram-fallback
+//   node tools/fetchSevcikTranscripts.js --provider stt --limit 2          # skip the captions
+//   node tools/fetchSevcikTranscripts.js --provider speechmatics --limit 2 # one provider only
+//   node tools/fetchSevcikTranscripts.js --stt-provider assemblyai,gladia  # this run's order
+//   node tools/fetchSevcikTranscripts.js --no-stt-fallback                 # captions only
 //   node tools/fetchSevcikTranscripts.js --json
 
 const fs = require('node:fs');
@@ -49,7 +55,9 @@ const { DatabaseSync } = require('node:sqlite');
 const { loadEnv } = require('../src/transcript/loadEnv');
 const { classifyCaptionFetch } = require('../src/transcript/captionVerdicts');
 const { normalizeTranscript, transcriptChecksum } = require('../src/transcript/transcriptNormalize');
-const { extractAudio, hasDeepgramKey, transcribeAudio, deepgramLanguage } = require('../src/transcript/deepgramClient');
+const { extractAudio } = require('../src/transcript/stt/audio');
+const stt = require('../src/transcript/stt');
+const { assertCatalogAcceptsProviders } = require('../src/transcript/stt/catalogProviders');
 const { CHANNELS: CHANNEL_FACTS } = require('../src/sources/channels');
 const { SEVCIK_CHANNEL } = require('../src/sevcik/channel');
 const { sevcikVideoQuarantine } = require('../src/sevcik/contentFilter');
@@ -65,13 +73,13 @@ const { attachSegments } = require('../src/transcript/segmentStore');
 
 // What differs per channel.
 //
-// The caption languages, the Deepgram language and the VTT suffix are a
+// The caption languages, the speech-to-text language and the VTT suffix are a
 // channel's IDENTITY -- its language -- and a source's identity lives in
 // the source's own module. They used to be copied here, which made this
 // the second place a channel had to be registered. They now come from
 // src/<source>/channel.js, assembled by src/sources/channels.js.
 //
-// The Deepgram LANGUAGE is a MODEL choice, not a hint: it selects the
+// The speech-to-text LANGUAGE is a MODEL choice, not a hint: it selects the
 // acoustic model. Pointing the Czech model at English audio does not
 // produce a worse transcript -- it produces no transcript. So a channel
 // that is not registered MUST NOT fall back to Sevcik's settings.
@@ -197,8 +205,15 @@ const options = {
   limit: Number(readFlag(argv, '--limit')) || 0,
   videoId: readFlag(argv, '--video-id') || '',
   channel: readFlag(argv, '--channel') || SEVCIK_CHANNEL,
-  provider: readFlag(argv, '--provider') || 'auto',
-  deepgramFallback: !argv.includes('--no-deepgram-fallback'),
+  // auto          captions, then speech-to-text
+  // youtube_auto  captions only
+  // stt           speech-to-text only (the configured order)
+  // <provider>    speech-to-text with that one provider (deepgram, speechmatics ...)
+  provider: (readFlag(argv, '--provider') || 'auto').toLowerCase(),
+  // The run's own speech-to-text order (overrides STT_PROVIDERS).
+  sttProviders: readFlag(argv, '--stt-provider') || '',
+  // `--no-deepgram-fallback` is the old name of `--no-stt-fallback`.
+  sttFallback: !argv.includes('--no-stt-fallback') && !argv.includes('--no-deepgram-fallback'),
   includeQuarantine: argv.includes('--include-quarantine'),
   force: argv.includes('--force'),
   json: argv.includes('--json'),
@@ -241,11 +256,31 @@ const options = {
   maxRateLimited: Number(readFlag(argv, '--max-rate-limited')) || 3,
 };
 
+/**
+ * The speech-to-text providers this run asks for: null when it must not use
+ * speech-to-text at all, '' for the configured order, or a list.
+ *
+ * @returns {string|null}
+ */
+function sttRequested() {
+  if (options.provider === 'youtube_auto') return null;
+  if (options.provider === 'auto') return options.sttFallback ? options.sttProviders : null;
+  if (options.provider === 'stt') return options.sttProviders;
+  if (stt.isSttProvider(options.provider)) return options.provider;
+  throw new Error(`unknown --provider "${options.provider}"; use auto, youtube_auto, stt or one of: ${stt.STT_PROVIDERS.join(', ')}`);
+}
+
+/**
+ * Which accounts and providers this run has found empty, so no video is
+ * uploaded to an account already known to refuse.
+ */
+const sttState = stt.createRunState((line) => console.error(`[sevcik-transcripts] ${line}`));
+
 function channelDefaults(channel) {
   const defaults = CHANNEL_DEFAULTS[channel];
   if (!defaults) {
     // Falling back to another channel's settings would use the wrong
-    // Deepgram model and the wrong caption languages, and the wrong
+    // speech-to-text language and the wrong caption languages, and the wrong
     // quarantine. Every one of those is a silent wrong answer, so an
     // unknown channel is an error.
     throw new Error(
@@ -271,10 +306,27 @@ async function main() {
   }
   fs.mkdirSync(TRANSCRIPTS_DIR, { recursive: true });
 
+  // Which speech-to-text providers this run may pay, in order -- checked
+  // against the catalog BEFORE any audio is uploaded, so a transcript is
+  // never paid for and then refused by the catalog's provider constraint.
+  const requested = sttRequested();
+  if (requested !== null) {
+    const resolved = stt.resolveProviderChain({ requested, language: defaults.sttLanguage });
+    console.log(`[sevcik-transcripts] ${stt.describeChain(resolved)}`);
+    if (resolved.chain.length) {
+      const guard = new DatabaseSync(DB_PATH, { readOnly: true });
+      try {
+        assertCatalogAcceptsProviders(guard, resolved.chain);
+      } finally {
+        guard.close();
+      }
+    }
+  }
+
   const cookiesPath = resolveCookiesPath();
   const rows = selectCandidates();
   console.log(`[sevcik-transcripts] candidates=${rows.length} channel=${options.channel}`
-    + ` provider=${options.provider} deepgram-fallback=${options.deepgramFallback}`
+    + ` provider=${options.provider} stt-fallback=${options.sttFallback}`
     + ` client=visios cookies=${cookiesPath || 'none'}`);
 
   const results = [];
@@ -287,6 +339,10 @@ async function main() {
       : `FAILED: ${result.error}`;
     console.log(`[sevcik-transcripts] ${row.video_id} ${row.upload_date} ${detail}`);
 
+    if (result.stopRun) {
+      console.error('[sevcik-transcripts] stopping: every configured speech-to-text provider is out of credit or refused the key.');
+      break;
+    }
     rateLimitedInARow = result.error && RATE_LIMITED_PATTERN.test(result.error) ? rateLimitedInARow + 1 : 0;
     if (rateLimitedInARow >= options.maxRateLimited) {
       console.error(`[sevcik-transcripts] stopping: ${rateLimitedInARow} videos in a row were rate limited (HTTP 429).`);
@@ -315,7 +371,7 @@ async function main() {
   // errors.
   if (summary.failed) {
     const rateLimited = results.some((r) => r.error && RATE_LIMITED_PATTERN.test(r.error));
-    const noKey = results.some((r) => r.error && /DEEPGRAM_API_KEY is not set/.test(r.error));
+    const noKey = results.some((r) => r.error && /no speech-to-text provider is configured/.test(r.error));
     console.error('');
     if (rateLimited) {
       console.error('[sevcik-transcripts] The YouTube SUBTITLE endpoint is rate limiting this IP (HTTP 429).');
@@ -323,8 +379,9 @@ async function main() {
       console.error('[sevcik-transcripts] The project rule is 30-60 minutes of quiet before retrying.');
     }
     if (noKey) {
-      console.error('[sevcik-transcripts] DEEPGRAM_API_KEY is not set, so the caption-less videos cannot be transcribed.');
-      console.error('[sevcik-transcripts] The audio download itself WORKS -- only the Deepgram call needs the key.');
+      console.error('[sevcik-transcripts] No speech-to-text provider has a key, so the caption-less videos cannot be transcribed.');
+      console.error('[sevcik-transcripts] Set one in .env (DEEPGRAM_API_KEY, SPEECHMATICS_API_KEY, GLADIA_API_KEY, ASSEMBLYAI_API_KEY,');
+      console.error('[sevcik-transcripts] or CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID; see .env.example).');
     }
   }
 
@@ -470,38 +527,39 @@ async function processVideo(row) {
     return { video_id: row.video_id, ok: false, skipped: true, reason: 'transcript already on disk' };
   }
 
+  // `stt` is every speech-to-text provider of the run's order; the one that
+  // actually made the transcript is what gets recorded.
   const providers = options.provider === 'auto'
-    ? ['youtube_auto', 'deepgram']
-    : [options.provider];
+    ? ['youtube_auto', 'stt']
+    : [options.provider === 'youtube_auto' ? 'youtube_auto' : 'stt'];
 
   const errors = [];
 
   for (const provider of providers) {
-    if (provider === 'deepgram' && !options.deepgramFallback && options.provider === 'auto') {
-      errors.push('deepgram: fallback disabled');
+    if (provider === 'stt' && !options.sttFallback && options.provider === 'auto') {
+      errors.push('speech-to-text: fallback disabled');
       continue;
     }
 
-    let outcome;
-    if (provider === 'youtube_auto') {
-      outcome = fetchYoutubeCaptions(row);
-    } else if (provider === 'deepgram') {
-      outcome = await fetchDeepgramTranscript(row, transcriptPath);
-    } else {
-      errors.push(`${provider}: unknown provider`);
-      continue;
-    }
+    const outcome = provider === 'youtube_auto'
+      ? fetchYoutubeCaptions(row)
+      : await fetchSttTranscript(row);
 
     if (!outcome.ok) {
-      errors.push(`${provider}: ${outcome.error}`);
+      errors.push(`${outcome.provider || (provider === 'stt' ? 'speech-to-text' : provider)}: ${outcome.error}`);
+      if (outcome.stopRun) {
+        return { video_id: row.video_id, ok: false, stopRun: true, error: errors.join(' | ') };
+      }
       continue;
     }
 
-    persistTranscript(row, provider, transcriptPath, outcome.segments, outcome.language);
+    const used = outcome.provider || provider;
+    persistTranscript(row, used, transcriptPath, outcome.segments, outcome.language, outcome.model);
     return {
       video_id: row.video_id,
       ok: true,
-      provider,
+      provider: used,
+      model: outcome.model || '',
       language: outcome.language || '',
       segments: outcome.segments.length,
       transcript_path: transcriptPath,
@@ -677,15 +735,23 @@ function sleep(ms) {
 }
 
 /**
- * Download the audio and transcribe it with Deepgram.
+ * Download the audio and transcribe it with the run's speech-to-text
+ * providers (src/transcript/stt), in order.
  *
  * @param {object} row
- * @param {string} transcriptPath
- * @returns {Promise<{ok: boolean, segments?: Array, error?: string}>}
+ * @returns {Promise<{ok: boolean, segments?: Array, provider?: string, model?: string,
+ *   language?: string, error?: string, stopRun?: boolean}>}
  */
-async function fetchDeepgramTranscript(row, transcriptPath) {
-  if (!hasDeepgramKey()) {
-    return { ok: false, error: 'DEEPGRAM_API_KEY is not set' };
+async function fetchSttTranscript(row) {
+  const requested = sttRequested() || '';
+  const language = channelDefaults(options.channel).sttLanguage;
+  // Nothing is downloaded for a transcription that cannot happen.
+  const resolved = stt.resolveProviderChain({ requested, language });
+  if (!resolved.chain.length) {
+    return { ok: false, error: `no speech-to-text provider is configured -- ${stt.describeChain(resolved)}` };
+  }
+  if (resolved.chain.every((name) => sttState.exhaustedProviders.has(name))) {
+    return { ok: false, stopRun: true, error: 'every speech-to-text provider of this run is out of credit or refused' };
   }
 
   fs.mkdirSync(AUDIO_DIR, { recursive: true });
@@ -713,45 +779,42 @@ async function fetchDeepgramTranscript(row, transcriptPath) {
   }
 
   const mp3Path = `${audioStem}.mp3`;
+  const cleanUp = () => {
+    if (options.keepAudio) return;
+    safeUnlink(mp3Path);
+    if (downloaded !== mp3Path) safeUnlink(downloaded);
+  };
   const extracted = extractAudio(downloaded, mp3Path);
   if (!extracted.ok) {
-    if (!options.keepAudio) {
-      safeUnlink(mp3Path);
-      if (downloaded !== mp3Path) safeUnlink(downloaded);
-    }
+    cleanUp();
     return { ok: false, error: `audio extraction failed: ${extracted.error}` };
   }
 
-  const transcribed = await transcribeAudio(mp3Path, {
-    language: channelDefaults(options.channel).deepgramLanguage,
-  });
+  const transcribed = await stt.transcribe(mp3Path, { language, providers: requested, state: sttState });
+  cleanUp();
   if (!transcribed.ok) {
-    if (!options.keepAudio) {
-      safeUnlink(mp3Path);
-      if (downloaded !== mp3Path) safeUnlink(downloaded);
-    }
-    return { ok: false, error: transcribed.error };
+    return {
+      ok: false,
+      provider: transcribed.provider,
+      error: transcribed.error,
+      stopRun: Boolean(transcribed.allExhausted),
+    };
   }
-
-  const segments = normalizeTranscript(transcribed.payload, 'deepgram');
-  if (!segments.length) {
-    if (!options.keepAudio) {
-      safeUnlink(mp3Path);
-      if (downloaded !== mp3Path) safeUnlink(downloaded);
-    }
-    return { ok: false, error: 'Deepgram returned no utterances' };
-  }
-
-  if (!options.keepAudio) {
-    safeUnlink(mp3Path);
-    if (downloaded !== mp3Path) safeUnlink(downloaded);
+  if (!transcribed.segments.length) {
+    return { ok: false, provider: transcribed.provider, error: `${transcribed.provider} returned no speech` };
   }
 
   // The language is reported, not assumed. It selects the acoustic model,
-  // so it is a fact about the request -- and the transcript row used to
-  // record `en` for every Deepgram transcript, whatever language the
+  // so it is a fact about the request -- and the transcript row once
+  // recorded `en` for every Deepgram transcript, whatever language the
   // request actually used.
-  return { ok: true, segments, language: transcribed.language || deepgramLanguage() };
+  return {
+    ok: true,
+    segments: transcribed.segments,
+    provider: transcribed.provider,
+    model: transcribed.model || '',
+    language: transcribed.language || language,
+  };
 }
 
 /**
@@ -774,17 +837,19 @@ function findAudioFile(stem) {
  * Write the transcript file and the database rows.
  *
  * The file has the same shape `tools/fetchCaptions.js` writes, so the two
- * tools agree on what a transcript file looks like, and the `provider` and
- * `language` fields record which provider produced it and in what
- * language.
+ * tools agree on what a transcript file looks like, and the `provider`,
+ * `model` and `language` fields record which provider produced it, with
+ * which model and in what language. A segment keeps its `speaker` when the
+ * provider labelled one.
  *
  * @param {object} row
  * @param {string} provider
  * @param {string} transcriptPath
  * @param {Array} segments
  * @param {string} [language]
+ * @param {string} [model]
  */
-function persistTranscript(row, provider, transcriptPath, segments, language) {
+function persistTranscript(row, provider, transcriptPath, segments, language, model) {
   const checksum = transcriptChecksum(segments);
   const fetchedAt = new Date().toISOString();
 
@@ -793,6 +858,7 @@ function persistTranscript(row, provider, transcriptPath, segments, language) {
     channel: row.channel,
     title: row.title,
     provider,
+    ...(model ? { model } : {}),
     language: language || '',
     fetched_at: fetchedAt,
     segment_count: segments.length,
@@ -802,6 +868,7 @@ function persistTranscript(row, provider, transcriptPath, segments, language) {
       end_ts: segment.end_sec,
       text: segment.text,
       confidence: segment.confidence,
+      ...(segment.speaker !== undefined ? { speaker: segment.speaker } : {}),
     })),
   }, null, 2), 'utf8');
 

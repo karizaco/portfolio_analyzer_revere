@@ -62,7 +62,7 @@ const TRADECZ_SOURCE_URLS = {
  */
 const TRANSCRIPT_DEFAULTS = {
   subLangs: 'cs-orig,cs',
-  deepgramLanguage: 'cs',
+  sttLanguage: 'cs',
   vttSuffix: 'tradecz',
 };
 
