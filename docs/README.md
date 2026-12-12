@@ -13,7 +13,7 @@ when a tracked doc is missing from this page.
 | `docs/runbooks/second-computer.md` | the one-time steps on the restore computer, and what it writes from then on |
 | `README.md` | the project for people: setup, sources, where things are |
 | `docs/TODO.md` | what is still open |
-| `STATUS.md` | a snapshot of the OCR queue, measured 2026-10-29 (Revere and Qullamaggie only; not maintained) |
+| `STATUS.md` | where every source stands, generated from the tracked data by `node tools/buildStatus.js` |
 
 ## Infrastructure — `docs/infra/`
 
@@ -120,6 +120,7 @@ when a tracked doc is missing from this page.
 | `docs/codebase-map.md` | the full map of files (the short one is in `AGENTS.md`) |
 | `docs/history/claude-md-preamble.md` | the old CLAUDE.md's opening |
 | `docs/history/readme-2026-11-12.md` | the old README's general sections |
+| `docs/history/status-2026-10-29.md` | the old hand-written STATUS.md: the OCR queue on 2026-10-29 and the September 2026 OCR campaign |
 | `docs/history/agents-md-only-sections-2026-12-12.md` | what only the old AGENTS.md had (partly superseded) |
 | `docs/CODEX_MIGRATION.md` | the Codex migration notes (historical: AGENTS.md is now the shared core) |
 | `docs/codex-migrated-memory/` | an agent's memory notes as of 2026-11-12 (historical) |
