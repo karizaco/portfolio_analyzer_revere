@@ -1,6 +1,22 @@
 #!/bin/sh
-# Runs on every commit. core.hooksPath points here.
-# The same check also runs from tools/guardDestructiveBash.js on
+# Runs on every commit, by any git client (Claude, Codex, a terminal), once
+# core.hooksPath points here: `npm run hooks:install` (npm install does it).
+# The same size check also runs from tools/guardDestructiveBash.js on
 # `git commit` and `git push`, so a Claude session cannot skip it either.
-node tools/checkCatalogSize.js
+HOOKS=$(dirname "$0")
+
+# 1. Secrets. .gitignore keeps them out of `git add .`; this also catches
+#    `git add -f`. .env holds the API keys and the X session cookies; the
+#    saCookies files are the Seeking Alpha login.
+secrets=$(git diff --cached --name-only --diff-filter=ACMR \
+  | grep -E '(^|/)\.env$|^data/seekingalpha/saCookies(\.netscape)?\.txt$|^data/seekingalpha/[^/]*\.cookies' )
+if [ -n "$secrets" ]; then
+  echo "pre-commit: refusing to commit a credential file:" >&2
+  echo "$secrets" | sed 's/^/            /' >&2
+  echo "            run: git restore --staged <file>" >&2
+  exit 1
+fi
+
+# 2. The catalog budget: the working files AND the staged copies.
+node "$HOOKS/../checkCatalogSize.js"
 exit $?

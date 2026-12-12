@@ -9,6 +9,11 @@
  *
  *   - tools/guardDestructiveBash.js calls it on `git commit` and `git push`
  *   - tools/githooks/pre-commit calls it for every commit, Claude or not
+ *   - tools/githooks/pre-push calls it with --pre-push, which measures the
+ *     pushed commits rather than the working files
+ *
+ * The hooks run only where core.hooksPath points at tools/githooks; run
+ * `npm run hooks:install` (npm install does it too, via "prepare").
  *
  * Exit 0 when the repo is inside the budget. Exit 1 and print the problems
  * otherwise. A hook that exits non-zero refuses the commit or the tool call.
@@ -21,6 +26,7 @@ const { execFileSync } = require('node:child_process');
 const MB = 1024 * 1024;
 const CATALOG_BUDGET_BYTES = 60 * MB;
 const GITHUB_PER_FILE_LIMIT = 100 * MB;
+const CATALOG_FILES = ['data/video_pipeline/state.sqlite', 'data/video_pipeline/derived.sqlite'];
 
 /**
  * @param {string} root
@@ -29,7 +35,7 @@ const GITHUB_PER_FILE_LIMIT = 100 * MB;
 function checkRepo(root) {
   const problems = [];
 
-  for (const rel of ['data/video_pipeline/state.sqlite', 'data/video_pipeline/derived.sqlite']) {
+  for (const rel of CATALOG_FILES) {
     const file = path.join(root, rel);
     if (!fs.existsSync(file)) {
       problems.push(`${rel} is missing`);
@@ -97,20 +103,84 @@ function checkRepo(root) {
     return problems;
   }
 
+  const sizeOf = new Map();
   for (const line of sizes) {
     const [sizeStr, sha] = line.split(/\s+/);
-    const size = Number(sizeStr);
-    if (!Number.isFinite(size) || size < GITHUB_PER_FILE_LIMIT) continue;
-    const entry = lines.find((row) => row.split(/\s+/)[1] === sha);
-    const name = entry ? entry.split(/\s+/).slice(3).join(' ') : sha;
-    problems.push(`${(size / MB).toFixed(1)} MB  ${name} is at or over GitHub's 100 MB per-file limit`);
+    sizeOf.set(sha, Number(sizeStr));
+  }
+  for (const row of lines) {
+    const parts = row.split(/\s+/);
+    const sha = parts[1];
+    const name = parts.slice(3).join(' ');
+    const size = sizeOf.get(sha);
+    if (!Number.isFinite(size)) continue;
+    if (size >= GITHUB_PER_FILE_LIMIT) {
+      problems.push(`${(size / MB).toFixed(1)} MB  ${name} is at or over GitHub's 100 MB per-file limit`);
+    } else if (CATALOG_FILES.includes(name) && size >= CATALOG_BUDGET_BYTES) {
+      // The STAGED copy is what a commit records, and it need not be the
+      // working file: a catalog that a crawl is writing is committed from a
+      // backup-API snapshot with `git update-index --cacheinfo`.
+      problems.push(
+        `${name} is ${(size / MB).toFixed(1)} MB as STAGED, over its `
+        + `${(CATALOG_BUDGET_BYTES / MB).toFixed(0)} MB budget`,
+      );
+    }
+  }
+  return problems;
+}
+
+/**
+ * The pre-push check: what is being PUSHED, not what is on disk. Git hands a
+ * pre-push hook one line per ref, "<local ref> <local sha> <remote ref>
+ * <remote sha>"; the tree of every pushed tip is measured.
+ *
+ * @param {string} root
+ * @param {string} refLines the hook's stdin
+ * @returns {string[]} problems, empty when every pushed tip is inside the budget
+ */
+function checkPushedRefs(root, refLines) {
+  const problems = [];
+  const tips = String(refLines || '').split('\n')
+    .map((line) => line.trim().split(/\s+/))
+    .filter((parts) => parts.length >= 2 && /^[0-9a-f]{40,64}$/.test(parts[1]) && !/^0+$/.test(parts[1]));
+  for (const [ref, sha] of tips) {
+    let listing = '';
+    try {
+      listing = execFileSync('git', ['ls-tree', '-r', '-l', sha], {
+        cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * MB,
+      });
+    } catch (error) {
+      problems.push(`could not list the tree of ${ref} (${sha}): ${error.message}`);
+      continue;
+    }
+    for (const line of listing.split('\n')) {
+      // "<mode> blob <sha> <size>\t<path>"
+      const match = /^\d+ blob [0-9a-f]+\s+(\d+)\t(.+)$/.exec(line);
+      if (!match) continue;
+      const size = Number(match[1]);
+      const name = match[2];
+      if (size >= GITHUB_PER_FILE_LIMIT) {
+        problems.push(`${ref}: ${(size / MB).toFixed(1)} MB  ${name} is at or over GitHub's 100 MB per-file limit`);
+      } else if (CATALOG_FILES.includes(name) && size >= CATALOG_BUDGET_BYTES) {
+        problems.push(
+          `${ref}: ${name} is ${(size / MB).toFixed(1)} MB in the pushed commit, over its `
+          + `${(CATALOG_BUDGET_BYTES / MB).toFixed(0)} MB budget`,
+        );
+      }
+    }
   }
   return problems;
 }
 
 function main() {
-  const root = process.argv[2] || process.cwd();
-  const problems = checkRepo(root);
+  const args = process.argv.slice(2);
+  let problems;
+  if (args[0] === '--pre-push') {
+    const stdin = fs.readFileSync(0, 'utf8');
+    problems = checkPushedRefs(process.cwd(), stdin);
+  } else {
+    problems = checkRepo(args[0] || process.cwd());
+  }
   if (!problems.length) {
     process.exit(0);
   }
@@ -120,7 +190,9 @@ function main() {
 
 module.exports = {
   checkRepo,
+  checkPushedRefs,
   CATALOG_BUDGET_BYTES,
+  CATALOG_FILES,
   GITHUB_PER_FILE_LIMIT,
 };
 

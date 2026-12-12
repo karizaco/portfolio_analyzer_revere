@@ -363,8 +363,18 @@ Deciding what a source may REPORT is still that source's own allow-list.
 interpretations) are tracked, each with a **60 MiB budget**
 (`tools/checkCatalogSize.js`, run on every Claude `git commit`/`git push`
 by `tools/guardDestructiveBash.js`). The check measures the **working-copy
-files**, so an over-budget catalog blocks every commit, even one that does
-not stage it.
+files** AND the **staged copies**, so an over-budget catalog blocks every
+commit, even one that does not stage it.
+
+**Every git client runs it too, once `core.hooksPath` is set**: the tracked
+hooks in `tools/githooks/` (pre-commit: the budget plus a refusal of `.env`
+and the Seeking Alpha cookie files; pre-push: the budget of the PUSHED
+commits). `core.hooksPath` is local config that a clone does not carry, so
+the hooks sat unused until 2026-12-12. `npm run hooks:install` sets it
+(`npm install` does too, via `prepare`), and `npm run hooks:check` says
+whether it is set. **Run it once on each computer.** Setting it disables
+the untracked `.git/hooks/`, whose `.env` guard the tracked pre-commit now
+carries. Pinned by `test/gitHooks.test.js`.
 
 **Two computers write the catalog**: the restore computer crawls Seeking
 Alpha, the other one crawls X and the podcasts. Git cannot merge a SQLite

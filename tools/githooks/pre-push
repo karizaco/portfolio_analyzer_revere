@@ -1,4 +1,8 @@
 #!/bin/sh
-# A commit that is already over the budget must not be published.
-node tools/checkCatalogSize.js
+# A commit that is already over the budget must not be published. This
+# measures the PUSHED commits (git passes the refs on stdin), not the working
+# files, so a crawl that is writing the catalog does not block a push of a
+# commit that is inside the budget.
+HOOKS=$(dirname "$0")
+node "$HOOKS/../checkCatalogSize.js" --pre-push
 exit $?
