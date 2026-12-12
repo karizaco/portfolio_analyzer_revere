@@ -180,7 +180,7 @@ function runEasyOcrBatch(imagePaths, options = {}) {
     }
     const child = spawn(python, args, {
       stdio: ['ignore', 'pipe', 'pipe'],
-      // Low-CPU env is MANDATORY (see CLAUDE.md): EasyOCR's PyTorch/OpenMP
+      // Low-CPU env is MANDATORY (see AGENTS.md): EasyOCR's PyTorch/OpenMP
       // backend otherwise spawns one thread per core per process and
       // saturates the whole machine. Enforced here — at the single choke
       // point for every EasyOCR call — so no caller can forget it.

@@ -2,7 +2,7 @@
 
 // The resolution of the media the OCR pipeline reads.
 //
-// CLAUDE.md: "**Never infer resolution from filesize.** … Always use ffprobe to
+// docs/infra/media-and-downloads.md: "**Never infer resolution from filesize.** … Always use ffprobe to
 // check actual resolution … Never delete a video because it seems 'too small to
 // be FullHD' — this reasoning has caused data loss." and "**480p/360p = never,
 // under any circumstance.**"
@@ -12,7 +12,7 @@
 // skipped under time pressure. This test applies it mechanically to every
 // video the pipeline actually reads.
 //
-// What it asserts is a FLOOR, and the floor is the one CLAUDE.md states: no
+// What it asserts is a FLOOR, and the floor is the one AGENTS.md states: no
 // video is below 720p. The floor is on the HEIGHT, because that is what
 // "480p/360p" is about.
 //
@@ -32,7 +32,7 @@
 // Nothing above the floor is asserted, because the directory names are NOT a
 // claim about the resolution. `downloads_1080p` has held 720p files and
 // `downloads_hires` has held 1080p files, and the catalog's pointers are not
-// evidence either (see CLAUDE.md § 'The recovery manifest').
+// evidence either (see docs/infra/media-and-downloads.md § 'The recovery manifest').
 //
 // It also PRINTS what it found, because the check exists to be read, not only
 // to pass: a file that is 1280x720 in `downloads_1080p` is worth knowing about

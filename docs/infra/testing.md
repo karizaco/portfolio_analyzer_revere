@@ -75,7 +75,7 @@ node --test test/manual/qmgEraPrefilterScan.test.js
 
 Its configuration is `test/manual/qmgEraPrefilterScan.config.json` (the
 environment overrides it). It scores **two** readings per date — the merged
-video-level consensus and the best single capture — because CLAUDE.md records
+video-level consensus and the best single capture — because docs/ocr/clusterer.md records
 those two disagreeing, and a capture-level metric would never have caught it.
 Its assertions are **structural** (every date produced a log and a non-empty
 reading); the recall numbers are **reported**, not asserted, because EasyOCR is

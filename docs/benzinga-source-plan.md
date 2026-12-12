@@ -675,7 +675,7 @@ names survey exposed it, and the fix touches T3Live and Sevcik too.
 **143 published signals** carried a wrong ticker before the fix. The full
 analysis — the three different mechanisms, the evidence that "Iron" is
 IREN, and the phrase-collision rule that "iron condor" needs — is in
-CLAUDE.md § *FOUR CONFIRMED ROWS WERE WRONG*.
+docs/infra/confirmed-names.md § *FOUR CONFIRMED ROWS WERE WRONG*.
 
 **The lesson is about the TABLE, not the rows.** A confirmed row is a
 claim, and a claim cannot be audited by reading it: two of the four had

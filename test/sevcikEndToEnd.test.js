@@ -32,7 +32,7 @@
 // vocabulary is English. It is not a transcript of a real video, and it
 // does not prove the extractor reads real Czech stream commentary --
 // that requires a real transcript, which the caption endpoint currently
-// refuses to deliver (see CLAUDE.md).
+// refuses to deliver (see docs/sources/sevcik.md).
 //
 // The test runs against a temporary database built from the real schema
 // file, so it needs no network, no media and no Deepgram key.

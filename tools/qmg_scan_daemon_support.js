@@ -13,7 +13,7 @@
 //      → writeResults() never regresses: the best-known result per video wins.
 //
 //   3. The daemons spawned EasyOCR without the low-CPU thread caps that
-//      CLAUDE.md mandates, saturating every core on the machine.
+//      AGENTS.md mandates, saturating every core on the machine.
 //      → lowCpuEnv() is applied at the Python spawn inside
 //      src/ocr/easyocrAdapter.js (the single choke point), and is also
 //      available here for daemons that spawn Python directly.
@@ -86,7 +86,7 @@ function checkFreeSpace(targetPath, minFreeGb = MIN_FREE_GB) {
 
 /**
  * Env for a child process that may run EasyOCR / PyTorch.
- * CLAUDE.md mandates these on every EasyOCR invocation.
+ * AGENTS.md mandates these on every EasyOCR invocation.
  */
 function lowCpuEnv(base = process.env) {
   return {
@@ -116,7 +116,7 @@ const STDOUT_TAIL_CHARS = 16 * 1024;
  *
  * The timeout also kills the whole PROCESS TREE (`taskkill /T` on Windows),
  * because a scan tool's ffmpeg and EasyOCR children do not die with their
- * parent on Windows -- CLAUDE.md records the orphaned grandchildren, and they
+ * parent on Windows -- docs/infra/processes.md records the orphaned grandchildren, and they
  * stall the next video's I/O.
  *
  * Returns { status, code, stdoutTail, stderr } where status is one of

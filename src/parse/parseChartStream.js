@@ -596,7 +596,7 @@ function findPanelBoundaries(words) {
 // dropped a row or invented one.
 //
 // That is exactly the invariant the 2026-11-01 ground-truth audit used to find
-// eight classes of defect in the hand-made ground truth (see CLAUDE.md § 'The
+// eight classes of defect in the hand-made ground truth (see docs/ocr/qmg-ground-truth.md § 'The
 // Qullamaggie ground truth, verified against its pixels'), and it had never
 // been applied to the PARSER's own output. The panel states its row count; the
 // parser has an opinion about that count; the two can be compared for free.

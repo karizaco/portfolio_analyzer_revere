@@ -44,7 +44,7 @@
 //            tools/runQmgOcrBatch.js and tools/runQmgCuratedBenchmark.js read
 //   capture  the best single frame's reading — what the aggregator reads
 //
-// CLAUDE.md records these two disagreeing: on 20230609 the selected capture
+// docs/ocr/chart-stream-production-scans.md records these two disagreeing: on 20230609 the selected capture
 // read the 13 ground-truth holdings exactly in BOTH the 2026-11-02 runs, while
 // the merged list carried a 14th (`REGN`, a distance-1 repair of a misread
 // `RGTI`) in one of them. A capture-level metric would never have caught it,

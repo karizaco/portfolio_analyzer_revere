@@ -34,6 +34,12 @@ const RULE_LIMIT = 6 * 1024;
 const PATH_PREFIX = /^(src|tools|test|config|data|docs|\.claude|\.github)\//;
 const ROOT_FILES = new Set(['AGENTS.md', 'CLAUDE.md', 'README.md', 'STATUS.md', 'package.json', '.gitignore', '.gitattributes']);
 const INSTRUCTION_FILES = ['AGENTS.md', 'CLAUDE.md', 'docs/README.md', '.github/copilot-instructions.md'];
+// CLAUDE.md is an import of AGENTS.md since 2026-12-12, and its old sections live
+// in docs/. Only the files that are ABOUT the instruction files may name it.
+const CLAUDE_MD_ALLOWED = new Set([
+  'tools/checkDocs.js', 'tools/buildStatus.js', 'tools/githooks/pre-commit',
+  'test/docsStructure.test.js', 'test/buildStatus.test.js',
+]);
 
 function git(root, args) {
   try {
@@ -153,7 +159,32 @@ function checkDocs(root) {
       if (!dirListed) problems.push(`${doc} is not listed in docs/README.md`);
     }
   }
+  problems.push(...staleClaudeReferences(root));
   return problems;
+}
+
+/**
+ * Code that points at CLAUDE.md, or a doc that points at one of its sections.
+ * Those sections moved to docs/ on 2026-12-12; a reference must name the doc
+ * that holds the section now. Needs git (it searches the tracked files).
+ *
+ * @param {string} root
+ * @returns {string[]}
+ */
+function staleClaudeReferences(root) {
+  const out = [];
+  const lines = (text) => (text || '').split('\n').filter(Boolean);
+  for (const line of lines(git(root, ['grep', '-n', '-I', '-F', 'CLAUDE.md', '--', 'src', 'tools', 'test']))) {
+    const [file, number] = line.split(':');
+    if (!CLAUDE_MD_ALLOWED.has(file)) {
+      out.push(`${file}:${number} points at CLAUDE.md; its sections moved to docs/, so name the doc that holds it`);
+    }
+  }
+  for (const line of lines(git(root, ['grep', '-n', '-I', '-E', 'CLAUDE\\.md,? *\\(?§', '--', 'docs']))) {
+    const [file, number] = line.split(':');
+    out.push(`${file}:${number} points at a section of CLAUDE.md; name the doc that holds it now`);
+  }
+  return out;
 }
 
 function stagedDocs(root) {

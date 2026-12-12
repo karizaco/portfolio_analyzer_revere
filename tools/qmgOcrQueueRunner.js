@@ -6,7 +6,7 @@
 //
 // The backlog is large: 254 catalogued dates have media on disk and no OCR
 // log. EasyOCR takes 10-18 minutes per video, so that is days of wall clock.
-// CLAUDE.md's rule is "chunks of 5-10 videos, never 40 in one shot" -- a
+// The rule in docs/infra/processes.md is "chunks of 5-10 videos, never 40 in one shot" -- a
 // chunk that hangs must be abortable, and a chunk that fails must not take
 // the rest of the queue with it.
 //
