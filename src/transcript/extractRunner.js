@@ -38,6 +38,7 @@ const crypto = require('node:crypto');
 
 const { attachDerived } = require('../db/derivedStore');
 const { attachSegments } = require('./segmentStore');
+const { TRANSCRIPT_PROVIDERS } = require('./stt/providers');
 const { normalizeTranscript } = require('./transcriptNormalize');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -99,8 +100,11 @@ function registerDiskTranscripts(db, options = {}) {
     }
     if (!segments.length) continue;
 
+    // The file's own label, when it is one the catalog knows. A file with no
+    // label predates the label: then a confidence means Deepgram, the only
+    // provider of that time that reported one.
     const providerRaw = String(body.provider || '').toLowerCase();
-    const provider = providerRaw === 'deepgram' || providerRaw === 'youtube_auto' || providerRaw === 'manual'
+    const provider = TRANSCRIPT_PROVIDERS.includes(providerRaw)
       ? providerRaw
       : (segments.some((seg) => Number.isFinite(seg.confidence)) ? 'deepgram' : 'youtube_auto');
     const language = String(body.language || body.lang || '');

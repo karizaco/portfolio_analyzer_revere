@@ -4,14 +4,15 @@
 //
 // WHY BOTH ROUTES
 //
-// Deepgram (tools/fetchKryptospaceTranscripts.js) is the primary: it is
-// diarized, so a call can be attributed to a person. But a Deepgram account
-// has limits, and the user's rule (2026-12-03) is to ALWAYS fetch the
-// captions as well, so the corpus is complete even when the account is
-// exhausted. A caption transcript is registered as the episode's
-// transcript ONLY when no Deepgram transcript exists, and Deepgram replaces
-// it the moment it arrives. A caption transcript has no speakers, so its
-// calls are kept but are not scored to a person until Deepgram reads it.
+// Speech-to-text (tools/fetchKryptospaceTranscripts.js, any provider of
+// src/transcript/stt) is the primary: it is diarized, so a call can be
+// attributed to a person. But a paid account has limits, and the user's rule
+// (2026-12-03) is to ALWAYS fetch the captions as well, so the corpus is
+// complete even when the accounts are exhausted. A caption transcript is
+// registered as the episode's transcript ONLY when no speech-to-text
+// transcript exists, and that replaces it the moment it arrives. A caption
+// transcript has no speakers, so its calls are kept but are not scored to a
+// person until a diarized transcript reads it.
 //
 // YOUTUBE THROTTLING -- THE RULES THIS TOOL KEEPS
 //
@@ -41,7 +42,7 @@
 //
 //   data/video_pipeline/transcripts/<id>.captions.json   the caption transcript (tracked)
 //   kryptospace_episodes.caption_*                       the route's state
-//   video_transcripts + transcript_segments              only when Deepgram has not run
+//   video_transcripts + transcript_segments              only when no speech-to-text transcript is registered
 //
 // Usage:
 //   node tools/fetchKryptospaceCaptions.js --dry-run
@@ -58,6 +59,7 @@ process.on('warning', () => {});
 
 const { DatabaseSync } = require('node:sqlite');
 const { attachDerived } = require('../src/db/derivedStore');
+const { isSttProvider } = require('../src/transcript/stt/providers');
 const { attachSegments } = require('../src/transcript/segmentStore');
 const { loadEnv } = require('../src/transcript/loadEnv');
 const { normalizeVtt } = require('../src/transcript/transcriptNormalize');
@@ -339,9 +341,10 @@ function main() {
           caption_language: final.language, caption_path: rel(file), caption_segments: segments.length,
           caption_at: new Date().toISOString(),
         });
-        // The fallback becomes the registered transcript only where Deepgram has not run.
+        // The fallback becomes the registered transcript only where no
+        // speech-to-text (voice) transcript has been registered.
         const current = db.prepare('SELECT primary_provider FROM kryptospace_episodes WHERE video_id = ?').get(episode.video_id);
-        if (!current || current.primary_provider !== 'deepgram') {
+        if (!current || !isSttProvider(current.primary_provider)) {
           registerAsPrimary(db, episode, segments, rel(file), final.language);
           summary.registered_as_primary += 1;
         }

@@ -129,13 +129,19 @@ CREATE TABLE IF NOT EXISTS catalog_runs (
 CREATE TABLE IF NOT EXISTS video_transcripts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     video_id TEXT NOT NULL,
-    provider TEXT NOT NULL CHECK (provider IN ('youtube_auto', 'deepgram', 'manual')),
+    -- The captions, a hand-made transcript, or a speech-to-text provider
+    -- (src/transcript/stt/providers.js). An existing catalog gets the wider
+    -- list from migration 12 (tools/whiteboard_worker.py).
+    provider TEXT NOT NULL CHECK (provider IN (
+        'youtube_auto', 'manual', 'deepgram', 'speechmatics', 'gladia', 'assemblyai', 'cloudflare'
+    )),
     language TEXT NOT NULL DEFAULT '',
     transcript_path TEXT NOT NULL DEFAULT '',
     segment_count INTEGER NOT NULL DEFAULT 0,
-    -- Provider-reported quality, when there is one. Deepgram returns a
-    -- per-word confidence; the YouTube auto-captions carry none, so this
-    -- stays NULL for them rather than being invented.
+    -- Provider-reported quality, when there is one. Most speech-to-text
+    -- providers return a per-word confidence; the YouTube auto-captions
+    -- (and Whisper) carry none, so this stays NULL for them rather than
+    -- being invented.
     quality_score REAL,
     -- md5 of the transcript text. Two runs of the same provider over the
     -- same video produce the same text, so this is what makes a re-run

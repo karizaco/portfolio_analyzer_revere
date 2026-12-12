@@ -65,6 +65,10 @@ function canonicalPerson(name) {
 /**
  * solo | caption | deepgram | unattributed
  *
+ * `deepgram` is the tier of an attribution made on a DIARIZED voice
+ * (`voice_*`), whichever speech-to-text provider labelled the voices; the
+ * value keeps its old name because the outcome files already carry it.
+ *
  * @param {string} method
  * @returns {string}
  */

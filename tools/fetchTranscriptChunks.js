@@ -14,13 +14,13 @@
 //     pause between runs (light on CPU, light on YouTube);
 //   * remembers the videos that came back with no captions and does not ask
 //     for them again (they are written to `--no-captions-file`, so a later
-//     decision -- Deepgram or not -- has the list);
+//     decision -- paid speech-to-text or not -- has the list);
 //   * remembers the videos the content filter quarantined, for the same
 //     reason: they will never be fetched, so asking again is pointless;
 //   * stops the whole run as soon as the fetch tool reports a rate limit,
 //     because the project rule is 30-60 minutes of quiet after a 429.
 //
-// Deepgram is never used here: the fetch is captions-only.
+// Paid speech-to-text is never used here: the fetch is captions-only.
 //
 // Usage:
 //   node tools/fetchTranscriptChunks.js --channel t3live \
@@ -31,9 +31,18 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
+const { TRANSCRIPT_PROVIDERS } = require('../src/transcript/stt/providers');
 const ROOT = path.resolve(__dirname, '..');
 const TRANSCRIPTS_DIR = path.join(ROOT, 'data', 'video_pipeline', 'transcripts');
 const FETCH_TOOL = path.join(__dirname, 'fetchSevcikTranscripts.js');
+
+/**
+ * A fetch tool's "this video has a transcript now" line. Every transcript
+ * provider counts -- a pattern that knew only some of them read a chunk
+ * fetched by another provider as a chunk that fetched nothing, and stopped
+ * the run.
+ */
+const FETCHED_LINE = new RegExp(`^\\[sevcik-transcripts\\] (\\S+) \\S* (?:${TRANSCRIPT_PROVIDERS.join('|')}) \\(`);
 
 /**
  * Read what ONE chunk's output says.
@@ -91,7 +100,7 @@ function parseChunkOutput(output) {
   }
 
   for (const line of body.split(/\r?\n/)) {
-    const match = /^\[sevcik-transcripts\] (\S+) \S* (?:youtube_auto|deepgram|manual) \(/.exec(line);
+    const match = FETCHED_LINE.exec(line);
     if (match) { fetched.push(match[1]); continue; }
     const dropped = /^\[sevcik-transcripts\] quarantined_non_market=\d+ ids=(.*)$/.exec(line);
     if (dropped) {
@@ -189,7 +198,7 @@ function main() {
       FETCH_TOOL,
       '--channel', channel,
       '--ids-file', chunkFile,
-      '--no-deepgram-fallback',
+      '--no-stt-fallback',
       '--rate-limit-attempts', String(rateLimitAttempts),
       '--rate-limit-wait', String(rateLimitWait),
     ], { cwd: ROOT, encoding: 'utf8' });

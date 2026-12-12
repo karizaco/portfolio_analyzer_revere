@@ -27,6 +27,7 @@ const { DatabaseSync } = require('node:sqlite');
 const { attachDerived } = require('../src/db/derivedStore');
 const { buildTurns } = require('../src/kryptospace/turns');
 const { PARSER_VERSION, readClaims } = require('../src/kryptospace/claims');
+const { isSttProvider } = require('../src/transcript/stt/providers');
 
 const ROOT = path.resolve(__dirname, '..');
 const DEFAULT_DB_PATH = path.join(ROOT, 'data', 'video_pipeline', 'state.sqlite');
@@ -46,15 +47,18 @@ const options = {
 };
 
 /**
- * The transcript an episode is read from: Deepgram when it ran, the captions
- * otherwise. The same choice the attribution made, so a claim's turn index
- * is the turn index the person was saved under.
+ * The transcript an episode is read from: the speech-to-text (voice) route
+ * when it ran, the captions otherwise. The same choice the attribution made
+ * (tools/attributeKryptospaceSpeakers.js), so a claim's turn index is the
+ * turn index the person was saved under.
  *
  * @param {object} ep
  * @returns {{provider: string, file: string}|null}
  */
 function transcriptFor(ep) {
-  if (ep.deepgram_status === 'transcribed' && ep.deepgram_path) return { provider: 'deepgram', file: ep.deepgram_path };
+  if (ep.deepgram_status === 'transcribed' && ep.deepgram_path) {
+    return { provider: isSttProvider(ep.primary_provider) ? ep.primary_provider : 'deepgram', file: ep.deepgram_path };
+  }
   if (ep.caption_status === 'fetched' && ep.caption_path) return { provider: 'youtube_auto', file: ep.caption_path };
   return null;
 }
