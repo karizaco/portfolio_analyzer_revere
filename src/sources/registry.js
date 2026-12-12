@@ -242,7 +242,7 @@ const SOURCES = {
   'podcast:hedgeye': {
     family: 'mccullough', label: 'Hedgeye Podcasts', platform: 'podcast', person: 'mccullough',
     adapter: 'podcast', table: 'podcast_claims', channel: '', show_key: 'hedgeye',
-    note: 'Apple id 1216703941 / Buzzsprout 88009. Measured 2026-12-11: 623 audio episodes 2010-05-22..2026-12-08. Guest claims must not inherit mccullough vote. Transcripts were blocked by Deepgram's HTTP 402 on 2026-12-11; any configured speech-to-text provider can do them now (docs/infra/speech-to-text.md).',
+    note: 'Apple id 1216703941 / Buzzsprout 88009. Measured 2026-12-11: 623 audio episodes 2010-05-22..2026-12-08. Guest claims must not inherit mccullough vote. Transcripts were blocked by the Deepgram HTTP 402 on 2026-12-11; any configured speech-to-text provider can do them now (docs/infra/speech-to-text.md).',
   },
   'x:accounts': {
     family: 'x', label: 'X accounts (other)', platform: 'x', person: '',
