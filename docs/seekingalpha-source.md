@@ -58,6 +58,13 @@ Stops immediately on captcha so we do not deepen the ban.
 
 ## Where the text lives
 
+> **Updated 2026-12-12:** the Seeking Alpha INDEX is no longer in `state.sqlite` either. It is its own
+> database, `data/seekingalpha/catalog.sqlite` (`src/seekingalpha/catalogDb.js`), which only the Seeking Alpha
+> crawl writes, and `derived.sqlite` is no longer a tracked file (its record is `data/derived/`). The
+> restore computer migrates once with `node tools/migrateSeekingAlphaCatalog.js --from <a copy of its old
+> catalog>`; see `docs/runbooks/second-computer.md` and `docs/infra/data-layout.md`. The paragraphs below
+> describe the 2026-12-09 layout.
+
 Article bodies are not in `state.sqlite`. That file is the catalog, budgeted
 at 60 MB (`test/catalogSizeGuard.test.js`) because GitHub refuses a file
 over 100 MB. `derived.sqlite` is the other tracked database, and it is

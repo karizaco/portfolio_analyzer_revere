@@ -24,5 +24,10 @@ node "$HOOKS/../checkCatalogSize.js" || exit $?
 #    (tools/derived_record.py). A staged record must be whole and must match
 #    the database; the binary itself may not be staged. A database with rows
 #    the record lacks is reported, not blocked.
-node "$HOOKS/../derivedRecord.js" hook-pre-commit --root "$(git rev-parse --show-toplevel)"
+node "$HOOKS/../derivedRecord.js" hook-pre-commit --root "$(git rev-parse --show-toplevel)" || exit $?
+
+# 4. The instruction files and the docs index (tools/checkDocs.js): AGENTS.md small enough for
+#    Codex, CLAUDE.md an import of it, every named path real, the Copilot mirror current. Only
+#    when an instruction file or a doc is staged.
+node "$HOOKS/../checkDocs.js" --if-staged
 exit $?

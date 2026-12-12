@@ -1,5 +1,11 @@
 # OCR queue status
 
+> **Not maintained (noted 2026-12-12).** This is a snapshot of the Revere and Qullamaggie OCR queue as
+> of 2026-10-29, with later notes on three sources. The project has since grown to nine catalogued
+> channels and 24,035 videos (2026-12-12) and many non-video sources. For the current state, re-measure
+> (§ *Re-measuring*) or read the sources' docs (`docs/README.md`). A generated status page is a
+> proposed follow-up.
+
 **The numbers in this file are a snapshot, and they decay.** The catalog
 (`data/video_pipeline/state.sqlite`) is the source of truth; § *Re-measuring*
 has the commands that regenerate every figure here. Measured **2026-10-29**,

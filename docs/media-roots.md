@@ -1,6 +1,20 @@
 # Portable media roots
 
-Default media location is still:
+> **How the tools choose the media directory (updated 2026-12-12).** Every media tool resolves it through
+> `tools/mediaRoot.js` `mediaDirs()`, first match wins:
+>
+> 1. an explicit `--media-root` / `--dl-dir` flag;
+> 2. the `MEDIA_ROOT` environment variable;
+> 3. `D:/projects/portfolio_analyzer_revere_media`, when it exists (the restore computer);
+> 4. THIS page's configuration: `data/video_pipeline/media_roots.json` or the `PORTFOLIO_*` variables
+>    (the X/podcast computer's flat library);
+> 5. the `D:/projects/...` default anyway, so an unconfigured machine never downloads into the git tree.
+>
+> The configured directories are always searched. This page documents step 4 (`src/video/mediaRoots.js`).
+> Its own fallback below, `<repo>/data/video_pipeline/...`, is **not** a place for media: it is inside the
+> git working tree, where ~215 GB of video was lost on 2026-10-21 (`docs/infra/media-and-downloads.md`).
+
+When nothing is configured, `src/video/mediaRoots.js` on its own falls back to:
 
 ```
 <data repo>/data/video_pipeline/{downloads_1080p,downloads_hires,downloads}
