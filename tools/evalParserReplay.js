@@ -290,7 +290,7 @@ function defaultParse(capture, log) {
 //     clusterer renamed a garbage read (`ARCO`) to a seed ticker and
 //     published a holding no frame of the video ever showed.
 //
-// A capture-level metric cannot see any of the three — CLAUDE.md records the
+// A capture-level metric cannot see any of the three — docs/ocr/clusterer.md records the
 // same conclusion twice — so it cannot be the only number. Three readings
 // are measured here, and each is EXACT about something different:
 //

@@ -30,7 +30,7 @@ function parseArgs(argv) {
  * The scan tool prints its whole result object to stdout at the very end,
  * and `status` sits AFTER the huge `captures` array in that object — so a
  * bounded stdout tail cannot be trusted to carry it. The probe log is the
- * authoritative record anyway (CLAUDE.md: the log on disk is what a reader
+ * authoritative record anyway (docs/ocr/chart-stream-production-scans.md: the log on disk is what a reader
  * consumes), and it is written BEFORE the tool's final console.log, so it
  * exists even on the run that used to hang.
  */

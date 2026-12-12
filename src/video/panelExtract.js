@@ -34,7 +34,7 @@ const { resolveFfmpegBin, resolveFfprobeBin } = require('./ffmpegBin.js');
  *
  * Resolution is measured with ffprobe, never inferred from the file size: a
  * 10-minute FullHD video can be under 1 GB and a 2-hour 720p video can be
- * 2 GB (see CLAUDE.md).
+ * 2 GB (see AGENTS.md).
  *
  * @param {string} videoPath
  * @param {{ffprobeBin?: string}} [options] override the resolved binary.

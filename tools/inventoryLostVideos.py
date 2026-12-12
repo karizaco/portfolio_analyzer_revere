@@ -238,7 +238,7 @@ def main():
             'entry records whether it was found by its pointer (found_by: pointer) '
             'or by the name the downloader writes (found_by: own_name) — a file can '
             'be on disk with no pointer naming it. Regenerate after moving media '
-            'between machines. Re-download with the visios client; see CLAUDE.md for '
+            'between machines. Re-download with the visionos client; see docs/infra/media-and-downloads.md for '
             'the 39 hardcoded 720p-only IDs and the rate-limit rules. '
             'tools/reconcileCatalogStatus.js reports the media that has no pointer '
             'naming it and reconciles the status column against the filesystem.'

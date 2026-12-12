@@ -56,7 +56,7 @@ const AUDIO_DIR = path.join(ROOT, 'data', 'video_pipeline', 'audio_podcast');
 
 /** The rate the repository quotes for nova-2, per minute, in USD. */
 const NOVA_2_RATE = 0.0043;
-/** The rate CLAUDE.md quotes for the same model, per minute, in USD. */
+/** The rate docs/sources/komar.md quotes for the same model, per minute, in USD. */
 const NOVA_2_RATE_ALT = 0.0077;
 
 loadEnv();

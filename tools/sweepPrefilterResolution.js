@@ -3,7 +3,7 @@
 /**
  * The WIDE prefilter-resolution measurement.
  *
- * CLAUDE.md (§ 'The prefilter's RESOLUTION — 640×360 is the first one that
+ * docs/ocr/chart-stream-prefilter-and-crop.md (§ 'The prefilter's RESOLUTION — 640×360 is the first one that
  * works') says shipping a higher prefilter resolution needs three things, and
  * this tool supplies the first of them:
  *
@@ -456,7 +456,7 @@ async function measureVideo({ dateKey, videoPath, labels, args }) {
 // The bucket key carries the ERA, because a result key like
 // `fallback@160x90@production` is used by BOTH eras and the two have to be
 // counted separately — the 2022-era floating panel and the 2023-era right
-// sidebar have different geometry, and CLAUDE.md is explicit that they have
+// sidebar have different geometry, and docs/ocr/chart-stream-prefilter-and-crop.md is explicit that they have
 // to be measured separately.
 function summarize(dates) {
   const keys = new Set();

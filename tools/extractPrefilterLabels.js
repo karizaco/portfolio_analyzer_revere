@@ -22,7 +22,7 @@
  *
  * WHY THIS IS A SEPARATE TOOL
  *
- * The label set is the input to the wide measurement CLAUDE.md says is
+ * The label set is the input to the wide measurement docs/ocr/chart-stream-prefilter-and-crop.md says is
  * required before shipping a higher prefilter resolution, and it is the input
  * to the re-tune of the scale-bound constants (`rowDensityTarget`,
  * `multiColStripeCountTarget`). Building it by hand from the logs would be

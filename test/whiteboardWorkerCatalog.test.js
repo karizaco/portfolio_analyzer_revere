@@ -733,7 +733,7 @@ test('the catalog worker', { skip: PY ? false : 'no python launcher available' }
   // ---------------------------------------------------------------------
 
   await t.test('fill-dates reads a listing whose separator is a literal backslash-t', () => {
-    // The listing in CLAUDE.md is produced through a shell, and the shell hands
+    // The listing in docs/infra/catalog.md is produced through a shell, and the shell hands
     // yt-dlp the two characters backslash-t, which yt-dlp prints verbatim. A
     // reader that splits on a real tab sees one field per line, so the whole
     // line -- id AND title -- becomes the video_id, and every fetch is a miss.

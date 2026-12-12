@@ -107,6 +107,11 @@ Git cannot merge a SQLite file, so the tracked data has **one writer per file**:
 - Other agents work in this same tree: stage explicit paths (never `git add -A` at the root or
   `git commit -a`), never a bare `git stash`/`git stash pop`, and leave other people's uncommitted
   changes alone. Push, merge or open PRs only when the user says so.
+- While another session works in the main checkout, work on a branch in a checkout of your own:
+  `node tools/worktree.js create <branch>`, and `node tools/worktree.js remove <branch>` from the
+  main checkout when done. Never `git worktree remove` a worktree with a link inside it: git deletes
+  through the link. Before pulling into the main checkout, run `node tools/worktree.js prepare-pull`.
+  `docs/runbooks/parallel-sessions.md`.
 - The other computer has one-time steps: `docs/runbooks/second-computer.md`.
 - Background: `docs/infra/data-layout.md`, `docs/infra/catalog.md`.
 
@@ -143,6 +148,8 @@ npm run hooks:check                                    # are the git hooks activ
 npm run derived:status                                 # derived.sqlite vs its record
 npm run derived:export                                 # after writing derived rows
 node tools/checkCatalogSize.js                         # the catalog budget
+npm run status                                         # regenerate STATUS.md from the tracked data
+node tools/worktree.js create <branch>                 # a branch in its own checkout
 node tools/runWhiteboardWorker.js catalog --channel <name> --source-url <url>
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/processCensus.ps1
 ```
@@ -173,6 +180,7 @@ Read these only when the task needs them. `docs/README.md` lists every doc.
 | processes, the guards, scan safety | `docs/infra/processes.md` |
 | registering a channel | `docs/infra/channel-registry.md` |
 | finding a file | `docs/codebase-map.md` |
+| working beside another session; pulling into the shared checkout | `docs/runbooks/parallel-sessions.md` |
 | what is still open | `docs/TODO.md` |
 
 ## Editing these docs

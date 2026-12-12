@@ -13,7 +13,7 @@
 //
 //   2. An UNKNOWN CHANNEL is an error. The defaults used to fall back to
 //      Sevcik's, which means an unknown English channel is transcribed by
-//      the CZECH acoustic model -- the failure CLAUDE.md records as
+//      the CZECH acoustic model -- the failure docs/sources/sevcik.md records as
 //      "15 useless segments instead of 881".
 //
 //   3. The caption-less verdict is read from what YouTube SAID. The

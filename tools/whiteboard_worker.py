@@ -2179,7 +2179,7 @@ def command_catalog(args: argparse.Namespace) -> int:
 
 
 # The separator in a listing file is not always a tab. The listing documented in
-# CLAUDE.md is produced through a shell, and the shell hands yt-dlp the two
+# docs/infra/catalog.md is produced through a shell, and the shell hands yt-dlp the two
 # characters backslash-t, which yt-dlp prints verbatim. A listing written from
 # Python carries a real tab. Both are read, and the choice is made once per
 # file rather than per line, so a title containing a tab cannot shift the

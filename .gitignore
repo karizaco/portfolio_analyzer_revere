@@ -354,3 +354,10 @@ data/seekingalpha/raw/
 data/seekingalpha/catalog.sqlite-journal
 data/seekingalpha/catalog.sqlite-wal
 data/seekingalpha/catalog.sqlite-shm
+
+# Machine-local tooling that configures this workstation's AI tools (CC Switch,
+# the Codex CLI, VS Code). The repository is public, so it stays out of it;
+# the scheduled task runs it from this computer's working copy.
+tools/ccSwitchCodexModels.js
+tools/ccswitchSync.cmd
+docs/cc-switch-model-sync.md

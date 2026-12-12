@@ -2,7 +2,7 @@
 
 // A MANUAL measurement: the WIDE prefilter-resolution sweep.
 //
-// CLAUDE.md (§ 'The prefilter's RESOLUTION — 640×360 is the first one that
+// docs/ocr/chart-stream-prefilter-and-crop.md (§ 'The prefilter's RESOLUTION — 640×360 is the first one that
 // works') says shipping a higher prefilter resolution needs three things:
 //
 //   1. a WIDE measurement — one video, six labelled frames, is not enough,

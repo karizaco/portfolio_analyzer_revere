@@ -18,7 +18,7 @@
 //
 // THE COST. 182 hours is about 10,900 minutes. The repository quotes two
 // nova-2 rates ($0.0043/min in fetchAsymTranscripts.js, $0.0077/min in
-// CLAUDE.md's Komar section), and diarization may be billed on top --
+// docs/sources/komar.md), and diarization may be billed on top --
 // `--dry-run` prints the minutes and both estimates before a cent is spent.
 //
 // WHEN THE ACCOUNT IS EXHAUSTED. An HTTP 401, 402 or 403 from Deepgram is

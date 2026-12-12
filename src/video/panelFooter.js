@@ -41,7 +41,7 @@
 // count would be read WRONG rather than not at all, and a wrong count is worse
 // than no count.
 //
-// That is consistent with CLAUDE.md's own engine table rather than a surprise:
+// That is consistent with the engine table in docs/ocr/chart-stream-pipeline.md rather than a surprise:
 // the footer is a line of printed prose, which is what Tesseract is trained
 // on, while the ticker column is short isolated tokens on a dark panel, which
 // is what EasyOCR is trained on. The right engine follows the TEXT.

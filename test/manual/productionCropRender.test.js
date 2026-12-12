@@ -78,7 +78,7 @@ test('the exact image EasyOCR was shown, for a production capture', async (t) =>
     }
     const videoPath = path.join(VIDEO_DIR, video);
 
-    // The source width is measured, never assumed (CLAUDE.md: never infer
+    // The source width is measured, never assumed (AGENTS.md: never infer
     // resolution from filesize).
     const probe = await new Promise((resolve, reject) => {
       const child = spawn(resolveFfmpegBin(null), ['-hide_banner', '-i', videoPath], { stdio: ['ignore', 'ignore', 'pipe'] });

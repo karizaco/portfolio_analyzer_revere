@@ -16,7 +16,7 @@
  *   4. the video_id is NOT one of the hardcoded 720p-only IDs — those have
  *      no 1080p upload, so their 720p file is the only copy that exists.
  *
- * Filesize is never used to decide anything (see CLAUDE.md).
+ * Filesize is never used to decide anything (see AGENTS.md).
  *
  * Dry run by default. Pass --execute to actually delete.
  *

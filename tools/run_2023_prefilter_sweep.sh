@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Launch the 2023-era candidate-pool prefilter-resolution sweep.
 #
-# The sweep is the WIDE measurement CLAUDE.md requires before the prefilter's
+# The sweep is the WIDE measurement docs/ocr/chart-stream-prefilter-and-crop.md requires before the prefilter's
 # working resolution can change. It needs no OCR: the labels it scores against
 # are already in the probe logs (the retained OCR candidate pool).
 #

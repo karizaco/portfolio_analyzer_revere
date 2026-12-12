@@ -111,6 +111,7 @@ when a tracked doc is missing from this page.
 | doc | what it is |
 | --- | --- |
 | `docs/runbooks/second-computer.md` | the restore computer's one-time steps |
+| `docs/runbooks/parallel-sessions.md` | working beside another session: a branch in its own checkout, and pulling into the shared one |
 | `docs/runbooks/qmg-ocr-batch.md` | running Qullamaggie OCR batches in chunks |
 
 ## Reference and history

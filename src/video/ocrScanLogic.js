@@ -540,7 +540,7 @@ async function analyzeFrameBeforeOcr(framePath, region, options = {}) {
   // It is also the scale at which the sidebar era's signals stop meaning
   // anything: the 2023-era ticker rectangle is 29x29 prefilter pixels, so
   // `midToneRatioTicker`'s denominator is 7 or 17, and the row/stripe signals
-  // are inverted (measured 2026-11-02, CLAUDE.md § 'The prefilter's
+  // are inverted (measured 2026-11-02, docs/ocr/chart-stream-prefilter-and-crop.md § 'The prefilter's
   // rectangle'). The override exists so that ALTERNATIVE resolutions can be
   // MEASURED without changing what the pipeline does; the pipeline still
   // calls this with no options.

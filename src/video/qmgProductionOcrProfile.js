@@ -32,7 +32,7 @@ const QMG_PRODUCTION_OCR_PROFILE = Object.freeze({
   maxCaptures: 2,
   // Matches tools/evalParserReplay.js --cluster-rule names.
   clusterRule: 'corroborated+swallowed',
-  // EasyOCR + PyTorch must not fan out thread pools (CLAUDE.md).
+  // EasyOCR + PyTorch must not fan out thread pools (AGENTS.md).
   lowCpu: true,
   // Parallelism ceiling when lowCpu is on.
   maxParallel: 2,

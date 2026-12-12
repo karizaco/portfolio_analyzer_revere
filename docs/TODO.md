@@ -3,7 +3,25 @@
 ## Open follow-ups (2026-12-12)
 
 Noted so a later session can pick them up. The docs restructure, the STATUS.md
-generator and the small fixes are on `main` (`ef5d8a6`).
+generator, the small fixes and the parallel-session helper are on `main`.
+
+- **The repository is PUBLIC** (checked 2026-12-12), and it publishes 1,080
+  Seeking Alpha Premium articles in full, the message payloads of private
+  Discord servers (and their text, inside the catalog), and 116 transcripts of
+  the paid Komar membership. No key or cookie is committed. Making it private
+  is the owner's decision; removing what history already holds would need a
+  history rewrite.
+- **The shared checkout's next pull needs preparing**: it holds untracked
+  copies of files that `main` now tracks (the X archives from #19, and the
+  FundedMind transcripts), and an uncommitted edit to a file `main` changed.
+  Run `node tools/worktree.js prepare-pull --apply`, then commit the
+  TradingView work or `git pull --autostash` (`docs/runbooks/parallel-sessions.md`).
+- **`test/chartStreamCluster.test.js` fails 6 tests on `main`** (checked
+  2026-12-12 on an unmodified checkout). They still assert that the
+  corroboration rule is off by default, which stopped being true when it became
+  the default (`b14df2d`, 2026-11-03). Update the expectations to the shipped
+  default. A full run of the suite, which has not been done, would find the
+  rest of this kind.
 
 - **The restore computer has not run the one-time migration.** Do it before that
   computer pushes again: `docs/runbooks/second-computer.md`.
@@ -23,14 +41,13 @@ generator and the small fixes are on `main` (`ef5d8a6`).
   AGENTS.md section, `tools/runTradingviewMcpSingleton.ps1`,
   `tools/killTradingviewMcp.ps1`, `docs/mcp-tradingview-ban.md`, and the extra
   block in `.claude/hooks/limit-processes.ps1`. Whoever owns that work should
-  commit the section and the scripts together. AGENTS.md can then list
-  `node tools/buildStatus.js`.
+  commit the section and the scripts together.
 - **Deepgram is out of credit** (HTTP 402, 2026-12-08). None of the 2,014
   podcast episodes have a transcript. Needs the account topped up.
 - **33 Seeking Alpha articles that exist only on this computer have no
   metadata.** The crawl computer is the one that can fetch it.
-- **STATUS.md is generated, not hooked.** Run `node tools/buildStatus.js` after
-  a data commit. Wiring that into the pre-commit hook is still open.
+- **STATUS.md is not regenerated automatically.** `npm run status` regenerates
+  it, and the pre-push hook warns when it is stale; it does not regenerate it.
 
 
 > **Progress 2026-12-02 (panel production trust):**
