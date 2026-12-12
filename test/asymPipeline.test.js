@@ -124,8 +124,31 @@ function preparedSql(toolName, marker) {
   // A template literal is fine -- it is a string. What is NOT fine is an
   // interpolation, because that would evaluate something.
   assert.ok(!expression.includes('${'), `${toolName}: the query must not interpolate`);
-  // eslint-disable-next-line no-eval
-  return eval(expression);
+  // The query may name the channel constants the tool itself imports
+  // (SEVCIK_CHANNEL, T3LIVE_CHANNEL). They are the same strings the tool
+  // uses, so the evaluated SQL is the SQL the tool runs. Anything else the
+  // expression names is refused: a query that interpolates a value would
+  // evaluate code this test never meant to run.
+  // Names OUTSIDE the query's own string literals. SQL keywords such as
+  // SELECT sit inside the quotes; a channel constant the tool imported sits
+  // between them.
+  // One pass, so a quote inside the other kind of string is not a new string.
+  // `"WHERE v.channel = '"` must be eaten whole, or the `'` starts a match
+  // that swallows the constant that follows it.
+  const outsideStrings = expression.replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g, "''");
+  const names = outsideStrings.match(/\b[A-Z][A-Z0-9_]*\b/g) || [];
+  const scope = {};
+  for (const name of names) {
+    const required = source.match(new RegExp(`const \\{[^}]*\\b${name}\\b[^}]*\\} = require\\('([^']+)'\\)`));
+    assert.ok(required, `${toolName}: the query names ${name}, which the tool does not import`);
+    const fromTheTool = path.resolve(path.join(ROOT, 'tools'), required[1]);
+    // eslint-disable-next-line import/no-dynamic-require, global-require
+    const value = require(fromTheTool)[name];
+    assert.equal(typeof value, 'string', `${toolName}: ${name} is not a string constant`);
+    scope[name] = value;
+  }
+  // eslint-disable-next-line no-new-func
+  return new Function(...Object.keys(scope), `return (${expression});`)(...Object.values(scope));
 }
 
 /**

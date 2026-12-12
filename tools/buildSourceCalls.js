@@ -74,6 +74,33 @@ function saveRegistry(db, extra) {
     for (const [sourceId, family, label] of extra || []) {
       insert.run(sourceId, family, label || sourceId, 'x', 'x', '', 1, 'Discovered from the corpus.');
     }
+    // A row the code registry no longer has is a renamed id. Keeping it next
+    // to the new id makes one source look like two. Drop it only when nothing
+    // still names it: a call row, or a consensus member, must keep its row or
+    // the report could not explain that call.
+    const keep = new Set([...sourceIds(), ...(extra || []).map((row) => row[0])]);
+    const hasDerivedTable = (name) => {
+      try {
+        return Boolean(db.prepare("SELECT 1 FROM derived.sqlite_master WHERE type = 'table' AND name = ?").get(name));
+      } catch {
+        return false;
+      }
+    };
+    const hasCalls = hasDerivedTable('source_calls');
+    const hasConsensus = hasDerivedTable('consensus_signals');
+    const stale = db.prepare('SELECT source_id FROM source_registry').all()
+      .map((row) => row.source_id)
+      .filter((id) => !keep.has(id));
+    for (const id of stale) {
+      const inCalls = hasCalls
+        && db.prepare('SELECT 1 FROM derived.source_calls WHERE source_id = ? LIMIT 1').get(id);
+      const inConsensus = hasConsensus
+        && db.prepare("SELECT 1 FROM derived.consensus_signals WHERE members_json LIKE ? ESCAPE '\\' LIMIT 1")
+          .get(`%"source_id":"${String(id).replace(/[\\%_]/g, '\\$&')}"%`);
+      if (!inCalls && !inConsensus) {
+        db.prepare('DELETE FROM source_registry WHERE source_id = ?').run(id);
+      }
+    }
     db.exec('COMMIT');
   } catch (error) {
     db.exec('ROLLBACK');
@@ -157,6 +184,8 @@ function main() {
   db.close();
 }
 
-main();
+module.exports = { saveRegistry };
+
+if (require.main === module) main();
 
 
