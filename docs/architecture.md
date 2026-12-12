@@ -64,7 +64,7 @@ has one writer: `docs/infra/data-layout.md`, and the one-time steps on the other
 | Seeking Alpha | articles | `src/seekingalpha/` | `docs/seekingalpha-source.md` |
 | O'Connell | paid newsletter PDFs and position logs | `src/oconnell/`, `src/newsletter/`, `src/table/` | `docs/sources/oconnell.md`, `docs/oconnell-source-plan.md` |
 | Komar | paid membership: videos, documents, a trade log | `src/komar/` | `docs/sources/komar.md`, `docs/komar-source-plan.md` |
-| Lance Breitstein | paid course corpus (daily report cards) | `src/lancebreitstein/` | no doc yet |
+| Lance Breitstein | paid course corpus (daily report cards) | `src/lancebreitstein/` | `docs/sources/lancebreitstein.md`, `docs/lancebreitstein-source-plan.md` |
 | Sam Swing Trades | a published trade table | `src/samSwingTrades/` | `docs/sam-swing-trades-source.md` |
 
 ## The shared layers
