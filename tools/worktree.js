@@ -157,19 +157,32 @@ function remove(cwd, which, { deleteBranch = false, force = false } = {}) {
   }
   const args = ['worktree', 'remove', ...(force ? ['--force'] : []), wt.path];
   const result = spawnSync('git', args, { cwd: main, encoding: 'utf8' });
-  if (result.status !== 0) throw new Error(`git ${args.join(' ')} failed: ${(result.stderr || '').trim()}`);
+  let note = '';
+  if (result.status !== 0) {
+    // On Windows git can empty the folder and drop the registration and still
+    // fail on the folder itself, because some process -- often the shell or the
+    // agent session that worked there -- has it as its current directory.
+    // That worktree is gone as far as git is concerned, so carry on.
+    if (worktrees(main).some((w) => samePath(w.path, wt.path))) {
+      throw new Error(`git ${args.join(' ')} failed: ${(result.stderr || '').trim()}`);
+    }
+    note = 'git dropped the worktree but could not delete its folder (a process has it open)';
+  }
   try {
-    // git for Windows can leave the emptied top folder behind; this removes it only if it is empty.
+    // Removes the folder only if it is empty: git for Windows can leave it behind.
     fs.rmdirSync(wt.path);
   } catch {
-    // already gone, or not empty: either way git has detached it
+    // already gone, or still in use
+  }
+  if (fs.existsSync(wt.path)) {
+    note = `${note || 'the folder is still there'}; remove it once nothing uses it: rmdir "${wt.path}"`;
   }
   let branch = null;
   if (deleteBranch && wt.branch) {
     const d = spawnSync('git', ['branch', '-d', wt.branch], { cwd: main, encoding: 'utf8' });
     branch = d.status === 0 ? `deleted ${wt.branch}` : `kept ${wt.branch}: ${(d.stderr || '').trim().split('\n')[0]}`;
   }
-  return { path: wt.path, unlinked, branch };
+  return { path: wt.path, unlinked, branch, note };
 }
 
 function inChunks(items, size, fn) {
@@ -249,7 +262,8 @@ function main() {
     for (const w of worktrees(main)) console.log(`${w.path}${w.branch ? `  [${w.branch}]` : ''}${samePath(w.path, main) ? '  (main checkout)' : ''}`);
   } else if (command === 'remove') {
     const r = remove(cwd, positional[0], { deleteBranch: flag('--delete-branch'), force: flag('--force') });
-    console.log(`removed ${r.path}${r.unlinked.length ? `\n  unlinked first: ${r.unlinked.join(', ')}` : ''}${r.branch ? `\n  ${r.branch}` : ''}`);
+    console.log(`removed ${r.path}${r.unlinked.length ? `\n  unlinked first: ${r.unlinked.join(', ')}` : ''}`
+      + `${r.branch ? `\n  ${r.branch}` : ''}${r.note ? `\n  note: ${r.note}` : ''}`);
   } else if (command === 'prepare-pull') {
     const out = report(preparePull(cwd, { ref: value('--ref', 'origin/main'), apply: flag('--apply'), fetch: !flag('--no-fetch') }));
     console.log(out.text);
