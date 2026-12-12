@@ -357,6 +357,60 @@ preference", not "wrong", and a reader must not drop a name on it.
 (Measured on the watchlist's 24 distinct names: all 24 are in it.)
 Deciding what a source may REPORT is still that source's own allow-list.
 
+### The catalog is written on TWO computers — git cannot merge it
+
+`data/video_pipeline/state.sqlite` (the catalog) and `derived.sqlite` (the
+interpretations) are tracked, each with a **60 MiB budget**
+(`tools/checkCatalogSize.js`, run on every Claude `git commit`/`git push`
+by `tools/guardDestructiveBash.js`). The check measures the **working-copy
+files**, so an over-budget catalog blocks every commit, even one that does
+not stage it.
+
+**Two computers write the catalog**: the restore computer crawls Seeking
+Alpha, the other one crawls X and the podcasts. Git cannot merge a SQLite
+file, so **every merge commit keeps one parent's catalog WHOLE and drops the
+other's rows silently.** On 2026-12-09 three merges in a row did exactly
+that (`3ef3ec5`, `b16fdd6`, `094a6d9`). Among what fell out were the restore
+computer's `D:/projects/...` `download_path` values for 722 videos.
+
+**The merge is table-level, and `tools/mergeCatalogs.js` does it:**
+
+```bash
+node tools/mergeCatalogs.js --base <this computer's state.sqlite> \
+  --other <the crawl computer's state.sqlite> --out <merged.sqlite> \
+  --derived data/video_pipeline/derived.sqlite --derived-out <merged-derived.sqlite> \
+  --write-articles
+```
+
+| what | who owns it | rule |
+|---|---|---|
+| `seekingalpha_*` | the crawl (`--other`) | union by `sa_id`; the crawl's metadata; the LONGER body; text goes to `data/seekingalpha/articles/<id>.json`, never into the catalog |
+| every other table | the base | rows only `--other` has are REPORTED and exit 3 (`--allow-unmerged` to accept); autoincrement ids from two machines cannot be merged blindly |
+| a `DERIVED_TABLES` table found in the catalog | `derived.sqlite` | a "MAIN shadow": rows derived lacks (by key) are copied there, the shadow is dropped |
+
+It never writes its inputs: `--out` and `--derived-out` must be new files.
+Swap them in only when **no process has the catalog open**: an X crawl
+holds it for its whole run. And delete a stale `state.sqlite-wal`/`-shm`
+before the new file goes in, because SQLite replays a valid WAL onto
+whatever main file it finds. Pinned by `test/mergeCatalogs.test.js`.
+
+**Measured on 2026-12-11** (this computer's catalog + the crawl computer's
+finished watchlist, `3b34155`):
+
+| | before | after |
+|---|---|---|
+| `state.sqlite` | 88.6 MiB | **58.5 MiB** |
+| `derived.sqlite` | 60.7 MiB | **58.7 MiB** |
+| Seeking Alpha articles | 821 here + 1,047 in `3b34155` | **1,080** (788 in both; 17 kept this computer's longer body) |
+| derived shadows in the catalog | 56 (55 empty, `source_calls` with 151 new rows of 20,888) | 0 |
+| rows only `--other` had, outside Seeking Alpha | 1 (`source_registry` `x:accounts`, edited here since) | kept the base's row |
+
+The catalog shrank because 14.8 MB of article text left it, the shadows
+went, and `VACUUM` reclaimed the free pages. **The biggest remaining
+consumer is `discord_messages`, ~30 MB of message text**: the same "source
+text in the catalog" that Seeking Alpha was. Moving it to tracked files is
+the next headroom when the budget is reached again.
+
 ## Data folder policy
 
 ### Download subdirectories
