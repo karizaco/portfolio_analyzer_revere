@@ -361,3 +361,12 @@ data/seekingalpha/catalog.sqlite-shm
 tools/ccSwitchCodexModels.js
 tools/ccswitchSync.cmd
 docs/cc-switch-model-sync.md
+
+# Scratch output of the FundedMind pilots (2026-11-18), kept beside the
+# transcripts but not part of the record. Narrow on purpose: 105 tracked
+# transcripts start with "_" too (YouTube ids can), and these names cannot be one.
+data/video_pipeline/transcripts/_fm_*.txt
+data/video_pipeline/transcripts/_fm_*.log
+data/video_pipeline/transcripts/_fm_*.err
+data/video_pipeline/transcripts/_fm_extract_*.json
+data/video_pipeline/transcripts/_fundedmind_*
