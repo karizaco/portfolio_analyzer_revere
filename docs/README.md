@@ -27,6 +27,7 @@ when a tracked doc is missing from this page.
 | `docs/infra/testing.md` | the test runner, serial files, the OCR benchmark |
 | `docs/infra/shared-modules.md` | shared modules vs a source's own module |
 | `docs/infra/captions-and-transcripts.md` | what a failed caption fetch means |
+| `docs/infra/speech-to-text.md` | the speech-to-text providers (Deepgram, Speechmatics, Gladia, AssemblyAI, Cloudflare), the chain, keys, limits, the live check |
 | `docs/infra/signal-extraction.md` | the shared transcript extractor: runs, roles, confidence, the tables |
 | `docs/infra/confirmed-names.md` | the confirmed spoken-names table and its audits |
 | `docs/infra/channel-registry.md` | registering a channel in one place |

@@ -14,6 +14,8 @@ paths:
   - "src/asym/**"
   - "tools/fetch*Transcript*.js"
   - "tools/fetchDeepgramBatch.js"
+  - "tools/fetchSttBatch.js"
+  - "tools/sttSmokeTest.js"
   - "tools/fetchTranscriptChunks.js"
   - "tools/extract*.js"
   - "tools/aggregate*.js"
@@ -37,11 +39,15 @@ paths:
   deny a collision by its exact form, and audit with `node tools/auditConfirmedNames.js`.
 - A signal needs a ticker and keeps its evidence text; a price needs a role; a completed trade
   ("I sold some") is not a call; history and disclaimers are not calls.
-- Captions first: they are free. Deepgram costs money, its `language` selects the acoustic model and
-  is passed per call (Czech audio needs `cs`, English `en`), and its key is never logged. A 402 means
-  the account is out of credit: stop, do not retry per video.
+- Captions first: they are free. Speech-to-text costs money and goes through `src/transcript/stt/`
+  only (never a provider's API from a tool): the provider is `STT_PROVIDERS` / `--stt-provider`
+  (Deepgram, Speechmatics, Gladia, AssemblyAI, Cloudflare), the `language` selects the acoustic
+  model and is passed per call (Czech audio needs `cs`, English `en`), and no key is ever logged.
+  When every provider is out of credit (`allExhausted`), stop the run; do not retry per video.
+  Record the `provider` and `model` that made a transcript; a diarized run never uses Whisper.
 - A video goes on a caption-less list only on YouTube's own "no captions" answer
   (`classifyMissingCaptions` in `tools/fetchSevcikTranscripts.js`), never after a failed request.
 - Run a source's outcome tool before its aggregator: the aggregate embeds the outcomes.
 - Background: `docs/infra/signal-extraction.md`, `docs/infra/confirmed-names.md`,
-  `docs/infra/captions-and-transcripts.md`, and the source's `docs/sources/<source>.md`.
+  `docs/infra/captions-and-transcripts.md`, `docs/infra/speech-to-text.md`, and the source's
+  `docs/sources/<source>.md`.

@@ -3,7 +3,8 @@
 > Moved here verbatim from `CLAUDE.md` on 2026-12-12, when it was cut down to the shared rules in `AGENTS.md`.
 > The rules every session needs are in `AGENTS.md`; this file is background, measurement and
 > history, read when a task needs it. Numbers are dated where they were measured, and they decay.
-> See also: `docs/infra/signal-extraction.md`. Index: `docs/README.md`.
+> See also: `docs/infra/signal-extraction.md`, and `docs/infra/speech-to-text.md` for the paid
+> transcription of what has no captions. Index: `docs/README.md`.
 
 <!-- moved verbatim from CLAUDE.md lines 2183-2249 (6858bf3) -->
 ## A failed caption fetch is NOT a video with no captions (2026-11-10)
@@ -15,7 +16,7 @@ chunk runner filters it out of its pending set and never asks for the video
 again.
 
 **A wrong entry is therefore permanent, and it is expensive.** A video the
-list wrongly excludes is not merely delayed — a later Deepgram pass sends it
+list wrongly excludes is not merely delayed — a later speech-to-text pass sends it
 to a PAID transcription API for audio that YouTube will transcribe for free.
 
 That is what happened to T3Live. Of **237** entries in
@@ -65,9 +66,9 @@ cheap and it is the whole fix:
 node -e "const fs=require('fs');const ids=[...new Set(fs.readFileSync('data/catalog_flat/t3live_no_captions.txt','utf8').split(/
 ?
 /).map(s=>s.split('	')[0].trim()).filter(Boolean))];
-let cap=0,dg=0,none=0;for(const id of ids){const f='data/video_pipeline/transcripts/'+id+'.json';
-if(!fs.existsSync(f)){none++;continue;}try{const d=JSON.parse(fs.readFileSync(f,'utf8'));d.provider==='deepgram'?dg++:cap++;}catch(e){none++;}}
-console.log({unique:ids.length,nowHaveCaptions:cap,deepgram:dg,nothing:none});"
+let cap=0,stt=0,none=0;for(const id of ids){const f='data/video_pipeline/transcripts/'+id+'.json';
+if(!fs.existsSync(f)){none++;continue;}try{const d=JSON.parse(fs.readFileSync(f,'utf8'));(d.provider==='youtube_auto'||d.provider==='manual')?cap++:stt++;}catch(e){none++;}}
+console.log({unique:ids.length,nowHaveCaptions:cap,speechToText:stt,nothing:none});"
 ```
 
 `nowHaveCaptions` above zero means the list holds entries the tool got

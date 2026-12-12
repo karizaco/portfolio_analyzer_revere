@@ -18,7 +18,7 @@
 - `tools/aggregateScanResults.js` — merge scan output into `analysis.json`
 - `tools/aggregateOcrTimeline.js` — merge into `timeline.json`
 - `tools/viewTimeline.html` — interactive timeline viewer
-- `tools/fetchSevcikTranscripts.js` — fetch Sevcik transcripts (captions → Deepgram) (see below)
+- `tools/fetchSevcikTranscripts.js` — fetch Sevcik transcripts (captions → speech-to-text) (see below)
 - `tools/extractSevcikSignals.js` — run the signal extractor over the stored transcripts (see below)
 - `tools/aggregateSevcikSignals.js` — write the Sevcik CSVs, JSON and dashboard (see below)
 - `data/compile_results.js` — build `tools/qmg_ocr_results.html` from every scan
@@ -50,7 +50,9 @@
 - `src/sevcik/signalPatterns.js` — the whole vocabulary: directions, actions, confidence, horizons, price roles (see below)
 - `src/sevcik/signalExtractor.js` — the deterministic extractor (see below)
 - `src/transcript/transcriptNormalize.js` — provider-agnostic segment shape, provider inference, timing-independent checksum
-- `src/transcript/deepgramClient.js` — ffmpeg audio extraction + Deepgram `nova-2` upload
+- `src/transcript/stt/` — speech-to-text: `transcribe()` walks the configured providers (Deepgram, Speechmatics, Gladia, AssemblyAI, Cloudflare Workers AI), their accounts and the chunking; one adapter per provider (`docs/infra/speech-to-text.md`)
+- `src/transcript/deepgramClient.js`, `src/transcript/deepgramKeys.js` — the old names, re-exporting `stt/deepgram.js`, `stt/audio.js` and `stt/keyPool.js`
+- `tools/sttSmokeTest.js` — one clip through every provider, side by side, into a temp folder
 - `src/report/sevcikReport.js` — the self-contained HTML dashboard
 
 ### T3Live (English transcript source — see § 'The T3Live source')
@@ -60,7 +62,7 @@
 - `tools/extractT3liveSignals.js` / `tools/aggregateT3liveSignals.js` / `tools/analyzeT3liveOutcomes.js` — extract (parser `t3live-signals-3`), aggregate per show, score vs SPY
 - `src/report/t3liveReport.js` — the dashboard (`data/t3live_report.html`), written by the aggregator; reads `t3live_outcome_summary.json` when it exists
 - `tools/fetchTranscriptChunks.js` — serial, chunked, captions-only fetch over an id list; stops on a 429, and does not mistake a chunk of quarantined videos for one
-- `tools/fetchDeepgramBatch.js` — chunked Deepgram runner over an id list, for the videos with no captions; resumable (skips ids with a transcript on disk), deletes the audio after each transcript, stops when a whole chunk lands nothing
+- `tools/fetchSttBatch.js` (old name `tools/fetchDeepgramBatch.js`) — chunked speech-to-text runner over an id list, for the videos with no captions; resumable (skips ids with a transcript on disk), deletes the audio after each transcript, stops when a whole chunk lands nothing
 - `tools/importFlatListing.js` — imports a flat `id<TAB>title` listing (no dates) into `videos`. It writes its `catalog_runs` row **before** the transaction that writes the rows, so an interrupted import still leaves a row; and it reads the listing the way the Python worker does (UTF-8 first, cp1252 fallback, one separator for the whole file). `--db` points it at a scratch catalog.
 - `tools/surveyT3liveNames.js` — reports which spoken names resolve and which do not; writes `data/t3live_name_candidates.csv`. The rows the confirmed table has to grow.
 
@@ -84,7 +86,7 @@
 - `src/kryptospace/people.js` — the measured roster and the Czech case forms of each name (the vocative above all)
 - `src/kryptospace/youtubeMatch.js` — episode ↔ YouTube copies (title + duration), for the caption fallback
 - `src/kryptospace/turns.js` / `src/kryptospace/speakers.js` — turns, and who spoke each (per-person scoring)
-- `tools/catalogKryptospace.js`, `tools/matchKryptospaceYoutube.js`, `tools/fetchKryptospaceTranscripts.js` (Deepgram, primary), `tools/fetchKryptospaceCaptions.js` (YouTube, fallback), `tools/measureKryptospaceSpeakers.js`
+- `tools/catalogKryptospace.js`, `tools/matchKryptospaceYoutube.js`, `tools/fetchKryptospaceTranscripts.js` (speech-to-text, diarized, primary), `tools/fetchKryptospaceCaptions.js` (YouTube, fallback), `tools/measureKryptospaceSpeakers.js`
 
 ### The shared transcript runner
 - `src/transcript/extractRunner.js` — the ONE runner behind every source's extractor: register the transcripts on disk, select the videos, read the segments, extract, and **always** replace a video's rows. Two defects came from the copies it replaced: a video whose calls went to zero kept its old rows, and a quarantined video's rows were never cleared at all.

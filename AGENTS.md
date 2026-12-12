@@ -13,7 +13,8 @@ the calls against the market.
   podcasts); posts (X, Discord servers, Telegram, StockTwits, eToro); documents and paid corpora
   (AsymTrading, Seeking Alpha, O'Connell, Komar, Lance Breitstein).
 - **Stack**: Node.js 24 (`node:sqlite`), Python 3 (`py -3`; yt-dlp, EasyOCR, sqlite3), ffmpeg,
-  Tesseract, sharp, Deepgram, SQLite. Windows, Git Bash.
+  Tesseract, sharp, speech-to-text (Deepgram, Speechmatics, Gladia, AssemblyAI or
+  Cloudflare Workers AI, through `src/transcript/stt/`), SQLite. Windows, Git Bash.
 - **Start here**: `docs/architecture.md` (how it fits together), `docs/README.md` (every doc).
 
 ## How to use these docs
@@ -161,6 +162,7 @@ Read these only when the task needs them. `docs/README.md` lists every doc.
 | the TradingView positions-table reader | `docs/ocr/position-table.md` |
 | Revere's whiteboard | `docs/sources/revere.md` |
 | transcripts: fetch, extract, name tables | `docs/infra/captions-and-transcripts.md`, `docs/infra/signal-extraction.md`, `docs/infra/confirmed-names.md` |
+| speech-to-text providers, keys, the chain | `docs/infra/speech-to-text.md` |
 | a particular source | `docs/sources/<source>.md` (and the older `docs/<source>-source-plan.md`) |
 | X (x.com) crawling | `docs/sources/x.md`, `docs/x-source-plan.md` |
 | Discord traders | `docs/sources/discord.md` and `docs/sources/discord-*.md` |
