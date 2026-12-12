@@ -2348,3 +2348,117 @@ CREATE TABLE IF NOT EXISTS desk_trades (
 CREATE INDEX IF NOT EXISTS idx_desk_trades_person_date ON desk_trades(person_key, event_date);
 CREATE INDEX IF NOT EXISTS idx_desk_trades_ticker ON desk_trades(ticker, event_date);
 CREATE INDEX IF NOT EXISTS idx_desk_trades_source ON desk_trades(source_id, event_date);
+
+-- Lance Breitstein (docs/lancebreitstein-source-plan.md) -----------------
+--
+-- A paid course on a local folder (P:\courses_F\lanceBreitstein), so the
+-- rows are the only tracked record of it and paths are RELATIVE to the
+-- corpus root. Every table is keyed by a deterministic TEXT id and is
+-- rewritten whole by tools/catalogLancebreitstein.js, so a re-run over an
+-- unchanged corpus exports byte-identical records.
+
+CREATE TABLE IF NOT EXISTS lanceb_documents (
+    doc_id TEXT PRIMARY KEY,                 -- lanceb_doc_<kind>_<key>
+    kind TEXT NOT NULL,                      -- report_card | case_notes | top_opps | handout | third_party | unknown
+    title TEXT NOT NULL DEFAULT '',
+    rel_path TEXT NOT NULL,
+    bytes INTEGER NOT NULL DEFAULT 0,
+    checksum TEXT NOT NULL DEFAULT '',       -- md5
+    page_count INTEGER NOT NULL DEFAULT 0,
+    image_count INTEGER NOT NULL DEFAULT 0,
+    text_chars INTEGER NOT NULL DEFAULT 0,   -- 0 = no text layer
+    producer TEXT NOT NULL DEFAULT '',
+    session_date TEXT NOT NULL DEFAULT '',   -- YYYYMMDD or YYYYMM
+    session_date_precision TEXT NOT NULL DEFAULT '',  -- day | month | ''
+    session_date_source TEXT NOT NULL DEFAULT '',     -- content | filename | ''
+    filename_date TEXT NOT NULL DEFAULT '',
+    date_conflict INTEGER NOT NULL DEFAULT 0,
+    read_error TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS lanceb_videos (
+    video_id TEXT PRIMARY KEY,               -- lanceb_vid_<kind>_<key>
+    kind TEXT NOT NULL,                      -- see src/lancebreitstein/channel.js VIDEO_KINDS
+    title TEXT NOT NULL DEFAULT '',
+    rel_path TEXT NOT NULL,
+    folder TEXT NOT NULL DEFAULT '',
+    bytes INTEGER NOT NULL DEFAULT 0,
+    fingerprint TEXT NOT NULL DEFAULT '',    -- size + md5 of the first and last MiB
+    duration_sec REAL,
+    width INTEGER,
+    height INTEGER,
+    video_codec TEXT NOT NULL DEFAULT '',
+    has_audio INTEGER NOT NULL DEFAULT 0,
+    lesson_number INTEGER,                   -- a numbered Magnum Opus lesson
+    session_date TEXT NOT NULL DEFAULT '',   -- from the NAME for now; the screen dates it later
+    session_date_precision TEXT NOT NULL DEFAULT '',
+    session_date_source TEXT NOT NULL DEFAULT '',
+    date_candidates_json TEXT NOT NULL DEFAULT '[]',  -- an ambiguous compact code's readings
+    month_week INTEGER,                      -- "_october2026_w1" -> 1
+    duplicate_of TEXT NOT NULL DEFAULT '',   -- the canonical copy's video_id
+    duplicate_kind TEXT NOT NULL DEFAULT '', -- identical | same_content
+    probe_error TEXT NOT NULL DEFAULT ''
+);
+
+-- One row per Daily Report Card: the header and the parse's own verdict.
+CREATE TABLE IF NOT EXISTS lanceb_report_cards (
+    doc_id TEXT PRIMARY KEY,
+    card_date TEXT NOT NULL,                 -- YYYYMMDD, from the card's own header
+    grade TEXT NOT NULL DEFAULT '',          -- A++ .. F-, '' when absent or not a grade
+    grade_raw TEXT NOT NULL DEFAULT '',
+    grade_uncertain INTEGER NOT NULL DEFAULT 0,  -- the author wrote "B?"
+    grade_source TEXT NOT NULL DEFAULT '',   -- header | grade_section | ''
+    pnl_usd REAL,                            -- the day's reported P&L; NULL when absent or ambiguous
+    pnl_text TEXT NOT NULL DEFAULT '',
+    pnl_note TEXT NOT NULL DEFAULT '',       -- multiple_amounts | unknown | ''
+    header_raw TEXT NOT NULL DEFAULT '',
+    goal TEXT NOT NULL DEFAULT '',
+    segment_columns TEXT NOT NULL DEFAULT '',
+    segment_count INTEGER NOT NULL DEFAULT 0,
+    trade_count INTEGER NOT NULL DEFAULT 0,
+    issues_json TEXT NOT NULL DEFAULT '[]',
+    parser_version TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_lanceb_report_cards_date ON lanceb_report_cards(card_date);
+
+-- The card's labelled sections, in order. RETROSPECTIVE text: a journal.
+CREATE TABLE IF NOT EXISTS lanceb_card_sections (
+    doc_id TEXT NOT NULL,
+    ord INTEGER NOT NULL,
+    section TEXT NOT NULL,                   -- goal | solution | overview | learned | changes | ...
+    label TEXT NOT NULL DEFAULT '',
+    text TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (doc_id, ord)
+);
+
+-- The per-segment self-grades. The middle columns change by era
+-- (ptd_only vs selectivity); a column the card does not carry is ''.
+CREATE TABLE IF NOT EXISTS lanceb_card_segments (
+    doc_id TEXT NOT NULL,
+    ord INTEGER NOT NULL,
+    segment TEXT NOT NULL,                   -- Temp | 9:30-11 | 11-12 | 12-2 | 2-4
+    grade TEXT NOT NULL DEFAULT '',
+    ptd_only TEXT NOT NULL DEFAULT '',
+    selectivity TEXT NOT NULL DEFAULT '',
+    sizing TEXT NOT NULL DEFAULT '',
+    in_my_favor TEXT NOT NULL DEFAULT '',
+    comment TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (doc_id, ord)
+);
+
+-- The per-trade blocks: "DXC: +$80k" and the prose under it. A realised
+-- result he REPORTED, not a forward call.
+CREATE TABLE IF NOT EXISTS lanceb_card_trades (
+    doc_id TEXT NOT NULL,
+    ord INTEGER NOT NULL,
+    card_date TEXT NOT NULL,
+    subject TEXT NOT NULL,                   -- as written: "BMY/CELG", "ACB.T", "OIL"
+    tickers TEXT NOT NULL DEFAULT '',        -- comma-separated symbols, themes removed
+    themes TEXT NOT NULL DEFAULT '',         -- OIL, WEEDS, MARKET ...
+    pnl_usd REAL,
+    pnl_text TEXT NOT NULL DEFAULT '',
+    section TEXT NOT NULL DEFAULT '',        -- the section the block sat in
+    text TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (doc_id, ord)
+);
+CREATE INDEX IF NOT EXISTS idx_lanceb_card_trades_date ON lanceb_card_trades(card_date);

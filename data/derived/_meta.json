@@ -4,7 +4,7 @@
     "application_id": 0,
     "user_version": 0
   },
-  "schema_sha256": "c778327d426e5d67295ca68dcd669efe910170efce609fa80b20ea2f60b461ed",
+  "schema_sha256": "d22a84aa86a03d6cd2202a14478593bd17586101881725a26d378c1834b9f0d9",
   "sqlite_sequence": {
     "asym_articles": 42,
     "asym_frames": 192,
@@ -249,6 +249,36 @@
       "file": "kryptospace_turns.jsonl",
       "rows": 6000,
       "sha256": "5fa063b9a5ef38a01c97a8249539c76530b2987128bc80f552b6b76b34ec987b"
+    },
+    "lanceb_card_sections": {
+      "file": "lanceb_card_sections.jsonl",
+      "rows": 1079,
+      "sha256": "922c808542bce51a71f52c4e3fa5d4b026cc1487b2d2dc3ee1459aea43b1f618"
+    },
+    "lanceb_card_segments": {
+      "file": "lanceb_card_segments.jsonl",
+      "rows": 510,
+      "sha256": "00019e7c6ca096d662592aa53a5b193d7a27dab8e7418544673b8e8327c01fbf"
+    },
+    "lanceb_card_trades": {
+      "file": "lanceb_card_trades.jsonl",
+      "rows": 367,
+      "sha256": "3e11e943b78a312357dd0cab45d0b7c7cdb312ccb0959ad0dfe81c3c433894c1"
+    },
+    "lanceb_documents": {
+      "file": "lanceb_documents.jsonl",
+      "rows": 195,
+      "sha256": "103edf7713abd45a58e2db217831a1aaa4df0eab0b7340ef97a484e7b6f71642"
+    },
+    "lanceb_report_cards": {
+      "file": "lanceb_report_cards.jsonl",
+      "rows": 187,
+      "sha256": "167474aa2871a5e02bd6fe54cbcefe5ec97c10a94b02bf088e3d7c5f99039d8b"
+    },
+    "lanceb_videos": {
+      "file": "lanceb_videos.jsonl",
+      "rows": 115,
+      "sha256": "1d42cf7825fb63bbe7cde78c1d56e6041d976cff96e7088c1f6a1494461f217b"
     },
     "market_readings": {
       "file": "market_readings.jsonl",

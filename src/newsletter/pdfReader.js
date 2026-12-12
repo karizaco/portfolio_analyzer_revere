@@ -175,6 +175,31 @@ function readMetaMany(pdfPaths, chunkSize = 40) {
 }
 
 /**
+ * The plain text of every page of MANY documents, in one interpreter.
+ *
+ * For a corpus whose text layer IS the content (a Google Docs or Word
+ * render), where `readMetaMany`'s block structure is not needed.
+ *
+ * @param {string[]} pdfPaths
+ * @param {number} [chunkSize=40]
+ * @returns {object[]} one `{path, page_count, producer, creation_date,
+ *   pages, image_count}` per input, in order; a failure carries `error`.
+ */
+function readTextMany(pdfPaths, chunkSize = 40) {
+  const paths = Array.isArray(pdfPaths) ? pdfPaths.filter(Boolean) : [];
+  const results = [];
+  for (let i = 0; i < paths.length; i += chunkSize) {
+    const chunk = paths.slice(i, i + chunkSize);
+    const parsed = runHelper(['text-many', ...chunk], { timeoutMs: 600000 });
+    if (!Array.isArray(parsed)) {
+      throw new Error(`PDF helper text-many returned ${typeof parsed}, expected an array`);
+    }
+    for (const entry of parsed) results.push(entry);
+  }
+  return results;
+}
+
+/**
  * Rasterise one page to a PNG.
  *
  * @param {string} pdfPath
@@ -215,5 +240,6 @@ module.exports = {
   pickPython,
   readMeta,
   readMetaMany,
+  readTextMany,
   renderPage,
 };

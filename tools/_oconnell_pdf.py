@@ -190,6 +190,37 @@ def command_meta_many(args):
     print(json.dumps(results, ensure_ascii=False))
 
 
+def command_text_many(args):
+    """The plain text of every page of MANY documents, in one interpreter.
+
+    For corpora whose text layer IS the content (Google Docs renders,
+    Word exports), where the block structure `meta` returns is not
+    needed. One result per input, in order; a failure is an error object
+    at its own index.
+    """
+    import pymupdf
+
+    results = []
+    for path in args.pdfs:
+        try:
+            doc = pymupdf.open(path)
+        except Exception as error:  # noqa: BLE001 -- reported, never raised
+            results.append({"path": path, "error": str(error)})
+            continue
+        try:
+            results.append({
+                "path": path,
+                "page_count": doc.page_count,
+                "producer": (doc.metadata or {}).get("producer", "") or "",
+                "creation_date": (doc.metadata or {}).get("creationDate", "") or "",
+                "pages": [page.get_text() for page in doc],
+                "image_count": sum(len(page.get_images()) for page in doc),
+            })
+        finally:
+            doc.close()
+    print(json.dumps(results, ensure_ascii=False))
+
+
 def command_render(args):
     pymupdf, doc = open_document(args.pdf)
     if doc is None:
@@ -241,6 +272,12 @@ def main(argv=None):
     )
     meta_many.add_argument("pdfs", nargs="+")
     meta_many.set_defaults(func=command_meta_many)
+
+    text_many = sub.add_parser(
+        "text-many", help="plain page text of many documents, one interpreter"
+    )
+    text_many.add_argument("pdfs", nargs="+")
+    text_many.set_defaults(func=command_text_many)
 
     render = sub.add_parser("render", help="rasterise one page")
     render.add_argument("pdf")

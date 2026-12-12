@@ -90,6 +90,8 @@ when a tracked doc is missing from this page.
 | `docs/oconnell-source-plan.md` | the O'Connell plan and measurements |
 | `docs/sources/komar.md` | Komar |
 | `docs/komar-source-plan.md` | the Komar plan and measurements |
+| `docs/sources/lancebreitstein.md` | Lance Breitstein |
+| `docs/lancebreitstein-source-plan.md` | the Lance Breitstein plan and measurements |
 | `docs/sam-swing-trades-source.md` | Sam Swing Trades |
 
 ## Analysis and dashboards

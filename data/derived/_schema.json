@@ -223,6 +223,42 @@
  },
  {
   "type": "table",
+  "name": "lanceb_card_sections",
+  "tbl_name": "lanceb_card_sections",
+  "sql": "CREATE TABLE lanceb_card_sections (\n    doc_id TEXT NOT NULL,\n    ord INTEGER NOT NULL,\n    section TEXT NOT NULL,                   -- goal | solution | overview | learned | changes | ...\n    label TEXT NOT NULL DEFAULT '',\n    text TEXT NOT NULL DEFAULT '',\n    PRIMARY KEY (doc_id, ord)\n)"
+ },
+ {
+  "type": "table",
+  "name": "lanceb_card_segments",
+  "tbl_name": "lanceb_card_segments",
+  "sql": "CREATE TABLE lanceb_card_segments (\n    doc_id TEXT NOT NULL,\n    ord INTEGER NOT NULL,\n    segment TEXT NOT NULL,                   -- Temp | 9:30-11 | 11-12 | 12-2 | 2-4\n    grade TEXT NOT NULL DEFAULT '',\n    ptd_only TEXT NOT NULL DEFAULT '',\n    selectivity TEXT NOT NULL DEFAULT '',\n    sizing TEXT NOT NULL DEFAULT '',\n    in_my_favor TEXT NOT NULL DEFAULT '',\n    comment TEXT NOT NULL DEFAULT '',\n    PRIMARY KEY (doc_id, ord)\n)"
+ },
+ {
+  "type": "table",
+  "name": "lanceb_card_trades",
+  "tbl_name": "lanceb_card_trades",
+  "sql": "CREATE TABLE lanceb_card_trades (\n    doc_id TEXT NOT NULL,\n    ord INTEGER NOT NULL,\n    card_date TEXT NOT NULL,\n    subject TEXT NOT NULL,                   -- as written: \"BMY/CELG\", \"ACB.T\", \"OIL\"\n    tickers TEXT NOT NULL DEFAULT '',        -- comma-separated symbols, themes removed\n    themes TEXT NOT NULL DEFAULT '',         -- OIL, WEEDS, MARKET ...\n    pnl_usd REAL,\n    pnl_text TEXT NOT NULL DEFAULT '',\n    section TEXT NOT NULL DEFAULT '',        -- the section the block sat in\n    text TEXT NOT NULL DEFAULT '',\n    PRIMARY KEY (doc_id, ord)\n)"
+ },
+ {
+  "type": "table",
+  "name": "lanceb_documents",
+  "tbl_name": "lanceb_documents",
+  "sql": "CREATE TABLE lanceb_documents (\n    doc_id TEXT PRIMARY KEY,                 -- lanceb_doc_<kind>_<key>\n    kind TEXT NOT NULL,                      -- report_card | case_notes | top_opps | handout | third_party | unknown\n    title TEXT NOT NULL DEFAULT '',\n    rel_path TEXT NOT NULL,\n    bytes INTEGER NOT NULL DEFAULT 0,\n    checksum TEXT NOT NULL DEFAULT '',       -- md5\n    page_count INTEGER NOT NULL DEFAULT 0,\n    image_count INTEGER NOT NULL DEFAULT 0,\n    text_chars INTEGER NOT NULL DEFAULT 0,   -- 0 = no text layer\n    producer TEXT NOT NULL DEFAULT '',\n    session_date TEXT NOT NULL DEFAULT '',   -- YYYYMMDD or YYYYMM\n    session_date_precision TEXT NOT NULL DEFAULT '',  -- day | month | ''\n    session_date_source TEXT NOT NULL DEFAULT '',     -- content | filename | ''\n    filename_date TEXT NOT NULL DEFAULT '',\n    date_conflict INTEGER NOT NULL DEFAULT 0,\n    read_error TEXT NOT NULL DEFAULT ''\n)"
+ },
+ {
+  "type": "table",
+  "name": "lanceb_report_cards",
+  "tbl_name": "lanceb_report_cards",
+  "sql": "CREATE TABLE lanceb_report_cards (\n    doc_id TEXT PRIMARY KEY,\n    card_date TEXT NOT NULL,                 -- YYYYMMDD, from the card's own header\n    grade TEXT NOT NULL DEFAULT '',          -- A++ .. F-, '' when absent or not a grade\n    grade_raw TEXT NOT NULL DEFAULT '',\n    grade_uncertain INTEGER NOT NULL DEFAULT 0,  -- the author wrote \"B?\"\n    grade_source TEXT NOT NULL DEFAULT '',   -- header | grade_section | ''\n    pnl_usd REAL,                            -- the day's reported P&L; NULL when absent or ambiguous\n    pnl_text TEXT NOT NULL DEFAULT '',\n    pnl_note TEXT NOT NULL DEFAULT '',       -- multiple_amounts | unknown | ''\n    header_raw TEXT NOT NULL DEFAULT '',\n    goal TEXT NOT NULL DEFAULT '',\n    segment_columns TEXT NOT NULL DEFAULT '',\n    segment_count INTEGER NOT NULL DEFAULT 0,\n    trade_count INTEGER NOT NULL DEFAULT 0,\n    issues_json TEXT NOT NULL DEFAULT '[]',\n    parser_version TEXT NOT NULL\n)"
+ },
+ {
+  "type": "table",
+  "name": "lanceb_videos",
+  "tbl_name": "lanceb_videos",
+  "sql": "CREATE TABLE lanceb_videos (\n    video_id TEXT PRIMARY KEY,               -- lanceb_vid_<kind>_<key>\n    kind TEXT NOT NULL,                      -- see src/lancebreitstein/channel.js VIDEO_KINDS\n    title TEXT NOT NULL DEFAULT '',\n    rel_path TEXT NOT NULL,\n    folder TEXT NOT NULL DEFAULT '',\n    bytes INTEGER NOT NULL DEFAULT 0,\n    fingerprint TEXT NOT NULL DEFAULT '',    -- size + md5 of the first and last MiB\n    duration_sec REAL,\n    width INTEGER,\n    height INTEGER,\n    video_codec TEXT NOT NULL DEFAULT '',\n    has_audio INTEGER NOT NULL DEFAULT 0,\n    lesson_number INTEGER,                   -- a numbered Magnum Opus lesson\n    session_date TEXT NOT NULL DEFAULT '',   -- from the NAME for now; the screen dates it later\n    session_date_precision TEXT NOT NULL DEFAULT '',\n    session_date_source TEXT NOT NULL DEFAULT '',\n    date_candidates_json TEXT NOT NULL DEFAULT '[]',  -- an ambiguous compact code's readings\n    month_week INTEGER,                      -- \"_october2026_w1\" -> 1\n    duplicate_of TEXT NOT NULL DEFAULT '',   -- the canonical copy's video_id\n    duplicate_kind TEXT NOT NULL DEFAULT '', -- identical | same_content\n    probe_error TEXT NOT NULL DEFAULT ''\n)"
+ },
+ {
+  "type": "table",
   "name": "market_readings",
   "tbl_name": "market_readings",
   "sql": "CREATE TABLE market_readings (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    video_id TEXT NOT NULL,\r\n    transcript_id INTEGER NOT NULL,\r\n    -- What the reading is about.\r\n    --   market      the index / the tape as a whole\r\n    --   sector      a GICS sector (\"Semiconductors\")\r\n    --   macro_event an event (\"CPI\", \"the Fed\")\r\n    --   earnings_event an earnings event (\"Nvidia\", a date)\r\n    scope TEXT NOT NULL DEFAULT 'market'\r\n        CHECK (scope IN ('market', 'sector', 'macro_event', 'earnings_event')),\r\n    -- The subject as it was said: \"the Qs\", \"semis\", \"the 10-year\".\r\n    subject TEXT NOT NULL DEFAULT '',\r\n    -- The tradeable proxy the reading is scored with: QQQ for \"the Qs\",\r\n    -- SMH for \"semis\", '' when there is none.\r\n    proxy_ticker TEXT NOT NULL DEFAULT '',\r\n    -- bullish | bearish | neutral | mixed | watch\r\n    stance TEXT NOT NULL DEFAULT 'neutral'\r\n        CHECK (stance IN ('bullish', 'bearish', 'neutral', 'mixed', 'watch')),\r\n    -- forward | retrospective | reported\r\n    claim_kind TEXT NOT NULL DEFAULT 'forward',\r\n    -- recap | preview | setup | interview | sponsor\r\n    section TEXT NOT NULL DEFAULT '',\r\n    -- The horizon, when one was stated.\r\n    horizon_text TEXT NOT NULL DEFAULT '',\r\n    -- The event the reading is about, when it has one (YYYYMMDD).\r\n    event_date TEXT NOT NULL DEFAULT '',\r\n    event_time_sec REAL,\r\n    -- The EXACT transcript text this reading was read from. NOT NULL, for\r\n    -- the same reason trade_signals.evidence_text is: a reading you cannot\r\n    -- point at is a reading you cannot check.\r\n    evidence_text TEXT NOT NULL,\r\n    -- Which extractor version produced this row.\r\n    parser_version TEXT NOT NULL,\r\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n    -- One row per (video, subject, stance): a show that says \"semis are\r\n    -- the leadership\" three times says it once, and the reader wants the\r\n    -- stance, not the repetition.\r\n    UNIQUE(video_id, scope, subject, stance, event_date, parser_version)\r\n)"
@@ -778,6 +814,18 @@
   "name": "idx_kryptospace_turns_person",
   "tbl_name": "kryptospace_turns",
   "sql": "CREATE INDEX idx_kryptospace_turns_person ON kryptospace_turns(person)"
+ },
+ {
+  "type": "index",
+  "name": "idx_lanceb_card_trades_date",
+  "tbl_name": "lanceb_card_trades",
+  "sql": "CREATE INDEX idx_lanceb_card_trades_date ON lanceb_card_trades(card_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_lanceb_report_cards_date",
+  "tbl_name": "lanceb_report_cards",
+  "sql": "CREATE INDEX idx_lanceb_report_cards_date ON lanceb_report_cards(card_date)"
  },
  {
   "type": "index",

@@ -110,6 +110,12 @@ const DERIVED_TABLES = [
   'kryptospace_turns',
   'kryptospace_claims',
   'podcast_claims',
+  'lanceb_documents',
+  'lanceb_videos',
+  'lanceb_report_cards',
+  'lanceb_card_sections',
+  'lanceb_card_segments',
+  'lanceb_card_trades',
 ];
 
 function pythonLauncher() {
