@@ -49,6 +49,16 @@ node tools/worktree.js remove fix/my-change --delete-branch
 `--delete-branch` deletes the branch only if it is merged (`git branch -d`). `--force` passes through to
 `git worktree remove` for a worktree that still has changes.
 
+- **Run `remove` in a separate command after your session has left the worktree.** Windows will not
+  delete a folder that any process has as its current directory, and an agent session's shell may
+  still be sitting there. In that case git empties the folder and drops the worktree, but the folder
+  itself stays. The helper then still deletes the branch, and prints the `rmdir` that removes the
+  empty folder once nothing uses it (measured 2026-12-12).
+- **Delete the branch on GitHub after `remove --delete-branch`, not before.** A squash-merged branch
+  is never an ancestor of `main`, so `git branch -d` accepts it only while its upstream still exists.
+  Once the upstream is gone, only `git branch -D` removes it: first check that its content is on
+  `main`.
+
 **Never run `git worktree remove` on a worktree that has a link inside it.** git follows a junction
 and deletes what it points at. Measured on 2026-12-12 with git for Windows: the target's files were
 gone. That is why the helper keeps its one link in the shared parent folder, outside every worktree.

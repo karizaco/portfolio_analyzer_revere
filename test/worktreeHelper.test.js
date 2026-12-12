@@ -104,3 +104,22 @@ test('remove refuses the main checkout', () => {
   const { root } = repo();
   assert.throws(() => remove(root, root), /main checkout/);
 });
+
+test('remove finishes the job when a process holds the emptied folder open', () => {
+  const { root } = repo();
+  const made = create(root, 'feature/held', { base: 'main', fetch: false });
+  // A process whose current directory is the worktree, as a shell or an agent
+  // session's would be. On Windows it keeps git from deleting the folder.
+  const holder = require('node:child_process').spawn(process.execPath, ['-e', 'setTimeout(() => {}, 60000)'],
+    { cwd: made.path, stdio: 'ignore' });
+  try {
+    const gone = remove(root, 'feature/held', { deleteBranch: true });
+    assert.match(gone.branch, /^deleted feature\/held/, 'the branch is still deleted');
+    assert.equal(execFileSync('git', ['worktree', 'list'], { cwd: root, encoding: 'utf8' }).includes('feature-held'), false);
+    if (fs.existsSync(made.path)) {
+      assert.match(gone.note, /rmdir/, 'a folder left behind is reported, with the command that removes it');
+    }
+  } finally {
+    holder.kill();
+  }
+});
