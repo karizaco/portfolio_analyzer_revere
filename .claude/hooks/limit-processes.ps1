@@ -81,15 +81,16 @@ function Stop-With($message) {
 
 # 1. The suite. It is the one command here that starts a process per test
 #    file, and the count is a property of the repository, not of the
-#    machine: 98 test files means ~98 processes.
+#    machine: one process per test file, and this repository has hundreds of
+#    them.
 #
 #    `npm run test:benchmark` is deliberately ALLOWED: it is a single
 #    file, so it is one process. It is slow, not wide.
 if (($command -match 'npm\s+(run\s+)?test') -and ($command -notmatch 'test:benchmark')) {
-    Stop-With ('BLOCKED: `npm test` starts one node process per test file -- this ' +
-        'repository has 98 of them, so the suite is ~97 processes at once. Run it ' +
-        'yourself in a terminal, or run the files you need: ' +
-        '`node --test --test-concurrency=8 test/<file>.test.js`.')
+    Stop-With ('BLOCKED: `npm test` starts one node process per test file, and this ' +
+        'repository has hundreds of them. Run the files you need, at a concurrency the ' +
+        'guard allows: `node --test --test-concurrency=4 test/<file>.test.js`. ' +
+        '6 or more puts the run over this guard''s own limit.')
 }
 
 # 1b. THE CLEANUP COMMANDS ARE ALWAYS ALLOWED. A guard that blocks the

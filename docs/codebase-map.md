@@ -116,6 +116,7 @@
 - `config/ticker_lexicon_seed.csv` — ticker allowlist (Revere + Qullamaggie)
 - `data/qmg_ground_truth.json` — the Qullamaggie ground truth; **verified against its pixels**, and checked by `tools/checkGroundTruthConsistency.js` (see below)
 - `STATUS.md` — the measured current state (catalog counts, media on disk, the outstanding work) and the September 2026 OCR campaign history. Its numbers are a snapshot; § *Re-measuring* there has the commands that regenerate them.
+  > **Superseded (2026-12-12):** `STATUS.md` is now generated from the tracked data by `node tools/buildStatus.js`; the hand-written page described here is `docs/history/status-2026-10-29.md`.
 
 ### Tests
 
