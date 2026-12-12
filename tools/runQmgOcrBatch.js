@@ -45,7 +45,6 @@ const { videoIdFromMediaPath } = require('../src/video/analysisState');
 const {
   findMedia,
   findMediaForDate,
-  getMediaRoots,
   resolveMediaPath,
 } = require('../src/video/mediaRoots');
 // The child supervisor lives in the shared daemon-support module, so every
@@ -57,13 +56,15 @@ const {
   superviseChild,
   STDOUT_TAIL_CHARS,
 } = require('./qmg_scan_daemon_support');
-const { mediaRoot } = require('./mediaRoot.js');
+const { mediaDirs } = require('./mediaRoot.js');
 
 const ROOT = path.resolve(__dirname, '..');
-// Prefer the out-of-tree media root. mediaRoots.js still covers a configured
-// in-repo library if MEDIA_ROOT is unset and the D: default is absent.
-const VIDEO_DIR_1080 = path.join(mediaRoot(), 'downloads_1080p');
-const VIDEO_DIR_HIRES = path.join(mediaRoot(), 'downloads_720p');
+// The out-of-tree media root when this machine has one, otherwise the
+// machine's own media_roots.json (tools/mediaRoot.js has the order). The
+// search covers both, so a video is found wherever this machine keeps it.
+const MEDIA = mediaDirs();
+const VIDEO_DIR_1080 = MEDIA.dir1080;
+const VIDEO_DIR_HIRES = MEDIA.dir720;
 const OUT_ROOT = path.join(ROOT, 'data', 'video_scan_test', '_rerun');
 
 // Per-video timeout: EasyOCR at ~60-90s/frame Ã— 6 frames = 360-540s; give 40 min for longer videos
@@ -363,8 +364,10 @@ function findVideo(dateKey) {
     dateKey,
     videoId: catalog && catalog.video_id,
     downloadPath: catalog && catalog.download_path,
+    dirs: MEDIA.searchDirs,
   }) || findMediaForDate(dateKey, {
     downloadPath: catalog && catalog.download_path,
+    dirs: MEDIA.searchDirs,
   });
   if (!hit) return null;
   return {
@@ -612,9 +615,7 @@ async function main() {
   console.log(`Production profile: ${DEFAULT_PROFILE_ID}`);
   console.log(`Media 1080p: ${VIDEO_DIR_1080}`);
   console.log(`Media hires: ${VIDEO_DIR_HIRES}`);
-  if (MEDIA.extra_dirs && MEDIA.extra_dirs.length) {
-    console.log(`Media extra: ${MEDIA.extra_dirs.join('; ')}`);
-  }
+  console.log(`Media search (${MEDIA.source}): ${MEDIA.searchDirs.join('; ')}`);
   console.log(`Run tag: ${runTag}`);
   console.log(`Dates: ${dates.join(', ')}`);
   console.log(`Parallelism: ${parallel}${args.lowCpu ? ' (low-cpu mode)' : ''}`);

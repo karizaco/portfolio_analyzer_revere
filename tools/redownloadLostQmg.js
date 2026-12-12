@@ -29,7 +29,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { mediaRoot } = require('./mediaRoot.js');
+const { mediaDirs, isInDirs } = require('./mediaRoot.js');
 
 const argv = process.argv.slice(2);
 const batchSize = Number(readFlag(argv, '--batch')) || 30;
@@ -39,9 +39,9 @@ const dryRun = argv.includes('--dry-run');
 const cookiesFile = readFlag(argv, '--cookies') || 'data/youtube_cookies.txt';
 
 const PROJECT = path.resolve(__dirname, '..');
-const MEDIA_ROOT = mediaRoot(readFlag(argv, '--media-root'));
-const DL_1080 = path.join(MEDIA_ROOT, 'downloads_1080p');
-const DL_720 = path.join(MEDIA_ROOT, 'downloads_720p');
+const MEDIA = mediaDirs(readFlag(argv, '--media-root'));
+const DL_1080 = MEDIA.dir1080;
+const DL_720 = MEDIA.dir720;
 const DB = path.join(PROJECT, 'data', 'video_pipeline', 'state.sqlite');
 // The record of the 718 videos destroyed on 2026-10-21, generated from the
 // pre-loss state.sqlite in git HEAD. This — not the live DB — defines the
@@ -99,7 +99,6 @@ json.dump([dict(r) for r in rows], sys.stdout)
 }
 
 const norm = (p) => String(p || '').replace(/\\/g, '/').toLowerCase();
-const mediaRootNorm = norm(MEDIA_ROOT);
 
 /**
  * Split the catalog into what is already recovered and what is still lost.
@@ -137,7 +136,7 @@ function partition(rows) {
     const row = byId.get(entry.video_id);
     if (!row) continue;                       // not in the live catalog
     const p = norm(row.download_path);
-    if (p.startsWith(mediaRootNorm)) { done.add(entry.video_id); continue; }
+    if (p && isInDirs(p, MEDIA.outOfTreeDirs)) { done.add(entry.video_id); continue; }
     if (!p) { /* reset but not yet downloaded — still lost */ }
 
     const want720 = entry.scope === '720p' || KNOWN_720P_ONLY.has(entry.video_id);
@@ -255,7 +254,7 @@ fs.mkdirSync(DL_720, { recursive: true });
 const rows = catalog();
 const { done, scopes } = partition(rows);
 
-console.log('[redownload] media root   : ' + MEDIA_ROOT);
+console.log('[redownload] media dirs   : ' + MEDIA.outOfTreeDirs.join('; ') + ' (' + MEDIA.source + ')');
 console.log('[redownload] already have : ' + done.size);
 console.log('[redownload] free on C:   : ' + freeGb(PROJECT).toFixed(1) + ' GB');
 console.log('[redownload] still lost   : ' +

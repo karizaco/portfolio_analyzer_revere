@@ -57,11 +57,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const cp = require('node:child_process');
 const { mediaVideoId } = require('./mediaVideoId.js');
-const { mediaRoot } = require('./mediaRoot.js');
+const { mediaDirs } = require('./mediaRoot.js');
 
 const REPO = path.resolve(__dirname, '..');
 const DATA = path.join(REPO, 'data');
-const DEFAULT_MEDIA_ROOT = mediaRoot();
 const LIVE_RUN_TAG = 'qmg-sweep-20261025';
 
 // Ground-truth benchmark fixtures: the benchmark resolves the WIDEST candidate
@@ -89,7 +88,7 @@ const argv = process.argv.slice(2);
 const EXECUTE = argv.includes('--execute');
 const KEEP_LIVE = argv.includes('--keep-live-snapshots');
 const INCLUDE_LIVE_FRAMES = argv.includes('--include-live-frames');
-const MEDIA_ROOT = readFlag(argv, '--media-root') || DEFAULT_MEDIA_ROOT;
+const MEDIA = mediaDirs(readFlag(argv, '--media-root'));
 const ONLY_DIRS = readFlags(argv, '--dir').map((d) => path.resolve(REPO, d));
 if (ONLY_DIRS.length) {
   for (const d of ONLY_DIRS) {
@@ -116,8 +115,7 @@ function dirBytes(dir) {
 
 // ---------------------------------------------------------------- media on disk
 const onDisk = new Set();
-for (const d of ['downloads_1080p', 'downloads_720p']) {
-  const p = path.join(MEDIA_ROOT, d);
+for (const p of MEDIA.searchDirs) {
   if (!fs.existsSync(p)) continue;
   for (const f of fs.readdirSync(p)) {
     if (!f.toLowerCase().endsWith('.mp4')) continue;
@@ -213,7 +211,7 @@ for (const x of toDelete) {
 }
 
 console.log('Prune regenerable OCR snapshots (' + (EXECUTE ? 'EXECUTE' : 'dry-run') + ')');
-console.log('  media root       : ' + MEDIA_ROOT);
+console.log('  media dirs       : ' + MEDIA.searchDirs.join('; '));
 console.log('  media on disk    : ' + onDisk.size + ' videos');
 console.log('  authoritative ids: ' + AUTHORITATIVE.size + ' (SQLite ' + dbRows.length + ' + ledger ' + ledger.length + ')');
 console.log('  protected dates  : ' + protectedDates.size + ' (a video with no media on disk)');

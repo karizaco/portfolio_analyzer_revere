@@ -474,9 +474,27 @@ still decoded — *before* the source was removed. C: went from 17.5 GB free to
 `tools/mediaRoot.js` is the single source of truth for the location:
 
 ```js
-const { mediaRoot } = require('./mediaRoot.js');
-const MEDIA_ROOT = mediaRoot();   // --media-root flag → $MEDIA_ROOT → D:/projects/portfolio_analyzer_revere_media
+const { mediaDirs } = require('./mediaRoot.js');
+const MEDIA = mediaDirs();   // MEDIA.dir1080, MEDIA.dir720, MEDIA.searchDirs, MEDIA.source
 ```
+
+**There are TWO computers and TWO layouts, and the resolver has to serve both**
+(fixed 2026-12-11). The restore computer keeps the media under
+`D:/projects/portfolio_analyzer_revere_media/{downloads_1080p,downloads_720p}`.
+The other computer has no such directory: its 1080p library is the flat
+`D:/data/portfolio_analyzer_revere/videos` (658 files), configured in its own
+git-ignored `data/video_pipeline/media_roots.json` and read by
+`src/video/mediaRoots.js`. The merge that brought this section in made nine tools
+join the hard-coded `D:/projects/...` path, so on the second computer the OCR
+target list was EMPTY, the downloaders would have written to a directory nothing
+else reads, and `runQmgOcrBatch.js` crashed on a deleted `MEDIA` variable.
+
+`mediaDirs()` resolves, first match wins: `--media-root` flag → `$MEDIA_ROOT` →
+the `D:/projects/...` default **only if it exists** → the machine's
+`media_roots.json` → the `D:/projects/...` default anyway (so an unconfigured
+machine still never downloads into the git tree). The configured directories are
+always SEARCHED, even when a root wins for writing. Pinned by
+`test/mediaRootFallback.test.js`.
 
 Every media-touching tool resolves its paths through it, so **do not hardcode a
 drive letter** in a new tool. `tools/removeMovedMedia.js` performs the
@@ -867,19 +885,30 @@ video takes 150-450 s. Its state lives in `data/qmg_ocr_sweep.json` (`done` and
 `failed` maps) and it is safe to stop and restart — the work list is derived
 from what is on disk, so a scanned video drops out on the next pass.
 
-**The crop is chosen per date**, not globally (`cropForDate` in
-`tools/runQmgOcrBatch.js`):
+**The crop is ERA-CONDITIONAL and lives in `src/video/chartStreamCrop.js`**
+(`0.86,0.60,0.14,0.28` before 2023-05-18, `0.82,0.60,0.18,0.32` from it) — see
+§ *The chart-stream crop — MEASURED off the pixels, and ERA-CONDITIONAL*. The
+sweep branch had its own per-date override, `cropForDate` in
+`tools/runQmgOcrBatch.js`, and the 2026-12-09 merge kept main's era rule, so
+**`cropForDate` no longer exists**. The override it applied, for the record:
 
-| date | crop | why |
-|---|---|---|
-| `>= 20231201` | `0.80,0.60,0.20,0.26` | the position column moved left and up |
-| `>= 20230501` | `0.83,0.55,0.17,0.45` | the table widened in May 2023 |
-| earlier | `0.86,0.62,0.14,0.22` | the default short crop |
+| date | crop the sweep's logs used |
+|---|---|
+| `>= 20231201` | `0.80,0.60,0.20,0.26` |
+| `>= 20230501` | `0.83,0.55,0.17,0.45` |
+| earlier | `0.86,0.62,0.14,0.22` |
 
-70 older logs were scanned before this rule existed and carry a crop that does
-not match their date. Re-scanning them is **not** worth the EasyOCR hours: the
-paired crop comparison shows the tall and short crops tie on recall (46/69
-each) with the short crop slightly better on precision.
+`cropForDate` was in the sweep branch from `0f02a23` (2026-10-25, before the
+sweep started) until the merge, so **the 176 logs of run tag
+`qmg-sweep-20261128` were read with these crops, not with the era crop**, and a
+scan run today reads a different rectangle. Each
+log records the region it actually used (`phash_region_fraction`), so compare
+the two only with that field in hand. The paired comparison the sweep branch
+made (tall vs short crop tie on recall, 46/69 each) predates the era rule.
+
+**The sweep's logs are on the restore computer.** The second computer has only
+64 EasyOCR-scanned videos, so `tools/listOcrTargets.js` there reports ~512
+candidates and a sweep started there would redo the restore computer's work.
 
 **Early-2021 and late-2021 videos legitimately produce short lists.** The
 sweep's first 106 videos run 4-13 tickers, and the thin ones are the 2021

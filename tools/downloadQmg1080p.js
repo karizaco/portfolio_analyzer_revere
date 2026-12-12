@@ -39,7 +39,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { ensureDownloadDirs } = require('../src/video/mediaRoots');
-const { mediaRoot } = require('./mediaRoot.js');
+const { mediaDirs } = require('./mediaRoot.js');
 
 const {
   CANDIDATE_SQL,
@@ -86,12 +86,15 @@ const formatCode = String(height === 720 ? '136' : '137');
 
 const dbPath = path.resolve('data/video_pipeline/state.sqlite');
 // Where new files land. --dl-dir is the older flag; --out-dir is the current
-// one. With neither, land outside the git tree (mediaRoot), never in
-// data/video_pipeline/ — a sparse-checkout prune destroyed in-tree media.
+// one. With neither, land where this machine keeps its media
+// (tools/mediaRoot.js mediaDirs(): the out-of-tree root when it exists, else
+// the machine's media_roots.json). Never default into data/video_pipeline/
+// on a machine with no configuration — a sparse-checkout prune destroyed
+// in-tree media.
 const outDirArg = readFlag(argv, '--out-dir') || readFlag(argv, '--dl-dir');
 const dlDir = outDirArg
   ? path.resolve(outDirArg)
-  : path.join(mediaRoot(), height === 720 ? 'downloads_720p' : 'downloads_1080p');
+  : (height === 720 ? mediaDirs().dir720 : mediaDirs().dir1080);
 ensureDownloadDirs();
 const checkpointFileArg = readFlag(argv, '--checkpoint-file');
 const checkpointPath = checkpointFileArg

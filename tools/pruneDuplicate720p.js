@@ -30,7 +30,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { mediaVideoId } = require('./mediaVideoId.js');
-const { mediaRoot } = require('./mediaRoot.js');
+const { mediaDirs } = require('./mediaRoot.js');
 
 const argv = process.argv.slice(2);
 const readFlag = (f) => {
@@ -38,9 +38,9 @@ const readFlag = (f) => {
   return i === -1 ? null : argv[i + 1];
 };
 
-const MEDIA_ROOT = mediaRoot(readFlag('--media-root'));
-const DIR_1080 = path.join(MEDIA_ROOT, 'downloads_1080p');
-const DIR_720 = path.join(MEDIA_ROOT, 'downloads_720p');
+const MEDIA = mediaDirs(readFlag('--media-root'));
+const DIR_1080 = MEDIA.dir1080;
+const DIR_720 = MEDIA.dir720;
 const execute = argv.includes('--execute');
 
 const HEIGHT_TOLERANCE = 4;
@@ -78,7 +78,7 @@ function idOf(file) {
 }
 
 if (!fs.existsSync(DIR_1080) || !fs.existsSync(DIR_720)) {
-  console.error('[prune720] missing media directory under ' + MEDIA_ROOT);
+  console.error('[prune720] missing media directory: ' + DIR_1080 + ' or ' + DIR_720);
   process.exit(1);
 }
 

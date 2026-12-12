@@ -26,9 +26,9 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
 const { mediaVideoId } = require('./mediaVideoId.js');
-const { mediaRoot } = require('./mediaRoot.js');
+const { mediaDirs } = require('./mediaRoot.js');
 
-const MEDIA_ROOT = mediaRoot();
+const MEDIA = mediaDirs();
 
 const argv = process.argv.slice(2);
 const limit = Number(argv[argv.indexOf('--limit') + 1]) || 0;
@@ -47,8 +47,8 @@ function collectTargets() {
   // --- Videos on disk, by bare id -------------------------------------------
   const onDisk = new Map();   // video_id -> { file, dir, resolution }
   for (const [dir, resolution] of [
-    [path.join(MEDIA_ROOT, 'downloads_1080p'), '1080p'],
-    [path.join(MEDIA_ROOT, 'downloads_720p'), '720p'],
+    ...MEDIA.dirs1080.map((d) => [d, '1080p']),
+    ...MEDIA.dirs720.map((d) => [d, '720p']),
   ]) {
     let files;
     try {

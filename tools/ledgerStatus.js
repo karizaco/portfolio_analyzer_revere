@@ -16,10 +16,10 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { mediaRoot } = require('./mediaRoot.js');
+const { mediaDirs, isInDirs } = require('./mediaRoot.js');
 
 const PROJECT = path.resolve(__dirname, '..');
-const MEDIA_ROOT = mediaRoot(readFlag('--media-root'));
+const MEDIA = mediaDirs(readFlag('--media-root'));
 const LEDGER = path.join(PROJECT, 'data', '_lost_videos_ledger.json');
 const DB = path.join(PROJECT, 'data', 'video_pipeline', 'state.sqlite');
 const PY = process.platform === 'win32' ? 'py' : 'python3';
@@ -58,7 +58,6 @@ json.dump([dict(r) for r in rows], sys.stdout)
 }
 
 const norm = (p) => String(p || '').split('\\').join('/').toLowerCase();
-const rootNorm = norm(MEDIA_ROOT);
 
 const ledger = JSON.parse(fs.readFileSync(LEDGER, 'utf8'));
 const rows = catalog();
@@ -84,7 +83,8 @@ for (const entry of ledger) {
   else key = 'qmg-1080p';
 
   const p = norm(row.download_path);
-  if (p.startsWith(rootNorm)) scopes[key].recovered += 1;
+  // Recovered = the row points into this machine's out-of-tree media.
+  if (p && isInDirs(p, MEDIA.outOfTreeDirs)) scopes[key].recovered += 1;
   else scopes[key].lost.push(entry.video_id);
 }
 

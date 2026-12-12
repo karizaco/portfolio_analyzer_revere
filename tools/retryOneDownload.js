@@ -29,7 +29,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { mediaRoot } = require('./mediaRoot.js');
+const { mediaDirs } = require('./mediaRoot.js');
 
 const argv = process.argv.slice(2);
 function flag(name, dflt) {
@@ -48,7 +48,7 @@ if (!ids.length) {
 const attempts = Number(flag('--attempts', 5));
 const height = Number(flag('--height', 1080));
 const cookies = flag('--cookies', 'data/youtube_cookies.txt');
-const dlDir = path.resolve(flag('--dl-dir', path.join(mediaRoot(), 'downloads_1080p')));
+const dlDir = path.resolve(flag('--dl-dir', height === 720 ? mediaDirs().dir720 : mediaDirs().dir1080));
 const py = process.platform === 'win32' ? 'py' : 'python3';
 
 // The upload date is only known from SQLite; the downloader writes

@@ -19,7 +19,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { mediaRoot } = require('./mediaRoot.js');
+const { mediaDirs } = require('./mediaRoot.js');
 
 const argv = process.argv.slice(2);
 const readFlag = (f) => {
@@ -27,13 +27,13 @@ const readFlag = (f) => {
   return i === -1 ? null : argv[i + 1];
 };
 
-const MEDIA_ROOT = mediaRoot(readFlag('--media-root'));
+const MEDIA = mediaDirs(readFlag('--media-root'));
 const quiet = argv.includes('--quiet');
 const TOLERANCE = 4;
 
 const TARGETS = [
-  { dir: path.join(MEDIA_ROOT, 'downloads_1080p'), height: 1080 },
-  { dir: path.join(MEDIA_ROOT, 'downloads_720p'), height: 720 },
+  { dir: MEDIA.dir1080, height: 1080 },
+  { dir: MEDIA.dir720, height: 720 },
 ];
 
 function probe(file) {
