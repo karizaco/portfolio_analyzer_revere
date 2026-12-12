@@ -10,7 +10,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
-const { MARKER, collect, render } = require('../tools/buildStatus');
+const { MARKER, checkStatus, collect, render } = require('../tools/buildStatus');
 
 const ROOT = path.resolve(__dirname, '..');
 const schema = (file) => fs.readFileSync(path.join(ROOT, 'data', 'db', file), 'utf8').replace(/^\uFEFF/, '');
@@ -133,4 +133,29 @@ test('the committed STATUS.md is the generated one', () => {
   assert.ok(text.includes(MARKER), 'STATUS.md was edited by hand: run node tools/buildStatus.js');
   // And the generator still runs on the real repository.
   assert.match(render(collect(ROOT, { date: '2026-12-12', commit: 'test' })), /## Repository health/);
+});
+
+test('--check: current, then stale when the data moves, and unknown while it is uncommitted', () => {
+  const root = scratchRepo();
+  const { execFileSync } = require('node:child_process');
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@x.invalid', '-c', 'core.hooksPath=', ...args],
+    { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
+  fs.writeFileSync(path.join(root, 'STATUS.md'), render(collect(root, OPTIONS)));
+  git('init', '-q');
+  git('add', '-A');
+  git('commit', '-q', '-m', 'data and page');
+  // The header (date, commit) does not count: only the body is compared.
+  assert.equal(checkStatus(root, { ...OPTIONS, date: '2030-01-01', commit: 'other' }).state, 'current');
+
+  const db = new DatabaseSync(path.join(root, 'data', 'video_pipeline', 'state.sqlite'));
+  db.prepare(`INSERT INTO discord_messages (source_id, discord_message_id, author_id, author_name, content, posted_at, ingested_at, raw_json)
+    VALUES (1, 'm3', 'u', 'u', 'x', '2026-11-03T10:00:00Z', 'x', '')`).run();
+  db.close();
+  const unknown = checkStatus(root, OPTIONS);
+  assert.equal(unknown.state, 'unknown', 'uncommitted data must not be judged');
+  assert.deepEqual(unknown.changed, ['data/video_pipeline/state.sqlite']);
+
+  git('add', '-A');
+  git('commit', '-q', '-m', 'more data');
+  assert.equal(checkStatus(root, OPTIONS).state, 'stale');
 });

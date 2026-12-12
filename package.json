@@ -9,6 +9,8 @@
     "hooks:install": "node tools/installGitHooks.js",
     "hooks:check": "node tools/installGitHooks.js --check",
     "worktree": "node tools/worktree.js",
+    "status": "node tools/buildStatus.js",
+    "status:check": "node tools/buildStatus.js --check",
     "derived:status": "node tools/derivedRecord.js status",
     "derived:export": "node tools/derivedRecord.js export",
     "derived:rebuild": "node tools/derivedRecord.js rebuild",

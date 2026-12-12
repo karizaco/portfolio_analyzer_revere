@@ -18,8 +18,11 @@
  * read, so two computers with the same commit generate the same page. Nothing
  * is fetched and nothing is written except STATUS.md.
  *
- *   node tools/buildStatus.js            write STATUS.md
+ *   node tools/buildStatus.js            write STATUS.md (npm run status)
  *   node tools/buildStatus.js --stdout   print it instead
+ *   node tools/buildStatus.js --check    exit 1 when STATUS.md is out of date
+ *                                        (npm run status:check; the pre-push
+ *                                        hook runs it as a warning)
  *   options: --root <repo>  --date YYYY-MM-DD  --commit <label>   (tests)
  */
 
@@ -52,7 +55,9 @@ function all(db, sql, ...params) {
 
 function git(root, args) {
   try {
-    return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    // trimEnd, not trim: `git status --porcelain` starts a line with a space
+    // (" M path"), and trimming it cut the first letter off the first path.
+    return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trimEnd();
   } catch {
     return null;
   }
@@ -478,6 +483,38 @@ function render(data) {
   return `${out.join('\n').replace(/\n{3,}/g, '\n\n').replace(/\s+$/, '')}\n`;
 }
 
+// What the page counts. A change to any of these that is not committed makes
+// the page depend on this checkout, so --check cannot say whether it is stale.
+const STATUS_INPUTS = [
+  'data/video_pipeline/state.sqlite', 'data/seekingalpha', 'data/derived', 'data/x_pipeline/archive',
+  'data/qmg_ground_truth.json', 'data/qmg_ocr_sweep.json', 'test', 'AGENTS.md', 'CLAUDE.md',
+  'src/sources/registry.js',
+];
+
+/** The page without its header: the header carries the date and the commit. */
+function body(text) {
+  const normalized = String(text || '').replace(/\r\n/g, '\n');
+  const at = normalized.indexOf('\n## ');
+  return at >= 0 ? normalized.slice(at) : normalized;
+}
+
+/**
+ * Is the committed STATUS.md what the generator would write from this checkout?
+ *
+ * @param {string} root
+ * @param {object} [options] passed to collect()
+ * @returns {{state: 'current'|'stale'|'unknown', changed: string[]}}
+ */
+function checkStatus(root, options = {}) {
+  const changed = (git(root, ['status', '--porcelain', '--untracked-files=all', '--', ...STATUS_INPUTS]) || '')
+    .split('\n').filter(Boolean).map((line) => line.slice(3));
+  if (changed.length) return { state: 'unknown', changed };
+  const file = path.join(root, 'STATUS.md');
+  const committed = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+  const fresh = render(collect(root, options));
+  return { state: body(committed) === body(fresh) ? 'current' : 'stale', changed: [] };
+}
+
 function main() {
   const args = process.argv.slice(2);
   const flag = (name) => {
@@ -485,6 +522,23 @@ function main() {
     return i >= 0 ? args[i + 1] : undefined;
   };
   const root = path.resolve(flag('--root') || path.join(__dirname, '..'));
+  if (args.includes('--check')) {
+    // --hook: the pre-push form. It says something only when the page is stale,
+    // and it never blocks (the hook ignores the exit code).
+    const hook = args.includes('--hook');
+    const result = checkStatus(root, { date: flag('--date'), commit: flag('--commit') });
+    if (result.state === 'stale') {
+      console.error(`${hook ? 'pre-push: warning: ' : ''}STATUS.md is out of date with the data it counts: `
+        + 'run `npm run status` and commit it.');
+      process.exitCode = 1;
+    } else if (!hook && result.state === 'current') {
+      console.log('STATUS.md is current.');
+    } else if (!hook) {
+      console.log(`STATUS.md not checked: ${result.changed.length} uncommitted change(s) to the data it counts, `
+        + `e.g. ${result.changed[0]}.`);
+    }
+    return;
+  }
   const text = render(collect(root, { date: flag('--date'), commit: flag('--commit') }));
   if (args.includes('--stdout')) {
     process.stdout.write(text);
@@ -495,6 +549,6 @@ function main() {
   console.log(`wrote ${path.relative(process.cwd(), target) || 'STATUS.md'} (${text.split('\n').length} lines)`);
 }
 
-module.exports = { MARKER, collect, render };
+module.exports = { MARKER, checkStatus, collect, render };
 
 if (require.main === module) main();

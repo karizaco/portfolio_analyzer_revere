@@ -148,6 +148,7 @@ npm run hooks:check                                    # are the git hooks activ
 npm run derived:status                                 # derived.sqlite vs its record
 npm run derived:export                                 # after writing derived rows
 node tools/checkCatalogSize.js                         # the catalog budget
+npm run status                                         # regenerate STATUS.md from the tracked data
 node tools/worktree.js create <branch>                 # a branch in its own checkout
 node tools/runWhiteboardWorker.js catalog --channel <name> --source-url <url>
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/processCensus.ps1
