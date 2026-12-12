@@ -13,6 +13,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
+const { ensureDerivedFromRecord } = require('../src/db/derivedStore');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'config', 'ticker_lexicon_martinlukkt.csv');
@@ -65,6 +66,8 @@ async function verify(ticker) {
 }
 
 async function main() {
+  // derived.sqlite is a build of data/derived/: rebuild it first if it is missing.
+  ensureDerivedFromRecord();
   const db = new DatabaseSync(path.join(ROOT, 'data', 'video_pipeline', 'derived.sqlite'), { readOnly: true });
   const spoken = new Map(
     db.prepare(

@@ -343,6 +343,36 @@ preference", not "wrong", and a reader must not drop a name on it.
 (Measured on the watchlist's 24 distinct names: all 24 are in it.)
 Deciding what a source may REPORT is still that source's own allow-list.
 
+### The tracked data: one writer per file, and `derived.sqlite` is rebuilt from text (2026-12-12)
+
+Git cannot merge a SQLite file, so the tracked data is laid out so that no
+two computers write the same binary. Full details are in CLAUDE.md.
+
+| tracked | written by |
+|---|---|
+| `data/video_pipeline/state.sqlite` (the catalog, 60 MiB budget) | this computer |
+| `data/derived/*.jsonl`, `_meta.json`, `_schema.json` (the record of `derived.sqlite`) | this computer |
+| `data/seekingalpha/catalog.sqlite` + `data/seekingalpha/articles/*.json` | the Seeking Alpha crawl (the other computer) |
+| `data/discord_pipeline/raw/<source>/<YYYY-MM>.jsonl` (the Discord payloads) | the Discord ingest tools |
+
+**`data/video_pipeline/derived.sqlite` is NOT tracked.** Its record is the
+text in `data/derived/`, and the file is rebuilt from it:
+
+* After a tool writes derived rows: `npm run derived:export`, then commit
+  ALL of `data/derived/` (`git add -A data/derived`). The pre-commit hook
+  refuses a record that does not match the database or is only partly
+  staged, and refuses `derived.sqlite` itself.
+* After a pull, the post-merge hook rebuilds the database when that is safe.
+  `npm run derived:status` says where things stand; `derived:rebuild` and
+  `derived:verify` do the rest.
+* The tool REFUSES an export that would overwrite pulled rows, and a rebuild
+  that would drop rows not yet exported. Do not reach for `--force` without
+  reading `npm run derived:status` first.
+
+The git hooks live in `tools/githooks/` and run once `npm install` (or
+`npm run hooks:install`) has set `core.hooksPath`. Do not commit with
+`--no-verify`.
+
 ## Data folder policy
 
 ### Download subdirectories (`data/video_pipeline/`)

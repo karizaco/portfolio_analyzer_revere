@@ -1,0 +1,1148 @@
+[
+ {
+  "type": "table",
+  "name": "asym_articles",
+  "tbl_name": "asym_articles",
+  "sql": "CREATE TABLE asym_articles (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    video_id TEXT NOT NULL UNIQUE,\r\n    -- The overall market assessment. The author calls this \"Market\r\n    -- Backdrop\" in the current format and \"Overall\" in the older one.\r\n    backdrop TEXT NOT NULL DEFAULT '',\r\n    -- The index trend. \"Overall Trend\" now, \"Index Trends\" before.\r\n    trend TEXT NOT NULL DEFAULT '',\r\n    -- The new-highs/new-lows breadth reading.\r\n    breadth TEXT NOT NULL DEFAULT '',\r\n    -- The up/down momentum reading.\r\n    momentum TEXT NOT NULL DEFAULT '',\r\n    -- The per-cap-size breakdown, as JSON:\r\n    --   {\"trend\":[{\"cap\":\"Large Cap\",\"state\":\"mixed\"}], ...}\r\n    cap_sizes TEXT NOT NULL DEFAULT '',\r\n    -- The sectors in focus and the ones to avoid, as JSON:\r\n    --   [{\"sector\":\"Technology\",\"tier\":\"primary\",\"evidence\":\"...\"}]\r\n    sectors TEXT NOT NULL DEFAULT '',\r\n    -- The plan sections, as JSON:\r\n    --   [{\"number\":1,\"title\":\"Market Posture\",\"state\":\"...\",\"body\":[...]}]\r\n    plan_sections TEXT NOT NULL DEFAULT '',\r\n    -- The conditional scenarios, as JSON.\r\n    scenarios TEXT NOT NULL DEFAULT '',\r\n    -- The Bottom Line paragraph.\r\n    bottom_line TEXT NOT NULL DEFAULT '',\r\n    -- The indices the prose mentions. Context, not calls.\r\n    index_tickers TEXT NOT NULL DEFAULT '',\r\n    -- The parsed narrative paragraphs.\r\n    paragraphs TEXT NOT NULL DEFAULT '',\r\n    -- Which parser version produced this row, so a re-run with a changed\r\n    -- parser can be told apart from the previous one.\r\n    parser_version TEXT NOT NULL DEFAULT '',\r\n    parsed_at TEXT NOT NULL DEFAULT (datetime('now'))\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "asym_frame_ocr",
+  "tbl_name": "asym_frame_ocr",
+  "sql": "CREATE TABLE asym_frame_ocr (\r\n    frame_path TEXT PRIMARY KEY,\r\n    file_bytes INTEGER NOT NULL DEFAULT 0,\r\n    file_mtime INTEGER NOT NULL DEFAULT 0,\r\n    parser_version TEXT NOT NULL DEFAULT '',\r\n    rows_json TEXT NOT NULL DEFAULT '[]',\r\n    confidence REAL NOT NULL DEFAULT 0,\r\n    parsed_at TEXT NOT NULL DEFAULT (datetime('now'))\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "asym_frames",
+  "tbl_name": "asym_frames",
+  "sql": "CREATE TABLE asym_frames (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    video_id TEXT NOT NULL,\r\n    -- Which frame of the post this is, 0-based.\r\n    frame_index INTEGER NOT NULL,\r\n    -- Where in the video it was taken, in seconds.\r\n    timestamp_sec REAL NOT NULL DEFAULT 0,\r\n    -- The PNG, relative to the repository root.\r\n    file_path TEXT NOT NULL DEFAULT '',\r\n    file_bytes INTEGER NOT NULL DEFAULT 0,\r\n    width INTEGER NOT NULL DEFAULT 0,\r\n    height INTEGER NOT NULL DEFAULT 0,\r\n    -- remote | local. Whether the frame came off the CDN or off a video\r\n    -- that was already on disk.\r\n    source TEXT NOT NULL DEFAULT '',\r\n    captured_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n    UNIQUE(video_id, frame_index)\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "asym_media",
+  "tbl_name": "asym_media",
+  "sql": "CREATE TABLE asym_media (\r\n    -- The key is (video_id, kind), NOT video_id alone: a post can have BOTH a\r\n    -- 1080p video and a 16 kHz MP3 of its audio, and with video_id alone\r\n    -- the audio download OVERWROTE the video row and orphaned the MP4.\r\n    video_id TEXT NOT NULL,\r\n    -- The Mux media-upload id. The same one asym_posts carries; kept here so\r\n    -- this table can be read on its own.\r\n    media_upload_id TEXT NOT NULL DEFAULT '',\r\n    -- video | audio. The AUDIO-only path keeps a 16 kHz mono MP3 instead\r\n    -- of the 1920x1080 MP4, and the two are different files, so the row\r\n    -- has to say which one it is holding.\r\n    kind TEXT NOT NULL DEFAULT 'video',\r\n    -- Where the MP4 is, relative to the repository root.\r\n    file_path TEXT NOT NULL DEFAULT '',\r\n    file_bytes INTEGER NOT NULL DEFAULT 0,\r\n    width INTEGER NOT NULL DEFAULT 0,\r\n    height INTEGER NOT NULL DEFAULT 0,\r\n    duration_sec REAL NOT NULL DEFAULT 0,\r\n    -- pending | downloaded | error | missing\r\n    status TEXT NOT NULL DEFAULT 'pending',\r\n    error TEXT NOT NULL DEFAULT '',\r\n    -- The transcript that was made from this media, and how much of it\r\n    -- there is. The authoritative transcript row is in video_transcripts;\r\n    -- these two columns exist so the report can join one table instead of\r\n    -- two.\r\n    transcript_path TEXT NOT NULL DEFAULT '',\r\n    segment_count INTEGER NOT NULL DEFAULT 0,\r\n    transcribed_at TEXT NOT NULL DEFAULT '',\r\n    attempts INTEGER NOT NULL DEFAULT 0,\r\n    downloaded_at TEXT NOT NULL DEFAULT '',\r\n    updated_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n    PRIMARY KEY (video_id, kind)\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "asym_monitor_days",
+  "tbl_name": "asym_monitor_days",
+  "sql": "CREATE TABLE asym_monitor_days (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    video_id TEXT NOT NULL,\r\n    -- The calendar day the row is about, YYYYMMDD.\r\n    day TEXT NOT NULL,\r\n    -- Small+ market-wide breadth / momentum.\r\n    breadth_nh REAL,\r\n    breadth_nl REAL,\r\n    breadth_net REAL,\r\n    momentum_up REAL,\r\n    momentum_down REAL,\r\n    momentum_net REAL,\r\n    -- Per-group JSON: { tech: {nh,nl,up,down}, ... }.\r\n    groups_json TEXT NOT NULL DEFAULT '',\r\n    -- The MA colour cells for QQQ/SPY/MDY/IWM, as free text.\r\n    indices_json TEXT NOT NULL DEFAULT '',\r\n    source_row INTEGER NOT NULL DEFAULT 0,\r\n    UNIQUE(video_id, day)\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "asym_monitor_sheets",
+  "tbl_name": "asym_monitor_sheets",
+  "sql": "CREATE TABLE asym_monitor_sheets (\r\n    video_id TEXT PRIMARY KEY,\r\n    spreadsheet_id TEXT NOT NULL DEFAULT '',\r\n    spreadsheet_url TEXT NOT NULL DEFAULT '',\r\n    file_path TEXT NOT NULL DEFAULT '',\r\n    file_bytes INTEGER NOT NULL DEFAULT 0,\r\n    row_count INTEGER NOT NULL DEFAULT 0,\r\n    first_date TEXT NOT NULL DEFAULT '',\r\n    last_date TEXT NOT NULL DEFAULT '',\r\n    fetched_at TEXT NOT NULL DEFAULT (datetime('now'))\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "asym_sectors",
+  "tbl_name": "asym_sectors",
+  "sql": "CREATE TABLE asym_sectors (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    video_id TEXT NOT NULL,\r\n    -- One of the eleven GICS sectors.\r\n    sector TEXT NOT NULL,\r\n    -- The \"1 Mo ROC\" column.\r\n    roc_1mo REAL,\r\n    -- The \"% Change\" column, signed.\r\n    pct_change REAL,\r\n    -- The \"Rate of Change (1yr)\" column, signed. The table carries\r\n    -- three numbers per sector: 1-month ROC, day % Change, and 1-year\r\n    -- ROC. The 1-year column is white text, so its sign comes from the\r\n    -- glyph itself and is NOT taken from a colour band.\r\n    roc_1yr REAL,\r\n    -- The spread of the readings that produced the 1-year value.\r\n    roc1yr_spread REAL NOT NULL DEFAULT 0,\r\n    -- colour | ocr. Where the sign came from.\r\n    sign_source TEXT NOT NULL DEFAULT '',\r\n    -- The frame the row was read from.\r\n    frame_path TEXT NOT NULL DEFAULT '',\r\n    -- How many frames read this row.\r\n    readings INTEGER NOT NULL DEFAULT 0,\r\n    -- How many of those readings were COMPLETE -- the cell was read\r\n    -- whole, last digit included. An incomplete reading cannot be\r\n    -- compared with a complete one, so the complete ones are the\r\n    -- canonical reading.\r\n    complete_readings INTEGER NOT NULL DEFAULT 0,\r\n    -- 1 when the value came from an incomplete reading, so it is a\r\n    -- lower bound rather than a reading of the cell.\r\n    approximate INTEGER NOT NULL DEFAULT 0,\r\n    -- The spread of the readings that produced the value.\r\n    change_spread REAL NOT NULL DEFAULT 0,\r\n    frame_timestamp_sec REAL NOT NULL DEFAULT 0,\r\n    confidence REAL,\r\n    parser_version TEXT NOT NULL DEFAULT '',\r\n    parsed_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n    UNIQUE(video_id, sector)\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "clement_daily_plans",
+  "tbl_name": "clement_daily_plans",
+  "sql": "CREATE TABLE clement_daily_plans (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    source_name TEXT NOT NULL DEFAULT 'clement',\n    message_id INTEGER,\n    discord_message_id TEXT NOT NULL DEFAULT '',\n    attachment_id TEXT NOT NULL DEFAULT '',\n    as_of_date TEXT NOT NULL DEFAULT '',\n    split_x INTEGER,\n    split_frac REAL,\n    split_method TEXT NOT NULL DEFAULT '',\n    daily_buy_signal INTEGER,\n    weekly_buy_signal INTEGER,\n    above_rising_5dma INTEGER,\n    traction_last_5 INTEGER,\n    net_52w_hl_positive INTEGER,\n    technical_theme TEXT NOT NULL DEFAULT '',\n    focus_themes TEXT NOT NULL DEFAULT '',\n    situational_awareness TEXT NOT NULL DEFAULT '',\n    emotional_analysis TEXT NOT NULL DEFAULT '',\n    left_ocr_path TEXT NOT NULL DEFAULT '',\n    right_ocr_path TEXT NOT NULL DEFAULT '',\n    image_path TEXT NOT NULL DEFAULT '',\n    created_at TEXT NOT NULL DEFAULT (datetime('now'))\n)"
+ },
+ {
+  "type": "table",
+  "name": "clement_focus_episodes",
+  "tbl_name": "clement_focus_episodes",
+  "sql": "CREATE TABLE clement_focus_episodes (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    ticker TEXT NOT NULL,\n    side TEXT NOT NULL DEFAULT 'long',\n    entry_date TEXT NOT NULL,\n    exit_date TEXT NOT NULL DEFAULT '',\n    still_open INTEGER NOT NULL DEFAULT 0,\n    days INTEGER NOT NULL DEFAULT 0,\n    source TEXT NOT NULL DEFAULT 'dashboard_left_ocr',\n    created_at TEXT NOT NULL DEFAULT (datetime('now'))\n)"
+ },
+ {
+  "type": "table",
+  "name": "clement_ideas",
+  "tbl_name": "clement_ideas",
+  "sql": "CREATE TABLE clement_ideas (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    source_name TEXT NOT NULL DEFAULT 'clement',\n    message_id INTEGER NOT NULL,\n    discord_message_id TEXT NOT NULL DEFAULT '',\n    as_of_date TEXT NOT NULL DEFAULT '',\n    ticker TEXT NOT NULL DEFAULT '',\n    role TEXT NOT NULL DEFAULT 'mention',\n    theme TEXT NOT NULL DEFAULT '',\n    note TEXT NOT NULL DEFAULT '',\n    confidence TEXT NOT NULL DEFAULT 'medium',\n    source TEXT NOT NULL DEFAULT 'caption',\n    created_at TEXT NOT NULL DEFAULT (datetime('now'))\n)"
+ },
+ {
+  "type": "table",
+  "name": "clement_posts",
+  "tbl_name": "clement_posts",
+  "sql": "CREATE TABLE clement_posts (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    source_name TEXT NOT NULL DEFAULT 'clement',\n    message_id INTEGER NOT NULL,\n    discord_message_id TEXT NOT NULL DEFAULT '',\n    posted_at TEXT NOT NULL DEFAULT '',\n    as_of_date TEXT NOT NULL DEFAULT '',\n    as_of_source TEXT NOT NULL DEFAULT '',\n    post_kind TEXT NOT NULL DEFAULT 'other',\n    title TEXT NOT NULL DEFAULT '',\n    body TEXT NOT NULL DEFAULT '',\n    image_count INTEGER NOT NULL DEFAULT 0,\n    primary_attachment_id TEXT NOT NULL DEFAULT '',\n    idea_count INTEGER NOT NULL DEFAULT 0,\n    created_at TEXT NOT NULL DEFAULT (datetime('now'))\n)"
+ },
+ {
+  "type": "table",
+  "name": "clement_theme_stats",
+  "tbl_name": "clement_theme_stats",
+  "sql": "CREATE TABLE clement_theme_stats (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    theme TEXT NOT NULL,\n    mentions INTEGER NOT NULL DEFAULT 0,\n    tickers TEXT NOT NULL DEFAULT '',\n    first_date TEXT NOT NULL DEFAULT '',\n    last_date TEXT NOT NULL DEFAULT '',\n    created_at TEXT NOT NULL DEFAULT (datetime('now'))\n)"
+ },
+ {
+  "type": "table",
+  "name": "clement_watchlist_stats",
+  "tbl_name": "clement_watchlist_stats",
+  "sql": "CREATE TABLE clement_watchlist_stats (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    ticker TEXT NOT NULL,\n    mentions INTEGER NOT NULL DEFAULT 0,\n    long_ideas INTEGER NOT NULL DEFAULT 0,\n    short_ideas INTEGER NOT NULL DEFAULT 0,\n    focus_or_watch INTEGER NOT NULL DEFAULT 0,\n    first_date TEXT NOT NULL DEFAULT '',\n    last_date TEXT NOT NULL DEFAULT '',\n    span_days INTEGER NOT NULL DEFAULT 0,\n    created_at TEXT NOT NULL DEFAULT (datetime('now'))\n)"
+ },
+ {
+  "type": "table",
+  "name": "consensus_signals",
+  "tbl_name": "consensus_signals",
+  "sql": "CREATE TABLE consensus_signals (\n    id                   INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version       TEXT NOT NULL,\n    ticker               TEXT NOT NULL,\n    signal_date          TEXT NOT NULL,\n    direction            TEXT NOT NULL,\n    -- INDEPENDENT families that agreed -- the number that matters.\n    family_count         INTEGER NOT NULL DEFAULT 0,\n    -- Sources that agreed, which is >= family_count.\n    source_count         INTEGER NOT NULL DEFAULT 0,\n    conflicting_families INTEGER NOT NULL DEFAULT 0,\n    -- The sources in the cluster, with their evidence pointers.\n    members_json         TEXT NOT NULL DEFAULT '[]',\n    window_days          INTEGER NOT NULL DEFAULT 5,\n    created_at           TEXT NOT NULL DEFAULT (datetime('now')),\n    UNIQUE(ticker, signal_date, direction, parser_version)\n)"
+ },
+ {
+  "type": "table",
+  "name": "copytrading_claims",
+  "tbl_name": "copytrading_claims",
+  "sql": "CREATE TABLE copytrading_claims (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    username TEXT NOT NULL,\n    ticker TEXT NOT NULL,\n    -- The company name the trader wrote, before it was resolved.\n    company_name TEXT NOT NULL DEFAULT '',\n    -- The action: buy | sell | hold.\n    action TEXT NOT NULL DEFAULT '',\n    -- bullish | bearish | neutral.\n    bias TEXT NOT NULL DEFAULT 'neutral',\n    -- The year the claim is about, when the trader gave one. A thesis with\n    -- a year is a DATED call, and it is scored from that year.\n    claim_year INTEGER,\n    -- forward | reported | retrospective. A thesis about a year in the\n    -- past is a call being GRADED; a thesis with no year is a call being\n    -- made.\n    claim_kind TEXT NOT NULL DEFAULT 'forward',\n    confidence_score REAL,\n    evidence_text TEXT NOT NULL,\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\n    UNIQUE(username, ticker, claim_year, evidence_text, parser_version)\n)"
+ },
+ {
+  "type": "table",
+  "name": "desk_holdings",
+  "tbl_name": "desk_holdings",
+  "sql": "CREATE TABLE desk_holdings (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    person_key TEXT NOT NULL DEFAULT '',\n    source_id TEXT NOT NULL,\n    source_family TEXT NOT NULL DEFAULT '',\n    book_id TEXT NOT NULL DEFAULT '',\n    ticker TEXT NOT NULL,\n    side TEXT NOT NULL DEFAULT 'long',\n    qty_basis TEXT NOT NULL DEFAULT 'unknown',\n    qty_value REAL,\n    as_of_date TEXT NOT NULL DEFAULT '',\n    as_of_basis TEXT NOT NULL DEFAULT '',\n    still_open INTEGER NOT NULL DEFAULT 1,\n    confidence REAL,\n    row_verified INTEGER NOT NULL DEFAULT 0,\n    snapshot_complete INTEGER NOT NULL DEFAULT 0,\n    claim_kind TEXT NOT NULL DEFAULT 'holding',\n    evidence_text TEXT NOT NULL DEFAULT '',\n    ref_table TEXT NOT NULL DEFAULT '',\n    ref_id INTEGER,\n    url TEXT NOT NULL DEFAULT '',\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\n    UNIQUE(parser_version, source_id, book_id, ticker, side, as_of_date, ref_table, ref_id)\n)"
+ },
+ {
+  "type": "table",
+  "name": "desk_trades",
+  "tbl_name": "desk_trades",
+  "sql": "CREATE TABLE desk_trades (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    person_key TEXT NOT NULL DEFAULT '',\n    source_id TEXT NOT NULL,\n    source_family TEXT NOT NULL DEFAULT '',\n    book_id TEXT NOT NULL DEFAULT '',\n    ticker TEXT NOT NULL,\n    side TEXT NOT NULL DEFAULT 'long',\n    event TEXT NOT NULL DEFAULT 'open',\n    event_date TEXT NOT NULL DEFAULT '',\n    price REAL,\n    weight_delta REAL,\n    return_pct REAL,\n    still_open INTEGER NOT NULL DEFAULT 0,\n    evidence_text TEXT NOT NULL DEFAULT '',\n    ref_table TEXT NOT NULL DEFAULT '',\n    ref_id INTEGER,\n    url TEXT NOT NULL DEFAULT '',\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\n    UNIQUE(parser_version, source_id, book_id, ticker, side, event, event_date, ref_table, ref_id)\n)"
+ },
+ {
+  "type": "table",
+  "name": "discord_attachment_hints",
+  "tbl_name": "discord_attachment_hints",
+  "sql": "CREATE TABLE discord_attachment_hints (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    source_name TEXT NOT NULL,\n    message_id INTEGER NOT NULL,\n    discord_message_id TEXT NOT NULL DEFAULT '',\n    posted_at TEXT NOT NULL DEFAULT '',\n    as_of_date TEXT NOT NULL DEFAULT '',\n    attachment_id TEXT NOT NULL DEFAULT '',\n    filename TEXT NOT NULL DEFAULT '',\n    content_type TEXT NOT NULL DEFAULT '',\n    hint TEXT NOT NULL DEFAULT '',\n    created_at TEXT NOT NULL DEFAULT (datetime('now'))\n)"
+ },
+ {
+  "type": "table",
+  "name": "discord_episodes",
+  "tbl_name": "discord_episodes",
+  "sql": "CREATE TABLE discord_episodes (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    source_name TEXT NOT NULL,\n    basis TEXT NOT NULL,\n    account TEXT NOT NULL DEFAULT '',\n    sub_account TEXT NOT NULL DEFAULT '',\n    ticker TEXT NOT NULL,\n    side TEXT NOT NULL,\n    direction INTEGER NOT NULL,\n    entry_date TEXT NOT NULL,\n    entry_weight REAL,\n    entry_price REAL,\n    entry_price_at REAL,\n    exit_date TEXT NOT NULL DEFAULT '',\n    exit_weight REAL,\n    exit_price REAL,\n    exit_price_at REAL,\n    exit_action TEXT NOT NULL DEFAULT '',\n    return_pct REAL,\n    priced INTEGER NOT NULL DEFAULT 0,\n    still_open INTEGER NOT NULL DEFAULT 0,\n    left_censored INTEGER NOT NULL DEFAULT 0,\n    implied_open INTEGER NOT NULL DEFAULT 0,\n    ambiguous_inverse INTEGER NOT NULL DEFAULT 0,\n    created_at TEXT NOT NULL DEFAULT (datetime('now'))\n)"
+ },
+ {
+  "type": "table",
+  "name": "discord_positions",
+  "tbl_name": "discord_positions",
+  "sql": "CREATE TABLE discord_positions (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    source_name TEXT NOT NULL,\n    message_id INTEGER NOT NULL,\n    as_of_date TEXT NOT NULL,\n    as_of_source TEXT NOT NULL DEFAULT '',\n    account TEXT NOT NULL,\n    sub_account TEXT NOT NULL DEFAULT '',\n    side TEXT NOT NULL,\n    ticker TEXT NOT NULL,\n    weight_pct REAL,\n    stated_price REAL,\n    annotation TEXT NOT NULL DEFAULT '',\n    note TEXT NOT NULL DEFAULT '',\n    is_new INTEGER NOT NULL DEFAULT 0,\n    snapshot_notes TEXT NOT NULL DEFAULT '',\n    header TEXT NOT NULL DEFAULT '',\n    long_exposure_pct REAL,\n    short_exposure_pct REAL,\n    cash_pct REAL,\n    created_at TEXT NOT NULL DEFAULT (datetime('now'))\n)"
+ },
+ {
+  "type": "table",
+  "name": "discord_trade_actions",
+  "tbl_name": "discord_trade_actions",
+  "sql": "CREATE TABLE discord_trade_actions (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    source_name TEXT NOT NULL,\n    message_id INTEGER NOT NULL,\n    posted_at TEXT NOT NULL,\n    kind TEXT NOT NULL,\n    action TEXT NOT NULL DEFAULT '',\n    ticker TEXT NOT NULL DEFAULT '',\n    ticker_inferred INTEGER NOT NULL DEFAULT 0,\n    price REAL,\n    stop_price REAL,\n    stop_text TEXT NOT NULL DEFAULT '',\n    size_pct REAL,\n    size_note TEXT NOT NULL DEFAULT '',\n    fraction REAL,\n    fraction_basis TEXT NOT NULL DEFAULT '',\n    stated_result_pct REAL,\n    atr_multiple REAL,\n    verb TEXT NOT NULL DEFAULT '',\n    content TEXT NOT NULL DEFAULT '',\n    created_at TEXT NOT NULL DEFAULT (datetime('now'))\n, account TEXT NOT NULL DEFAULT '')"
+ },
+ {
+  "type": "table",
+  "name": "fundedmind_setups",
+  "tbl_name": "fundedmind_setups",
+  "sql": "CREATE TABLE fundedmind_setups (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    video_id TEXT NOT NULL,\n    session_date TEXT NOT NULL DEFAULT '',\n    host TEXT NOT NULL DEFAULT '',\n    kind TEXT NOT NULL DEFAULT '',\n    title TEXT NOT NULL DEFAULT '',\n    ticker TEXT NOT NULL,\n    side TEXT NOT NULL DEFAULT '',\n    status TEXT NOT NULL DEFAULT '',\n    start_sec REAL,\n    end_sec REAL,\n    entry_price REAL,\n    stop_price REAL,\n    targets_json TEXT NOT NULL DEFAULT '[]',\n    ticker_from TEXT NOT NULL DEFAULT '',\n    claim_kind TEXT NOT NULL DEFAULT 'forward',\n    score REAL NOT NULL DEFAULT 0,\n    evidence_json TEXT NOT NULL DEFAULT '[]',\n    events_json TEXT NOT NULL DEFAULT '[]',\n    recap_verdict TEXT NOT NULL DEFAULT '',\n    recap_evidence TEXT NOT NULL DEFAULT '',\n    recap_video_id TEXT NOT NULL DEFAULT '',\n    parser_version TEXT NOT NULL,\n    created_at TEXT NOT NULL DEFAULT (datetime('now'))\n)"
+ },
+ {
+  "type": "table",
+  "name": "komar_deck_notes",
+  "tbl_name": "komar_deck_notes",
+  "sql": "CREATE TABLE komar_deck_notes (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    doc_id TEXT NOT NULL,\n    page INTEGER NOT NULL DEFAULT 0,\n    heading TEXT NOT NULL DEFAULT '',\n    body_text TEXT NOT NULL DEFAULT '',\n    -- Open | Closed | Journaled (where present)\n    trade_state TEXT NOT NULL DEFAULT '',\n    -- parsed from \"4.5 stars\"\n    stars REAL,\n    -- A/B/C trade where present\n    trade_grade TEXT NOT NULL DEFAULT '',\n    quick_checklist_json TEXT NOT NULL DEFAULT '[]',\n    parser_version TEXT NOT NULL,\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\n    UNIQUE(doc_id, page)\n)"
+ },
+ {
+  "type": "table",
+  "name": "komar_documents",
+  "tbl_name": "komar_documents",
+  "sql": "CREATE TABLE komar_documents (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    -- The namespaced catalog id: `komar_doc_report_20260509`.\n    doc_id TEXT NOT NULL UNIQUE,\n    -- report | post | rule | lesson | summary | deck | unknown\n    kind TEXT NOT NULL DEFAULT 'unknown',\n    title TEXT NOT NULL DEFAULT '',\n    series TEXT NOT NULL DEFAULT '',\n    -- The session the document is about. YYYYMMDD.\n    session_date TEXT NOT NULL DEFAULT '',\n    -- filename | chrome_title | chrome_url | content | unknown\n    session_date_source TEXT NOT NULL DEFAULT '',\n    -- The date in the filename, kept when it disagrees with the chrome.\n    filename_date TEXT NOT NULL DEFAULT '',\n    -- 1 when the filename date and the document's own date disagree.\n    date_conflict INTEGER NOT NULL DEFAULT 0,\n    -- The report number a weekly session carries: \"226\".\n    report_number TEXT NOT NULL DEFAULT '',\n    page_count INTEGER NOT NULL DEFAULT 0,\n    source_url TEXT NOT NULL DEFAULT '',\n    print_stamp TEXT NOT NULL DEFAULT '',\n    -- The site's own chapter list, as JSON: [\"12:35\",\"41:04\"].\n    chapters_json TEXT NOT NULL DEFAULT '[]',\n    -- The path RELATIVE to the corpus root. The corpus lives outside\n    -- this repository, so an absolute path would name one machine's\n    -- home directory in a tracked artifact.\n    pdf_path TEXT NOT NULL DEFAULT '',\n    pdf_bytes INTEGER NOT NULL DEFAULT 0,\n    pdf_checksum TEXT NOT NULL DEFAULT '',\n    -- 'primary' | 'machine_written'. The two summary PDFs are written\n    -- BY A MACHINE ABOUT a video; they are a derived artifact and are\n    -- never merged with the primary record.\n    provenance TEXT NOT NULL DEFAULT 'primary',\n    -- 'root' | '_finished'\n    folder TEXT NOT NULL DEFAULT '',\n    catalog_version TEXT NOT NULL DEFAULT '',\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\n    updated_at TEXT NOT NULL DEFAULT (datetime('now'))\n, session_date_precision TEXT NOT NULL DEFAULT '')"
+ },
+ {
+  "type": "table",
+  "name": "komar_market_cards",
+  "tbl_name": "komar_market_cards",
+  "sql": "CREATE TABLE komar_market_cards (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    doc_id TEXT NOT NULL,\n    page INTEGER NOT NULL DEFAULT 0,\n    -- the embedded image's own xref on that page\n    image_xref INTEGER NOT NULL DEFAULT 0,\n    image_width INTEGER NOT NULL DEFAULT 0,\n    image_height INTEGER NOT NULL DEFAULT 0,\n    market_text TEXT NOT NULL DEFAULT '',\n    market_trend_nasdaq TEXT NOT NULL DEFAULT '',\n    market_trend_sp500 TEXT NOT NULL DEFAULT '',\n    market_trend_russell2000 TEXT NOT NULL DEFAULT '',\n    -- up | flat | down | unknown\n    trend_nasdaq_dir TEXT NOT NULL DEFAULT 'unknown',\n    trend_sp500_dir TEXT NOT NULL DEFAULT 'unknown',\n    trend_russell2000_dir TEXT NOT NULL DEFAULT 'unknown',\n    exposure_pct REAL,\n    confidence REAL NOT NULL DEFAULT 0,\n    parser_version TEXT NOT NULL,\n    created_at TEXT NOT NULL DEFAULT (datetime('now')), trend_by_horizon_json TEXT NOT NULL DEFAULT '{}',\n    UNIQUE(doc_id, page, image_xref)\n)"
+ },
+ {
+  "type": "table",
+  "name": "komar_panel_positions",
+  "tbl_name": "komar_panel_positions",
+  "sql": "CREATE TABLE komar_panel_positions (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    video_id TEXT NOT NULL DEFAULT '',\r\n    session_date TEXT NOT NULL DEFAULT '',\r\n    frame_path TEXT NOT NULL DEFAULT '',\r\n    frame_ts REAL,\r\n    era TEXT NOT NULL DEFAULT '',\r\n    mode TEXT NOT NULL DEFAULT '',\r\n    row_index INTEGER NOT NULL DEFAULT 0,\r\n    group_name TEXT NOT NULL DEFAULT '',\r\n    ticker TEXT NOT NULL,\r\n    last REAL,\r\n    chg REAL,\r\n    chg_pct REAL,\r\n    occluded INTEGER NOT NULL DEFAULT 0,\r\n    parser_version TEXT NOT NULL,\r\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n    UNIQUE(video_id, frame_path, row_index, ticker)\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "komar_setups",
+  "tbl_name": "komar_setups",
+  "sql": "CREATE TABLE komar_setups (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    video_id TEXT NOT NULL,\n    -- The row of `komar_transcripts` this came from.\n    transcript_id INTEGER NOT NULL DEFAULT 0,\n    ticker TEXT NOT NULL,\n    -- The name he SAID, which is not the ticker.\n    spoken_name TEXT NOT NULL DEFAULT '',\n    action TEXT NOT NULL DEFAULT '',\n    bias TEXT NOT NULL DEFAULT '',\n    strength REAL NOT NULL DEFAULT 0,\n    -- 'forward' for a call, 'retrospective' for a review of a call that\n    -- is already over.\n    claim_kind TEXT NOT NULL DEFAULT '',\n    confidence_label TEXT NOT NULL DEFAULT '',\n    confidence_score REAL NOT NULL DEFAULT 0,\n    entry_price REAL,\n    target_price_low REAL,\n    target_price_high REAL,\n    stop_price REAL,\n    horizon_text TEXT NOT NULL DEFAULT '',\n    rationale TEXT NOT NULL DEFAULT '',\n    evidence_text TEXT NOT NULL DEFAULT '',\n    segment_start_index INTEGER NOT NULL DEFAULT 0,\n    segment_end_index INTEGER NOT NULL DEFAULT 0,\n    event_time_sec REAL NOT NULL DEFAULT 0,\n    parser_version TEXT NOT NULL,\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\n    UNIQUE(video_id, segment_start_index, ticker)\n)"
+ },
+ {
+  "type": "table",
+  "name": "komar_summary_readings",
+  "tbl_name": "komar_summary_readings",
+  "sql": "CREATE TABLE komar_summary_readings (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    doc_id TEXT NOT NULL,\r\n    page INTEGER NOT NULL DEFAULT 1,\r\n    reading_index INTEGER NOT NULL DEFAULT 0,\r\n    -- 'holding' for a ticker, 'market' for a commodity or a prose section\r\n    kind TEXT NOT NULL DEFAULT '',\r\n    section TEXT NOT NULL DEFAULT '',\r\n    subject TEXT NOT NULL DEFAULT '',\r\n    raw_subject TEXT NOT NULL DEFAULT '',\r\n    name TEXT NOT NULL DEFAULT '',\r\n    text TEXT NOT NULL DEFAULT '',\r\n    verdict TEXT NOT NULL DEFAULT '',\r\n    stance TEXT NOT NULL DEFAULT '',\r\n    parser_version TEXT NOT NULL,\r\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n    UNIQUE(doc_id, page, reading_index)\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "komar_theme_leaders",
+  "tbl_name": "komar_theme_leaders",
+  "sql": "CREATE TABLE komar_theme_leaders (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    doc_id TEXT NOT NULL,\n    page INTEGER NOT NULL DEFAULT 0,\n    image_xref INTEGER NOT NULL DEFAULT 0,\n    -- e.g. Semis, Data center, Software\n    theme TEXT NOT NULL DEFAULT '',\n    ticker TEXT NOT NULL DEFAULT '',\n    -- position of ticker in that theme's list\n    leader_index INTEGER NOT NULL DEFAULT 0,\n    confidence REAL NOT NULL DEFAULT 0,\n    parser_version TEXT NOT NULL,\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\n    UNIQUE(doc_id, page, image_xref, theme, ticker)\n)"
+ },
+ {
+  "type": "table",
+  "name": "komar_trade_log",
+  "tbl_name": "komar_trade_log",
+  "sql": "CREATE TABLE komar_trade_log (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    doc_id TEXT NOT NULL,\r\n    page INTEGER NOT NULL DEFAULT 0,\r\n    row_index INTEGER NOT NULL DEFAULT 0,\r\n    date_opened TEXT NOT NULL DEFAULT '',\r\n    date_closed TEXT NOT NULL DEFAULT '',\r\n    entry_type TEXT NOT NULL DEFAULT '',\r\n    ticker TEXT NOT NULL DEFAULT '',\r\n    avg_open_price REAL,\r\n    avg_close_price REAL,\r\n    stop_loss_price REAL,\r\n    stop_loss_pct REAL,\r\n    risk_capital_pct REAL,\r\n    exit_type TEXT NOT NULL DEFAULT '',\r\n    mmts_opening TEXT NOT NULL DEFAULT '',\r\n    mmts_close TEXT NOT NULL DEFAULT '',\r\n    wl_pct REAL,\r\n    wl_r REAL,\r\n    initial_rating REAL,\r\n    after_close_rating REAL,\r\n    review TEXT NOT NULL DEFAULT '',\r\n    comment TEXT NOT NULL DEFAULT '',\r\n    -- The sheet's own arithmetic: W/L % IS the return on the average\r\n    -- price, so a row can be checked against itself. A non-empty check\r\n    -- means the row's own numbers disagree (measured: a misread avg\r\n    -- close price), and `derived_fields` names the fields that were\r\n    -- derived from that arithmetic rather than read off the sheet.\r\n    reading_check TEXT NOT NULL DEFAULT '',\r\n    derived_fields TEXT NOT NULL DEFAULT '',\r\n    confidence REAL NOT NULL DEFAULT 0,\r\n    parser_version TEXT NOT NULL,\r\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n    UNIQUE(doc_id, page, row_index)\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "komar_transcripts",
+  "tbl_name": "komar_transcripts",
+  "sql": "CREATE TABLE komar_transcripts (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    video_id TEXT NOT NULL UNIQUE,\r\n    provider TEXT NOT NULL DEFAULT 'deepgram',\r\n    language TEXT NOT NULL DEFAULT '',\r\n    model TEXT NOT NULL DEFAULT '',\r\n    transcript_path TEXT NOT NULL DEFAULT '',\r\n    segment_count INTEGER NOT NULL DEFAULT 0,\r\n    duration_sec REAL NOT NULL DEFAULT 0,\r\n    -- The provider's own quality score, when it reports one.\r\n    quality_score REAL,\r\n    -- md5 of the transcript text, timing-independent. Two runs of the\r\n    -- same provider over the same audio produce the same text.\r\n    checksum TEXT NOT NULL DEFAULT '',\r\n    fetched_at TEXT NOT NULL DEFAULT '',\r\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n    updated_at TEXT NOT NULL DEFAULT (datetime('now'))\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "komar_videos",
+  "tbl_name": "komar_videos",
+  "sql": "CREATE TABLE komar_videos (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    -- The namespaced catalog id: `komar_vid_weekend_226_stocks_analysis`.\n    video_id TEXT NOT NULL UNIQUE,\n    -- weekend | midweek | daily | webinar | lesson | unknown\n    kind TEXT NOT NULL DEFAULT 'unknown',\n    series TEXT NOT NULL DEFAULT '',\n    title TEXT NOT NULL DEFAULT '',\n    -- The part of a weekly session: market_overview | my_portfolio |\n    -- stocks_analysis | main | part_01 | part_02.\n    part TEXT NOT NULL DEFAULT '',\n    -- 1..3, the session order of the part.\n    part_index INTEGER NOT NULL DEFAULT 0,\n    -- The report number a weekly session carries: \"226\".\n    report_number TEXT NOT NULL DEFAULT '',\n    -- The session the video belongs to. YYYYMMDD.\n    session_date TEXT NOT NULL DEFAULT '',\n    -- filename | pdf_chrome | unknown\n    session_date_source TEXT NOT NULL DEFAULT '',\n    -- The doc_id of the document that describes this session, when one\n    -- does. This is the link that gives a video its date: a weekly\n    -- session's videos are named after its report number, and only the\n    -- document carries the date.\n    session_doc_id TEXT NOT NULL DEFAULT '',\n    has_video INTEGER NOT NULL DEFAULT 1,\n    width INTEGER NOT NULL DEFAULT 0,\n    height INTEGER NOT NULL DEFAULT 0,\n    duration_sec REAL NOT NULL DEFAULT 0,\n    audio_codec TEXT NOT NULL DEFAULT '',\n    audio_channels INTEGER NOT NULL DEFAULT 0,\n    size_bytes INTEGER NOT NULL DEFAULT 0,\n    -- The change detector: \"<bytes>:<mtime>\". The media is 48 GB and is\n    -- never committed, so a full checksum on every run is not\n    -- affordable -- and the frame cache already uses size and mtime.\n    content_key TEXT NOT NULL DEFAULT '',\n    -- The path RELATIVE to the corpus root.\n    media_path TEXT NOT NULL DEFAULT '',\n    -- 'root' | '_finished'\n    folder TEXT NOT NULL DEFAULT '',\n    catalog_version TEXT NOT NULL DEFAULT '',\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\n    updated_at TEXT NOT NULL DEFAULT (datetime('now'))\n, session_date_precision TEXT NOT NULL DEFAULT '', filename_date TEXT NOT NULL DEFAULT '', date_conflict INTEGER NOT NULL DEFAULT 0)"
+ },
+ {
+  "type": "table",
+  "name": "komar_watchlist",
+  "tbl_name": "komar_watchlist",
+  "sql": "CREATE TABLE komar_watchlist (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    doc_id TEXT NOT NULL,\r\n    page INTEGER NOT NULL DEFAULT 0,\r\n    image_xref INTEGER NOT NULL DEFAULT 0,\r\n    session_date TEXT NOT NULL DEFAULT '',\r\n    -- The pane's grid position in the screenshot, in source pixels.\r\n    row INTEGER NOT NULL DEFAULT 0,\r\n    column INTEGER NOT NULL DEFAULT 0,\r\n    ticker TEXT NOT NULL,\r\n    -- The change in price, signed.\r\n    chg REAL,\r\n    -- The change percentage, signed.\r\n    chg_pct REAL,\r\n    -- The three readings the change crop produced, joined. The\r\n    -- published value is the one two of them agreed on; the raw form\r\n    -- is kept so that a wrong value can be traced to its OCR.\r\n    raw TEXT NOT NULL DEFAULT '',\r\n    parser_version TEXT NOT NULL,\r\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n    UNIQUE(doc_id, row, column)\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "kryptospace_claims",
+  "tbl_name": "kryptospace_claims",
+  "sql": "CREATE TABLE kryptospace_claims (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    parser_version TEXT NOT NULL,\r\n    video_id TEXT NOT NULL,\r\n    episode_number INTEGER,\r\n    publish_date TEXT NOT NULL DEFAULT '',\r\n    turn_index INTEGER NOT NULL,\r\n    char_index INTEGER NOT NULL DEFAULT 0,\r\n    provider TEXT NOT NULL DEFAULT '',\r\n    route TEXT NOT NULL DEFAULT '',\r\n    -- Who said it, from kryptospace_turns. '' when the turn is unnamed.\r\n    person TEXT NOT NULL DEFAULT '',\r\n    attribution_method TEXT NOT NULL DEFAULT '',\r\n    attribution_confidence REAL,\r\n    subject TEXT NOT NULL DEFAULT '',\r\n    subject_form TEXT NOT NULL DEFAULT '',\r\n    -- window | anaphora. An anaphoric subject was not in the verb's own\r\n    -- window; it is the last instrument the turn named, and it is scored\r\n    -- apart because its precision was measured apart.\r\n    subject_from TEXT NOT NULL DEFAULT 'window',\r\n    proxy_ticker TEXT NOT NULL DEFAULT '',\r\n    -- crypto | crypto_market | crypto_sector | stock | market | commodity\r\n    scope TEXT NOT NULL DEFAULT '',\r\n    -- bullish | bearish\r\n    stance TEXT NOT NULL DEFAULT '',\r\n    claim_kind TEXT NOT NULL DEFAULT '',\r\n    -- will | may | if | expect | stance | doing | did | now\r\n    modality TEXT NOT NULL DEFAULT '',\r\n    negated INTEGER NOT NULL DEFAULT 0,\r\n    rule TEXT NOT NULL DEFAULT '',\r\n    direction_word TEXT NOT NULL DEFAULT '',\r\n    horizon_text TEXT NOT NULL DEFAULT '',\r\n    level_text TEXT NOT NULL DEFAULT '',\r\n    certainty TEXT NOT NULL DEFAULT '',\r\n    evidence_text TEXT NOT NULL,\r\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n    UNIQUE(video_id, turn_index, subject, stance, claim_kind, parser_version)\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "kryptospace_episodes",
+  "tbl_name": "kryptospace_episodes",
+  "sql": "CREATE TABLE kryptospace_episodes (\n    video_id TEXT PRIMARY KEY,\n    guid TEXT NOT NULL,\n    episode_number INTEGER,\n    season_number INTEGER,\n    episode_type TEXT NOT NULL DEFAULT '',\n    title TEXT NOT NULL DEFAULT '',\n    link TEXT NOT NULL DEFAULT '',\n    -- The instant (UTC) and the date the PUBLISHER wrote (its own offset).\n    published_at TEXT NOT NULL DEFAULT '',\n    publish_date TEXT NOT NULL DEFAULT '',\n    duration_sec INTEGER,\n    enclosure_url TEXT NOT NULL DEFAULT '',\n    enclosure_bytes INTEGER NOT NULL DEFAULT 0,\n    enclosure_type TEXT NOT NULL DEFAULT '',\n    notes_text TEXT NOT NULL DEFAULT '',\n    notes_links_json TEXT NOT NULL DEFAULT '[]',\n    -- The classification (src/kryptospace/contentFilter.js). Nothing is\n    -- quarantined: a founder interview or a sponsored series is TAGGED.\n    series TEXT NOT NULL DEFAULT '',\n    series_number INTEGER,\n    kind TEXT NOT NULL DEFAULT '',\n    participants_json TEXT NOT NULL DEFAULT '[]',\n    guests_json TEXT NOT NULL DEFAULT '[]',\n    affiliations_json TEXT NOT NULL DEFAULT '[]',\n    sponsor_links_json TEXT NOT NULL DEFAULT '[]',\n    -- The YouTube mirror (src/kryptospace/youtubeMatch.js).\n    youtube_ids_json TEXT NOT NULL DEFAULT '[]',\n    youtube_match TEXT NOT NULL DEFAULT '',\n    -- The Deepgram route.\n    audio_bytes INTEGER,\n    audio_duration_sec REAL,\n    deepgram_status TEXT NOT NULL DEFAULT '',\n    deepgram_error TEXT NOT NULL DEFAULT '',\n    deepgram_path TEXT NOT NULL DEFAULT '',\n    deepgram_segments INTEGER,\n    deepgram_speakers INTEGER,\n    deepgram_model TEXT NOT NULL DEFAULT '',\n    deepgram_at TEXT NOT NULL DEFAULT '',\n    -- The YouTube caption route.\n    caption_status TEXT NOT NULL DEFAULT '',\n    caption_error TEXT NOT NULL DEFAULT '',\n    caption_youtube_id TEXT NOT NULL DEFAULT '',\n    caption_language TEXT NOT NULL DEFAULT '',\n    caption_path TEXT NOT NULL DEFAULT '',\n    caption_segments INTEGER,\n    caption_at TEXT NOT NULL DEFAULT '',\n    -- Which route `video_transcripts` holds: 'deepgram', 'youtube_auto' or ''.\n    primary_provider TEXT NOT NULL DEFAULT '',\n    catalog_run_id INTEGER,\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\n    updated_at TEXT NOT NULL DEFAULT (datetime('now'))\n)"
+ },
+ {
+  "type": "table",
+  "name": "kryptospace_speakers",
+  "tbl_name": "kryptospace_speakers",
+  "sql": "CREATE TABLE kryptospace_speakers (\n    video_id TEXT NOT NULL,\n    speaker_label TEXT NOT NULL,\n    person TEXT NOT NULL DEFAULT '',\n    role TEXT NOT NULL DEFAULT '',\n    method TEXT NOT NULL DEFAULT '',\n    confidence REAL,\n    evidence TEXT NOT NULL DEFAULT '',\n    talk_seconds REAL,\n    segment_count INTEGER,\n    parser_version TEXT NOT NULL DEFAULT '',\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\n    PRIMARY KEY (video_id, speaker_label)\n)"
+ },
+ {
+  "type": "table",
+  "name": "kryptospace_turns",
+  "tbl_name": "kryptospace_turns",
+  "sql": "CREATE TABLE kryptospace_turns (\n    video_id TEXT NOT NULL,\n    turn_index INTEGER NOT NULL,\n    provider TEXT NOT NULL DEFAULT '',\n    route TEXT NOT NULL DEFAULT '',\n    start_sec REAL,\n    end_sec REAL,\n    segment_start_index INTEGER,\n    segment_end_index INTEGER,\n    speaker_label TEXT NOT NULL DEFAULT '',\n    person TEXT NOT NULL DEFAULT '',\n    method TEXT NOT NULL DEFAULT '',\n    confidence REAL,\n    text_chars INTEGER,\n    parser_version TEXT NOT NULL DEFAULT '',\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\n    PRIMARY KEY (video_id, turn_index)\n)"
+ },
+ {
+  "type": "table",
+  "name": "market_readings",
+  "tbl_name": "market_readings",
+  "sql": "CREATE TABLE market_readings (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    video_id TEXT NOT NULL,\r\n    transcript_id INTEGER NOT NULL,\r\n    -- What the reading is about.\r\n    --   market      the index / the tape as a whole\r\n    --   sector      a GICS sector (\"Semiconductors\")\r\n    --   macro_event an event (\"CPI\", \"the Fed\")\r\n    --   earnings_event an earnings event (\"Nvidia\", a date)\r\n    scope TEXT NOT NULL DEFAULT 'market'\r\n        CHECK (scope IN ('market', 'sector', 'macro_event', 'earnings_event')),\r\n    -- The subject as it was said: \"the Qs\", \"semis\", \"the 10-year\".\r\n    subject TEXT NOT NULL DEFAULT '',\r\n    -- The tradeable proxy the reading is scored with: QQQ for \"the Qs\",\r\n    -- SMH for \"semis\", '' when there is none.\r\n    proxy_ticker TEXT NOT NULL DEFAULT '',\r\n    -- bullish | bearish | neutral | mixed | watch\r\n    stance TEXT NOT NULL DEFAULT 'neutral'\r\n        CHECK (stance IN ('bullish', 'bearish', 'neutral', 'mixed', 'watch')),\r\n    -- forward | retrospective | reported\r\n    claim_kind TEXT NOT NULL DEFAULT 'forward',\r\n    -- recap | preview | setup | interview | sponsor\r\n    section TEXT NOT NULL DEFAULT '',\r\n    -- The horizon, when one was stated.\r\n    horizon_text TEXT NOT NULL DEFAULT '',\r\n    -- The event the reading is about, when it has one (YYYYMMDD).\r\n    event_date TEXT NOT NULL DEFAULT '',\r\n    event_time_sec REAL,\r\n    -- The EXACT transcript text this reading was read from. NOT NULL, for\r\n    -- the same reason trade_signals.evidence_text is: a reading you cannot\r\n    -- point at is a reading you cannot check.\r\n    evidence_text TEXT NOT NULL,\r\n    -- Which extractor version produced this row.\r\n    parser_version TEXT NOT NULL,\r\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n    -- One row per (video, subject, stance): a show that says \"semis are\r\n    -- the leadership\" three times says it once, and the reader wants the\r\n    -- stance, not the repetition.\r\n    UNIQUE(video_id, scope, subject, stance, event_date, parser_version)\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "martinklass_readings",
+  "tbl_name": "martinklass_readings",
+  "sql": "CREATE TABLE martinklass_readings (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    source_name TEXT NOT NULL DEFAULT 'martinklass',\n    message_id INTEGER NOT NULL,\n    discord_message_id TEXT NOT NULL DEFAULT '',\n    posted_at TEXT NOT NULL DEFAULT '',\n    as_of_date TEXT NOT NULL DEFAULT '',\n    channel TEXT NOT NULL DEFAULT '',\n    -- market | commodity | crypto | fx | stock\n    scope TEXT NOT NULL DEFAULT 'market',\n    -- The subject AS HE SAID IT: \"zlato\", \"Ambarella\", \"EUR/USD\".\n    subject TEXT NOT NULL DEFAULT '',\n    -- The tradeable instrument it is scored with.\n    proxy_ticker TEXT NOT NULL DEFAULT '',\n    -- bullish | bearish\n    stance TEXT NOT NULL DEFAULT 'neutral',\n    -- forward | reported\n    claim_kind TEXT NOT NULL DEFAULT 'forward',\n    -- intraday | swing | 1w | 1m | long\n    horizon TEXT NOT NULL DEFAULT '',\n    horizon_text TEXT NOT NULL DEFAULT '',\n    -- high | medium\n    confidence TEXT NOT NULL DEFAULT 'medium',\n    -- The EXACT sentence this reading was read from. NOT NULL.\n    evidence_text TEXT NOT NULL,\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\n    UNIQUE(message_id, subject, stance, claim_kind, parser_version)\n)"
+ },
+ {
+  "type": "table",
+  "name": "martinlukkt_trade_actions",
+  "tbl_name": "martinlukkt_trade_actions",
+  "sql": "CREATE TABLE martinlukkt_trade_actions (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    parser_version TEXT NOT NULL,\r\n    video_id TEXT NOT NULL,\r\n    transcript_id INTEGER NOT NULL,\r\n    segment_index INTEGER NOT NULL,\r\n    event_time_sec REAL,\r\n    session_date TEXT NOT NULL DEFAULT '',\r\n    session_kind TEXT NOT NULL DEFAULT '',\r\n    kind TEXT NOT NULL,\r\n    action TEXT NOT NULL,\r\n    side TEXT NOT NULL DEFAULT '',\r\n    ticker TEXT NOT NULL DEFAULT '',\r\n    ticker_from TEXT NOT NULL DEFAULT '',\r\n    price REAL,\r\n    stop_price REAL,\r\n    verb TEXT NOT NULL DEFAULT '',\r\n    evidence_text TEXT NOT NULL,\r\n    created_at TEXT NOT NULL DEFAULT (datetime('now'))\r\n, raw_ticker TEXT NOT NULL DEFAULT \"\", resolve_why TEXT NOT NULL DEFAULT \"\")"
+ },
+ {
+  "type": "table",
+  "name": "monoszon_readings",
+  "tbl_name": "monoszon_readings",
+  "sql": "CREATE TABLE monoszon_readings (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    source_name TEXT NOT NULL DEFAULT 'monoszon',\n    message_id INTEGER NOT NULL,\n    discord_message_id TEXT NOT NULL DEFAULT '',\n    posted_at TEXT NOT NULL DEFAULT '',\n    as_of_date TEXT NOT NULL DEFAULT '',\n    -- What the reading is about.\n    --   market      an index or the tape as a whole\n    --   sector      a sector ETF\n    --   commodity   gold, silver, oil\n    --   crypto      bitcoin\n    --   bond        the long bond\n    --   stock       one of the few individual names he names\n    scope TEXT NOT NULL DEFAULT 'market',\n    -- The subject AS HE SAID IT: \"NQ\", \"zlato\", \"SPX\".\n    subject TEXT NOT NULL DEFAULT '',\n    -- The tradeable instrument it is scored with: QQQ for the Nasdaq\n    -- 100 future, SPY for the S&P 500 future, GLD for gold.\n    proxy_ticker TEXT NOT NULL DEFAULT '',\n    -- bullish | bearish | mixed\n    stance TEXT NOT NULL DEFAULT 'neutral',\n    -- forward | retrospective | present\n    claim_kind TEXT NOT NULL DEFAULT 'forward',\n    -- The horizon he stated: intraday | swing | 1w | 1m | 1y\n    horizon TEXT NOT NULL DEFAULT '',\n    horizon_text TEXT NOT NULL DEFAULT '',\n    -- The price level he named, when he named one. It is NOT the entry:\n    -- the project's price model enters at the close on the message date.\n    level TEXT NOT NULL DEFAULT '',\n    -- high | medium\n    confidence TEXT NOT NULL DEFAULT 'medium',\n    -- The EXACT sentence this reading was read from. NOT NULL.\n    evidence_text TEXT NOT NULL,\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\n    -- One row per (message, subject, stance, kind): a message that says\n    -- the same thing twice says it once.\n    UNIQUE(message_id, subject, stance, claim_kind, parser_version)\n)"
+ },
+ {
+  "type": "table",
+  "name": "oconnell_ocr_cache",
+  "tbl_name": "oconnell_ocr_cache",
+  "sql": "CREATE TABLE oconnell_ocr_cache (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    source_key TEXT NOT NULL,\r\n    source_size INTEGER NOT NULL DEFAULT 0,\r\n    source_mtime INTEGER NOT NULL DEFAULT 0,\r\n    parser_version TEXT NOT NULL,\r\n    payload TEXT NOT NULL,\r\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n    UNIQUE(source_key, source_size, source_mtime, parser_version)\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "oconnell_positions",
+  "tbl_name": "oconnell_positions",
+  "sql": "CREATE TABLE oconnell_positions (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    doc_id TEXT NOT NULL,\r\n    -- equity | option\r\n    instrument TEXT NOT NULL DEFAULT 'equity'\r\n        CHECK (instrument IN ('equity', 'option')),\r\n    ticker TEXT NOT NULL,\r\n    -- The option contract, for the options table: \"01/15/27 5 Call (BTO)\".\r\n    contract TEXT NOT NULL DEFAULT '',\r\n    -- The options table's own \"Setup\" column: \"Rescheduling\".\r\n    setup_label TEXT NOT NULL DEFAULT '',\r\n    change_pct REAL,\r\n    underlying_change_pct REAL,\r\n    option_change_pct REAL,\r\n    cost_basis REAL,\r\n    price REAL,\r\n    gain_loss_pct REAL,\r\n    -- The position-sizing stars: 1 small, 2 medium, 3 large.\r\n    size_stars INTEGER NOT NULL DEFAULT 0,\r\n    stop_price REAL,\r\n    risk_pct REAL,\r\n    r2_price REAL,\r\n    -- ABOVE | BELOW\r\n    sma20 TEXT NOT NULL DEFAULT '',\r\n    sma50 TEXT NOT NULL DEFAULT '',\r\n    beta REAL,\r\n    delta REAL,\r\n    -- YYYYMMDD\r\n    entry_date TEXT NOT NULL DEFAULT '',\r\n    trade_length_days INTEGER,\r\n    -- The \"Exits\" column: the exits he has already taken on this lot.\r\n    exits TEXT NOT NULL DEFAULT '',\r\n    exit_date TEXT NOT NULL DEFAULT '',\r\n    exit_price REAL,\r\n    -- The identity of the lot, and the uniqueness key. It is a string\r\n    -- rather than the columns themselves because a NULL cost basis\r\n    -- never equals another NULL cost basis in a UNIQUE constraint.\r\n    lot_key TEXT NOT NULL DEFAULT '',\r\n    -- Which image the row was read from: the standalone screenshot, or\r\n    -- the copy embedded in the PDF.\r\n    source_image TEXT NOT NULL DEFAULT '',\r\n    source_row INTEGER NOT NULL DEFAULT 0,\r\n    parser_version TEXT NOT NULL,\r\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n    UNIQUE(doc_id, lot_key)\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "oconnell_readings",
+  "tbl_name": "oconnell_readings",
+  "sql": "CREATE TABLE oconnell_readings (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    doc_id TEXT NOT NULL,\r\n    -- market | sector | macro_event | earnings_event\r\n    scope TEXT NOT NULL DEFAULT 'market'\r\n        CHECK (scope IN ('market', 'sector', 'macro_event', 'earnings_event')),\r\n    subject TEXT NOT NULL DEFAULT '',\r\n    proxy_ticker TEXT NOT NULL DEFAULT '',\r\n    -- bullish | bearish | neutral | mixed | watch\r\n    stance TEXT NOT NULL DEFAULT 'neutral'\r\n        CHECK (stance IN ('bullish', 'bearish', 'neutral', 'mixed', 'watch')),\r\n    claim_kind TEXT NOT NULL DEFAULT 'forward'\r\n        CHECK (claim_kind IN ('forward', 'retrospective', 'reported')),\r\n    section TEXT NOT NULL DEFAULT '',\r\n    horizon_text TEXT NOT NULL DEFAULT '',\r\n    event_date TEXT NOT NULL DEFAULT '',\r\n    evidence_text TEXT NOT NULL,\r\n    parser_version TEXT NOT NULL,\r\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n    UNIQUE(doc_id, scope, subject, stance, section)\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "oconnell_setups",
+  "tbl_name": "oconnell_setups",
+  "sql": "CREATE TABLE oconnell_setups (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    doc_id TEXT NOT NULL,\r\n    ticker TEXT NOT NULL,\r\n    -- The company name he wrote beside the ticker, when he wrote one.\r\n    company_name TEXT NOT NULL DEFAULT '',\r\n    -- His own words for the setup: \"200D SMA Reclaim\", \"PEG Continuation\".\r\n    setup_label TEXT NOT NULL DEFAULT '',\r\n    -- The normalised vocabulary term: peg | relative_strength | breakout |\r\n    -- base | earnings | russell | cannabis | ...\r\n    setup_kind TEXT NOT NULL DEFAULT '',\r\n    -- '' when he did not say a direction.\r\n    direction TEXT NOT NULL DEFAULT ''\r\n        CHECK (direction IN ('', 'long', 'short', 'neutral')),\r\n    -- The thesis, as read from the page.\r\n    thesis TEXT NOT NULL DEFAULT '',\r\n    -- The exact text the thesis was read from. NOT NULL, for the same\r\n    -- reason trade_signals.evidence_text is: a reading you cannot point\r\n    -- at is a reading you cannot check.\r\n    evidence_text TEXT NOT NULL DEFAULT '',\r\n    evidence_page INTEGER NOT NULL DEFAULT 0,\r\n    -- heading_only | prose\r\n    evidence_quality TEXT NOT NULL DEFAULT 'heading_only'\r\n        CHECK (evidence_quality IN ('heading_only', 'prose')),\r\n    -- The section the setup was found under: \"Technical Trading\",\r\n    -- \"Watchlist\", ...\r\n    section TEXT NOT NULL DEFAULT '',\r\n    horizon_text TEXT NOT NULL DEFAULT '',\r\n    -- forward | retrospective | reported\r\n    claim_kind TEXT NOT NULL DEFAULT 'forward'\r\n        CHECK (claim_kind IN ('forward', 'retrospective', 'reported')),\r\n    parser_version TEXT NOT NULL,\r\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n    -- One row per setup per document. The same setup running across\r\n    -- documents is a different row on each -- that IS the timeline.\r\n    UNIQUE(doc_id, ticker, setup_label)\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "oconnell_snapshots",
+  "tbl_name": "oconnell_snapshots",
+  "sql": "CREATE TABLE oconnell_snapshots (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    doc_id TEXT NOT NULL UNIQUE,\r\n    equity_count INTEGER NOT NULL DEFAULT 0,\r\n    option_count INTEGER NOT NULL DEFAULT 0,\r\n    cash_pct REAL,\r\n    invested_pct REAL,\r\n    -- The trend model reading: -3 .. +3.\r\n    trend_model INTEGER,\r\n    max_loss_stock_pct REAL,\r\n    max_loss_options_pct REAL,\r\n    win_rate_stock_pct REAL,\r\n    win_rate_options_pct REAL,\r\n    parser_version TEXT NOT NULL,\r\n    created_at TEXT NOT NULL DEFAULT (datetime('now'))\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "podcast_claims",
+  "tbl_name": "podcast_claims",
+  "sql": "CREATE TABLE podcast_claims (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    show_key TEXT NOT NULL,\n    episode_guid TEXT NOT NULL DEFAULT '',\n    episode_id TEXT NOT NULL DEFAULT '',\n    call_date TEXT NOT NULL DEFAULT '',\n    ticker TEXT NOT NULL DEFAULT '',\n    direction TEXT NOT NULL DEFAULT '',\n    action TEXT NOT NULL DEFAULT '',\n    confidence REAL,\n    claim_kind TEXT NOT NULL DEFAULT 'forward',\n    person TEXT NOT NULL DEFAULT '',\n    evidence_text TEXT NOT NULL DEFAULT '',\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\n    UNIQUE(show_key, episode_guid, ticker, direction, action, evidence_text, parser_version)\n)"
+ },
+ {
+  "type": "table",
+  "name": "rdt_live_trades",
+  "tbl_name": "rdt_live_trades",
+  "sql": "CREATE TABLE rdt_live_trades (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    source_name TEXT NOT NULL DEFAULT 'rdt-live',\n    message_id INTEGER NOT NULL,\n    discord_message_id TEXT NOT NULL DEFAULT '',\n    posted_at TEXT NOT NULL DEFAULT '',\n    author_id TEXT NOT NULL DEFAULT '',\n    author_name TEXT NOT NULL DEFAULT '',\n    -- open | add | exit\n    action TEXT NOT NULL,\n    -- long | short | ''  (an exit often does not restate the side)\n    side TEXT NOT NULL DEFAULT '',\n    ticker TEXT NOT NULL,\n    price REAL,\n    -- equity | option. An option is recorded and not scored as a stock fill.\n    kind TEXT NOT NULL DEFAULT 'equity',\n    note TEXT NOT NULL DEFAULT '',\n    evidence_text TEXT NOT NULL,\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\n    UNIQUE(message_id, ticker, action, parser_version)\n)"
+ },
+ {
+  "type": "table",
+  "name": "regime_book_days",
+  "tbl_name": "regime_book_days",
+  "sql": "CREATE TABLE regime_book_days (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    as_of_date TEXT NOT NULL,\n    daily_buy_signal INTEGER,\n    weekly_buy_signal INTEGER,\n    technical_theme TEXT NOT NULL DEFAULT '',\n    drendel_holdings INTEGER NOT NULL DEFAULT 0,\n    ariel_open_episodes INTEGER NOT NULL DEFAULT 0,\n    clement_focus_tickers INTEGER NOT NULL DEFAULT 0,\n    clement_idea_mentions INTEGER NOT NULL DEFAULT 0,\n    created_at TEXT NOT NULL DEFAULT (datetime('now'))\n)"
+ },
+ {
+  "type": "table",
+  "name": "sam_swing_trades",
+  "tbl_name": "sam_swing_trades",
+  "sql": "CREATE TABLE sam_swing_trades (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  trade_id TEXT NOT NULL UNIQUE,\n  ticker TEXT NOT NULL,\n  sold_date TEXT NOT NULL,\n  return_pct REAL NOT NULL,\n  held_trading_days INTEGER NOT NULL CHECK (held_trading_days >= 0),\n  trade_url TEXT NOT NULL UNIQUE,\n  source_page_url TEXT NOT NULL,\n  first_observed_at TEXT NOT NULL,\n  evidence_text TEXT NOT NULL,\n  parser_version TEXT NOT NULL,\n  created_at TEXT NOT NULL DEFAULT (datetime('now'))\n, bought_date TEXT NOT NULL DEFAULT '', detail_verified INTEGER NOT NULL DEFAULT 0, detail_evidence TEXT NOT NULL DEFAULT '', detail_parser_version TEXT NOT NULL DEFAULT '')"
+ },
+ {
+  "type": "table",
+  "name": "sevcik_setups",
+  "tbl_name": "sevcik_setups",
+  "sql": "CREATE TABLE sevcik_setups (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    video_id TEXT NOT NULL,\r\n    transcript_id INTEGER NOT NULL,\r\n    ticker TEXT NOT NULL,\r\n    -- The name he SAID, which is not the ticker: \"Tesla\" for TSLA.\r\n    spoken_name TEXT NOT NULL DEFAULT '',\r\n    -- The state the setup is IN at the end of the video.\r\n    state TEXT NOT NULL DEFAULT 'running'\r\n        CHECK (state IN ('new', 'running', 'worked', 'failed',\r\n                         'invalidated', 'old', 'open')),\r\n    -- Every state it went through, in order, comma-separated.\r\n    states TEXT NOT NULL DEFAULT '',\r\n    -- How many times he talked about the setup.\r\n    mentions INTEGER NOT NULL DEFAULT 0,\r\n    -- The span of transcript segments the setup covers.\r\n    segment_start_index INTEGER NOT NULL DEFAULT 0,\r\n    segment_end_index INTEGER NOT NULL DEFAULT 0,\r\n    event_time_sec REAL,\r\n    -- The certainty scale.\r\n    certainty_level TEXT NOT NULL DEFAULT 'unknown'\r\n        CHECK (certainty_level IN ('certain', 'high', 'even',\r\n                                    'conditional', 'low', 'unknown', 'stated')),\r\n    certainty_confidence REAL,\r\n    -- The word that carried the certainty, verbatim.\r\n    certainty_marker TEXT NOT NULL DEFAULT '',\r\n    -- A probability the speaker stated, when he stated one.\r\n    probability REAL,\r\n    -- He said he does not know the direction.\r\n    direction_uncertain INTEGER NOT NULL DEFAULT 0,\r\n    -- The setup was still live at the end of the video.\r\n    still_running INTEGER NOT NULL DEFAULT 0,\r\n    invalidated INTEGER NOT NULL DEFAULT 0,\r\n    worked INTEGER NOT NULL DEFAULT 0,\r\n    failed INTEGER NOT NULL DEFAULT 0,\r\n    -- The exact transcript sentences that mention the setup.\r\n    evidence_text TEXT NOT NULL,\r\n    parser_version TEXT NOT NULL,\r\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n    -- Added by the setup extractor after the first schema. A video can hold\r\n    -- the same ticker on more than one row (the segmenter splits a run), so\r\n    -- there is no UNIQUE(video_id, ticker) -- the live table has 117 such\r\n    -- pairs, and a unique constraint would refuse the copy.\r\n    claim_kind TEXT,\r\n    bias TEXT,\r\n    is_prediction INTEGER\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "sevcik_ta_features",
+  "tbl_name": "sevcik_ta_features",
+  "sql": "CREATE TABLE sevcik_ta_features (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    source TEXT NOT NULL,\r\n    source_row_id INTEGER,\r\n    video_id TEXT NOT NULL,\r\n    ticker TEXT NOT NULL,\r\n    yahoo_symbol TEXT NOT NULL DEFAULT '',\r\n    bias TEXT NOT NULL DEFAULT '',\r\n    claim_kind TEXT NOT NULL DEFAULT '',\r\n    claim_date TEXT NOT NULL DEFAULT '',\r\n    executable_date TEXT NOT NULL DEFAULT '',\r\n    alignment_confidence TEXT NOT NULL DEFAULT '',\r\n    alignment_rule TEXT NOT NULL DEFAULT '',\r\n    venue TEXT NOT NULL DEFAULT '',\r\n    asof_date TEXT NOT NULL DEFAULT '',\r\n    close REAL,\r\n    rsi14 REAL,\r\n    macd REAL,\r\n    macd_signal REAL,\r\n    macd_hist REAL,\r\n    sma20 REAL,\r\n    sma50 REAL,\r\n    sma200 REAL,\r\n    ema21 REAL,\r\n    atr14 REAL,\r\n    atr_pct REAL,\r\n    bb_mid REAL,\r\n    bb_upper REAL,\r\n    bb_lower REAL,\r\n    bb_bandwidth REAL,\r\n    volume_z20 REAL,\r\n    adx14 REAL,\r\n    bar_count INTEGER NOT NULL DEFAULT 0,\r\n    trend_regime TEXT NOT NULL DEFAULT '',\r\n    vol_regime TEXT NOT NULL DEFAULT '',\r\n    mtf_score REAL,\r\n    mtf_label TEXT NOT NULL DEFAULT '',\r\n    archetype TEXT NOT NULL DEFAULT '',\r\n    gap_talk INTEGER NOT NULL DEFAULT 0,\r\n    linguistic_gap_setup INTEGER,\r\n    market_gap_observed INTEGER,\r\n    real_gap INTEGER,\r\n    has_gap INTEGER,\r\n    gap_pct REAL,\r\n    gap_direction TEXT NOT NULL DEFAULT '',\r\n    gap_filled_5d INTEGER,\r\n    r_multiple REAL,\r\n    r_multiple_clipped REAL,\r\n    mfe_r REAL,\r\n    mae_r REAL,\r\n    exit_reason TEXT NOT NULL DEFAULT '',\r\n    stop_mode TEXT NOT NULL DEFAULT '',\r\n    confidence_band TEXT NOT NULL DEFAULT '',\r\n    hit_1w INTEGER,\r\n    hit_1m INTEGER,\r\n    return_1w REAL,\r\n    return_1m REAL,\r\n    aligned_return_1w REAL,\r\n    aligned_return_1m REAL,\r\n    feature_version TEXT NOT NULL DEFAULT '',\r\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n    UNIQUE(source, video_id, ticker, claim_date, executable_date, bias, source_row_id)\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "sleepers_readings",
+  "tbl_name": "sleepers_readings",
+  "sql": "CREATE TABLE sleepers_readings (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    source_name TEXT NOT NULL DEFAULT 'sleepers',\n    message_id INTEGER NOT NULL,\n    discord_message_id TEXT NOT NULL DEFAULT '',\n    posted_at TEXT NOT NULL DEFAULT '',\n    channel TEXT NOT NULL DEFAULT '',\n    -- week | day | morning. A week is the book's own comparison.\n    -- A morning is yesterday's index moves. Both are results.\n    kind TEXT NOT NULL,\n    as_of_date TEXT NOT NULL DEFAULT '',\n    period_start TEXT NOT NULL DEFAULT '',\n    period_end TEXT NOT NULL DEFAULT '',\n    master_period_pct REAL,\n    master_ytd_pct REAL,\n    komplex_period_pct REAL,\n    komplex_ytd_pct REAL,\n    spy_period_pct REAL,\n    spy_ytd_pct REAL,\n    nasdaq_period_pct REAL,\n    claim_kind TEXT NOT NULL DEFAULT 'reported',\n    evidence_text TEXT NOT NULL,\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\n    UNIQUE(message_id, kind, parser_version)\n)"
+ },
+ {
+  "type": "table",
+  "name": "source_calls",
+  "tbl_name": "source_calls",
+  "sql": "CREATE TABLE source_calls (\n    id             INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    -- 'transcript:t3live', 'discord:drendel', 'podcast:kryptospace' ...\n    source_id      TEXT NOT NULL,\n    -- The INDEPENDENCE FAMILY. One vote per family.\n    source_family  TEXT NOT NULL,\n    -- 'call' | 'idea' | 'holding'\n    call_kind      TEXT NOT NULL DEFAULT 'call',\n    ticker         TEXT NOT NULL,\n    direction      TEXT NOT NULL DEFAULT '',\n    -- The source's own verb, kept: 'buy', 'open', 'long', 'setup' ...\n    action         TEXT NOT NULL DEFAULT '',\n    call_date      TEXT NOT NULL DEFAULT '',\n    confidence     REAL,\n    -- forward | reported | retrospective -- the same three the corpus\n    -- uses, plus the source's own value in `source_claim_kind`.\n    claim_kind     TEXT NOT NULL DEFAULT 'forward',\n    source_claim_kind TEXT NOT NULL DEFAULT '',\n    evidence_text  TEXT NOT NULL DEFAULT '',\n    -- The row this came from, so the evidence can be opened.\n    ref_table      TEXT NOT NULL DEFAULT '',\n    ref_id         INTEGER,\n    created_at     TEXT NOT NULL DEFAULT (datetime('now')),\n    -- The evidence pointer is part of the key, so TWO calls by one source\n    -- on the same ticker on the same day are TWO rows and not one. The\n    -- \"one vote per source\" rule belongs to the CONSENSUM, not to the\n    -- table: an earlier version of this key dropped 894 of t3live's 9,246\n    -- rows silently, and a table that quietly loses a fifth of its rows\n    -- cannot be audited.\n    UNIQUE(source_id, ticker, call_date, action, direction, ref_table, ref_id, parser_version)\n)"
+ },
+ {
+  "type": "table",
+  "name": "stocktwits_readings",
+  "tbl_name": "stocktwits_readings",
+  "sql": "CREATE TABLE stocktwits_readings (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    symbol TEXT NOT NULL,\n    reading_date TEXT NOT NULL,\n    messages INTEGER NOT NULL DEFAULT 0,\n    labelled INTEGER NOT NULL DEFAULT 0,\n    label_bullish INTEGER NOT NULL DEFAULT 0,\n    label_bearish INTEGER NOT NULL DEFAULT 0,\n    own_bullish INTEGER NOT NULL DEFAULT 0,\n    own_bearish INTEGER NOT NULL DEFAULT 0,\n    -- The net of the platform's labels: bullish minus bearish, over the\n    -- labelled messages.\n    label_net REAL,\n    own_net REAL,\n    -- How often the project's reader and the platform's label agreed, over\n    -- the messages that carry BOTH.\n    agreement REAL,\n    -- The message with the most likes of the day: the crowd's own emphasis.\n    top_message TEXT NOT NULL DEFAULT '',\n    top_message_likes INTEGER,\n    evidence_text TEXT NOT NULL DEFAULT '',\n    parser_version TEXT NOT NULL DEFAULT '',\n    created_at TEXT NOT NULL DEFAULT (datetime('now')), precision REAL, coverage REAL,\n    UNIQUE(symbol, reading_date, parser_version)\n)"
+ },
+ {
+  "type": "table",
+  "name": "telegram_readings",
+  "tbl_name": "telegram_readings",
+  "sql": "CREATE TABLE telegram_readings (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    channel_handle TEXT NOT NULL,\n    message_id INTEGER NOT NULL,\n    posted_at TEXT NOT NULL DEFAULT '',\n    posted_date TEXT NOT NULL DEFAULT '',\n    -- crypto_fear_greed. The subject the reading is about.\n    subject TEXT NOT NULL,\n    label TEXT NOT NULL DEFAULT '',\n    -- The scale the value is on: 0-100 for the Fear & Greed index.\n    scale TEXT NOT NULL DEFAULT '',\n    value REAL,\n    -- bullish | bearish | neutral.\n    stance TEXT NOT NULL DEFAULT 'neutral',\n    evidence_text TEXT NOT NULL,\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\n    UNIQUE(channel_handle, message_id, subject, parser_version)\n)"
+ },
+ {
+  "type": "table",
+  "name": "telegram_signals",
+  "tbl_name": "telegram_signals",
+  "sql": "CREATE TABLE telegram_signals (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    channel_handle TEXT NOT NULL,\n    message_id INTEGER NOT NULL,\n    posted_at TEXT NOT NULL DEFAULT '',\n    posted_date TEXT NOT NULL DEFAULT '',\n    ticker TEXT NOT NULL,\n    -- The quote of a pair: USDT for \"XMR/USDT\".\n    quote TEXT NOT NULL DEFAULT '',\n    -- pair | cashtag | dollar | token | name. How the writer MARKED the\n    -- instrument, which is how a bare token and a cashtag are told apart.\n    symbol_kind TEXT NOT NULL DEFAULT '',\n    explicit_symbol INTEGER NOT NULL DEFAULT 0,\n    -- buy | sell | add | exit | hold | ''. The action the post stated.\n    action TEXT NOT NULL DEFAULT '',\n    -- bullish | bearish | neutral | mixed.\n    bias TEXT NOT NULL DEFAULT 'neutral',\n    confidence_score REAL,\n    entry_price REAL,\n    target_price_low REAL,\n    target_price_high REAL,\n    stop_price REAL,\n    leverage REAL,\n    -- The call was conditional: the channel says what happens IF something\n    -- holds, and it has not held yet.\n    conditional INTEGER NOT NULL DEFAULT 0,\n    -- forward | retrospective. A retrospective row is a call being GRADED,\n    -- not a call being made, and the outcome scoring excludes it.\n    claim_kind TEXT NOT NULL DEFAULT 'forward',\n    -- The EXACT post text this signal was read from. A signal without its\n    -- evidence is not checkable, so this is NOT NULL.\n    evidence_text TEXT NOT NULL,\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\n    UNIQUE(channel_handle, message_id, ticker, parser_version)\n)"
+ },
+ {
+  "type": "table",
+  "name": "trade_signals",
+  "tbl_name": "trade_signals",
+  "sql": "CREATE TABLE trade_signals (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    video_id TEXT NOT NULL,\r\n    transcript_id INTEGER NOT NULL,\r\n    -- The transcript segments this signal was read from. A signal can span\r\n    -- more than one segment, so the span is recorded rather than a single\r\n    -- index.\r\n    segment_start_index INTEGER NOT NULL,\r\n    segment_end_index INTEGER NOT NULL,\r\n    event_time_sec REAL,\r\n    ticker TEXT NOT NULL,\r\n    -- buy / add / sell / trim / short / cover / hold / watch\r\n    action TEXT NOT NULL DEFAULT '',\r\n    -- bullish / bearish / neutral / mixed\r\n    bias TEXT NOT NULL DEFAULT 'neutral'\r\n        CHECK (bias IN ('bullish', 'bearish', 'neutral', 'mixed')),\r\n    confidence_label TEXT NOT NULL DEFAULT '',\r\n    confidence_score REAL,\r\n    entry_price REAL,\r\n    target_price_low REAL,\r\n    target_price_high REAL,\r\n    stop_price REAL,\r\n    -- \"today\", \"swing\", \"a few weeks\" -- the horizon, when it was said.\r\n    horizon_text TEXT NOT NULL DEFAULT '',\r\n    -- A one-line summary of the reason, when one could be extracted.\r\n    rationale TEXT NOT NULL DEFAULT '',\r\n    -- The EXACT transcript text this signal was read from. A signal without\r\n    -- its evidence is not checkable, so this is NOT NULL.\r\n    evidence_text TEXT NOT NULL,\r\n    -- Which extractor version produced this row, so a re-run with a changed\r\n    -- parser can be told apart from the previous one.\r\n    parser_version TEXT NOT NULL,\r\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n    -- forward | retrospective. A retrospective row is a call being GRADED\r\n    -- (\"I was bullish on X last week\"), not a call being made, and the\r\n    -- outcome scoring excludes it.\r\n    --\r\n    -- It is declared here AND added at runtime by the extractors\r\n    -- (\"ALTER TABLE trade_signals ADD COLUMN claim_kind TEXT\"). The\r\n    -- runtime ALTER is what migrated the existing catalogs; declaring it\r\n    -- is what makes a FRESH clone correct -- without this, a fresh\r\n    -- database has no such column until an extractor runs, and every\r\n    -- aggregator query that reads it fails on the first run.\r\n    --\r\n    -- It sits AFTER created_at because that is where the ALTER put it in\r\n    -- the tracked catalog, so a table created from this file has the same\r\n    -- column order as the tracked one.\r\n    claim_kind TEXT NOT NULL DEFAULT 'forward'\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "trader_exposures",
+  "tbl_name": "trader_exposures",
+  "sql": "CREATE TABLE trader_exposures (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    trader TEXT NOT NULL,\n    source_name TEXT NOT NULL DEFAULT '',\n    as_of_date TEXT NOT NULL DEFAULT '',\n    ticker TEXT NOT NULL DEFAULT '',\n    kind TEXT NOT NULL,\n    side TEXT NOT NULL DEFAULT '',\n    size REAL,\n    role_or_action TEXT NOT NULL DEFAULT '',\n    account TEXT NOT NULL DEFAULT '',\n    ref_table TEXT NOT NULL DEFAULT '',\n    ref_id INTEGER,\n    note TEXT NOT NULL DEFAULT '',\n    created_at TEXT NOT NULL DEFAULT (datetime('now'))\n)"
+ },
+ {
+  "type": "table",
+  "name": "x_episodes",
+  "tbl_name": "x_episodes",
+  "sql": "CREATE TABLE x_episodes (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    account_id TEXT NOT NULL DEFAULT '',\n    handle TEXT NOT NULL DEFAULT '',\n    ticker TEXT NOT NULL,\n    side TEXT NOT NULL DEFAULT 'long',\n    entry_date TEXT NOT NULL DEFAULT '',\n    exit_date TEXT NOT NULL DEFAULT '',\n    entry_weight REAL,\n    exit_weight REAL,\n    entry_price REAL,\n    exit_price REAL,\n    source TEXT NOT NULL DEFAULT '',\n    evidence_json TEXT NOT NULL DEFAULT '[]',\n    created_at TEXT NOT NULL DEFAULT (datetime('now'))\n)"
+ },
+ {
+  "type": "table",
+  "name": "x_image_readings",
+  "tbl_name": "x_image_readings",
+  "sql": "CREATE TABLE x_image_readings (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    md5 TEXT NOT NULL,\r\n    post_id TEXT NOT NULL,\r\n    media_key TEXT NOT NULL DEFAULT '',\r\n    account_id INTEGER,\r\n    handle TEXT NOT NULL DEFAULT '',\r\n    -- tesseract | vision\r\n    reader TEXT NOT NULL,\r\n    -- the prompt/parser version of that reader\r\n    reader_version TEXT NOT NULL,\r\n    -- the Claude model id for reader = vision, empty otherwise\r\n    model TEXT NOT NULL DEFAULT '',\r\n    -- chart | portfolio | watchlist | fill | text_screenshot | other | unknown\r\n    image_class TEXT NOT NULL DEFAULT 'unknown',\r\n    class_confidence REAL,\r\n    legend_ticker TEXT NOT NULL DEFAULT '',\r\n    legend_timeframe TEXT NOT NULL DEFAULT '',\r\n    tickers_json TEXT NOT NULL DEFAULT '[]',\r\n    -- the full reader output (vision: the structured JSON)\r\n    reading_json TEXT NOT NULL DEFAULT '{}',\r\n    -- ok | refused | error | skipped\r\n    status TEXT NOT NULL DEFAULT 'ok',\r\n    status_detail TEXT NOT NULL DEFAULT '',\r\n    input_tokens INTEGER,\r\n    output_tokens INTEGER,\r\n    cost_usd_est REAL,\r\n    evidence_text TEXT NOT NULL,\r\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n    UNIQUE (md5, reader, reader_version, model)\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "x_outcomes",
+  "tbl_name": "x_outcomes",
+  "sql": "CREATE TABLE x_outcomes (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    handle TEXT NOT NULL DEFAULT '',\n    post_id TEXT NOT NULL DEFAULT '',\n    as_of_date TEXT NOT NULL DEFAULT '',\n    ticker TEXT NOT NULL,\n    bias TEXT NOT NULL DEFAULT '',\n    claim_kind TEXT NOT NULL DEFAULT 'forward',\n    return_1w REAL,\n    return_1m REAL,\n    hit_1w INTEGER,\n    hit_1m INTEGER,\n    spy_return_1w REAL,\n    spy_return_1m REAL,\n    excess_return_1w REAL,\n    excess_return_1m REAL,\n    live_vs_backfill TEXT NOT NULL DEFAULT '',\n    evidence_text TEXT NOT NULL DEFAULT '',\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\n    UNIQUE(post_id, ticker, bias, parser_version)\n)"
+ },
+ {
+  "type": "table",
+  "name": "x_positions",
+  "tbl_name": "x_positions",
+  "sql": "CREATE TABLE x_positions (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    parser_version TEXT NOT NULL,\r\n    account_id INTEGER NOT NULL,\r\n    handle TEXT NOT NULL,\r\n    snapshot_post_id TEXT NOT NULL,\r\n    as_of_date TEXT NOT NULL,\r\n    -- post_time | stated\r\n    as_of_basis TEXT NOT NULL DEFAULT 'post_time',\r\n    -- text_list | image_portfolio | image_vision\r\n    source TEXT NOT NULL,\r\n    account_label TEXT NOT NULL DEFAULT '',\r\n    side TEXT NOT NULL DEFAULT 'long',\r\n    ticker TEXT NOT NULL,\r\n    weight_pct REAL,\r\n    shares REAL,\r\n    avg_cost REAL,\r\n    market_value REAL,\r\n    gain_pct REAL,\r\n    snapshot_complete INTEGER NOT NULL DEFAULT 0,\r\n    row_verified INTEGER NOT NULL DEFAULT 1,\r\n    verify_detail TEXT NOT NULL DEFAULT '',\r\n    image_md5 TEXT NOT NULL DEFAULT '',\r\n    evidence_text TEXT NOT NULL,\r\n    created_at TEXT NOT NULL DEFAULT (datetime('now'))\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "x_setups",
+  "tbl_name": "x_setups",
+  "sql": "CREATE TABLE x_setups (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    account_id TEXT NOT NULL DEFAULT '',\n    handle TEXT NOT NULL DEFAULT '',\n    post_id TEXT NOT NULL,\n    as_of_date TEXT NOT NULL DEFAULT '',\n    ticker TEXT NOT NULL,\n    bias TEXT NOT NULL DEFAULT '',\n    side TEXT NOT NULL DEFAULT 'long',\n    trigger_price REAL,\n    stop_price REAL,\n    target_price REAL,\n    pattern TEXT NOT NULL DEFAULT '',\n    timeframe TEXT NOT NULL DEFAULT '',\n    state TEXT NOT NULL DEFAULT 'open',\n    final_state TEXT NOT NULL DEFAULT 'open',\n    triggered_at TEXT NOT NULL DEFAULT '',\n    closed_at TEXT NOT NULL DEFAULT '',\n    evidence_text TEXT NOT NULL DEFAULT '',\n    history_json TEXT NOT NULL DEFAULT '[]',\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\n    UNIQUE(post_id, ticker, parser_version)\n)"
+ },
+ {
+  "type": "table",
+  "name": "x_signals",
+  "tbl_name": "x_signals",
+  "sql": "CREATE TABLE x_signals (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    account_id TEXT NOT NULL DEFAULT '',\r\n    handle TEXT NOT NULL DEFAULT '',\r\n    post_id TEXT NOT NULL,\r\n    posted_at TEXT NOT NULL DEFAULT '',\r\n    as_of_date TEXT NOT NULL DEFAULT '',\r\n    ticker TEXT NOT NULL,\r\n    bias TEXT NOT NULL DEFAULT '',\r\n    action TEXT NOT NULL DEFAULT '',\r\n    confidence TEXT NOT NULL DEFAULT '',\r\n    claim_kind TEXT NOT NULL DEFAULT 'forward',\r\n    evidence_text TEXT NOT NULL DEFAULT '',\r\n    evidence_index INTEGER NOT NULL DEFAULT 0,\r\n    parser_version TEXT NOT NULL,\r\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n    UNIQUE(post_id, ticker, bias, claim_kind, evidence_index, parser_version)\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "x_trade_actions",
+  "tbl_name": "x_trade_actions",
+  "sql": "CREATE TABLE x_trade_actions (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    account_id TEXT NOT NULL DEFAULT '',\n    handle TEXT NOT NULL DEFAULT '',\n    post_id TEXT NOT NULL,\n    as_of_date TEXT NOT NULL DEFAULT '',\n    ticker TEXT NOT NULL,\n    action TEXT NOT NULL,\n    side TEXT NOT NULL DEFAULT 'long',\n    price REAL,\n    size_pct REAL,\n    evidence_text TEXT NOT NULL DEFAULT '',\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\n    UNIQUE(post_id, ticker, action, parser_version)\n)"
+ },
+ {
+  "type": "index",
+  "name": "idx_asym_articles_backdrop",
+  "tbl_name": "asym_articles",
+  "sql": "CREATE INDEX idx_asym_articles_backdrop ON asym_articles(backdrop)"
+ },
+ {
+  "type": "index",
+  "name": "idx_asym_articles_trend",
+  "tbl_name": "asym_articles",
+  "sql": "CREATE INDEX idx_asym_articles_trend ON asym_articles(trend)"
+ },
+ {
+  "type": "index",
+  "name": "idx_asym_frames_video",
+  "tbl_name": "asym_frames",
+  "sql": "CREATE INDEX idx_asym_frames_video ON asym_frames(video_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_asym_media_status",
+  "tbl_name": "asym_media",
+  "sql": "CREATE INDEX idx_asym_media_status ON asym_media(status)"
+ },
+ {
+  "type": "index",
+  "name": "idx_asym_monitor_days_day",
+  "tbl_name": "asym_monitor_days",
+  "sql": "CREATE INDEX idx_asym_monitor_days_day ON asym_monitor_days(day)"
+ },
+ {
+  "type": "index",
+  "name": "idx_asym_monitor_days_video",
+  "tbl_name": "asym_monitor_days",
+  "sql": "CREATE INDEX idx_asym_monitor_days_video ON asym_monitor_days(video_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_asym_sectors_sector",
+  "tbl_name": "asym_sectors",
+  "sql": "CREATE INDEX idx_asym_sectors_sector ON asym_sectors(sector)"
+ },
+ {
+  "type": "index",
+  "name": "idx_asym_sectors_video",
+  "tbl_name": "asym_sectors",
+  "sql": "CREATE INDEX idx_asym_sectors_video ON asym_sectors(video_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_clement_daily_plans_date",
+  "tbl_name": "clement_daily_plans",
+  "sql": "CREATE INDEX idx_clement_daily_plans_date\n    ON clement_daily_plans(as_of_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_clement_focus_episodes_ticker",
+  "tbl_name": "clement_focus_episodes",
+  "sql": "CREATE INDEX idx_clement_focus_episodes_ticker\n    ON clement_focus_episodes(ticker, entry_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_clement_ideas_date_ticker",
+  "tbl_name": "clement_ideas",
+  "sql": "CREATE INDEX idx_clement_ideas_date_ticker\n    ON clement_ideas(as_of_date, ticker)"
+ },
+ {
+  "type": "index",
+  "name": "idx_clement_ideas_message",
+  "tbl_name": "clement_ideas",
+  "sql": "CREATE INDEX idx_clement_ideas_message\n    ON clement_ideas(message_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_clement_ideas_ticker",
+  "tbl_name": "clement_ideas",
+  "sql": "CREATE INDEX idx_clement_ideas_ticker\n    ON clement_ideas(ticker, as_of_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_clement_posts_date",
+  "tbl_name": "clement_posts",
+  "sql": "CREATE INDEX idx_clement_posts_date\n    ON clement_posts(as_of_date, post_kind)"
+ },
+ {
+  "type": "index",
+  "name": "idx_clement_posts_message",
+  "tbl_name": "clement_posts",
+  "sql": "CREATE INDEX idx_clement_posts_message\n    ON clement_posts(message_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_clement_watchlist_ticker",
+  "tbl_name": "clement_watchlist_stats",
+  "sql": "CREATE INDEX idx_clement_watchlist_ticker ON clement_watchlist_stats(ticker)"
+ },
+ {
+  "type": "index",
+  "name": "idx_consensus_signals_date",
+  "tbl_name": "consensus_signals",
+  "sql": "CREATE INDEX idx_consensus_signals_date\n    ON consensus_signals(signal_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_consensus_signals_ticker",
+  "tbl_name": "consensus_signals",
+  "sql": "CREATE INDEX idx_consensus_signals_ticker\n    ON consensus_signals(ticker, signal_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_copytrading_claims_ticker",
+  "tbl_name": "copytrading_claims",
+  "sql": "CREATE INDEX idx_copytrading_claims_ticker\n    ON copytrading_claims(ticker, claim_year)"
+ },
+ {
+  "type": "index",
+  "name": "idx_copytrading_claims_username",
+  "tbl_name": "copytrading_claims",
+  "sql": "CREATE INDEX idx_copytrading_claims_username\n    ON copytrading_claims(username)"
+ },
+ {
+  "type": "index",
+  "name": "idx_desk_holdings_person_date",
+  "tbl_name": "desk_holdings",
+  "sql": "CREATE INDEX idx_desk_holdings_person_date ON desk_holdings(person_key, as_of_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_desk_holdings_source",
+  "tbl_name": "desk_holdings",
+  "sql": "CREATE INDEX idx_desk_holdings_source ON desk_holdings(source_id, as_of_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_desk_holdings_ticker",
+  "tbl_name": "desk_holdings",
+  "sql": "CREATE INDEX idx_desk_holdings_ticker ON desk_holdings(ticker, as_of_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_desk_trades_person_date",
+  "tbl_name": "desk_trades",
+  "sql": "CREATE INDEX idx_desk_trades_person_date ON desk_trades(person_key, event_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_desk_trades_source",
+  "tbl_name": "desk_trades",
+  "sql": "CREATE INDEX idx_desk_trades_source ON desk_trades(source_id, event_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_desk_trades_ticker",
+  "tbl_name": "desk_trades",
+  "sql": "CREATE INDEX idx_desk_trades_ticker ON desk_trades(ticker, event_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_discord_actions_message",
+  "tbl_name": "discord_trade_actions",
+  "sql": "CREATE INDEX idx_discord_actions_message\n    ON discord_trade_actions(message_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_discord_actions_ticker",
+  "tbl_name": "discord_trade_actions",
+  "sql": "CREATE INDEX idx_discord_actions_ticker\n    ON discord_trade_actions(source_name, ticker, posted_at)"
+ },
+ {
+  "type": "index",
+  "name": "idx_discord_attachment_hints_msg_att",
+  "tbl_name": "discord_attachment_hints",
+  "sql": "CREATE UNIQUE INDEX idx_discord_attachment_hints_msg_att\n    ON discord_attachment_hints(message_id, attachment_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_discord_episodes_ticker",
+  "tbl_name": "discord_episodes",
+  "sql": "CREATE INDEX idx_discord_episodes_ticker\n    ON discord_episodes(source_name, ticker, entry_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_discord_positions_date",
+  "tbl_name": "discord_positions",
+  "sql": "CREATE INDEX idx_discord_positions_date\n    ON discord_positions(as_of_date, account, side, ticker)"
+ },
+ {
+  "type": "index",
+  "name": "idx_discord_positions_message",
+  "tbl_name": "discord_positions",
+  "sql": "CREATE INDEX idx_discord_positions_message\n    ON discord_positions(message_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_fundedmind_setups_day",
+  "tbl_name": "fundedmind_setups",
+  "sql": "CREATE INDEX idx_fundedmind_setups_day\n    ON fundedmind_setups(session_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_fundedmind_setups_parser",
+  "tbl_name": "fundedmind_setups",
+  "sql": "CREATE INDEX idx_fundedmind_setups_parser\n    ON fundedmind_setups(parser_version)"
+ },
+ {
+  "type": "index",
+  "name": "idx_fundedmind_setups_ticker",
+  "tbl_name": "fundedmind_setups",
+  "sql": "CREATE INDEX idx_fundedmind_setups_ticker\n    ON fundedmind_setups(ticker)"
+ },
+ {
+  "type": "index",
+  "name": "idx_fundedmind_setups_video",
+  "tbl_name": "fundedmind_setups",
+  "sql": "CREATE INDEX idx_fundedmind_setups_video\n    ON fundedmind_setups(video_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_komar_deck_notes_doc",
+  "tbl_name": "komar_deck_notes",
+  "sql": "CREATE INDEX idx_komar_deck_notes_doc ON komar_deck_notes(doc_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_komar_documents_date",
+  "tbl_name": "komar_documents",
+  "sql": "CREATE INDEX idx_komar_documents_date ON komar_documents(session_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_komar_documents_kind",
+  "tbl_name": "komar_documents",
+  "sql": "CREATE INDEX idx_komar_documents_kind ON komar_documents(kind)"
+ },
+ {
+  "type": "index",
+  "name": "idx_komar_documents_report",
+  "tbl_name": "komar_documents",
+  "sql": "CREATE INDEX idx_komar_documents_report ON komar_documents(report_number)"
+ },
+ {
+  "type": "index",
+  "name": "idx_komar_market_cards_doc",
+  "tbl_name": "komar_market_cards",
+  "sql": "CREATE INDEX idx_komar_market_cards_doc ON komar_market_cards(doc_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_komar_panel_positions_date",
+  "tbl_name": "komar_panel_positions",
+  "sql": "CREATE INDEX idx_komar_panel_positions_date\r\n    ON komar_panel_positions(session_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_komar_panel_positions_ticker",
+  "tbl_name": "komar_panel_positions",
+  "sql": "CREATE INDEX idx_komar_panel_positions_ticker\r\n    ON komar_panel_positions(ticker)"
+ },
+ {
+  "type": "index",
+  "name": "idx_komar_panel_positions_video",
+  "tbl_name": "komar_panel_positions",
+  "sql": "CREATE INDEX idx_komar_panel_positions_video\r\n    ON komar_panel_positions(video_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_komar_setups_ticker",
+  "tbl_name": "komar_setups",
+  "sql": "CREATE INDEX idx_komar_setups_ticker ON komar_setups(ticker)"
+ },
+ {
+  "type": "index",
+  "name": "idx_komar_setups_video",
+  "tbl_name": "komar_setups",
+  "sql": "CREATE INDEX idx_komar_setups_video ON komar_setups(video_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_komar_summary_readings_doc",
+  "tbl_name": "komar_summary_readings",
+  "sql": "CREATE INDEX idx_komar_summary_readings_doc ON komar_summary_readings(doc_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_komar_summary_readings_subject",
+  "tbl_name": "komar_summary_readings",
+  "sql": "CREATE INDEX idx_komar_summary_readings_subject ON komar_summary_readings(subject)"
+ },
+ {
+  "type": "index",
+  "name": "idx_komar_theme_leaders_doc",
+  "tbl_name": "komar_theme_leaders",
+  "sql": "CREATE INDEX idx_komar_theme_leaders_doc ON komar_theme_leaders(doc_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_komar_theme_leaders_ticker",
+  "tbl_name": "komar_theme_leaders",
+  "sql": "CREATE INDEX idx_komar_theme_leaders_ticker ON komar_theme_leaders(ticker)"
+ },
+ {
+  "type": "index",
+  "name": "idx_komar_trade_log_doc",
+  "tbl_name": "komar_trade_log",
+  "sql": "CREATE INDEX idx_komar_trade_log_doc ON komar_trade_log(doc_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_komar_trade_log_ticker",
+  "tbl_name": "komar_trade_log",
+  "sql": "CREATE INDEX idx_komar_trade_log_ticker ON komar_trade_log(ticker)"
+ },
+ {
+  "type": "index",
+  "name": "idx_komar_transcripts_language",
+  "tbl_name": "komar_transcripts",
+  "sql": "CREATE INDEX idx_komar_transcripts_language ON komar_transcripts(language)"
+ },
+ {
+  "type": "index",
+  "name": "idx_komar_videos_date",
+  "tbl_name": "komar_videos",
+  "sql": "CREATE INDEX idx_komar_videos_date ON komar_videos(session_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_komar_videos_kind",
+  "tbl_name": "komar_videos",
+  "sql": "CREATE INDEX idx_komar_videos_kind ON komar_videos(kind)"
+ },
+ {
+  "type": "index",
+  "name": "idx_komar_videos_report",
+  "tbl_name": "komar_videos",
+  "sql": "CREATE INDEX idx_komar_videos_report ON komar_videos(report_number)"
+ },
+ {
+  "type": "index",
+  "name": "idx_komar_watchlist_date",
+  "tbl_name": "komar_watchlist",
+  "sql": "CREATE INDEX idx_komar_watchlist_date ON komar_watchlist(session_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_komar_watchlist_doc",
+  "tbl_name": "komar_watchlist",
+  "sql": "CREATE INDEX idx_komar_watchlist_doc ON komar_watchlist(doc_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_komar_watchlist_ticker",
+  "tbl_name": "komar_watchlist",
+  "sql": "CREATE INDEX idx_komar_watchlist_ticker ON komar_watchlist(ticker)"
+ },
+ {
+  "type": "index",
+  "name": "idx_kryptospace_claims_date",
+  "tbl_name": "kryptospace_claims",
+  "sql": "CREATE INDEX idx_kryptospace_claims_date\r\n    ON kryptospace_claims(publish_date, claim_kind)"
+ },
+ {
+  "type": "index",
+  "name": "idx_kryptospace_claims_person",
+  "tbl_name": "kryptospace_claims",
+  "sql": "CREATE INDEX idx_kryptospace_claims_person\r\n    ON kryptospace_claims(person, claim_kind)"
+ },
+ {
+  "type": "index",
+  "name": "idx_kryptospace_episodes_date",
+  "tbl_name": "kryptospace_episodes",
+  "sql": "CREATE INDEX idx_kryptospace_episodes_date ON kryptospace_episodes(publish_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_kryptospace_episodes_series",
+  "tbl_name": "kryptospace_episodes",
+  "sql": "CREATE INDEX idx_kryptospace_episodes_series ON kryptospace_episodes(series)"
+ },
+ {
+  "type": "index",
+  "name": "idx_kryptospace_turns_person",
+  "tbl_name": "kryptospace_turns",
+  "sql": "CREATE INDEX idx_kryptospace_turns_person ON kryptospace_turns(person)"
+ },
+ {
+  "type": "index",
+  "name": "idx_market_readings_scope",
+  "tbl_name": "market_readings",
+  "sql": "CREATE INDEX idx_market_readings_scope ON market_readings(scope, stance)"
+ },
+ {
+  "type": "index",
+  "name": "idx_market_readings_subject",
+  "tbl_name": "market_readings",
+  "sql": "CREATE INDEX idx_market_readings_subject ON market_readings(subject)"
+ },
+ {
+  "type": "index",
+  "name": "idx_market_readings_video",
+  "tbl_name": "market_readings",
+  "sql": "CREATE INDEX idx_market_readings_video ON market_readings(video_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_martinklass_readings_date",
+  "tbl_name": "martinklass_readings",
+  "sql": "CREATE INDEX idx_martinklass_readings_date\n    ON martinklass_readings(as_of_date, claim_kind)"
+ },
+ {
+  "type": "index",
+  "name": "idx_martinklass_readings_message",
+  "tbl_name": "martinklass_readings",
+  "sql": "CREATE INDEX idx_martinklass_readings_message\n    ON martinklass_readings(message_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_martinklass_readings_proxy",
+  "tbl_name": "martinklass_readings",
+  "sql": "CREATE INDEX idx_martinklass_readings_proxy\n    ON martinklass_readings(proxy_ticker, as_of_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_martinlukkt_actions_ticker",
+  "tbl_name": "martinlukkt_trade_actions",
+  "sql": "CREATE INDEX idx_martinlukkt_actions_ticker\r\n    ON martinlukkt_trade_actions(ticker)"
+ },
+ {
+  "type": "index",
+  "name": "idx_martinlukkt_actions_video",
+  "tbl_name": "martinlukkt_trade_actions",
+  "sql": "CREATE INDEX idx_martinlukkt_actions_video\r\n    ON martinlukkt_trade_actions(video_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_monoszon_readings_date",
+  "tbl_name": "monoszon_readings",
+  "sql": "CREATE INDEX idx_monoszon_readings_date\n    ON monoszon_readings(as_of_date, claim_kind)"
+ },
+ {
+  "type": "index",
+  "name": "idx_monoszon_readings_message",
+  "tbl_name": "monoszon_readings",
+  "sql": "CREATE INDEX idx_monoszon_readings_message\n    ON monoszon_readings(message_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_monoszon_readings_proxy",
+  "tbl_name": "monoszon_readings",
+  "sql": "CREATE INDEX idx_monoszon_readings_proxy\n    ON monoszon_readings(proxy_ticker, as_of_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_oconnell_positions_doc",
+  "tbl_name": "oconnell_positions",
+  "sql": "CREATE INDEX idx_oconnell_positions_doc ON oconnell_positions(doc_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_oconnell_positions_entry",
+  "tbl_name": "oconnell_positions",
+  "sql": "CREATE INDEX idx_oconnell_positions_entry ON oconnell_positions(entry_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_oconnell_positions_ticker",
+  "tbl_name": "oconnell_positions",
+  "sql": "CREATE INDEX idx_oconnell_positions_ticker ON oconnell_positions(ticker)"
+ },
+ {
+  "type": "index",
+  "name": "idx_oconnell_readings_doc",
+  "tbl_name": "oconnell_readings",
+  "sql": "CREATE INDEX idx_oconnell_readings_doc ON oconnell_readings(doc_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_oconnell_readings_scope",
+  "tbl_name": "oconnell_readings",
+  "sql": "CREATE INDEX idx_oconnell_readings_scope ON oconnell_readings(scope, stance)"
+ },
+ {
+  "type": "index",
+  "name": "idx_oconnell_setups_doc",
+  "tbl_name": "oconnell_setups",
+  "sql": "CREATE INDEX idx_oconnell_setups_doc ON oconnell_setups(doc_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_oconnell_setups_kind",
+  "tbl_name": "oconnell_setups",
+  "sql": "CREATE INDEX idx_oconnell_setups_kind ON oconnell_setups(setup_kind)"
+ },
+ {
+  "type": "index",
+  "name": "idx_oconnell_setups_ticker",
+  "tbl_name": "oconnell_setups",
+  "sql": "CREATE INDEX idx_oconnell_setups_ticker ON oconnell_setups(ticker)"
+ },
+ {
+  "type": "index",
+  "name": "idx_podcast_claims_show_date",
+  "tbl_name": "podcast_claims",
+  "sql": "CREATE INDEX idx_podcast_claims_show_date\n    ON podcast_claims(show_key, call_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_podcast_claims_ticker",
+  "tbl_name": "podcast_claims",
+  "sql": "CREATE INDEX idx_podcast_claims_ticker\n    ON podcast_claims(ticker, call_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_rdt_live_trades_author",
+  "tbl_name": "rdt_live_trades",
+  "sql": "CREATE INDEX idx_rdt_live_trades_author\n    ON rdt_live_trades(author_id, posted_at)"
+ },
+ {
+  "type": "index",
+  "name": "idx_rdt_live_trades_ticker",
+  "tbl_name": "rdt_live_trades",
+  "sql": "CREATE INDEX idx_rdt_live_trades_ticker\n    ON rdt_live_trades(ticker, posted_at)"
+ },
+ {
+  "type": "index",
+  "name": "idx_regime_book_days_date",
+  "tbl_name": "regime_book_days",
+  "sql": "CREATE UNIQUE INDEX idx_regime_book_days_date\n    ON regime_book_days(as_of_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_sam_swing_trades_sold_date",
+  "tbl_name": "sam_swing_trades",
+  "sql": "CREATE INDEX idx_sam_swing_trades_sold_date\n  ON sam_swing_trades(sold_date, ticker)"
+ },
+ {
+  "type": "index",
+  "name": "idx_sam_swing_trades_ticker",
+  "tbl_name": "sam_swing_trades",
+  "sql": "CREATE INDEX idx_sam_swing_trades_ticker\n  ON sam_swing_trades(ticker, sold_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_sevcik_setups_certainty",
+  "tbl_name": "sevcik_setups",
+  "sql": "CREATE INDEX idx_sevcik_setups_certainty\r\n    ON sevcik_setups(certainty_level)"
+ },
+ {
+  "type": "index",
+  "name": "idx_sevcik_setups_state",
+  "tbl_name": "sevcik_setups",
+  "sql": "CREATE INDEX idx_sevcik_setups_state ON sevcik_setups(state)"
+ },
+ {
+  "type": "index",
+  "name": "idx_sevcik_setups_ticker",
+  "tbl_name": "sevcik_setups",
+  "sql": "CREATE INDEX idx_sevcik_setups_ticker ON sevcik_setups(ticker)"
+ },
+ {
+  "type": "index",
+  "name": "idx_sevcik_setups_video",
+  "tbl_name": "sevcik_setups",
+  "sql": "CREATE INDEX idx_sevcik_setups_video ON sevcik_setups(video_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_sevcik_ta_features_arch",
+  "tbl_name": "sevcik_ta_features",
+  "sql": "CREATE INDEX idx_sevcik_ta_features_arch ON sevcik_ta_features(archetype)"
+ },
+ {
+  "type": "index",
+  "name": "idx_sevcik_ta_features_exec",
+  "tbl_name": "sevcik_ta_features",
+  "sql": "CREATE INDEX idx_sevcik_ta_features_exec ON sevcik_ta_features(executable_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_sevcik_ta_features_ticker",
+  "tbl_name": "sevcik_ta_features",
+  "sql": "CREATE INDEX idx_sevcik_ta_features_ticker ON sevcik_ta_features(ticker)"
+ },
+ {
+  "type": "index",
+  "name": "idx_sevcik_ta_features_trend",
+  "tbl_name": "sevcik_ta_features",
+  "sql": "CREATE INDEX idx_sevcik_ta_features_trend ON sevcik_ta_features(trend_regime)"
+ },
+ {
+  "type": "index",
+  "name": "idx_sleepers_readings_date",
+  "tbl_name": "sleepers_readings",
+  "sql": "CREATE INDEX idx_sleepers_readings_date\n    ON sleepers_readings(as_of_date, kind)"
+ },
+ {
+  "type": "index",
+  "name": "idx_source_calls_family_date",
+  "tbl_name": "source_calls",
+  "sql": "CREATE INDEX idx_source_calls_family_date\n    ON source_calls(source_family, call_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_source_calls_source_date",
+  "tbl_name": "source_calls",
+  "sql": "CREATE INDEX idx_source_calls_source_date\n    ON source_calls(source_id, call_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_source_calls_ticker_date",
+  "tbl_name": "source_calls",
+  "sql": "CREATE INDEX idx_source_calls_ticker_date\n    ON source_calls(ticker, call_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_stocktwits_readings_symbol",
+  "tbl_name": "stocktwits_readings",
+  "sql": "CREATE INDEX idx_stocktwits_readings_symbol\n    ON stocktwits_readings(symbol, reading_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_telegram_readings_subject",
+  "tbl_name": "telegram_readings",
+  "sql": "CREATE INDEX idx_telegram_readings_subject\n    ON telegram_readings(subject, posted_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_telegram_signals_channel",
+  "tbl_name": "telegram_signals",
+  "sql": "CREATE INDEX idx_telegram_signals_channel\n    ON telegram_signals(channel_handle, posted_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_telegram_signals_ticker",
+  "tbl_name": "telegram_signals",
+  "sql": "CREATE INDEX idx_telegram_signals_ticker\n    ON telegram_signals(ticker, posted_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_trade_signals_bias",
+  "tbl_name": "trade_signals",
+  "sql": "CREATE INDEX idx_trade_signals_bias ON trade_signals(bias)"
+ },
+ {
+  "type": "index",
+  "name": "idx_trade_signals_parser",
+  "tbl_name": "trade_signals",
+  "sql": "CREATE INDEX idx_trade_signals_parser ON trade_signals(parser_version)"
+ },
+ {
+  "type": "index",
+  "name": "idx_trade_signals_ticker_time",
+  "tbl_name": "trade_signals",
+  "sql": "CREATE INDEX idx_trade_signals_ticker_time\r\n    ON trade_signals(ticker, event_time_sec)"
+ },
+ {
+  "type": "index",
+  "name": "idx_trade_signals_video",
+  "tbl_name": "trade_signals",
+  "sql": "CREATE INDEX idx_trade_signals_video ON trade_signals(video_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_trader_exposures_date_ticker",
+  "tbl_name": "trader_exposures",
+  "sql": "CREATE INDEX idx_trader_exposures_date_ticker\n    ON trader_exposures(as_of_date, ticker)"
+ },
+ {
+  "type": "index",
+  "name": "idx_trader_exposures_trader_date",
+  "tbl_name": "trader_exposures",
+  "sql": "CREATE INDEX idx_trader_exposures_trader_date\n    ON trader_exposures(trader, as_of_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_x_episodes_handle",
+  "tbl_name": "x_episodes",
+  "sql": "CREATE INDEX idx_x_episodes_handle ON x_episodes(handle)"
+ },
+ {
+  "type": "index",
+  "name": "idx_x_episodes_ticker",
+  "tbl_name": "x_episodes",
+  "sql": "CREATE INDEX idx_x_episodes_ticker ON x_episodes(ticker)"
+ },
+ {
+  "type": "index",
+  "name": "idx_x_image_readings_post",
+  "tbl_name": "x_image_readings",
+  "sql": "CREATE INDEX idx_x_image_readings_post ON x_image_readings(post_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_x_outcomes_handle",
+  "tbl_name": "x_outcomes",
+  "sql": "CREATE INDEX idx_x_outcomes_handle ON x_outcomes(handle)"
+ },
+ {
+  "type": "index",
+  "name": "idx_x_positions_snapshot",
+  "tbl_name": "x_positions",
+  "sql": "CREATE INDEX idx_x_positions_snapshot ON x_positions(snapshot_post_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_x_positions_ticker",
+  "tbl_name": "x_positions",
+  "sql": "CREATE INDEX idx_x_positions_ticker\r\n    ON x_positions(account_id, ticker, as_of_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_x_setups_handle",
+  "tbl_name": "x_setups",
+  "sql": "CREATE INDEX idx_x_setups_handle ON x_setups(handle)"
+ },
+ {
+  "type": "index",
+  "name": "idx_x_setups_ticker",
+  "tbl_name": "x_setups",
+  "sql": "CREATE INDEX idx_x_setups_ticker ON x_setups(ticker)"
+ },
+ {
+  "type": "index",
+  "name": "idx_x_signals_date",
+  "tbl_name": "x_signals",
+  "sql": "CREATE INDEX idx_x_signals_date ON x_signals(as_of_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_x_signals_handle",
+  "tbl_name": "x_signals",
+  "sql": "CREATE INDEX idx_x_signals_handle ON x_signals(handle)"
+ },
+ {
+  "type": "index",
+  "name": "idx_x_signals_ticker",
+  "tbl_name": "x_signals",
+  "sql": "CREATE INDEX idx_x_signals_ticker ON x_signals(ticker)"
+ },
+ {
+  "type": "index",
+  "name": "idx_x_trade_actions_handle",
+  "tbl_name": "x_trade_actions",
+  "sql": "CREATE INDEX idx_x_trade_actions_handle ON x_trade_actions(handle)"
+ },
+ {
+  "type": "index",
+  "name": "idx_x_trade_actions_ticker",
+  "tbl_name": "x_trade_actions",
+  "sql": "CREATE INDEX idx_x_trade_actions_ticker ON x_trade_actions(ticker)"
+ }
+]

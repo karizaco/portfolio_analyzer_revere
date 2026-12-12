@@ -18,5 +18,11 @@ if [ -n "$secrets" ]; then
 fi
 
 # 2. The catalog budget: the working files AND the staged copies.
-node "$HOOKS/../checkCatalogSize.js"
+node "$HOOKS/../checkCatalogSize.js" || exit $?
+
+# 3. derived.sqlite is NOT tracked: data/derived/ is its record
+#    (tools/derived_record.py). A staged record must be whole and must match
+#    the database; the binary itself may not be staged. A database with rows
+#    the record lacks is reported, not blocked.
+node "$HOOKS/../derivedRecord.js" hook-pre-commit --root "$(git rev-parse --show-toplevel)"
 exit $?

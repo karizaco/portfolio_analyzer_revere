@@ -14,3 +14,7 @@ tools/githooks/* text eol=lf
 # The Discord message payloads (tools/discord_pipeline/raw_store.py): the
 # record, rewritten sorted, so LF everywhere keeps a rewrite byte-identical.
 data/discord_pipeline/raw/**/*.jsonl text eol=lf
+
+# The derived record (tools/derived_record.py): exported byte-for-byte, so LF
+# everywhere keeps an export of the same database identical on both computers.
+data/derived/** text eol=lf

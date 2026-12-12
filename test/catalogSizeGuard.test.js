@@ -22,25 +22,27 @@ test('the catalog size guard passes, and it is what commit and push run', () => 
   assert.deepEqual(checkRepo(ROOT), []);
 });
 
-test('the tracked derived database is actually tracked', () => {
-  assert.ok(fs.existsSync(DERIVED), `the derived database is missing: ${DERIVED}`);
-
-  let ignored = false;
-  try {
-    execFileSync('git', ['check-ignore', '-q', 'data/video_pipeline/derived.sqlite'], {
-      cwd: ROOT, stdio: 'ignore',
-    });
-    ignored = true;
-  } catch (error) {
-    if (error.status !== 1) return;
-  }
-  assert.equal(ignored, false, 'derived.sqlite is gitignored. It must stay tracked.');
-
+test('derived.sqlite is NOT tracked: its record, data/derived/, is', () => {
+  // Since 2026-12-12 the interpretations are tracked as text and the database
+  // is rebuilt from them (tools/derived_record.py). A tracked binary would be
+  // a second, unmergeable copy -- 26 versions of it were 302 MiB of history.
   const tracked = execFileSync('git', ['ls-files', '--', 'data/video_pipeline/derived.sqlite'], {
     cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
   }).trim();
-  assert.equal(tracked, 'data/video_pipeline/derived.sqlite',
-    'derived.sqlite is not in the index. Add it -- the split is worthless if the file is not committed.');
+  assert.equal(tracked, '', 'derived.sqlite is in the index: git rm --cached data/video_pipeline/derived.sqlite');
+
+  const record = execFileSync('git', ['ls-files', '--', 'data/derived/_meta.json', 'data/derived/_schema.json'], {
+    cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
+  }).trim().split('\n');
+  assert.deepEqual(record, ['data/derived/_meta.json', 'data/derived/_schema.json'],
+    'the derived record is not tracked: npm run derived:export, then git add -A data/derived');
+
+  // Every table file the meta lists is tracked, and nothing else is.
+  const meta = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'derived', '_meta.json'), 'utf8'));
+  const files = execFileSync('git', ['ls-files', '--', 'data/derived/*.jsonl'], {
+    cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
+  }).trim().split('\n').map((f) => path.posix.basename(f)).sort();
+  assert.deepEqual(files, Object.values(meta.tables).map((t) => t.file).sort());
 });
 
 test('the transcript-segment cache is NOT tracked', () => {

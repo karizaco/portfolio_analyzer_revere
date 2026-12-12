@@ -1,0 +1,7 @@
+#!/bin/sh
+# After a branch checkout the record (data/derived/) may differ from the local
+# derived.sqlite. This only REPORTS it (npm run derived:rebuild does the
+# rebuild); it never changes the database.
+HOOKS=$(dirname "$0")
+node "$HOOKS/../derivedRecord.js" hook-post-checkout "$1" "$2" "$3" --root "$(git rev-parse --show-toplevel)"
+exit 0

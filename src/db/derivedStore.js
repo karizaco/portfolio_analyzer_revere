@@ -14,7 +14,13 @@
  * The growth is the INTERPRETATIONS: signals, setups, readings, the
  * Asym tables, the O'Connell lots, the Discord position parse. They are
  * real data and they stay tracked -- they do not have to share a file
- * with the catalog. `derived.sqlite` holds them. Both files are committed.
+ * with the catalog. `derived.sqlite` holds them.
+ *
+ * SINCE 2026-12-12 THE FILE ITSELF IS NOT COMMITTED: its record is the text
+ * in data/derived/ (one JSONL per table, plus _meta.json and _schema.json),
+ * and the database is rebuilt from it (tools/derived_record.py; npm run
+ * derived:export / derived:rebuild). A missing production file is rebuilt
+ * before anything opens it: see ensureDerivedFromRecord().
  *
  * THE MECHANISM IS AN ATTACH, the same one `transcript_segments` uses.
  * An unqualified `trade_signals` resolves to the attached file once the
@@ -35,6 +41,10 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const CATALOG_DB_PATH = path.join(ROOT, 'data', 'video_pipeline', 'state.sqlite');
 const DERIVED_DB_PATH = path.join(ROOT, 'data', 'video_pipeline', 'derived.sqlite');
 const DERIVED_SCHEMA_PATH = path.join(ROOT, 'data', 'db', 'schema_derived.sql');
+// derived.sqlite is NOT tracked: data/derived/ is its record, and the file is
+// rebuilt from it (tools/derived_record.py). See ensureDerivedFromRecord().
+const DERIVED_RECORD_DIR = path.join(ROOT, 'data', 'derived');
+const DERIVED_RECORD_TOOL = path.join(ROOT, 'tools', 'derived_record.py');
 
 /** Tables that live in the derived file, not the catalog. */
 const DERIVED_TABLES = [
@@ -102,6 +112,55 @@ const DERIVED_TABLES = [
   'podcast_claims',
 ];
 
+function pythonLauncher() {
+  if (process.env.PYTHON) return { command: process.env.PYTHON, prefix: [] };
+  if (process.platform === 'win32') return { command: 'py', prefix: ['-3'] };
+  return { command: 'python3', prefix: [] };
+}
+
+/**
+ * Run tools/derived_record.py. Its stdout goes to OUR stderr, so a tool that
+ * prints JSON on stdout is not corrupted by a rebuild that happened under it.
+ *
+ * @param {string[]} args
+ * @returns {import('node:child_process').SpawnSyncReturns<string>}
+ */
+function runDerivedRecord(args) {
+  // eslint-disable-next-line global-require
+  const { spawnSync } = require('node:child_process');
+  const { command, prefix } = pythonLauncher();
+  const result = spawnSync(command, [...prefix, DERIVED_RECORD_TOOL, ...args], {
+    cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  if (result.stdout) process.stderr.write(result.stdout);
+  if (result.stderr) process.stderr.write(result.stderr);
+  return result;
+}
+
+/**
+ * The PRODUCTION derived.sqlite is a build of data/derived/. When it is
+ * missing (a fresh clone, or the other computer right after the pull that
+ * untracked it), rebuild it from the record BEFORE anything opens it: an
+ * empty file created by a writer is exactly the database that must never be
+ * mistaken for the real one. A scratch path (a test, a copy) is never
+ * touched.
+ *
+ * @param {string} [derivedPath]
+ * @returns {boolean} true when it rebuilt
+ */
+function ensureDerivedFromRecord(derivedPath = DERIVED_DB_PATH) {
+  if (!samePath(derivedPath, DERIVED_DB_PATH)) return false;
+  if (fs.existsSync(derivedPath)) return false;
+  if (!fs.existsSync(path.join(DERIVED_RECORD_DIR, '_meta.json'))) return false;
+  process.stderr.write('[derived] derived.sqlite is missing; rebuilding it from data/derived/\n');
+  const result = runDerivedRecord(['rebuild']);
+  if (result.error || result.status !== 0) {
+    throw new Error(`could not rebuild derived.sqlite from data/derived/ `
+      + `(${result.error ? result.error.message : `exit ${result.status}`}); run: npm run derived:rebuild`);
+  }
+  return true;
+}
+
 /**
  * Create the derived tables in the derived FILE.
  *
@@ -110,6 +169,7 @@ const DERIVED_TABLES = [
 function ensureDerivedSchema(derivedPath = DERIVED_DB_PATH) {
   // eslint-disable-next-line global-require
   const { DatabaseSync } = require('node:sqlite');
+  ensureDerivedFromRecord(derivedPath);
   fs.mkdirSync(path.dirname(derivedPath), { recursive: true });
   const db = new DatabaseSync(derivedPath);
   try {
@@ -223,6 +283,7 @@ function attachDerived(db, options = {}) {
     .some((row) => String(row.name) === 'derived');
   if (attached) return db;
   const derivedPath = derivedPathFor(db, options.derivedPath);
+  ensureDerivedFromRecord(derivedPath);
   if (options.createSchema !== false) {
     ensureDerivedSchema(derivedPath);
   } else if (!fs.existsSync(derivedPath)) {
@@ -245,10 +306,12 @@ function isDerivedTable(name) {
 module.exports = {
   CATALOG_DB_PATH,
   DERIVED_DB_PATH,
+  DERIVED_RECORD_DIR,
   DERIVED_SCHEMA_PATH,
   DERIVED_TABLES,
   attachDerived,
   derivedPathFor,
+  ensureDerivedFromRecord,
   ensureDerivedSchema,
   ensureDerivedTable,
   isDerivedTable,

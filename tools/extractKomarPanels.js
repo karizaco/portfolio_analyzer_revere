@@ -35,6 +35,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { DatabaseSync } = require('node:sqlite');
+const { ensureDerivedFromRecord } = require('../src/db/derivedStore');
 const sharp = require('sharp');
 
 const { readCell } = require('../src/table/tableReader');
@@ -78,6 +79,8 @@ const CANDIDATES = 10;
  * @returns {object[]}
  */
 function listSessions() {
+  // derived.sqlite is a build of data/derived/: rebuild it first if it is missing.
+  ensureDerivedFromRecord(DB_PATH);
   const db = new DatabaseSync(DB_PATH, { readOnly: true });
   const rows = db.prepare(`
     SELECT video_id, session_date, report_number, kind, part, title,

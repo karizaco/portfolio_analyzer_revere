@@ -1,0 +1,399 @@
+{
+  "format": "derived-record-1",
+  "pragmas": {
+    "application_id": 0,
+    "user_version": 0
+  },
+  "schema_sha256": "c778327d426e5d67295ca68dcd669efe910170efce609fa80b20ea2f60b461ed",
+  "sqlite_sequence": {
+    "asym_articles": 42,
+    "asym_frames": 192,
+    "asym_monitor_days": 11678,
+    "asym_sectors": 2094,
+    "clement_daily_plans": 263,
+    "clement_focus_episodes": 190,
+    "clement_ideas": 8816,
+    "clement_posts": 2920,
+    "clement_theme_stats": 187,
+    "clement_watchlist_stats": 3309,
+    "consensus_signals": 9198,
+    "copytrading_claims": 12,
+    "desk_holdings": 910,
+    "desk_trades": 8435,
+    "discord_attachment_hints": 14,
+    "discord_episodes": 17298,
+    "discord_positions": 34286,
+    "discord_trade_actions": 49175,
+    "fundedmind_setups": 4820,
+    "komar_deck_notes": 520,
+    "komar_documents": 243,
+    "komar_market_cards": 87,
+    "komar_panel_positions": 183,
+    "komar_setups": 847,
+    "komar_summary_readings": 151,
+    "komar_theme_leaders": 707,
+    "komar_trade_log": 32,
+    "komar_transcripts": 254,
+    "komar_videos": 812,
+    "komar_watchlist": 151,
+    "kryptospace_claims": 930,
+    "market_readings": 23142,
+    "martinklass_readings": 656,
+    "martinlukkt_trade_actions": 15411,
+    "monoszon_readings": 402,
+    "oconnell_ocr_cache": 458,
+    "oconnell_positions": 3879,
+    "oconnell_readings": 0,
+    "oconnell_setups": 6,
+    "oconnell_snapshots": 887,
+    "rdt_live_trades": 154,
+    "regime_book_days": 128,
+    "sam_swing_trades": 98,
+    "sevcik_setups": 9483,
+    "sevcik_ta_features": 14253,
+    "sleepers_readings": 47,
+    "source_calls": 248459,
+    "stocktwits_readings": 92,
+    "telegram_readings": 6,
+    "telegram_signals": 783,
+    "trade_signals": 117997,
+    "trader_exposures": 16452,
+    "x_episodes": 287,
+    "x_image_readings": 1253,
+    "x_positions": 383,
+    "x_signals": 940,
+    "x_trade_actions": 465
+  },
+  "tables": {
+    "asym_articles": {
+      "file": "asym_articles.jsonl",
+      "rows": 42,
+      "sha256": "60a6cc55e4eb162eac49a647ec640c08106b6d771df912c7315c6a5266f0c978"
+    },
+    "asym_frame_ocr": {
+      "file": "asym_frame_ocr.jsonl",
+      "rows": 192,
+      "sha256": "91b205f728708463841f8351edd3ae1aab0ccae2f32dc8bf15485ee0c159cc03"
+    },
+    "asym_frames": {
+      "file": "asym_frames.jsonl",
+      "rows": 192,
+      "sha256": "5ff4c7c21513358a530bbaf1f7f253da7273514306ab58932fdd2da800f84298"
+    },
+    "asym_media": {
+      "file": "asym_media.jsonl",
+      "rows": 26,
+      "sha256": "0d060f6ad7407a0fe9268a28d2fc96ed8b23fdc185fc406e2956475b43049ab1"
+    },
+    "asym_monitor_days": {
+      "file": "asym_monitor_days.jsonl",
+      "rows": 8947,
+      "sha256": "70b4fa0a5aaaba51b89d244176bb3cbeaf310da970f7b925551f3559886a343c"
+    },
+    "asym_monitor_sheets": {
+      "file": "asym_monitor_sheets.jsonl",
+      "rows": 30,
+      "sha256": "68572c86de6c8623f9ef1f5f8a7f6584a93291b849a2bcb737e82db8239a0d37"
+    },
+    "asym_sectors": {
+      "file": "asym_sectors.jsonl",
+      "rows": 262,
+      "sha256": "6a9846c73963b03ea0b99c6569fdf9229ef7af72994de2019e9f0c6e64f2edc6"
+    },
+    "clement_daily_plans": {
+      "file": "clement_daily_plans.jsonl",
+      "rows": 64,
+      "sha256": "022e1efd42bb8f59e5fc29cd9780fab8e731be4e81409fe632c1a8bebe5cecbd"
+    },
+    "clement_focus_episodes": {
+      "file": "clement_focus_episodes.jsonl",
+      "rows": 95,
+      "sha256": "5ff06ac11a2dc6b0cc44e74ca2061edfb365bbf04e84a77d17e8b97037326239"
+    },
+    "clement_ideas": {
+      "file": "clement_ideas.jsonl",
+      "rows": 1239,
+      "sha256": "6296a9f1d629ffbc878dcd471e9887c1b4b324aa9968777841775a65d44f3f51"
+    },
+    "clement_posts": {
+      "file": "clement_posts.jsonl",
+      "rows": 584,
+      "sha256": "43d72a28fdfad292bb9a574020969db53c305fcb917460039f1ef3d43c806882"
+    },
+    "clement_theme_stats": {
+      "file": "clement_theme_stats.jsonl",
+      "rows": 42,
+      "sha256": "27f3748c4c25094befb979a9d43837a2feac502b77aa5799d6a433231377a1c5"
+    },
+    "clement_watchlist_stats": {
+      "file": "clement_watchlist_stats.jsonl",
+      "rows": 427,
+      "sha256": "0227a3adebc06aa5afe332bceabe1b07081d092d7744f2093acdac4e73452a1f"
+    },
+    "consensus_signals": {
+      "file": "consensus_signals.jsonl",
+      "rows": 1004,
+      "sha256": "8f467445273ff822e86530212cce782ae490c59e4c60560bcf6abdc73a80e109"
+    },
+    "copytrading_claims": {
+      "file": "copytrading_claims.jsonl",
+      "rows": 6,
+      "sha256": "e2b3b6a291eeb003b38fdfbac9a6a02e41a66203702292687f4eb8669b7538b2"
+    },
+    "desk_holdings": {
+      "file": "desk_holdings.jsonl",
+      "rows": 468,
+      "sha256": "73620799c0433503df511f0ad686af48875141a7aa6c1579cf8cbbec0d73728b"
+    },
+    "desk_trades": {
+      "file": "desk_trades.jsonl",
+      "rows": 4327,
+      "sha256": "77aeae376832d3015a6aa33ed3e35d5af823e902b84679e8c42f69b7331d7f6d"
+    },
+    "discord_attachment_hints": {
+      "file": "discord_attachment_hints.jsonl",
+      "rows": 14,
+      "sha256": "4a847bcd2ded34a7e8ef5ee52fef2cd4f877bf6485d3d40c48d57ce9342242c5"
+    },
+    "discord_episodes": {
+      "file": "discord_episodes.jsonl",
+      "rows": 1885,
+      "sha256": "7f74e18708fc2a186db63730217b9c9990ccdbc857b9e72129cc7bec3c76e626"
+    },
+    "discord_positions": {
+      "file": "discord_positions.jsonl",
+      "rows": 3123,
+      "sha256": "49a8c1ee56221d87f64082552f63adeb5af013031439016147fd848fa2473117"
+    },
+    "discord_trade_actions": {
+      "file": "discord_trade_actions.jsonl",
+      "rows": 6305,
+      "sha256": "076a60ba4901a1597116602aded5607ff97fb1edd118b73af4ae03fda3ffa6f8"
+    },
+    "fundedmind_setups": {
+      "file": "fundedmind_setups.jsonl",
+      "rows": 1205,
+      "sha256": "ec562547e1528e803458354febc65a552416f6268753d7ff68a9d843b1b333cd"
+    },
+    "komar_deck_notes": {
+      "file": "komar_deck_notes.jsonl",
+      "rows": 65,
+      "sha256": "a8e228abfbfaf72c3e05e65fb36215a4407a865a6865d1b51ea1ab4365afcfe3"
+    },
+    "komar_documents": {
+      "file": "komar_documents.jsonl",
+      "rows": 27,
+      "sha256": "3403c4214cdff78a6f25612ced6a69236258e5bfccfe51e09f2eae608c5b0315"
+    },
+    "komar_market_cards": {
+      "file": "komar_market_cards.jsonl",
+      "rows": 10,
+      "sha256": "05376804d7a17c811550963fd1bab01ca25caef821d13f56a75317682ebbcbc9"
+    },
+    "komar_panel_positions": {
+      "file": "komar_panel_positions.jsonl",
+      "rows": 183,
+      "sha256": "3bb80de7c19cfead0e4f6e3bc98c43bb0471a81bf27d253d454ea72ad7675a8b"
+    },
+    "komar_setups": {
+      "file": "komar_setups.jsonl",
+      "rows": 213,
+      "sha256": "e80b02977d176434b25398d1969167e8da7681266f65e962619c0dfea2487874"
+    },
+    "komar_summary_readings": {
+      "file": "komar_summary_readings.jsonl",
+      "rows": 43,
+      "sha256": "52b640679ac71679c446385c55716e2a3858b18161a3677121260fe82a4a5f30"
+    },
+    "komar_theme_leaders": {
+      "file": "komar_theme_leaders.jsonl",
+      "rows": 83,
+      "sha256": "2264bb5b673240cca3a4072b0326c7b8150cd266358908bf31e887ee503d7051"
+    },
+    "komar_trade_log": {
+      "file": "komar_trade_log.jsonl",
+      "rows": 32,
+      "sha256": "676af2ac5669f67f6b70c899c6979704a08f6cca0275eed457728e2eca208f77"
+    },
+    "komar_transcripts": {
+      "file": "komar_transcripts.jsonl",
+      "rows": 116,
+      "sha256": "25352d9d17287bb6551152d1970e396486f02335576010cb9342b0b4a1583a3d"
+    },
+    "komar_videos": {
+      "file": "komar_videos.jsonl",
+      "rows": 116,
+      "sha256": "40b8d12cfa62f51b32f87d5e37c52a0d6dedc82902ac264628055b6225e82756"
+    },
+    "komar_watchlist": {
+      "file": "komar_watchlist.jsonl",
+      "rows": 30,
+      "sha256": "8f8160dbb85643be4019f71105da5186e0217f208833993e3e84751574546b56"
+    },
+    "kryptospace_claims": {
+      "file": "kryptospace_claims.jsonl",
+      "rows": 930,
+      "sha256": "d2527f7c1e8bdf00f5522c123e0a39a19a2ee320f1782ec7008bd24a799f3adc"
+    },
+    "kryptospace_episodes": {
+      "file": "kryptospace_episodes.jsonl",
+      "rows": 369,
+      "sha256": "3fea373071273c32aa5bc5892d6f711a39dace1194493f92c3439e08affd0452"
+    },
+    "kryptospace_speakers": {
+      "file": "kryptospace_speakers.jsonl",
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "kryptospace_turns": {
+      "file": "kryptospace_turns.jsonl",
+      "rows": 6000,
+      "sha256": "5fa063b9a5ef38a01c97a8249539c76530b2987128bc80f552b6b76b34ec987b"
+    },
+    "market_readings": {
+      "file": "market_readings.jsonl",
+      "rows": 4410,
+      "sha256": "ac5d0c9146281c89707b919e94fdb5e5a8bddc540280c940f5695b583e5c84e3"
+    },
+    "martinklass_readings": {
+      "file": "martinklass_readings.jsonl",
+      "rows": 201,
+      "sha256": "d46c394c1ef779624b9f496df1b19bfcab29fdd6cbca100d4cca3d48d6a1f3cf"
+    },
+    "martinlukkt_trade_actions": {
+      "file": "martinlukkt_trade_actions.jsonl",
+      "rows": 2363,
+      "sha256": "9a709afd98866d9d0b7b9be2bd63f9933d5bafa07ca8f2112d0f751a15bc8df5"
+    },
+    "monoszon_readings": {
+      "file": "monoszon_readings.jsonl",
+      "rows": 90,
+      "sha256": "9b66101ca71dd50eae34454981351f58b59e0a83224320de5a64fc70b85744ca"
+    },
+    "oconnell_ocr_cache": {
+      "file": "oconnell_ocr_cache.jsonl",
+      "rows": 426,
+      "sha256": "c180414cf2399b7f607ba0acc5416d46c0a5afd9df30e67758f339f22c974846"
+    },
+    "oconnell_positions": {
+      "file": "oconnell_positions.jsonl",
+      "rows": 1095,
+      "sha256": "3c41f24c522f985e2dd8515feca5db8de49a2ee742defc06700f9cce083e89a6"
+    },
+    "oconnell_readings": {
+      "file": "oconnell_readings.jsonl",
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "oconnell_setups": {
+      "file": "oconnell_setups.jsonl",
+      "rows": 3,
+      "sha256": "eb6951f2fb7326f93f1fbf03a4befa0bc56bfbdf9762e02e0d7e499191345818"
+    },
+    "oconnell_snapshots": {
+      "file": "oconnell_snapshots.jsonl",
+      "rows": 229,
+      "sha256": "28cccb087f7ca378dab1e8a0a649df9cb289c59a4760d6610d81e88c7307ea9a"
+    },
+    "podcast_claims": {
+      "file": "podcast_claims.jsonl",
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "rdt_live_trades": {
+      "file": "rdt_live_trades.jsonl",
+      "rows": 154,
+      "sha256": "7501de43bae71ccbc419ac114b6e7a0b50d13bcef9d8a055562913ab609b8be2"
+    },
+    "regime_book_days": {
+      "file": "regime_book_days.jsonl",
+      "rows": 64,
+      "sha256": "5267c4767e1df343c85063512f1e133bcc96ad4be95ebbb95e2e2fe4e5dce7ce"
+    },
+    "sam_swing_trades": {
+      "file": "sam_swing_trades.jsonl",
+      "rows": 49,
+      "sha256": "2f690ae6c430ad619c1582ff2feafaf26ec8aa3ae5a88d4526bd6b4b81716e46"
+    },
+    "sevcik_setups": {
+      "file": "sevcik_setups.jsonl",
+      "rows": 1788,
+      "sha256": "cf256cac485894c6e60fbb9f6cb81cb95ca72dfe26ef7915dbfb3a4cc031a146"
+    },
+    "sevcik_ta_features": {
+      "file": "sevcik_ta_features.jsonl",
+      "rows": 1708,
+      "sha256": "2fc61e8819c2e4d215d18e67d1415a8389bdfb395f468e878ff5c66008cd6661"
+    },
+    "sleepers_readings": {
+      "file": "sleepers_readings.jsonl",
+      "rows": 47,
+      "sha256": "a8e42576fec1a30bc41e84eafe7393033f7b57e04c5897d7530cd8f54c932db7"
+    },
+    "source_calls": {
+      "file": "source_calls.jsonl",
+      "rows": 20888,
+      "sha256": "b4fcb56346fad1b7e7740b9f262147bc00ce479dbb70c8a94c750c45f63811aa"
+    },
+    "stocktwits_readings": {
+      "file": "stocktwits_readings.jsonl",
+      "rows": 83,
+      "sha256": "b0389ee869f17ad18f58b4769443263474720234865df3e29d99ec7108d46d8f"
+    },
+    "telegram_readings": {
+      "file": "telegram_readings.jsonl",
+      "rows": 1,
+      "sha256": "56f533f0da7832a56d079c834a405457ad6950b34c77d7d2f327a705a8c64c54"
+    },
+    "telegram_signals": {
+      "file": "telegram_signals.jsonl",
+      "rows": 138,
+      "sha256": "5953745944dbd21edc3da5e08b0963f89743e209c66754732810094bb9bd0afe"
+    },
+    "trade_signals": {
+      "file": "trade_signals.jsonl",
+      "rows": 16106,
+      "sha256": "d76278759c373d5fe32209b60c6dbe46c3ad932e7c91c114ebcb1ea18d214654"
+    },
+    "trader_exposures": {
+      "file": "trader_exposures.jsonl",
+      "rows": 8226,
+      "sha256": "c744c5bcb43a9fa0f2070bd08368483d50d0ec85875ece95af07a26b74367b7c"
+    },
+    "x_episodes": {
+      "file": "x_episodes.jsonl",
+      "rows": 120,
+      "sha256": "9a25bf1b3c7067c4d810ea8f740ba8dc11262a8e7012089213a019b12a139854"
+    },
+    "x_image_readings": {
+      "file": "x_image_readings.jsonl",
+      "rows": 1247,
+      "sha256": "45463a765f56bd578a3fadea0d228423bd2aa047d71ace285f2cf3a8136759d6"
+    },
+    "x_outcomes": {
+      "file": "x_outcomes.jsonl",
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x_positions": {
+      "file": "x_positions.jsonl",
+      "rows": 227,
+      "sha256": "24cc54d8ede01b9712e5484987c2333ace2a495412e8b085a2975a786d31577f"
+    },
+    "x_setups": {
+      "file": "x_setups.jsonl",
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x_signals": {
+      "file": "x_signals.jsonl",
+      "rows": 208,
+      "sha256": "619a40f9eaa69d18476f49309526a3877dd1f0e08b9ce8aa7c03dcb23a76294d"
+    },
+    "x_trade_actions": {
+      "file": "x_trade_actions.jsonl",
+      "rows": 197,
+      "sha256": "c7c86f1e2877454e64ac48a77d0d17f1c8276fd984b1ea461b17c810ac6b1175"
+    }
+  }
+}

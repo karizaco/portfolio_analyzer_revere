@@ -26,7 +26,14 @@ const { execFileSync } = require('node:child_process');
 const MB = 1024 * 1024;
 const CATALOG_BUDGET_BYTES = 60 * MB;
 const GITHUB_PER_FILE_LIMIT = 100 * MB;
-const CATALOG_FILES = ['data/video_pipeline/state.sqlite', 'data/video_pipeline/derived.sqlite'];
+const CATALOG_FILES = ['data/video_pipeline/state.sqlite'];
+// derived.sqlite is NOT tracked since 2026-12-12: its record is the text in
+// data/derived/ (tools/derived_record.py), and the database is rebuilt from it.
+const DERIVED_DB = 'data/video_pipeline/derived.sqlite';
+const RECORD_DIR = 'data/derived/';
+// GitHub warns at 50 MB; one record file reaching it is the signal to shard
+// that table's file.
+const RECORD_FILE_LIMIT = 50 * MB;
 
 /**
  * @param {string} root
@@ -47,7 +54,7 @@ function checkRepo(root) {
         `${rel} is ${(size / MB).toFixed(1)} MB, over its ${(CATALOG_BUDGET_BYTES / MB).toFixed(0)} MB budget. `
         + 'GitHub refuses a file over 100 MB. A cache belongs in its own untracked file '
         + '(see src/transcript/segmentStore.js). Source text belongs in tracked files, '
-        + 'not in the catalog. Interpretations belong in derived.sqlite, which has the same budget.',
+        + 'not in the catalog. Interpretations belong in derived.sqlite, whose record is the text in data/derived/.',
       );
     }
   }
@@ -57,8 +64,8 @@ function checkRepo(root) {
     problems.push('.gitignore is missing');
   } else {
     const gitignore = fs.readFileSync(gitignorePath, 'utf8');
-    if (!/!data\/video_pipeline\/derived\.sqlite/.test(gitignore)) {
-      problems.push('.gitignore must re-include derived.sqlite — the interpretations are tracked, not a cache');
+    if (/^!data\/video_pipeline\/derived\.sqlite\s*$/m.test(gitignore)) {
+      problems.push('.gitignore re-includes derived.sqlite. It is untracked: its record is data/derived/');
     }
   }
 
@@ -116,6 +123,8 @@ function checkRepo(root) {
     if (!Number.isFinite(size)) continue;
     if (size >= GITHUB_PER_FILE_LIMIT) {
       problems.push(`${(size / MB).toFixed(1)} MB  ${name} is at or over GitHub's 100 MB per-file limit`);
+    } else if (name.startsWith(RECORD_DIR) && size >= RECORD_FILE_LIMIT) {
+      problems.push(`${name} is ${(size / MB).toFixed(1)} MB; a derived record file past 50 MB has to be sharded`);
     } else if (CATALOG_FILES.includes(name) && size >= CATALOG_BUDGET_BYTES) {
       // The STAGED copy is what a commit records, and it need not be the
       // working file: a catalog that a crawl is writing is committed from a
@@ -161,6 +170,8 @@ function checkPushedRefs(root, refLines) {
       const name = match[2];
       if (size >= GITHUB_PER_FILE_LIMIT) {
         problems.push(`${ref}: ${(size / MB).toFixed(1)} MB  ${name} is at or over GitHub's 100 MB per-file limit`);
+      } else if (name.startsWith(RECORD_DIR) && size >= RECORD_FILE_LIMIT) {
+        problems.push(`${ref}: ${name} is ${(size / MB).toFixed(1)} MB; a derived record file past 50 MB has to be sharded`);
       } else if (CATALOG_FILES.includes(name) && size >= CATALOG_BUDGET_BYTES) {
         problems.push(
           `${ref}: ${name} is ${(size / MB).toFixed(1)} MB in the pushed commit, over its `
@@ -193,7 +204,10 @@ module.exports = {
   checkPushedRefs,
   CATALOG_BUDGET_BYTES,
   CATALOG_FILES,
+  DERIVED_DB,
   GITHUB_PER_FILE_LIMIT,
+  RECORD_DIR,
+  RECORD_FILE_LIMIT,
 };
 
 if (require.main === module) main();

@@ -25,14 +25,13 @@ function git(cwd, args, opts = {}) {
   return execFileSync('git', [...ID, ...args], { cwd, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], ...opts });
 }
 
-/** A scratch repo that passes checkRepo: both catalogs, small, and the .gitignore rule. */
+/** A scratch repo that passes checkRepo: a small catalog and the .gitignore rules. */
 function scratchRepo() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'git-hooks-'));
   git(root, ['init', '-q', '-b', 'main']);
   fs.mkdirSync(path.join(root, VP), { recursive: true });
   fs.writeFileSync(path.join(root, VP, 'state.sqlite'), Buffer.alloc(16));
-  fs.writeFileSync(path.join(root, VP, 'derived.sqlite'), Buffer.alloc(16));
-  fs.writeFileSync(path.join(root, '.gitignore'), '!data/video_pipeline/derived.sqlite\n');
+  fs.writeFileSync(path.join(root, '.gitignore'), 'data/video_pipeline/*\n!data/video_pipeline/state.sqlite\n');
   git(root, ['add', '.']);
   return root;
 }
@@ -95,18 +94,18 @@ test('the pre-push check measures the pushed commits', () => {
   git(root, ['commit', '-q', '-m', 'small']);
   const small = git(root, ['rev-parse', 'HEAD']).trim();
 
-  fs.truncateSync(path.join(root, VP, 'derived.sqlite'), CATALOG_BUDGET_BYTES + 1);
-  git(root, ['add', '--', `${VP}/derived.sqlite`.replace(/\\/g, '/')]);
+  fs.truncateSync(path.join(root, VP, 'state.sqlite'), CATALOG_BUDGET_BYTES + 1);
+  git(root, ['add', '--', `${VP}/state.sqlite`.replace(/\\/g, '/')]);
   git(root, ['commit', '-q', '--no-verify', '-m', 'big']);
   const big = git(root, ['rev-parse', 'HEAD']).trim();
   // The working file is small again: the pushed commit is what must be refused.
-  fs.truncateSync(path.join(root, VP, 'derived.sqlite'), 16);
+  fs.truncateSync(path.join(root, VP, 'state.sqlite'), 16);
 
   const zero = '0'.repeat(40);
   assert.deepEqual(checkPushedRefs(root, `refs/heads/main ${small} refs/heads/main ${zero}\n`), []);
   const problems = checkPushedRefs(root, `refs/heads/main ${big} refs/heads/main ${small}\n`);
   assert.equal(problems.length, 1, problems.join('\n'));
-  assert.match(problems[0], /derived\.sqlite is 60\.0 MB in the pushed commit/);
+  assert.match(problems[0], /state\.sqlite is 60\.0 MB in the pushed commit/);
   // A branch deletion pushes no commit.
   assert.deepEqual(checkPushedRefs(root, `(delete) ${zero} refs/heads/old ${big}\n`), []);
 });
