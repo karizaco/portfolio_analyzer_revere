@@ -18,6 +18,7 @@
  * rule that will differ.
  */
 
+const { pricesForClaim } = require('../analysis/scoreAgainstPrices');
 const { createYahooPriceProvider } = require('../analysis/priceProvider');
 const {
   assessEdge,
@@ -73,24 +74,7 @@ async function scoreConsensus(signals, options = {}) {
   for (const row of rows) {
     const eventDate = toIsoDate(row.signal_date);
     const symbol = yahooSymbolFor(row.ticker);
-    const weekDate = shiftIsoDate(eventDate, HORIZON_1W_DAYS);
-    const monthDate = shiftIsoDate(eventDate, HORIZON_1M_DAYS);
-    const entry = await provider.getPricePoint(symbol, eventDate);
-    const week = weekDate <= asOfDate
-      ? await provider.getPricePoint(symbol, weekDate)
-      : { price: '', priceStatus: 'horizon_not_elapsed' };
-    const month = monthDate <= asOfDate
-      ? await provider.getPricePoint(symbol, monthDate)
-      : { price: '', priceStatus: 'horizon_not_elapsed' };
-    const status = [entry.priceStatus, week.priceStatus, month.priceStatus]
-      .filter((value) => value && !String(value).startsWith('ok'))
-      .join('|') || 'ok';
-    const prices = {
-      entry: finitePrice(entry.price),
-      week: finitePrice(week.price),
-      month: finitePrice(month.price),
-      meta: { status },
-    };
+const prices = await pricesForClaim(provider, { symbol, eventDate, horizons: { weekDays: HORIZON_1W_DAYS, monthDays: HORIZON_1M_DAYS, asOfDate } });
     const outcome = scoreSignalOutcome({
       bias: row.direction,
       ticker: row.ticker,

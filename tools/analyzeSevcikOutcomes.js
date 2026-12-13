@@ -13,6 +13,7 @@
 //   node tools/analyzeSevcikOutcomes.js --limit 40
 //   node tools/analyzeSevcikOutcomes.js --json
 
+const { pricesForClaim } = require('../src/analysis/scoreAgainstPrices');
 const fs = require('node:fs');
 const path = require('node:path');
 process.removeAllListeners('warning');
@@ -141,24 +142,8 @@ async function main() {
       continue;
     }
     const symbol = yahooSymbolFor(claim.ticker);
-    const weekDate = shiftIsoDate(eventDate, HORIZON_1W_DAYS);
-    const monthDate = shiftIsoDate(eventDate, HORIZON_1M_DAYS);
-    const entry = await provider.getPricePoint(symbol, eventDate);
-    const week = weekDate <= asOfDate
-      ? await provider.getPricePoint(symbol, weekDate)
-      : { price: '', priceStatus: 'horizon_not_elapsed' };
-    const month = monthDate <= asOfDate
-      ? await provider.getPricePoint(symbol, monthDate)
-      : { price: '', priceStatus: 'horizon_not_elapsed' };
-    const status = [entry.priceStatus, week.priceStatus, month.priceStatus]
-      .filter((value) => value && !String(value).startsWith('ok'))
-      .join('|') || 'ok';
-    outcomes.push(scoreFn(claim, {
-      entry: finitePrice(entry.price),
-      week: finitePrice(week.price),
-      month: finitePrice(month.price),
-      meta: { status },
-    }));
+const prices = await pricesForClaim(provider, { symbol, eventDate, horizons: { weekDays: HORIZON_1W_DAYS, monthDays: HORIZON_1M_DAYS, asOfDate } });
+    outcomes.push(scoreFn(claim, prices));
   }
 
   const baseline = await buildSpyBaseline(

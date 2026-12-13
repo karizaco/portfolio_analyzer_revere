@@ -28,6 +28,7 @@
  *   node tools/analyzeKomarOutcomes.js --limit 20
  */
 
+const { pricesForClaim } = require('../src/analysis/scoreAgainstPrices');
 const fs = require('node:fs');
 const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
@@ -186,33 +187,16 @@ async function main() {
   for (const setup of claimPlan) {
     const eventDate = toIsoDate(setup.video_session_date);
     const symbol = yahooSymbolFor(setup.ticker);
-    const weekDate = shiftIsoDate(eventDate, HORIZON_1W_DAYS);
-    const monthDate = shiftIsoDate(eventDate, HORIZON_1M_DAYS);
-    const entry = await provider.getPricePoint(symbol, eventDate);
-    const week = weekDate <= asOfDate
-      ? await provider.getPricePoint(symbol, weekDate)
-      : { price: '', priceStatus: 'horizon_not_elapsed' };
-    const month = monthDate <= asOfDate
-      ? await provider.getPricePoint(symbol, monthDate)
-      : { price: '', priceStatus: 'horizon_not_elapsed' };
-    const status = [entry.priceStatus, week.priceStatus, month.priceStatus]
-      .filter((value) => value && !String(value).startsWith('ok'))
-      .join('|') || 'ok';
+    const prices = await pricesForClaim(provider, { symbol, eventDate, horizons: { weekDays: HORIZON_1W_DAYS, monthDays: HORIZON_1M_DAYS, asOfDate } });
     outcomes.push(scoreSetupOutcome({
       bias: setup.bias,
       certainty_confidence: setup.confidence_score,
-      certainty_level: setup.confidence_label,
+      certainty_level: setup.certainty_label,
       evidence_text: setup.evidence_text,
       ticker: setup.ticker,
       upload_date: eventDate,
       video_id: setup.video_id,
-    }, {
-      entry: Number.isFinite(entry.price) ? entry.price : null,
-      week: Number.isFinite(week.price) ? week.price : null,
-      month: Number.isFinite(month.price) ? month.price : null,
-      meta: { status },
-    }));
-  }
+    }, prices));  }
 
   const baseline = await buildSpyBaseline(
     outcomes.filter((row) => row.event_date),

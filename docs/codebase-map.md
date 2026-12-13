@@ -46,6 +46,12 @@
 - `src/normalize/videoTypeClassifier.js` — whiteboard / chart_stream / DMI / tale_of_the_tape
 - `src/normalize/repairHoldings.js` — Revere-only position repair
 
+### Scoring (shared)
+- `src/analysis/priceProvider.js` — the price fetch, the symbol rule and `finitePrice` (a missing price is null, never 0)
+- `src/analysis/isoDate.js` — the dates, in one place: `toIsoDate` and `shiftIsoDate`
+- `src/analysis/scoreAgainstPrices.js` — the prices ONE claim is scored against (entry + the two horizons, and the status that says which of them has not elapsed yet)
+- `src/config/schema.js` — the shared column lists, and the verdict vocabulary the ledger speaks (`CLAIM_KINDS`, `SCORED_CLAIM_KINDS`)
+
 ### Sevcik (transcript source)
 - `src/sevcik/channel.js` — the channel's identity: logical name `davidsevcik`, handle `@davidsevcik-sved4697`, streams URL
 - `src/sevcik/signalPatterns.js` — the whole vocabulary: directions, actions, confidence, horizons, price roles (see below)

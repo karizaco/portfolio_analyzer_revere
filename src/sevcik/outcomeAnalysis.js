@@ -1,6 +1,7 @@
 ﻿'use strict';
 
 const { normalizeTickerSymbol } = require('../analysis/priceProvider');
+const { shiftIsoDate, toIsoDate } = require('../analysis/isoDate');
 
 // Score Sevcik signals against subsequent market moves.
 //
@@ -8,31 +9,14 @@ const { normalizeTickerSymbol } = require('../analysis/priceProvider');
 // aged well is to look at the price AFTER the stream. This module does that
 // bookkeeping only: given an entry price and later prices, it returns the
 // return and whether the direction was right. It does not fetch prices.
-
-/**
- * @param {string} value YYYYMMDD or YYYY-MM-DD
- * @returns {string} YYYY-MM-DD or ''
- */
-function toIsoDate(value) {
-  const raw = String(value || '').trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
-  if (/^\d{8}$/.test(raw)) {
-    return `${raw.slice(0, 4)}-${raw.slice(4, 6)}-${raw.slice(6, 8)}`;
-  }
-  return '';
-}
-
-/**
- * @param {string} iso YYYY-MM-DD
- * @param {number} days
- * @returns {string}
- */
-function shiftIsoDate(iso, days) {
-  const date = new Date(`${iso}T00:00:00Z`);
-  if (Number.isNaN(date.getTime())) return '';
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
-}
+//
+// THE DATES COME FROM ONE MODULE NOW (`src/analysis/isoDate.js`).
+//
+// There were seven copies of `toIsoDate` and they did not agree: the
+// ledger's copy took the first ten characters of an ISO instant, and the
+// copy that lived here required an exact `YYYY-MM-DD` and returned '' for
+// the same string -- so the ledger kept a call that the outcome scorer
+// dropped, with no error anywhere. One implementation, one behaviour.
 
 /**
  * Map spoken / extracted tickers onto Yahoo symbols when needed.

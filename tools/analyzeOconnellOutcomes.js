@@ -40,6 +40,7 @@
  *   node tools/analyzeOconnellOutcomes.js --json
  */
 
+const { pricesForClaim } = require('../src/analysis/scoreAgainstPrices');
 const fs = require('node:fs');
 const path = require('node:path');
 process.removeAllListeners('warning');
@@ -126,24 +127,7 @@ async function main() {
       prices = { entry: null, week: null, month: null, meta: { status: 'missing_event_date' } };
     } else {
       const symbol = yahooSymbolFor(setup.ticker);
-      const weekDate = shiftIsoDate(eventDate, HORIZON_1W_DAYS);
-      const monthDate = shiftIsoDate(eventDate, HORIZON_1M_DAYS);
-      const entry = await provider.getPricePoint(symbol, eventDate);
-      const week = weekDate <= asOfDate
-        ? await provider.getPricePoint(symbol, weekDate)
-        : { price: '', priceStatus: 'horizon_not_elapsed' };
-      const month = monthDate <= asOfDate
-        ? await provider.getPricePoint(symbol, monthDate)
-        : { price: '', priceStatus: 'horizon_not_elapsed' };
-      const status = [entry.priceStatus, week.priceStatus, month.priceStatus]
-        .filter((value) => value && !String(value).startsWith('ok'))
-        .join('|') || 'ok';
-      prices = {
-        entry: finitePrice(entry.price),
-        month: finitePrice(month.price),
-        meta: { status },
-        week: finitePrice(week.price),
-      };
+const prices = await pricesForClaim(provider, { symbol, eventDate, horizons: { weekDays: HORIZON_1W_DAYS, monthDays: HORIZON_1M_DAYS, asOfDate } });
     }
 
     const scored = scoreSignalOutcome({
