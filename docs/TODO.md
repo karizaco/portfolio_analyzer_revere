@@ -84,38 +84,36 @@ generator, the small fixes and the parallel-session helper are on `main`.
 
 A sweep of the interpretation layer -- how each source's text becomes a
 signal, a setup, an idea, a reading or a position -- found the items below.
-Phase 1 (the eight fixes) is on `fix/interp-phase1`; **this section is the
-rest**, and each item says what it needs before it is acted on.
+Phase 1 (the eight fixes) and Phase 2 (the verdict vocabulary, the SPY
+baseline, the missing price, the desk's three defects, and the price
+loop) are on `fix/interp-phase1`; **this section is the rest**, and each
+item says what it needs before it is acted on.
 
 The rule that governs every line here is the one in AGENTS.md: *a wrong
 holding in a report is worse than a missing one*, and *a change to a shared
 module needs a measurement*.
 
-### The VERDICT vocabulary is not shared -- the biggest one
+### What Phase 1 and Phase 2 fixed
 
-Every source publishes its own kind (`forward`, `retrospective`, `plan`,
-`present`, `reported`, and the TradeCZ quality tags) and
-`src/sources/callRow.js` reconciles them with a fall-through:
+The commits are `5da9ec0`, `34ceecf`, `75eb6be`, `14ac401`, `53b815d`
+(the numbers and the measurements are in their messages and in
+`docs/analysis/consensus-ledger.md`):
 
-```js
-// 'plan' and 'present' are both forward-looking statements about a
-// trade that has not happened yet.
-return 'forward';
-```
-
-`src/sources/consensus.js` then excludes only `retrospective` and the
-TradeCZ tags, so **`plan` and `present` reach the consensus as live
-scorable calls** -- and `present` means "a position he holds right now",
-which the schema itself says is not scored. KryptoSpace's own module says
-the same (`SCORED_KINDS = new Set(['forward'])`) and is overruled.
-
-`reported` is worse: Telegram means "the channel is reporting a call"
-(scorable) and KryptoSpace means "somebody ELSE's view" (not scorable),
-and the ledger cannot tell them apart.
-
-**The fix:** one shared enum in `src/config/schema.js`, a per-source
-MAPPING into it, and the exclusion list read from the same place.
-Measure: the consensus before and after, with its denominator.
+* a stated CERTAINTY is no longer a direction, and a role keyword
+  governs the current-price marker -- and the word-boundary guards that
+  made both of those wrong were **inert**: a regex that uses `\p{L}`
+  without the `u` flag does not match a property escape at all (46 of
+  them);
+* the Benzinga spoken-name gate no longer refuses every name;
+* an undated O'Connell setup is no longer counted as converted;
+* the consensus outcome CSV can be written at all;
+* one `parser_version` per source, one ticker-shape pattern, one list of
+  non-personal claim kinds;
+* the verdict vocabulary is SHARED and only a call is scored;
+* the SPY baseline is the same call on SPY, and a missing price is null;
+* the desk reads one basis per source, publishes a close only for a
+  closed position, and takes the side from the direction;
+* ONE price-scoring loop and ONE date reader.
 
 ### Direction inference -- the direction belongs to the SUBJECT
 
@@ -185,23 +183,12 @@ supplies its own vocabulary.
 
 ### Counting and publication
 
-- `src/sources/outcomes.js` has its own `finitePrice`, and `Number('')`
-  is `0`, so a missing price becomes **0** and is not counted in
-  `missing_prices`. The other eight copies return `null`.
-- `src/sources/consensus.js` dates a consensus signal at the EARLIEST
+ at the EARLIEST
   member of the cluster although the window is symmetric, so a "two
   families agree" signal is entered up to **5 days before the agreement
   existed**.
 - `src/sources/outcomes.js` compares a SUBSET hit rate with a baseline
   computed over the WHOLE sample.
-- `src/desk/adapters.js` publishes a **close for every open position**
-  (`src/positions/episodes.js` gives an open episode an exit date), and
-  reads `discord_episodes` **without the `basis` filter**, so Drendel's
-  state reading and his event reading are both published -- 899 episodes
-  for 435 positions.
-- `src/desk/adapters.js` reads the episode's `side` as well as its
-  `direction`, so Drendel's inverse-ETF "Shorts" are published as shorts
-  when he BUYS them. The ledger adapter uses `direction` alone.
 - `src/desk/adapters.js` publishes Komar's **setups** as open positions.
 - `src/desk/adapters.js` reads `x_episodes` and `x_trade_actions` and
   emits a trade from each, so the same opening is published twice.
@@ -250,14 +237,11 @@ supplies its own vocabulary.
 
 | the copy | copies | the drift | the shared module | lines |
 |---|---|---|---|---|
-| the price-fetch + horizon-guard + status-join loop | 9 | near-identical; the hottest path in the project | `src/analysis/scoreAgainstPrices.js` | -250 |
 | `buildTickerSummary` / `buildDailySummary` | 8 | `bullish_ratio` divides by `bullish+bearish` in Sevcik and by `total` in the other three -- **the same column is a different number in different files** | `src/analysis/signalSummary.js` | -260 |
 | `attachSameCallOnSpy` + `sameCallStats` | 4 | `src/discord/readingsAnalysis.js` **already exists** and is better; its own header says it was copied twice before it existed | `src/analysis/sameCallOnSpy.js` | -180 |
 | `serializeOutcome` | 6 | the shared one converts every boolean to 1/0; the copies convert only named columns, so the same field reads `true` in one CSV and `1` in another | `src/analysis/outcomeRow.js` | -90 |
 | `readFlag` | 90 | four conventions; in three of them `--from --to` reads **`'--to'` as the value of `--from`** | `src/io/readFlags.js` | -350 |
 | `escapeHtml` | 16 | two variants do not escape `'` | `src/report/escapeHtml.js` | -120 |
-| `finitePrice` | 9 | one of the nine is wrong (see above) | `src/analysis/priceProvider.js` | -45 |
-| `toIsoDate` | 7 | `src/sources/callRow.js` accepts an ISO instant; `src/sevcik/outcomeAnalysis.js` requires an exact `YYYY-MM-DD` and returns `''` for the same string -- so the ledger keeps the call and the scorer drops it | `src/analysis/isoDate.js` | -60 |
 | `levenshtein` | 3 + 1 | no drift today, but it is the path that decides a wrong holding | `src/normalize/editDistance.js` | -45 |
 | `collectLogFiles` | 7 | byte-identical | `src/io/collectFiles.js` | -90 |
 | `scoreSetupOutcome` / `scoreSignalOutcome` | 2 | 95 % identical, same file, 22-field shape | one `scoreOutcome` | -35 |
