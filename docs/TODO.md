@@ -115,6 +115,38 @@ The commits are `5da9ec0`, `34ceecf`, `75eb6be`, `14ac401`, `53b815d`
   closed position, and takes the side from the direction;
 * ONE price-scoring loop and ONE date reader.
 
+### What Phase 3 fixed (2026-12-13)
+
+The commits are `7af559a`, `7078c9a`, `8768ff3`, `161f884`, `e4bd674`,
+`b41a05c`, `9058e83` (the measurements are in their messages and in
+`docs/analysis/consensus-ledger.md`):
+
+* the KryptoSpace reader refuses no call that states a TARGET, a level
+  belongs to its own clause, and a percentage and a bare four-digit year
+  are not levels;
+* an X re-entry after an exit is a NEW episode, an exit belongs to one
+  side, and the desk reads the episodes instead of the mentions AND the
+  actions (it published every opening three times);
+* a price of ZERO is not a price, a thousands separator is not a decimal
+  point, and the O'Connell funnel compares one population with one
+  population;
+* the FundedMind instrument is the one at the POSITION in the text, "jp"
+  is not USDJPY, and a two-word name is refused wherever it appears;
+* the denial list comes BEFORE the symbol branch, so an upper-case
+  "ROKU" no longer reaches a ticker the speaker never named;
+* the X family is the PERSON, so two different traders can confirm each
+  other;
+* the CSV round trip keeps a carriage return and refuses a record that is
+  too wide;
+* the shared runner purges the superseded rows at the END of a run, so an
+  interrupted run keeps the rows it did not reach;
+* the derived-table list is the schema and the hand-kept list UNIONED,
+  and two tables that had an empty shadow in the catalog are on it;
+* a consensus signal is dated when the AGREEMENT existed, and a subset
+  gets its own baseline;
+* ONE flag reader instead of ninety, and ONE HTML escaper instead of
+  sixteen.
+
 ### Direction inference -- the direction belongs to the SUBJECT
 
 The run model gives a run's text to the *first ticker in the run*, so
@@ -139,85 +171,18 @@ supplies its own vocabulary.
 
 ### Ticker and name resolution
 
-- `src/sources/adapters/x.js` puts **every** X account in the family `x`,
-  because `entry.source_family` is always set, so the `person_key`
-  override never runs. `src/desk/adapters.js` does the OPPOSITE
-  (`person || x:${handle}`) for the same table -- so the same human on X
-  and on a web source counts as **two independent families** in the
-  consensus.
-- `src/fundedmind/tradeRead.js` picks the instrument by **pattern order**,
-  not by position: "beru short na zlato, long na nasdaq" and "beru long na
-  nasdaq, short na zlato" both yield gold.
-- `src/fundedmind/tradeRead.js` matches `\bjp\b` as a USDJPY trigger, so a
-  mention of JP Morgan in a desk transcript is a yen trade.
-- `src/martinlukkt/tradeRead.js` protects only the FIRST occurrence of a
-  two-word name, so "SK Hynix's profits ... I closed my short position in
-  SK" reads as the 2x SK-Hynix ETF instead of SKHY.
-- `src/sevcik/companyNames.js` returns a ticker from its own symbol branch
-  **before** the denial list is checked, so an upper-case `ROKU` reaches
-  the confirmed row without the denial.
 
 ### Prices, levels and weights
 
-- `src/oconnell/positionLayout.js` strips every character that is not a
-  digit or a dot, so `"1,234.56"` becomes `1.234.56` and parses as
-  **1.234**. A thousands separator makes a cost basis 1000x too small, and
-  `checkLot` cannot catch it when the gain is consistent.
-- `src/kryptospace/claims.js` takes the level nearest the verb with no
-  check that it belongs to the claim's SUBJECT: in "Kdyz Bitcoin klesne,
-  tak Ethereum poroste na 4000" the **Bitcoin** claim carries Ethereum's
-  target.
-- `src/kryptospace/claims.js` accepts only `kdyz` with the diacritic
-  (`kdyz`), so a conditional claim is published as a **forward** call.
-- `src/kryptospace/claims.js` refuses the forward verb whenever a number
-  follows it -- which is exactly when the speaker states a **target**. The
-  calls that carry a price are the ones dropped.
-- `src/x/positions.js` merges an exit-then-re-entry into the first
-  episode, and matches an exit on ticker + handle but **not on side**, so
-  one exit closes both the long and the short episode of the same ticker.
-- `src/positions/episodes.js` needs `exitPrice > 0`, not merely
-  `!== null`: a delisted ticker's series starts at 0, and the episode is
-  published as a **-100 %** loss while it is still open.
-- `src/oconnell/aggregate.js` compares a funnel denominator from one
-  population with a numerator from another.
 
 ### Counting and publication
 
-- `src/sources/consensus.js` dates a consensus signal at the EARLIEST
-  member of the cluster although the window is symmetric, so a "two
-  families agree" signal is entered up to **5 days before the agreement
-  existed**.
-- `src/sources/outcomes.js` compares a SUBSET hit rate with a baseline
-  computed over the WHOLE sample.
-- `src/desk/adapters.js` publishes Komar's **setups** as open positions.
-- `src/desk/adapters.js` reads `x_episodes` and `x_trade_actions` and
-  emits a trade from each, so the same opening is published twice.
-- `src/x/positions.js` turns a past-tense "I bought NBIS" into a
-  **current holding**.
 - `tools/x_pipeline/buildPositions.js` upserts on
   `(post_id, ticker, action, parser_version)`, so a second opening of the
   same ticker in one post is overwritten.
-- `src/io/readCsv.js` silently truncates a record with more cells than
-  headers; `tools/measureEntryRule.js` checks and skips such rows, so the
-  same file read through the two readers gives two different corpora.
-- `src/write/writeCsv.js` does not quote a lone `\r`, and the reader
-  deletes it -- so the value read back is not the value written.
-- `src/db/derivedStore.js` keeps a hand-written list of 79 derived table
-  names beside the same list in `data/db/schema_derived.sql`. A table in
-  one and not the other lands in `main` and **silently shadows** the real
-  rows.
 
 ### The extraction lifecycle
 
-- `src/transcript/extractRunner.js` purges the rows of every superseded
-  `parser_version` **before** a single video has been re-extracted, so an
-  interrupted run leaves the unprocessed videos with **no rows at all**.
-- `src/transcript/extractRunner.js` reads `signal.transcript_id === null`,
-  so a source that leaves the field `undefined` inserts `undefined` into a
-  `NOT NULL` column.
-- The runtime `ALTER TABLE trade_signals ADD COLUMN claim_kind` adds a
-  **nullable** column with no default, while the schema declares it
-  `NOT NULL DEFAULT 'forward'` -- so every pre-existing row gets `NULL`,
   and the aggregators read `row.claim_kind || 'forward'`, which turns a
   **retrospective** row into a forward one.
 - `segment_start_index` means three different things in one table: the
@@ -240,8 +205,6 @@ supplies its own vocabulary.
 | `buildTickerSummary` / `buildDailySummary` | 8 | `bullish_ratio` divides by `bullish+bearish` in Sevcik and by `total` in the other three -- **the same column is a different number in different files** | `src/analysis/signalSummary.js` | -260 |
 | `attachSameCallOnSpy` + `sameCallStats` | 4 | `src/discord/readingsAnalysis.js` **already exists** and is better; its own header says it was copied twice before it existed | `src/analysis/sameCallOnSpy.js` | -180 |
 | `serializeOutcome` | 6 | the shared one converts every boolean to 1/0; the copies convert only named columns, so the same field reads `true` in one CSV and `1` in another | `src/analysis/outcomeRow.js` | -90 |
-| `readFlag` | 90 | four conventions; in three of them `--from --to` reads **`'--to'` as the value of `--from`** | `src/io/readFlags.js` | -350 |
-| `escapeHtml` | 16 | two variants do not escape `'` | `src/report/escapeHtml.js` | -120 |
 | `levenshtein` | 3 + 1 | no drift today, but it is the path that decides a wrong holding | `src/normalize/editDistance.js` | -45 |
 | `collectLogFiles` | 7 | byte-identical | `src/io/collectFiles.js` | -90 |
 | `scoreSetupOutcome` / `scoreSignalOutcome` | 2 | 95 % identical, same file, 22-field shape | one `scoreOutcome` | -35 |
@@ -271,11 +234,21 @@ About 60 dead exports (~130 lines), each verified by a repo-wide grep (the
 name appears exactly twice: its definition and its `module.exports` entry).
 The clear ones: `src/normalize/tickerScan.js buildSeedReferenceScores`,
 `src/io/readCsv.js parseCsvLine`, `src/x/textClaims.js extractClaimsFromPosts`,
-`src/db/derivedStore.js isDerivedTable`, `src/analysis/entryRule.js ENTRY_RULES`
+`src/db/derivedStore.js isDerivedTable` (NOT dead -- `test/derivedTableList.test.js`
+uses it), `src/analysis/entryRule.js ENTRY_RULES`
 and `LIMIT_RULE_1PCT`, `src/sevcik/signalPatterns.js isCompletedTrade` (not
 exported, used nowhere), `src/sevcik/signalExtractor.js hasNegation` (defined,
 never used), and the `Math.max(score, mapped * 0.9)` on
 `src/sevcik/signalExtractor.js:860` that the next line overwrites.
+
+**DO NOT REMOVE THESE WITH A SCRIPT.** A scripted removal on 2026-12-13
+damaged five files: the search for the function's body landed inside a
+DEFAULT PARAMETER (`options = {}`) and inside a JSDoc comment, and the
+removal cut the wrong span -- taking a module's header with it. Restore
+the file and remove the function by hand, then run `node --check` on it.
+A grep is not enough either: `extractSetupsFromPost` and
+`extractSetupsFromPosts` are different functions, and the plural one is
+the one with the body.
 
 The SHARED ones need their in-file use checked first -- they may be a public
 API for the Python worker: `src/table/tableReader.js readTableGrid,
