@@ -313,6 +313,46 @@ not read.
    and a sponsor's segment is neither. The section is read off the transcript
    around the claim.
 
+### The spoken-name gate was refusing EVERY name (2026-12-13)
+
+The channel says company **names** ("Nvidia", "Goldman Sachs", "the S&P
+500"), not ticker symbols, so the name path is what turns its speech into
+holdings. The gate in front of it (`src/benzinga/confirmedNames.js`)
+refused **every** name, because it tested a field the name finder never
+sets:
+
+```js
+// Unconfirmed SEC resolutions stay out of the publish path.
+if (name.ticker && !name.confirmed) continue;
+```
+
+`name.confirmed` does not exist, so the gate dropped 100 % of the names
+instead of only the unconfirmed ones. Measured, before the fix:
+
+```
+names found  : [{"ticker":"SPY","spoken":"S&P 500"},{"ticker":"NVDA","spoken":"Nvidia"}]
+after filter : []
+```
+
+**Why it mattered, and why it was urgent.** The shipped rows are
+`benzinga-signals-2` (3,559 rows, 361 tickers) and the current tool is
+`benzinga-signals-5`, so the next full run **purges the `-2` rows and
+rewrites them with the filter active** -- most of those 361 tickers would
+have disappeared.
+
+**The fix is smaller than the gate.** The shared resolver
+(`src/sevcik/companyNames.js`) already refuses the two cases that matter: a
+name that resolves only through the *generated* SEC table comes back as a
+**candidate** with no ticker, and a name that ties comes back with an
+`ambiguous` list and no ticker. A wrong holding is worse than a missing
+one, and both are already refused. So the gate now refuses a name with no
+ticker, and nothing else -- the conversational filler list
+(`REJECT_SPOKEN`) and the optional `config/benzinga_confirmed_names.csv`
+override stay exactly as they were.
+
+Pinned by `test/benzingaConfirmedNames.test.js` -- the regression test is
+"a confirmed spoken name reaches the publish path".
+
 ### Market and sector readings
 
 `trade_signals` is a ticker table, so "the Nasdaq is going to gap up" and
@@ -351,7 +391,7 @@ npm run benzinga:catalog:streams    # the daily show and The Drift
 npm run benzinga:catalog:videos      # the prerecorded tab
 npm run benzinga:transcripts:chunks  # captions, 40 per chunk, stops on a 429
 npm run benzinga:transcripts:deepgram # only for the caption-less ones
-npm run benzinga:signals             # parser benzinga-signals-1
+npm run benzinga:signals             # parser benzinga-signals-5
 npm run benzinga:readings            # parser benzinga-readings-1
 npm run benzinga:aggregate           # CSVs, JSON and the dashboard
 npm run benzinga:outcomes            # scored against SPY

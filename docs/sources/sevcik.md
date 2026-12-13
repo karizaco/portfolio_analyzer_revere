@@ -153,10 +153,22 @@ so recovering them dilutes the average. A larger corpus that scores lower is
 a more honest corpus than a small one that scored well by missing half the
 channel.
 
-The parser version moved `sevcik-signals-3` -> `sevcik-signals-4`, so every
-row says which vocabulary produced it. Pinned by `test/sevcikSignalExtractor.test.js`
+The parser version moved `sevcik-signals-3` -> `sevcik-signals-4` (and on to
+`-7` since), so every row says which vocabulary produced it. Pinned by
+`test/sevcikSignalExtractor.test.js`
 -- four new tests: the `\p{L}` tails, "do Lon", the Czech buy verbs, and a
 Czech stream end to end.
+
+**`sevcik-signals-7` (2026-12-13):** a stated CERTAINTY is no longer a
+direction, and a role keyword governs the current-price marker. The
+certainty words ("high conviction") were in `BULLISH_PATTERNS` at weight
+1.0, so a sentence with no directional word at all was published as a
+**bullish** holding at confidence 0.83. And the word-boundary guards in the
+pattern tables were **inert** -- a regex that uses `\p{L}` without the `u`
+flag does not match a property escape at all -- so "my target is at 78"
+was read as an *entry* price. Both are in
+`docs/infra/signal-extraction.md`; the measurement is in
+`tools/measureParserChange.js`.
 
 ### The transcripts are versioned; the interpretations are not
 

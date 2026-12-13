@@ -60,7 +60,7 @@
 - `src/t3live/channel.js` — logical name `t3live`, handle `@t3live`, both listing URLs (`/streams`, `/videos`)
 - `src/t3live/contentFilter.js` — show/host classification from the title. Current series: `actionable_swings`, `630club` (including the older `6:30 Club` spelling), `options_in_play`, `morning_call`, `daily_recap`. Older formats are series too: `market_wrap`, `how_to`, `watch_list`, `pro_desk`, `half_time`, `mid_day`, `red_dog`, `black_room`, `marketcast`, `situation_report`, `core_fx`, `conversations`, `morning_game_plan`, `wall_report`, `weekly_update`. A one-off title stays `other`.
 - `src/t3live/englishNames.js` — English name finder, people/acronym stoplists, index phrases → ETF. Adjacent pairs are matched as ONE name, so "Goldman Sachs" is the company and not two unrelated words.
-- `tools/extractT3liveSignals.js` / `tools/aggregateT3liveSignals.js` / `tools/analyzeT3liveOutcomes.js` — extract (parser `t3live-signals-3`), aggregate per show, score vs SPY
+- `tools/extractT3liveSignals.js` / `tools/aggregateT3liveSignals.js` / `tools/analyzeT3liveOutcomes.js` - extract (parser `t3live-signals-5`), aggregate per show, score vs SPY
 - `src/report/t3liveReport.js` — the dashboard (`data/t3live_report.html`), written by the aggregator; reads `t3live_outcome_summary.json` when it exists
 - `tools/fetchTranscriptChunks.js` — serial, chunked, captions-only fetch over an id list; stops on a 429, and does not mistake a chunk of quarantined videos for one
 - `tools/fetchSttBatch.js` (old name `tools/fetchDeepgramBatch.js`) — chunked speech-to-text runner over an id list, for the videos with no captions; resumable (skips ids with a transcript on disk), deletes the audio after each transcript, stops when a whole chunk lands nothing
@@ -75,7 +75,7 @@
 - `src/benzinga/sections.js` — which part of the show a claim was made in (recap / preview / setup / interview / sponsor)
 - `src/benzinga/symbols.js` — the indicators ("20 DMA") and the index futures (ES, NQ) that are not holdings
 - `src/benzinga/marketReadings.js` — what a show says about the MARKET, a SECTOR or a MACRO EVENT; the stance is the direction word near the subject
-- `tools/extractBenzingaSignals.js` (parser `benzinga-signals-1`) / `tools/extractBenzingaReadings.js` (`benzinga-readings-1`) / `tools/aggregateBenzingaSignals.js` / `tools/analyzeBenzingaOutcomes.js`
+- `tools/extractBenzingaSignals.js` (parser `benzinga-signals-5`) / `tools/extractBenzingaReadings.js` (`benzinga-readings-1`) / `tools/aggregateBenzingaSignals.js` / `tools/analyzeBenzingaOutcomes.js`
 - `src/report/benzingaReport.js` — the dashboard (`data/benzinga_report.html`)
 - `tools/measureBenzingaSpeech.js` — how much of each show is SPOKEN tickers (the ceiling on recall)
 

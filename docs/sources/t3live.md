@@ -44,7 +44,7 @@ dated yet.
 npm run t3live:transcripts:swings
 npm run t3live:transcripts:630club
 
-npm run t3live:signals     # parser t3live-signals-3
+npm run t3live:signals     # parser t3live-signals-5
 npm run t3live:aggregate   # data/t3live_signals*.csv, t3live_signals.json, t3live_report.html
 npm run t3live:outcomes    # data/t3live_outcomes.csv, t3live_outcome_summary.json
 ```
