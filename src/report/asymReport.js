@@ -1,4 +1,6 @@
 'use strict';
+const { escapeHtml } = require('./escapeHtml');
+
 
 const { SOURCE_SHELL_CSS, renderCoverage, renderSourceHeader } = require('./sourceDashboardShell');
 
@@ -37,18 +39,7 @@ const { SOURCE_SHELL_CSS, renderCoverage, renderSourceHeader } = require('./sour
 // two cannot disagree. The outcome summary is OPTIONAL: a dashboard built
 // before the outcomes have been scored says so rather than showing zeros.
 
-/**
- * @param {unknown} value
- * @returns {string}
- */
-function escapeHtml(value) {
-  return String(value === null || value === undefined ? '' : value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
+
 
 /**
  * A rate as a percentage, or an em dash when there is none.

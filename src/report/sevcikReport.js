@@ -1,4 +1,6 @@
 'use strict';
+const { escapeHtml } = require('./escapeHtml');
+
 
 // The Sevcik dashboard.
 //
@@ -28,20 +30,7 @@
 // The HTML is generated from the same payload the JSON carries, so the two
 // can never disagree.
 
-/**
- * Escape text for HTML.
- *
- * @param {unknown} value
- * @returns {string}
- */
-function escapeHtml(value) {
-  return String(value === null || value === undefined ? '' : value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
+
 
 /**
  * A number, or an em dash when there is none.

@@ -1,4 +1,6 @@
 'use strict';
+const { escapeHtml } = require('../src/report/escapeHtml');
+
 
 /**
  * buildQmgReviewPage.js
@@ -220,14 +222,7 @@ function hms(seconds) {
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
-function escapeHtml(str) {
-  if (str == null) return '';
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+
 
 function confColor(conf) {
   if (conf >= 60) return '#4ade80';

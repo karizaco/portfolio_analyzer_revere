@@ -1,14 +1,12 @@
 'use strict';
+const { escapeHtml } = require('./escapeHtml');
+
 
 // Shared page chrome for source reports. Source-specific tables and evidence
 // stay in their own renderers; this module owns the common header, coverage
 // funnel, and navigation contract.
 
-function escapeHtml(value) {
-  return String(value === null || value === undefined ? '' : value)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
+
 
 function renderSourceHeader(source = {}) {
   const capabilities = (source.capabilities || []).map((item) => `<span class="source-capability">${escapeHtml(item)}</span>`).join('');
