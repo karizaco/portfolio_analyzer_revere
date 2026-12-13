@@ -64,7 +64,7 @@ function mapDiscordSource(sourceName) {
 function readDiscord(db) {
   if (!tableExists(db, 'discord_episodes')) return { holdings: [], trades: [] };
   const rows = db.prepare(`
-    SELECT id, source_name, ticker, side, direction,
+    SELECT id, source_name, ticker, side, direction, basis,
            entry_date, entry_weight, entry_price, exit_date, exit_weight, exit_price,
            return_pct, still_open
     FROM derived.discord_episodes
@@ -72,9 +72,29 @@ function readDiscord(db) {
   `).all();
   const holdings = [];
   const trades = [];
-  for (const row of rows) {
+  // ONE BASIS PER SOURCE, AND EACH CONSUMER READS THE ONE THAT ANSWERS
+  // ITS QUESTION.
+  //
+  // Drendel's book is read TWICE: a daily "Portfolio" post (a STATE) and
+  // his trade messages (EVENTS). They are kept apart by `basis` on
+  // purpose, and reading both publishes every position twice -- 899
+  // episodes for 435 positions.
+  //
+  // The DESK is a portfolio view, and the state reading is the one that
+  // answers it: it carries the SIDE (all 23 of his real shorts -- APP,
+  // CVNA, DASH -- are in it, and none of them is in his messages) and
+  // the weights. The events reading is what the LEDGER wants, because a
+  // call is something he said.
+  const snapshots = rows.filter((row) => String(row.basis || '') === 'snapshots');
+  const used = snapshots.length ? snapshots : rows;
+  for (const row of used) {
     const meta = mapDiscordSource(row.source_name);
-    const side = Number(row.direction) < 0 || String(row.side).toLowerCase() === 'short' ? 'short' : 'long';
+    // The episode's DIRECTION, not its side. `direction` is the number the
+    // episode was built on: +1 for a long, -1 for a short -- and it is
+    // already corrected for the INVERSE instruments, which Drendel BUYS
+    // ("Short AVGO (Long AVS)"). Reading the `side` as well published his
+    // inverse-ETF shorts as shorts, which is the opposite of what he said.
+    const side = Number(row.direction) < 0 ? 'short' : 'long';
     trades.push(tradeRow({
       ...meta,
       ticker: row.ticker,
@@ -88,7 +108,11 @@ function readDiscord(db) {
       ref_table: 'discord_episodes',
       ref_id: row.id,
     }));
-    if (row.exit_date) {
+    // A CLOSE only for a position that was closed. The episode's
+    // `exit_date` is filled in for a still-open position too (it is the
+    // mark date), so every open position was published as a close as well
+    // -- 241 closes for 241 opens, of which 33 were never closed.
+    if (row.exit_date && !row.still_open) {
       trades.push(tradeRow({
         ...meta,
         ticker: row.ticker,

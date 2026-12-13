@@ -30,13 +30,25 @@ const { callRow } = require('../callRow');
  */
 function readDiscordCalls(db, entry) {
   const rows = db.prepare(`
-    SELECT id, ticker, side, direction, entry_date, entry_weight, exit_date
+    SELECT id, ticker, side, direction, entry_date, entry_weight, exit_date, basis
     FROM derived.discord_episodes
     WHERE source_name = ?
     ORDER BY id
   `).all(entry.episode_source || entry.source_id.replace(/^discord:/, ''));
 
-  return rows.map((row) => callRow({
+  // ONE BASIS PER SOURCE.
+  //
+  // Drendel's book is read TWICE: a daily "Portfolio" post (a state) and
+  // his trade messages (events). They are kept apart by `basis` ON
+  // PURPOSE, and reading both publishes every position twice -- 899
+  // episodes for 435 positions, and ~174 duplicate holdings in the
+  // ledger's vote.
+  //
+  // The EVENTS are the reading a call comes from, so that is the one.
+  const actions = rows.filter((row) => String(row.basis || '') === 'actions');
+  const used = actions.length ? actions : rows;
+
+  return used.map((row) => callRow({
     source_id: entry.source_id,
     source_family: entry.source_family,
     call_kind: 'call',
