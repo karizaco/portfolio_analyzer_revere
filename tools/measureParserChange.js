@@ -28,8 +28,13 @@ const { findEnglishCompanyNames, ENGLISH_SYMBOL_STOPLIST } = require('../src/t3l
 //
 // The old parser is loaded SIDE BY SIDE with the new one, so one process can
 // read the same transcript through both and compare the rows. The copies are
-// made here, from HEAD, and removed again at the end -- they are a
+// made here, from a REF, and removed again at the end -- they are a
 // MEASUREMENT INSTRUMENT, not an artifact to commit.
+//
+// THE REF MATTERS: the base has to be the code BEFORE the change, or the
+// comparison is the fixed code against itself and finds nothing. It
+// defaults to `HEAD~1` -- the parent of the commit that carries the change
+// -- and `--base` names another.
 //
 // The copies have to sit next to the originals, because the extractor
 // requires './signalPatterns' and './certainty' by relative path. The two
@@ -42,7 +47,7 @@ const BASE_COPIES = [
 
 function makeBaseCopies() {
   for (const [from, to] of BASE_COPIES) {
-    const buf = execFileSync('git', ['show', `HEAD:${from}`], { maxBuffer: 1 << 28 });
+    const buf = execFileSync('git', ['show', `${BASE_REF}:${from}`], { maxBuffer: 1 << 28 });
     let text = buf.toString('utf8');
     if (to.endsWith('_base_signalExtractor.js')) {
       text = text.replace("require('./signalPatterns')", "require('./_base_signalPatterns')")
@@ -58,10 +63,7 @@ function removeBaseCopies() {
   }
 }
 
-makeBaseCopies();
-
 const NEW_EXTRACTOR = require('../src/sevcik/signalExtractor');
-const BASE_EXTRACTOR = require('../src/sevcik/_base_signalExtractor');
 
 const argv = process.argv.slice(2);
 function readFlag(name, fallback = '') {
@@ -76,8 +78,12 @@ const options = {
   channel: readFlag('--channel', 'davidsevcik'),
   limit: Number(readFlag('--limit', '0')) || 0,
 };
+// The REF the base copies are made from: the code BEFORE the change.
+const BASE_REF = readFlag('--base', 'HEAD~1');
 const isEnglish = options.channel !== 'davidsevcik';
 
+makeBaseCopies();
+const BASE_EXTRACTOR = require('../src/sevcik/_base_signalExtractor');
 // The tickers that may be read as a SPOKEN SYMBOL: the rows of the confirmed
 // table whose spoken form IS the ticker.
 function confirmedSymbolSet() {
