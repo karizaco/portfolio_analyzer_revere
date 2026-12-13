@@ -24,6 +24,7 @@ when a tracked doc is missing from this page.
 | `docs/infra/media-and-downloads.md` | the media folders, the 2026-10-21 loss and the recovery, downloads and their ledger |
 | `docs/infra/youtube.md` | yt-dlp clients, cookies, bot protection, throttling, rate limits |
 | `docs/infra/processes.md` | killing processes, the census, the process guard, scan safety, EasyOCR threads |
+| `docs/mcp-tradingview-ban.md` | the TradingView MCP server: at most one instance, started only through its singleton wrapper |
 | `docs/infra/testing.md` | the test runner, serial files, the OCR benchmark |
 | `docs/infra/shared-modules.md` | shared modules vs a source's own module |
 | `docs/infra/captions-and-transcripts.md` | what a failed caption fetch means |

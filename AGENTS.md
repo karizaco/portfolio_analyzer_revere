@@ -193,3 +193,19 @@ Read these only when the task needs them. `docs/README.md` lists every doc.
 - Never put dated measurements here: put them in the topic's doc, with the date.
 - Keep this file under 30 KiB and `CLAUDE.md` an import of it; `test/docsStructure.test.js` checks
   the sizes, that every path these files name exists, the docs index and the Copilot mirror.
+
+
+## TradingView MCP — MAX 1 INSTANCE (2026-12-08)
+
+TradingView MCP is allowed **only** via the singleton wrapper:
+
+`tools/runTradingviewMcpSingleton.ps1` (default **max 1** process, `TV_MCP_MAX`).
+
+**Forbidden:** raw `npx -y tradingview-mcp-server`, a second
+`mcp_servers.tradingview-*` entry, or unbounded session spawns (that left
+**38 orphan node.exe**).
+
+- Codex points at the wrapper only — see `docs/mcp-tradingview-ban.md`
+- Hook blocks raw spawns: `.claude/hooks/limit-processes.ps1`
+- Cleanup: `powershell -NoProfile -ExecutionPolicy Bypass -File tools/killTradingviewMcp.ps1`
+
