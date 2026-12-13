@@ -64,8 +64,10 @@ const TRANSCRIPTS_DIR = path.join(ROOT, 'data', 'video_pipeline', 'transcripts')
  * phrase, people and caption acronyms are not tickers, index phrases
  * ("the Qs", "the S&P") resolve to their ETF, "I like it" is weak (0.3),
  * MA added to stoplist, pieceDirection has a minimum-strength gate.
+ * 5 (2026-12-13): a stated CERTAINTY is no longer a direction, and a role
+ * keyword governs the current-price marker. Both are in the shared engine.
  */
-const PARSER_VERSION = 't3live-signals-4';
+const PARSER_VERSION = 't3live-signals-5';
 
 const argv = process.argv.slice(2);
 const options = {

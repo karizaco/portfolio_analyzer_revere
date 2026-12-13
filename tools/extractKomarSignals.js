@@ -50,8 +50,13 @@ const { ensureKomarSchema } = require('../src/komar/schema');
 const ROOT = path.resolve(__dirname, '..');
 const CATALOG_DB_PATH = path.join(ROOT, 'data', 'video_pipeline', 'state.sqlite');
 
-/** The parser version written onto every row. */
-const PARSER_VERSION = 'komar-signals-2';
+/**
+ * The parser version written onto every row.
+ *
+ * 3 (2026-12-13): the shared engine's two changes -- a stated certainty is
+ * not a direction, and a role keyword governs the current-price marker.
+ */
+const PARSER_VERSION = 'komar-signals-3';
 
 const argv = process.argv.slice(2);
 

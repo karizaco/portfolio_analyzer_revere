@@ -28,8 +28,12 @@ const {
 
 const { LOW_CONFIDENCE_THRESHOLD } = require('../config/schema');
 
-// Ticker pattern — must match the existing lexer
-const STRICT_TICKER_PATTERN = /^[A-Z]{1,5}(?:\.[A-Z]{1,2})?$/;
+// Ticker pattern — must match the existing lexer.
+//
+// It is the SHARED one (`src/normalize/tickerExtraction.js`). It used to be
+// declared here as well, which gave the whiteboard parser its own copy of
+// the shape rule that decides what may be published as a ticker.
+const { STRICT_TICKER_PATTERN } = require('../normalize/tickerExtraction');
 
 // ---------- Whiteboard Window Detection (pixel analysis) ----------
 

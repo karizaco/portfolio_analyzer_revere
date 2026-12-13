@@ -149,7 +149,7 @@ const PAIR = /\b([A-Z][A-Z0-9]{1,11})\/([A-Z]{2,6})\b/g;
 /** A cashtag: #TICKER. */
 const CASHTAG = /(?<![\p{L}\p{N}#])#([A-Z][A-Z0-9]{0,9})\b/gu;
 /** A dollar ticker: $TICKER. */
-const DOLLAR = /(?<![\p{L}\p{N}$])\$([A-Z][A-Z0-9.]{0,9})\b/g;
+const DOLLAR = /(?<![\p{L}\p{N}$])\$([A-Z][A-Z0-9.]{0,9})\b/gu;
 /** A bare capitalised token. */
 const TOKEN = /(?<![\p{L}\p{N}])[A-Z]{2,5}(?![\p{L}\p{N}])/gu;
 
@@ -226,7 +226,7 @@ function findSymbols(text, options = {}) {
 
   // A spoken coin NAME, in Czech or English. Matched on a word boundary so
   // "bitcoiny" does not also read as "BTC".
-  for (const match of source.matchAll(/(?<![\p{L}\p{N}])([a-zA-Z]{3,18})(?![\p{L}\p{N}])/g)) {
+  for (const match of source.matchAll(/(?<![\p{L}\p{N}])([a-zA-Z]{3,18})(?![\p{L}\p{N}])/gu)) {
     const name = match[1].toLowerCase();
     const symbol = NAMES.get(name);
     if (!symbol) continue;

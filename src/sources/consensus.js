@@ -56,6 +56,8 @@
  * the sources see the same instrument differently?
  */
 
+const { NON_PERSONAL_KINDS } = require('../tradecz/signalQuality');
+
 const DIRECTIONS = ['bullish', 'bearish'];
 
 /**
@@ -107,12 +109,11 @@ function buildConsensus(calls, options = {}) {
   const excludedKinds = options.excludedClaimKinds || [
     'retrospective',
     // TradeCZ long-form tags (src/tradecz/signalQuality.js). Kept in the
-    // ledger, excluded from the scorable consensus subset.
-    'other_person',
-    'screen',
-    'narrative',
-    'false_positive',
-    'ambiguous',
+    // ledger, excluded from the scorable consensus subset. The list is
+    // the ONE the source module exports -- it was written out here as
+    // well, and a scoring gate with three copies is three chances to
+    // diverge.
+    ...NON_PERSONAL_KINDS,
   ];
 
   const decisive = (calls || []).filter((call) => call

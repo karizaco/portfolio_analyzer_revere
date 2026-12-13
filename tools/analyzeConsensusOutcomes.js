@@ -28,6 +28,25 @@ const { writeCsv } = require('../src/write/writeCsv');
 const ROOT = path.resolve(__dirname, '..');
 const CACHE_DIR = path.join(ROOT, 'data', 'price_cache', 'yahoo');
 
+// The columns of data/consensus_outcomes.csv.
+//
+// They are the fields the SCORED ROW actually carries. `scoreSignalOutcome`
+// returns `event_date` and `bias` -- not `signal_date` and `direction` --
+// so the CSV used to write two empty columns and could not be joined back
+// to the clusters it came from.
+const CONSENSUS_OUTCOME_COLUMNS = [
+  'ticker',
+  'event_date',
+  'bias',
+  'family_count',
+  'source_count',
+  'conflicting_families',
+  'hit_1w',
+  'return_1w',
+  'hit_1m',
+  'return_1m',
+];
+
 const argv = process.argv.slice(2);
 function readFlag(name) {
   const index = argv.indexOf(name);
@@ -75,10 +94,10 @@ async function main() {
 
   if (options.writeCsv) {
     const file = path.join(ROOT, 'data', 'consensus_outcomes.csv');
-    writeCsv(file, result.scored.map((row) => ({
+    await writeCsv(file, CONSENSUS_OUTCOME_COLUMNS, result.scored.map((row) => ({
       ticker: row.ticker,
-      signal_date: row.signal_date,
-      direction: row.direction,
+      event_date: row.event_date,
+      bias: row.bias,
       family_count: row.family_count,
       source_count: row.source_count,
       conflicting_families: row.conflicting_families,

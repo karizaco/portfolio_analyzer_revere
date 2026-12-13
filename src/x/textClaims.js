@@ -12,7 +12,9 @@
 
 const { extractSignals } = require('../sevcik/signalExtractor');
 
-const PARSER_VERSION = 'x-claims-1';
+// 2 (2026-12-13): the shared engine's two changes -- a stated certainty is
+// not a direction, and a role keyword governs the current-price marker.
+const PARSER_VERSION = 'x-claims-2';
 
 /**
  * @param {object} post

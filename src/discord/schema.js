@@ -24,7 +24,12 @@
 
 const { attachDerived } = require('../db/derivedStore');
 
-const PARSER_VERSION = 'discord-traders-1';
+// The version is DECLARED ONCE, in the source's own identity module
+// (`./sources`). It used to be written out here as well, and the shared
+// runner's purge deletes rows BY this string: two declarations mean that
+// bumping one and not the other leaves stale rows behind, or deletes live
+// ones.
+const { PARSER_VERSION } = require('./sources');
 
 const DDL = `
 CREATE TABLE IF NOT EXISTS discord_positions (

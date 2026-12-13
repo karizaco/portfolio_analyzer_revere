@@ -5,6 +5,41 @@
 > history, read when a task needs it. Numbers are dated where they were measured, and they decay.
 > See also: `src/sevcik/signalPatterns.js`, `src/transcript/extractRunner.js`. Index: `docs/README.md`.
 
+### A `\p{L}` guard needs the `u` FLAG, or it is INERT (2026-12-13)
+
+**The finding.** The word-boundary guards in this extractor are written as
+`(?<![\p{L}\p{N}])` and `(?![\p{L}\p{N}])`, and they only work **with the
+`u` flag**. Without it, `\p{L}` is not a Unicode property escape at all:
+in a non-Unicode regex it matches the LITERAL characters `p`, `{`, `L`, `}`.
+
+Measured:
+
+```
+/(?<![\p{L}\p{N}])get\b/.test("my target is at ")   -> true   (no u: the guard does nothing)
+/(?<![\p{L}\p{N}])get\b/u.test("my target is at ") -> false  (u: the guard works)
+```
+
+So a pattern without `u` matches a word **inside** a longer word, which is
+exactly what the guard exists to prevent.
+
+**What it cost.** 46 regex literals across three files used `\p{L}` or
+`\p{N}` without the flag, so their guards were inert:
+`src/sevcik/signalPatterns.js` (43 -- the price roles, the action patterns
+and the confidence patterns), `src/sevcik/certainty.js` (1) and
+`src/telegram/symbols.js` (2). The direction patterns already carried `u`,
+which is why the direction table behaved and the price table did not.
+
+The clearest case: `BUY_AT_PRICE_PATTERN` matched the **"get" inside
+"tarGET"**, so "my target is at 78" was read as an **entry** price and
+"my stop loss is at 39.75" as an entry too.
+
+**The fix.** All 46 carry the `u` flag now, and every one of them was
+checked to compile with it (0 throw). The price roles, the action patterns
+and the certainty patterns read what they were always meant to read.
+
+**THE RULE, for the next pattern:** a regex that uses `\p{L}` or `\p{N}`
+**must** carry the `u` flag. The flag order in the file is `giu`.
+
 <!-- moved verbatim from CLAUDE.md lines 2390-2423 (6858bf3) -->
 ### A completed trade is not a live call (2026-11-09)
 

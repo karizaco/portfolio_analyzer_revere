@@ -14,6 +14,7 @@
 - `tools/evalParserReplay.js` — replay the captured logs through the current parser and score it (see below)
 - `tools/evalRevere.js` — score the Revere whiteboard path against `data/revere_ground_truth.json` (see below)
 - `tools/scoreCurrentParser.js` — score the CURRENT parser against the Qullamaggie ground truth using the recorded OCR words of the newest log per date (no OCR runs)
+- `tools/measureParserChange.js` — read the same transcripts through the OLD and the NEW transcript extractor side by side and print what changed (the instrument for a change to `src/sevcik/signalExtractor.js`)
 - `tools/reparseCaptures.js` — re-parse a run’s recorded captures with the current parser and print each capture’s own reading (the per-capture view under the per-date one)
 - `tools/aggregateScanResults.js` — merge scan output into `analysis.json`
 - `tools/aggregateOcrTimeline.js` — merge into `timeline.json`

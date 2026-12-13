@@ -18,7 +18,7 @@
 - First paid API crawl: **~$15** budget → **2,619** new posts (Oct–Dec 2026 window; stopped on budget)
 - Browser crawl: started for free depth; X search rate-limits apply (long holds)
 - Index after crawl: ~2.7k+ Keith posts (expanding while browser runs)
-- Claims (`x-claims-1`): **151** after English stoplist expansion (still some residual FP: PPT, H, POST, NOTE, TEAM…)
+- Claims (`x-claims-2`): **151** after English stoplist expansion (still some residual FP: PPT, H, POST, NOTE, TEAM…)
 - Positions/actions/episodes from text: non-zero (see pipeline status)
 
 Useful real signals already present: NVDA/INTC bearish TREND, CRWD/PLTR bullish TREND, JPM/MS, GOLD regime language, SPY commentary, #Quad4 macro.

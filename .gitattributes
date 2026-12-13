@@ -18,3 +18,28 @@ data/discord_pipeline/raw/**/*.jsonl text eol=lf
 # The derived record (tools/derived_record.py): exported byte-for-byte, so LF
 # everywhere keeps an export of the same database identical on both computers.
 data/derived/** text eol=lf
+
+# The TEST FIXTURES are pinned by md5, and a Windows checkout with
+# core.autocrlf=true rewrites the line endings -- so the file on disk stops
+# being the file the manifest names, and the md5 test fails on every fresh
+# clone. The fix is the same as the records above: LF everywhere, so the
+# bytes are the bytes the manifest was built from.
+#
+# The PNGs are binary and are left alone.
+test/fixtures/**/*.json text eol=lf
+test/fixtures/**/*.tsv text eol=lf
+test/fixtures/**/*.txt text eol=lf
+test/fixtures/**/*.html text eol=lf
+test/fixtures/**/*.js text eol=lf
+test/fixtures/**/*.py text eol=lf
+test/fixtures/**/*.xml text eol=lf
+
+# The GENERATED files are checked byte-wise by their own tools
+# (`--check` compares the file on disk with what the tool would write), so
+# a CRLF checkout makes every one of them report "STALE" on a fresh
+# clone. The same rule as the records above: LF everywhere.
+config/channels.json text eol=lf
+STATUS.md text eol=lf
+data/qmg_video_dates.json text eol=lf
+.github/instructions/*.instructions.md text eol=lf
+

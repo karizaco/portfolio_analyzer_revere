@@ -247,12 +247,15 @@ function buildConversion(setups, positions, issues, horizonDays = 30) {
       .filter((entryDate) => entryDate && entryDate >= sourceDate)
       .sort();
     const first = held[0] || '';
-    const within = first
-      ? daysBetween(sourceDate, first) <= horizonDays
-      : false;
+    // A date that cannot be parsed is NOT "zero days ago". `daysBetween`
+    // returns null for it, and `null <= 30` is true in JavaScript -- so an
+    // UNDATED setup used to count as CONVERTED, and inflated the
+    // conversion rate.
+    const gap = first ? daysBetween(sourceDate, first) : null;
+    const within = gap !== null && gap <= horizonDays;
     rows.push({
       converted: within,
-      days_to_position: first ? daysBetween(sourceDate, first) : null,
+      days_to_position: gap,
       first_position_date: first,
       setup_kind: setup.setup_kind || '',
       setup_label: setup.setup_label || '',

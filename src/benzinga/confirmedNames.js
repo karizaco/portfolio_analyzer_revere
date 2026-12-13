@@ -72,9 +72,19 @@ function filterBenzingaNames(names, confirmed) {
       out.push({ ...name, ticker: conf.get(key), confirmed: true });
       continue;
     }
-    // Unconfirmed SEC resolutions stay out of the publish path.
-    if (name.ticker && !name.confirmed) continue;
-    if (name.ticker) out.push(name);
+    // A name that resolved through the GENERATED SEC table arrives as a
+    // CANDIDATE with no ticker -- it is a proposal for the confirmed
+    // table to grow from, not a holding. A name that TIES arrives with
+    // an `ambiguous` list and no ticker, because a wrong holding is
+    // worse than a missing one. The shared resolver
+    // (`src/sevcik/companyNames.js`) already refuses both, so the only
+    // thing left to refuse here is a name with no ticker at all.
+    //
+    // It used to test `name.confirmed` -- a field the name finder never
+    // set -- so it refused EVERY name, and the whole spoken-name path
+    // published nothing.
+    if (!name.ticker) continue;
+    out.push(name);
   }
   return out;
 }

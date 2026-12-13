@@ -21,6 +21,7 @@ const { htmlToText } = require('../src/seekingalpha/htmlText');
 const { writeArticle } = require('../src/seekingalpha/articleStore');
 const { saSymbolsFromWatchlist } = require('../src/seekingalpha/watchlist');
 const { prepareArticleWriter, articleCatalogParams } = require('../src/seekingalpha/catalogWrite');
+const { PARSER_VERSION } = require('../src/seekingalpha/channel');
 
 const ROOT = path.resolve(__dirname, '..');
 const RAW = path.join(ROOT, 'data/seekingalpha/raw');
@@ -118,7 +119,7 @@ async function main() {
       body_chars: text.length,
       raw_path: writeArticle(art.sa_id, html, text),
       fetched_at: new Date().toISOString(),
-      parser_version: 'seekingalpha-full-1',
+      parser_version: PARSER_VERSION,
     }));
     stats.improved += 1;
     console.log(`[sa-rescan] ${symbol} ${art.sa_id} chars=${text.length} ${(art.title || '').slice(0, 55)}`);

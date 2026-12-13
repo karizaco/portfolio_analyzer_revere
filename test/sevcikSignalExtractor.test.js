@@ -185,6 +185,23 @@ test('a stated confidence level is read', () => {
   assert.equal(determineConfidence('maybe I like this one').level, 'low');
 });
 
+test('a stated certainty is not a direction', () => {
+  // "high conviction" says HOW SURE the speaker is. It does not say WHICH
+  // WAY. It used to be a BULLISH pattern at weight 1.0, so a sentence with
+  // no directional word at all was published as a bullish holding at
+  // confidence 0.83 -- and a wrong holding is worse than a missing one.
+  const signals = extract([seg('NVDA I have high conviction in this name')]);
+  assert.equal(signals.length, 0,
+    'certainty says how sure, not which way: a sentence with no direction is not a call');
+});
+
+test('a stated certainty still raises the certainty of a call that HAS a direction', () => {
+  const signals = extract([seg('I am very bullish on TQQQ, high conviction.')]);
+  assert.equal(signals.length, 1);
+  assert.equal(signals[0].bias, 'bullish');
+  assert.equal(signals[0].confidence_label, 'high');
+});
+
 test('a stronger statement scores higher than a weaker one', () => {
   const strong = extract([seg('I am very bullish on TQQQ, high conviction.')]);
   const weak = extract([seg('Maybe I am bullish on TQQQ.')]);
@@ -238,6 +255,36 @@ test('a stop price is recorded with the stop role', () => {
   const prices = findPrices('my stop loss is 39.75');
   assert.equal(prices.length, 1);
   assert.equal(prices[0].role, 'stop');
+});
+
+test('a target stated as "is at" is a target, not the current price', () => {
+  // "my target is at 280" -- the current-price marker used to win over the
+  // role keyword, so the target was lost. And a stated target is the only
+  // thing that can make a bare level bullish, so the CALL was lost with it.
+  const prices = findPrices('my target is at 78 for this one');
+  assert.equal(prices.length, 1);
+  assert.equal(prices[0].role, 'target');
+  assert.equal(prices[0].value, 78);
+});
+
+test('a stop stated as "is at" is a stop', () => {
+  const prices = findPrices('my stop loss is at 39.75');
+  assert.equal(prices.length, 1);
+  assert.equal(prices[0].role, 'stop');
+  assert.equal(prices[0].value, 39.75);
+});
+
+test('a current price in another clause is still the current price', () => {
+  // The role keyword governs the marker only when the two are in the SAME
+  // clause. Here a number sits between them, so the marker means what it
+  // says.
+  const prices = findPrices('my target is 78 and the price is at 80');
+  const target = prices.find((price) => price.value === 78);
+  const current = prices.find((price) => price.value === 80);
+  assert.ok(target, 'the target keeps its role');
+  assert.equal(target.role, 'target');
+  assert.ok(current, 'the later price is still read');
+  assert.equal(current.role, 'current');
 });
 
 test('a price range is recorded as a range, not as two prices', () => {

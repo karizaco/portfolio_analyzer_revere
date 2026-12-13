@@ -1,5 +1,33 @@
 # The tracked data: two computers, one writer per file
 
+### The line endings are part of the record (2026-12-13)
+
+Some tracked files are compared **byte-wise** -- by a test, or by their own
+tool's `--check` mode -- and a Windows checkout with `core.autocrlf=true`
+rewrites the line endings, so the file on disk stops being the file the
+check names. Every one of those checks then fails on a fresh clone, for a
+reason that has nothing to do with the code.
+
+Measured on a fresh worktree of this repository:
+
+| the file | the check | the symptom |
+|---|---|---|
+| `test/fixtures/revere_whiteboard/*.json` | `test/parseWhiteboardHoldings.test.js` | the pinned OCR's **md5** did not match the manifest |
+| `config/channels.json` | `tools/exportChannels.js --check` | "config/channels.json is STALE" |
+| `STATUS.md` | `tools/buildStatus.js --check` | the same |
+| `data/qmg_video_dates.json` | `tools/qmgVideoDates.js --check` | the same |
+| `.github/instructions/*.instructions.md` | `tools/syncAgentRules.js --check` | the same |
+
+**The fix is the same one the records already use** (see the `.gitattributes`
+entries for the X archive, the Discord payloads and `data/derived/`): the
+files that are compared byte-wise are LF on every checkout, whatever
+`core.autocrlf` says. The PNGs, the MP4s and the PGM fixtures are binary
+and are left alone.
+
+**The rule:** a tracked file that anything compares byte-wise needs a
+`text eol=lf` entry in `.gitattributes`. A file that is only read by a
+program that parses it does not.
+
 > Moved here verbatim from `CLAUDE.md` on 2026-12-12, when it was cut down to the shared rules in `AGENTS.md`.
 > The rules every session needs are in `AGENTS.md`; this file is background, measurement and
 > history, read when a task needs it. Numbers are dated where they were measured, and they decay.

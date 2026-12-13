@@ -71,8 +71,13 @@ const DB_PATH = path.join(ROOT, 'data', 'video_pipeline', 'state.sqlite');
  * options direction, and the section tag.
  * 4: resolve all option constructions in the evidence window, keep conflicting
  *    directions neutral, classify conditional language, and precompute sections.
+ * 5 (2026-12-13): the spoken-name gate no longer refuses EVERY name -- it
+ *    refused them all because it tested a field the name finder never set,
+ *    so the whole name path published nothing. Plus the shared engine's two
+ *    changes: a stated certainty is not a direction, and a role keyword
+ *    governs the current-price marker.
  */
-const PARSER_VERSION = 'benzinga-signals-4';
+const PARSER_VERSION = 'benzinga-signals-5';
 
 const argv = process.argv.slice(2);
 

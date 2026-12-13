@@ -75,8 +75,10 @@ const TRANSCRIPTS_DIR = path.join(ROOT, 'data', 'video_pipeline', 'transcripts')
  * 1 (2026-11-12): the first version. It reuses the shared extraction
  * engine with the English name finder and the English CAPS-symbol rule,
  * exactly as the T3Live extractor does.
+ * 3 (2026-12-13): the shared engine's two changes -- a stated certainty is
+ * not a direction, and a role keyword governs the current-price marker.
  */
-const PARSER_VERSION = 'asym-signals-2';
+const PARSER_VERSION = 'asym-signals-3';
 
 const argv = process.argv.slice(2);
 const options = {

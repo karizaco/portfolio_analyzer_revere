@@ -86,7 +86,15 @@ const BULLISH_PATTERNS = [
   // long ones -- it rates the setup, not the direction -- so it must not be
   // able to cancel a stated trigger ("looking lower ... stop above").
   { pattern: /(?<![\p{L}\p{N}])(?:i\s+like|i\s+love|love)\s+(?:this|it)?\s*(?![\p{L}\p{N}])/giu, weight: 0.3 },
-  { pattern: /(?<![\p{L}\p{N}])(?:strong|high)\s+conviction(?![\p{L}\p{N}])/giu, weight: 1.0 },
+  // A CERTAINTY IS NOT A DIRECTION.
+  //
+  // "high conviction" says HOW SURE the speaker is. It does not say
+  // WHICH WAY. It used to sit in this table at weight 1.0, so a sentence
+  // with no directional word at all -- "I have high conviction in this
+  // name" -- was published as a BULLISH holding at confidence 0.83,
+  // "high". The words are in CONFIDENCE_PATTERNS below, which is where
+  // they belong: they raise the certainty of a call that already has a
+  // direction, and they cannot create one.
   { pattern: /(?<![\p{L}\p{N}])(?:going|going to go|gonna go)\s+long(?![\p{L}\p{N}])/giu, weight: 0.9 },
   { pattern: /(?<![\p{L}\p{N}])(?:want to|plan to|looking to)\s+(?:be\s+)?long(?![\p{L}\p{N}])/giu, weight: 0.8 },
   { pattern: /(?<![\p{L}\p{N}])(?:adding|add)\s+(?:to|more)(?![\p{L}\p{N}])/giu, weight: 0.8 },
@@ -335,10 +343,10 @@ const ACTION_PATTERNS = [
  * tell those apart.
  */
 const CONFIDENCE_PATTERNS = [
-  { level: 'high', weight: 1.0, pattern: /(?<![\p{L}\p{N}])(?:very\s+confident|high\s+conviction|strong\s+conviction|very\s+bullish|very\s+bearish|absolutely|definitely|certainly)(?![\p{L}\p{N}])/gi },
-  { level: 'high', weight: 0.9, pattern: /(?<![\p{L}\p{N}])(?:i\s+am\s+confident|i'?m\s+confident|confident\s+that)(?![\p{L}\p{N}])/gi },
-  { level: 'medium', weight: 0.6, pattern: /(?<![\p{L}\p{N}])(?:fairly\s+confident|pretty\s+confident|moderately)(?![\p{L}\p{N}])/gi },
-  { level: 'low', weight: 0.3, pattern: /(?<![\p{L}\p{N}])(?:maybe|perhaps|possibly|might|not\s+sure|unsure|i\s+think|i\s+guess|if\s+i\s+had\s+to\s+guess)(?![\p{L}\p{N}])/gi },
+  { level: 'high', weight: 1.0, pattern: /(?<![\p{L}\p{N}])(?:very\s+confident|high\s+conviction|strong\s+conviction|very\s+bullish|very\s+bearish|absolutely|definitely|certainly)(?![\p{L}\p{N}])/giu },
+  { level: 'high', weight: 0.9, pattern: /(?<![\p{L}\p{N}])(?:i\s+am\s+confident|i'?m\s+confident|confident\s+that)(?![\p{L}\p{N}])/giu },
+  { level: 'medium', weight: 0.6, pattern: /(?<![\p{L}\p{N}])(?:fairly\s+confident|pretty\s+confident|moderately)(?![\p{L}\p{N}])/giu },
+  { level: 'low', weight: 0.3, pattern: /(?<![\p{L}\p{N}])(?:maybe|perhaps|possibly|might|not\s+sure|unsure|i\s+think|i\s+guess|if\s+i\s+had\s+to\s+guess)(?![\p{L}\p{N}])/giu },
 
   // -- THE CZECH CONFIDENCE -----------------------------------------
   //
@@ -349,11 +357,11 @@ const CONFIDENCE_PATTERNS = [
   //   high    "velmi silny signal", "silnejsi" -- a stronger signal
   //   medium  "pravdepodobne", "50 na 50" -- probable, or even odds
   //   low     "nevim" -- I do not know
-  { level: 'high', weight: 1.0, pattern: /(?<![\p{L}\p{N}])(?:velmi\s+siln\w*\s+sign[aá]l|silnější\s+sign[aá]l|silnější)(?![\p{L}\p{N}])/gi },
-  { level: 'high', weight: 0.8, pattern: /(?<![\p{L}\p{N}])jasn\w*\s+sign[aá]l(?![\p{L}\p{N}])/gi },
-  { level: 'medium', weight: 0.6, pattern: /(?<![\p{L}\p{N}])pravděpodobn\w*(?![\p{L}\p{N}])/gi },
-  { level: 'medium', weight: 0.6, pattern: /(?<![\p{L}\p{N}])50\s*(?:na|to)\s*50(?![\p{L}\p{N}])/gi },
-  { level: 'low', weight: 0.3, pattern: /(?<![\p{L}\p{N}])nevím(?![\p{L}\p{N}])/gi },
+  { level: 'high', weight: 1.0, pattern: /(?<![\p{L}\p{N}])(?:velmi\s+siln\w*\s+sign[aá]l|silnější\s+sign[aá]l|silnější)(?![\p{L}\p{N}])/giu },
+  { level: 'high', weight: 0.8, pattern: /(?<![\p{L}\p{N}])jasn\w*\s+sign[aá]l(?![\p{L}\p{N}])/giu },
+  { level: 'medium', weight: 0.6, pattern: /(?<![\p{L}\p{N}])pravděpodobn\w*(?![\p{L}\p{N}])/giu },
+  { level: 'medium', weight: 0.6, pattern: /(?<![\p{L}\p{N}])50\s*(?:na|to)\s*50(?![\p{L}\p{N}])/giu },
+  { level: 'low', weight: 0.3, pattern: /(?<![\p{L}\p{N}])nevím(?![\p{L}\p{N}])/giu },
 ];
 
 /**
@@ -373,13 +381,13 @@ const CONFIDENCE_PATTERNS = [
  */
 const HORIZON_PATTERNS = [
   // Explicit horizons -- the speaker named the horizon.
-  { horizon: 'position', specificity: 0.9, pattern: /(?<![\p{L}\p{N}])(?:long[- ]term|for\s+the\s+long\s+term|hold\s+this|over\s+the\s+next\s+months?|position\s+trade)(?![\p{L}\p{N}])/gi },
-  { horizon: 'swing', specificity: 0.9, pattern: /(?<![\p{L}\p{N}])(?:swing\s+trade|swing\s+setup|over\s+the\s+next\s+(?:few\s+)?(?:days|week|weeks))(?![\p{L}\p{N}])/gi },
-  { horizon: 'intraday', specificity: 0.9, pattern: /(?<![\p{L}\p{N}])(?:intraday|by\s+the\s+close|before\s+the\s+close|this\s+session|today'?s\s+trade)(?![\p{L}\p{N}])/gi },
+  { horizon: 'position', specificity: 0.9, pattern: /(?<![\p{L}\p{N}])(?:long[- ]term|for\s+the\s+long\s+term|hold\s+this|over\s+the\s+next\s+months?|position\s+trade)(?![\p{L}\p{N}])/giu },
+  { horizon: 'swing', specificity: 0.9, pattern: /(?<![\p{L}\p{N}])(?:swing\s+trade|swing\s+setup|over\s+the\s+next\s+(?:few\s+)?(?:days|week|weeks))(?![\p{L}\p{N}])/giu },
+  { horizon: 'intraday', specificity: 0.9, pattern: /(?<![\p{L}\p{N}])(?:intraday|by\s+the\s+close|before\s+the\s+close|this\s+session|today'?s\s+trade)(?![\p{L}\p{N}])/giu },
 
   // Weaker horizons -- the speaker said when, not how long.
-  { horizon: 'intraday', specificity: 0.5, pattern: /(?<![\p{L}\p{N}])(?:today|in\s+the\s+day|this\s+week)(?![\p{L}\p{N}])/gi },
-  { horizon: 'swing', specificity: 0.5, pattern: /(?<![\p{L}\p{N}])(?:swing|next\s+day|tomorrow)(?![\p{L}\p{N}])/gi },
+  { horizon: 'intraday', specificity: 0.5, pattern: /(?<![\p{L}\p{N}])(?:today|in\s+the\s+day|this\s+week)(?![\p{L}\p{N}])/giu },
+  { horizon: 'swing', specificity: 0.5, pattern: /(?<![\p{L}\p{N}])(?:swing|next\s+day|tomorrow)(?![\p{L}\p{N}])/giu },
 
   // -- THE CZECH HORIZONS --------------------------------------------
   //
@@ -396,13 +404,13 @@ const HORIZON_PATTERNS = [
   // (one week) and "do tří týdnů" (three weeks) are the same phrase with
   // a number in it, and a pattern that only matched one of them would
   // report every horizon as a week.
-  { horizon: 'intraday', specificity: 0.9, pattern: /(?<![\p{L}\p{N}])(?:dneska|dnes|dnem\s+do\s+konce)(?![\p{L}\p{N}])/gi },
-  { horizon: 'swing', specificity: 0.9, pattern: /(?<![\p{L}\p{N}])(?:na\s+příští\s+týden|na\s+pristi\s+tyden|příští\s+týden|pristi\s+tyden)(?![\p{L}\p{N}])/gi },
-  { horizon: 'swing', specificity: 0.8, pattern: /(?<![\p{L}\p{N}])do\s+(?:jednoho|dvou|tří|čtyř|pěti|šesti|sedmi|osmi|devíti|desíti)\s+(?:týdn\w*|dn\w*|měsíc\w*)(?![\p{L}\p{N}])/gi },
-  { horizon: 'swing', specificity: 0.7, pattern: /(?<![\p{L}\p{N}])do\s+týdn\w*(?![\p{L}\p{N}])/gi },
-  { horizon: 'position', specificity: 0.9, pattern: /(?<![\p{L}\p{N}])do\s+(?:jednoho|dvou|tří|čtyř|pěti|šesti|sedmi|osmi|devíti|desíti)\s+měsíc\w*/gi },
-  { horizon: 'position', specificity: 0.7, pattern: /(?<![\p{L}\p{N}])do\s+měsíc\w*(?![\p{L}\p{N}])/gi },
-  { horizon: 'position', specificity: 0.6, pattern: /(?<![\p{L}\p{N}])(?:dlouhodob\w*|investičn\w*\s+horizont\w*)(?![\p{L}\p{N}])/gi },
+  { horizon: 'intraday', specificity: 0.9, pattern: /(?<![\p{L}\p{N}])(?:dneska|dnes|dnem\s+do\s+konce)(?![\p{L}\p{N}])/giu },
+  { horizon: 'swing', specificity: 0.9, pattern: /(?<![\p{L}\p{N}])(?:na\s+příští\s+týden|na\s+pristi\s+tyden|příští\s+týden|pristi\s+tyden)(?![\p{L}\p{N}])/giu },
+  { horizon: 'swing', specificity: 0.8, pattern: /(?<![\p{L}\p{N}])do\s+(?:jednoho|dvou|tří|čtyř|pěti|šesti|sedmi|osmi|devíti|desíti)\s+(?:týdn\w*|dn\w*|měsíc\w*)(?![\p{L}\p{N}])/giu },
+  { horizon: 'swing', specificity: 0.7, pattern: /(?<![\p{L}\p{N}])do\s+týdn\w*(?![\p{L}\p{N}])/giu },
+  { horizon: 'position', specificity: 0.9, pattern: /(?<![\p{L}\p{N}])do\s+(?:jednoho|dvou|tří|čtyř|pěti|šesti|sedmi|osmi|devíti|desíti)\s+měsíc\w*/giu },
+  { horizon: 'position', specificity: 0.7, pattern: /(?<![\p{L}\p{N}])do\s+měsíc\w*(?![\p{L}\p{N}])/giu },
+  { horizon: 'position', specificity: 0.6, pattern: /(?<![\p{L}\p{N}])(?:dlouhodob\w*|investičn\w*\s+horizont\w*)(?![\p{L}\p{N}])/giu },
 ];
 
 /**
@@ -442,11 +450,11 @@ const HORIZON_PATTERNS = [
 // a portfolio report.
  */
 const PRICE_ROLES = [
-  { role: 'entry', pattern: /(?<![\p{L}\p{N}])(?:entry|entry\s+point|buy\s+point|buying\s+point|buy\s+at|buy\s+around|buy\s+below|buy\s+under|entering\s+at|get\s+in\s+at)(?![\p{L}\p{N}])/gi },
-  { role: 'target', pattern: /(?<![\p{L}\p{N}])(?:target|price\s+target|tp(?![\p{L}\p{N}])|take\s+profit|taking\s+profit|goal\s+is|aiming\s+for|looking\s+for|upside\s+target)(?![\p{L}\p{N}])/gi },
-  { role: 'stop', pattern: /(?<![\p{L}\p{N}])(?:stop|stop\s+loss|stop\s+at|invalidation|invalidat\w*|breakdown\s+below|below\s+which)(?![\p{L}\p{N}])/gi },
-  { role: 'support', pattern: /(?<![\p{L}\p{N}])(?:support|support\s+level|holding\s+above|bounce\s+off)(?![\p{L}\p{N}])/gi },
-  { role: 'resistance', pattern: /(?<![\p{L}\p{N}])(?:resistance|resistance\s+level|breaking\s+above|through\s+the\s+level)(?![\p{L}\p{N}])/gi },
+  { role: 'entry', pattern: /(?<![\p{L}\p{N}])(?:entry|entry\s+point|buy\s+point|buying\s+point|buy\s+at|buy\s+around|buy\s+below|buy\s+under|entering\s+at|get\s+in\s+at)(?![\p{L}\p{N}])/giu },
+  { role: 'target', pattern: /(?<![\p{L}\p{N}])(?:target|price\s+target|tp(?![\p{L}\p{N}])|take\s+profit|taking\s+profit|goal\s+is|aiming\s+for|looking\s+for|upside\s+target)(?![\p{L}\p{N}])/giu },
+  { role: 'stop', pattern: /(?<![\p{L}\p{N}])(?:stop|stop\s+loss|stop\s+at|invalidation|invalidat\w*|breakdown\s+below|below\s+which)(?![\p{L}\p{N}])/giu },
+  { role: 'support', pattern: /(?<![\p{L}\p{N}])(?:support|support\s+level|holding\s+above|bounce\s+off)(?![\p{L}\p{N}])/giu },
+  { role: 'resistance', pattern: /(?<![\p{L}\p{N}])(?:resistance|resistance\s+level|breaking\s+above|through\s+the\s+level)(?![\p{L}\p{N}])/giu },
 
   // -- THE SWING-TRADE TRIGGER AND STOP (English) -----------------------
   //
@@ -462,27 +470,27 @@ const PRICE_ROLES = [
   // The lookbehind keeps the two apart. "stop under 478" must be a stop, not
   // a short trigger, and "stop over 178" (the stop on a short) must be a stop
   // too. The trigger rows therefore refuse a price that "stop" introduced.
-  { role: 'entry', pattern: /(?<!stop\s)(?<![\p{L}\p{N}])(?:long|buy|buying)\s+over(?![\p{L}\p{N}])/gi },
-  { role: 'entry', pattern: /(?<!stop\s)(?<![\p{L}\p{N}])(?:short|sell|selling)\s+under(?![\p{L}\p{N}])/gi },
-  { role: 'stop', pattern: /(?<![\p{L}\p{N}])stop\s+(?:under|below|over|above)(?![\p{L}\p{N}])/gi },
+  { role: 'entry', pattern: /(?<!stop\s)(?<![\p{L}\p{N}])(?:long|buy|buying)\s+over(?![\p{L}\p{N}])/giu },
+  { role: 'entry', pattern: /(?<!stop\s)(?<![\p{L}\p{N}])(?:short|sell|selling)\s+under(?![\p{L}\p{N}])/giu },
+  { role: 'stop', pattern: /(?<![\p{L}\p{N}])stop\s+(?:under|below|over|above)(?![\p{L}\p{N}])/giu },
 
   // -- THE CZECH LEVELS ---------------------------------------------
   //
   // The UPPER edge of a channel is where a breakout is confirmed, and
   // the LOWER edge is where a support holds. He says which one he means
   // with "horní" (upper) and "dolní" (lower).
-  { role: 'resistance', pattern: /(?<![\p{L}\p{N}])horní\s+(?:hran\w*\s+)?(?:kan[aá]l\w*|úrov[ěe]n\w*|hran\w*)/gi },
-  { role: 'support', pattern: /(?<![\p{L}\p{N}])dolní\s+(?:hran\w*\s+)?(?:kan[aá]l\w*|úrov[ěe]n\w*|hran\w*)/gi },
-  { role: 'support', pattern: /(?<![\p{L}\p{N}])(?:podp[oě]r\w*\s+)?(?:úrov[ěe]n\w*|úrovn\w*|hran\w*|zona\w*|z[oó]na)\s+(?:zespod\w*|níž\w*|dole)(?![\p{L}\p{N}])/gi },
-  { role: 'resistance', pattern: /(?<![\p{L}\p{N}])(?:úrov[ěe]n\w*|úrovn\w*|hran\w*|zona\w*|z[oó]na)\s+(?:naho[oř]\w*|vyš\w*|vzh[oů]ru)(?![\p{L}\p{N}])/gi },
-  { role: 'support', pattern: /(?<![\p{L}\p{N}])(?:nákupní\s+z[oó]na|z[oó]na\s+pro\s+n[aá]kup\w*)(?![\p{L}\p{N}])/gi },
-  { role: 'resistance', pattern: /(?<![\p{L}\p{N}])(?:prodejní\s+z[oó]na)(?![\p{L}\p{N}])/gi },
+  { role: 'resistance', pattern: /(?<![\p{L}\p{N}])horní\s+(?:hran\w*\s+)?(?:kan[aá]l\w*|úrov[ěe]n\w*|hran\w*)/giu },
+  { role: 'support', pattern: /(?<![\p{L}\p{N}])dolní\s+(?:hran\w*\s+)?(?:kan[aá]l\w*|úrov[ěe]n\w*|hran\w*)/giu },
+  { role: 'support', pattern: /(?<![\p{L}\p{N}])(?:podp[oě]r\w*\s+)?(?:úrov[ěe]n\w*|úrovn\w*|hran\w*|zona\w*|z[oó]na)\s+(?:zespod\w*|níž\w*|dole)(?![\p{L}\p{N}])/giu },
+  { role: 'resistance', pattern: /(?<![\p{L}\p{N}])(?:úrov[ěe]n\w*|úrovn\w*|hran\w*|zona\w*|z[oó]na)\s+(?:naho[oř]\w*|vyš\w*|vzh[oů]ru)(?![\p{L}\p{N}])/giu },
+  { role: 'support', pattern: /(?<![\p{L}\p{N}])(?:nákupní\s+z[oó]na|z[oó]na\s+pro\s+n[aá]kup\w*)(?![\p{L}\p{N}])/giu },
+  { role: 'resistance', pattern: /(?<![\p{L}\p{N}])(?:prodejní\s+z[oó]na)(?![\p{L}\p{N}])/giu },
   // The bounce itself: "odraz o této úrovni" (a bounce off this level).
-  { role: 'support', pattern: /(?<![\p{L}\p{N}])odraz\w*\s+(?:o|od|na|z)\s+(?:t[ée]hle?\s*|t[ée]hl\w*\s+)?(?:[a-zěščřžýáíé]*\s+)?(?:úrov[ěe]n\w*|úrovn\w*|hran\w*|kan[aá]l\w*)/gi },
-  { role: 'resistance', pattern: /(?<![\p{L}\p{N}])prolom\w*\s+(?:přes|skrz|za)\s+(?:t[ée]hle?\s*)?(?:úrov[ěe]n\w*|úrovn\w*|hran\w*)/gi },
+  { role: 'support', pattern: /(?<![\p{L}\p{N}])odraz\w*\s+(?:o|od|na|z)\s+(?:t[ée]hle?\s*|t[ée]hl\w*\s+)?(?:[a-zěščřžýáíé]*\s+)?(?:úrov[ěe]n\w*|úrovn\w*|hran\w*|kan[aá]l\w*)/giu },
+  { role: 'resistance', pattern: /(?<![\p{L}\p{N}])prolom\w*\s+(?:přes|skrz|za)\s+(?:t[ée]hle?\s*)?(?:úrov[ěe]n\w*|úrovn\w*|hran\w*)/giu },
   // A LEVEL, unqualified -- the generic case, and the one that fires
   // most. "odraz od úrovně 1334" (a bounce from the level of 1334).
-  { role: 'level', pattern: /(?<![\p{L}\p{N}])(?:úrov[ěe]n\w*|úrovn\w*|hran\w*|z[oó]na\w*|kan[aá]l\w*|cena\w*)(?<![\p{L}\p{N}])(?:\s+(?:a\s+|pro\s+)?(?:t[ée]hle?\s*)?(?:úrov[ěe]n\w*|úrovn\w*|hran\w*|kan[aá]l\w*))*?/gi },
+  { role: 'level', pattern: /(?<![\p{L}\p{N}])(?:úrov[ěe]n\w*|úrovn\w*|hran\w*|z[oó]na\w*|kan[aá]l\w*|cena\w*)(?<![\p{L}\p{N}])(?:\s+(?:a\s+|pro\s+)?(?:t[ée]hle?\s*)?(?:úrov[ěe]n\w*|úrovn\w*|hran\w*|kan[aá]l\w*))*?/giu },
 ];
 
 /**
@@ -496,7 +504,7 @@ const PRICE_ROLES = [
  * short run of words, then "at", then the number. The run of words is
  * bounded so that the verb has to be the one that introduces THIS price.
  */
-const BUY_AT_PRICE_PATTERN = /(?<![\p{L}\p{N}])(?:buy|buying|purchas\w+|accumulating|picking\s+up|get|getting|long|entering|entry)\b[^.!?]{0,30}?(?<![\p{L}\p{N}])at\b\s*$/i;
+const BUY_AT_PRICE_PATTERN = /(?<![\p{L}\p{N}])(?:buy|buying|purchas\w+|accumulating|picking\s+up|get|getting|long|entering|entry)\b[^.!?]{0,30}?(?<![\p{L}\p{N}])at\b\s*$/iu;
 
 /**
  * The construction "it is trading at 45".
@@ -509,7 +517,7 @@ const BUY_AT_PRICE_PATTERN = /(?<![\p{L}\p{N}])(?:buy|buying|purchas\w+|accumula
  * buy construction is an entry; a trading construction is where the price
  * is now.
  */
-const CURRENT_PRICE_PATTERN = /(?<![\p{L}\p{N}])(?:trading\s+at|sitting\s+at|is\s+at|are\s+at|at\s+now|right\s+now|price\s+is|price\s+of)\b[^.!?]{0,20}?$/i;
+const CURRENT_PRICE_PATTERN = /(?<![\p{L}\p{N}])(?:trading\s+at|sitting\s+at|is\s+at|are\s+at|at\s+now|right\s+now|price\s+is|price\s+of)\b[^.!?]{0,20}?$/iu;
 
 /**
  * A price, as it is written in speech.
@@ -526,7 +534,7 @@ const CURRENT_PRICE_PATTERN = /(?<![\p{L}\p{N}])(?:trading\s+at|sitting\s+at|is\
  * PRICE ROLE introduces it, and a price with a decimal or a dollar sign
  * counts on its own.
  */
-const PRICE_TOKEN_PATTERN = /\$\s?\d{1,3}(?:,\d{3})*(?:\.\d{1,4})?|\d{1,3}(?:,\d{3})*\.\d{1,4}|\b\d{1,5}(?![\p{L}\p{N}])/g;
+const PRICE_TOKEN_PATTERN = /\$\s?\d{1,3}(?:,\d{3})*(?:\.\d{1,4})?|\d{1,3}(?:,\d{3})*\.\d{1,4}|\b\d{1,5}(?![\p{L}\p{N}])/gu;
 
 /**
  * Words that mean a number is NOT a price.
@@ -540,7 +548,7 @@ const PRICE_TOKEN_PATTERN = /\$\s?\d{1,3}(?:,\d{3})*(?:\.\d{1,4})?|\d{1,3}(?:,\d
  * speech: "I am going to buy at 75" contains "am", and "am" is in this
  * list because "10 am" is a time -- but "I am" is not.
  */
-const NON_PRICE_CONTEXT = /(?<![\p{L}\p{N}])(?:percent|pct|per\s+cent|am|pm|ocf|ytd|day|days|week|weeks|month|months|year|years|hour|hours|minute|minutes|second|seconds|cpm|apm|volume|shares?|oz|ounce)(?![\p{L}\p{N}])/i
+const NON_PRICE_CONTEXT = /(?<![\p{L}\p{N}])(?:percent|pct|per\s+cent|am|pm|ocf|ytd|day|days|week|weeks|month|months|year|years|hour|hours|minute|minutes|second|seconds|cpm|apm|volume|shares?|oz|ounce)(?![\p{L}\p{N}])/iu
   // The Czech words that sit in front of a number and mean it is not a
   // price. Measured on the corpus:
   //
@@ -551,7 +559,7 @@ const NON_PRICE_CONTEXT = /(?<![\p{L}\p{N}])(?:percent|pct|per\s+cent|am|pm|ocf|
   //
   // A number after "do týdne" is a WEEK COUNT, and recording it as a
   // price would put 5 into a portfolio report as an entry level.
-  || /(?<![\p{L}\p{N}])(?:procent\w*|na\s+50|týdn\w*|měsíc\w*|let(?![\p{L}\p{N}])|letem|lety|hodin\w*|minut\w*|sekund\w*|bod\w*|bodů|čas\w*)\s*$/i;
+  || /(?<![\p{L}\p{N}])(?:procent\w*|na\s+50|týdn\w*|měsíc\w*|let(?![\p{L}\p{N}])|letem|lety|hodin\w*|minut\w*|sekund\w*|bod\w*|bodů|čas\w*)\s*$/iu;
 
 /**
  * A range of prices, as it is written: "45 to 48", "45-48", "$45 - $48".

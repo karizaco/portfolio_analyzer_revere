@@ -260,3 +260,25 @@ test('a missing seed lexicon is an error, not an empty allow-list', async () => 
     /ticker seed lexicon is missing/
   );
 });
+
+test('the ticker gate is ONE pattern, not three copies', () => {
+  // The shape rule that decides what may be published as a ticker lived in
+  // three files: the shared one, a copy in the scanner, and a copy in the
+  // whiteboard parser. They were byte-identical, so nothing was wrong --
+  // and the next person to tighten one of them would have tightened a
+  // copy. The copies are gone; this test keeps them gone.
+  const { STRICT_TICKER_PATTERN: shared } = require('../src/normalize/tickerExtraction');
+  const scan = require('../src/normalize/tickerScan');
+  assert.equal(scan.STRICT_TICKER_PATTERN, shared,
+    'the scanner must use the shared ticker pattern, not a copy of it');
+  assert.equal(scan.STRICT_TICKER_PATTERN.source, shared.source);
+
+  const whiteboard = fs.readFileSync(
+    path.join(ROOT, 'src', 'parse', 'parseWhiteboardScreenshotWithBoxes.js'),
+    'utf8'
+  );
+  assert.ok(!/const STRICT_TICKER_PATTERN = \/\^/.test(whiteboard),
+    'the whiteboard parser must not declare its own copy of the ticker pattern');
+  assert.ok(/require\('\.\.\/normalize\/tickerExtraction'\)/.test(whiteboard),
+    'the whiteboard parser must take the shared ticker pattern');
+});

@@ -341,7 +341,7 @@ function readCertainty(text, options = {}) {
     probability,
     // "nevim kde" is about the DIRECTION, and it is the speaker's own
     // admission that he does not know which way it goes.
-    direction_uncertain: /(?<![\p{L}\p{N}])nevím(?![\p{L}\p{N}])/i.test(str),
+    direction_uncertain: /(?<![\p{L}\p{N}])nevím(?![\p{L}\p{N}])/iu.test(str),
     markers,
   };
 }

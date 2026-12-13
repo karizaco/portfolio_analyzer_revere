@@ -15,10 +15,10 @@ const { openSeekingAlphaDb } = require('../src/seekingalpha/catalogDb');
 const { createClient, articleItem } = require('../src/seekingalpha/client');
 const { htmlToText } = require('../src/seekingalpha/htmlText');
 const { writeArticle } = require('../src/seekingalpha/articleStore');
+const { PARSER_VERSION } = require('../src/seekingalpha/channel');
 
 const ROOT = path.resolve(__dirname, '..');
 const RAW_DIR = path.join(ROOT, 'data', 'seekingalpha', 'raw');
-const PARSER_VERSION = 'seekingalpha-full-1';
 
 const argv = process.argv.slice(2);
 function readFlag(name) {

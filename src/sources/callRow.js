@@ -18,6 +18,8 @@
  * too, and it is wrong the same way it is wrong in its own report.
  */
 
+const { NON_PERSONAL_KINDS } = require('../tradecz/signalQuality');
+
 /** The directions a call can have. */
 const DIRECTIONS = {
   BULLISH: 'bullish',
@@ -89,15 +91,11 @@ function toClaimKind(value) {
   // must survive into the ledger claim_kind so consensus can exclude them.
   // Collapsing them to 'forward' (the old default) put non-personal rows
   // back into the scorable set.
-  if (
-    text === 'other_person'
-    || text === 'screen'
-    || text === 'narrative'
-    || text === 'false_positive'
-    || text === 'ambiguous'
-  ) {
-    return text;
-  }
+  //
+  // The list is the ONE the source module exports. It was written out
+  // here and in src/sources/consensus.js as well, and three copies of a
+  // scoring gate are three chances to diverge.
+  if (NON_PERSONAL_KINDS.has(text)) return text;
   // 'plan' and 'present' are both forward-looking statements about a
   // trade that has not happened yet.
   return 'forward';

@@ -81,7 +81,13 @@ const { loadConfirmedNames, stemName, isDeniedSpokenStem } = require('./companyN
 // model sees them; negation is scoped to its phrase; "I like it" weight
 // reduced to 0.3; English swing-trade trigger/stop patterns added;
 // pieceDirection has a minimum-strength gate.
-const PARSER_VERSION = 'sevcik-signals-6';
+// 6 (2026-11-14): the confirmed-symbol gate -- a confirmed NAME row's ticker
+// no longer becomes a symbol, so a Czech word cannot publish a holding.
+// 7 (2026-12-13): a stated CERTAINTY is no longer a direction ("high
+// conviction" was publishing a bullish holding at 0.83 on its own), and a
+// role keyword GOVERNS the current-price marker, so "my target is at 280"
+// is a target again.
+const PARSER_VERSION = 'sevcik-signals-7';
 
 // A phrase that reverses a direction. "Not bullish" is bearish, and the
 // naive pattern match would read "bullish" and call it bullish.
@@ -774,18 +780,14 @@ function roleBefore(text, index) {
   // very end of what precedes the price.
   if (BUY_AT_PRICE_PATTERN.test(before)) return 'entry';
 
-  // The construction: where the price is NOW. This is the reference a
-  // stated target is compared against, so it is recorded -- but it is not
-  // an entry or a target, and it is not written into the signal's own
-  // price columns.
-  if (CURRENT_PRICE_PATTERN.test(before)) return 'current';
-
   // The window is short on purpose: a role belongs to the price it
   // introduces, not to the price three clauses later.
   const windowStart = Math.max(0, before.length - 60);
   const window = before.slice(windowStart);
 
-  let best = { role: '', distance: Infinity };
+  // The nearest ROLE keyword to the price. The keyword that sits closest
+  // to the price is the one that introduced it.
+  let best = { role: '', distance: Infinity, end: -1 };
   for (const entry of PRICE_ROLES) {
     const regex = new RegExp(entry.pattern.source, entry.pattern.flags);
     let match;
@@ -794,11 +796,40 @@ function roleBefore(text, index) {
       // that sits closest to the price is the one that introduced it.
       const distance = window.length - match.index;
       if (distance < best.distance) {
-        best = { role: entry.role, distance };
+        best = { role: entry.role, distance, end: match.index + match[0].length };
       }
       if (!regex.global) break;
     }
   }
+
+  // The construction: where the price is NOW. This is the reference a
+  // stated target is compared against, so it is recorded -- but it is not
+  // an entry or a target, and it is not written into the signal's own
+  // price columns.
+  const currentMatch = CURRENT_PRICE_PATTERN.exec(before);
+
+  // A ROLE KEYWORD GOVERNS THE MARKER.
+  //
+  // "my target is at 280" is a TARGET: the marker continues the role
+  // phrase. "TQQQ is at 45" is the CURRENT price: there is no role
+  // keyword at all. So the marker is a FALLBACK, and it loses to a role
+  // keyword that introduces it.
+  //
+  // "Governs" means the two are in the SAME CLAUSE: the words between
+  // them are short, carry no number (a number in between means the price
+  // the role introduced was already spoken, so the marker belongs to a
+  // later one) and no sentence break.
+  //
+  // The role used to lose here, and it lost the WHOLE CALL: a stated
+  // target is the only thing that can make a bare level bullish, so
+  // "my target is at 280" was read as a current price and published as
+  // no signal at all.
+  if (currentMatch && best.role) {
+    const gap = before.slice(windowStart + best.end, currentMatch.index);
+    if (gap.length <= 20 && !/\d/.test(gap) && !/[.!?]/.test(gap)) return best.role;
+  }
+
+  if (currentMatch) return 'current';
 
   return best.role;
 }

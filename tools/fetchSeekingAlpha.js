@@ -25,10 +25,15 @@ const { createClient, listItems, articleItem } = require('../src/seekingalpha/cl
 const { htmlToText } = require('../src/seekingalpha/htmlText');
 const { writeArticle } = require('../src/seekingalpha/articleStore');
 const { prepareArticleWriter, articleCatalogParams } = require('../src/seekingalpha/catalogWrite');
+const { PARSER_VERSION } = require('../src/seekingalpha/channel');
 
 const ROOT = path.resolve(__dirname, '..');
 const RAW_DIR = path.join(ROOT, 'data', 'seekingalpha', 'raw');
-const PARSER_VERSION = 'seekingalpha-full-1';
+// The parser version lives in the source's own module
+// (`src/seekingalpha/channel.js`). It was written out here, in
+// `backfillSeekingAlphaShorts.js` and as a bare literal in
+// `rescanSeekingAlphaFull.js` -- four copies of the string the purge keys
+// on.
 
 const argv = process.argv.slice(2);
 function readFlag(name) {

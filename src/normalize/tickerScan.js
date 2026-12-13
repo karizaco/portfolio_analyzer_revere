@@ -18,7 +18,7 @@ const path = require('node:path');
 
 const { buildTickerKnowledge, buildReferenceScores } = require('./repairHoldings');
 
-const { STRICT_TICKER_PATTERN, tokenizeText, extractTickers } = require('./tickerExtraction');
+const { STRICT_TICKER_PATTERN, TOKEN_SPLIT_PATTERN, extractTickers } = require('./tickerExtraction');
 
 let cachedLexicon = null;
 let cachedLexiconKey = '';
@@ -129,8 +129,11 @@ function extractTickersFromOcrText(ocrText, options = {}) {
 
   // Pre-process: find tokens that look like ticker merges (long, not in lexicon)
   // and replace them with their split components so extractTickers can find them.
-  const TOKEN_SPLIT_PATTERN = /[\s,;:()\[\]{}<>/\\|]+/;
-  const STRICT_TICKER_PATTERN = /^[A-Z]{1,5}(?:\.[A-Z]{1,2})?$/;
+  //
+  // The two patterns are the SHARED ones (`./tickerExtraction`). They used
+  // to be declared here as well, which meant the OCR ticker gate had its
+  // own copy of the shape rule: a tightening of the shared pattern would
+  // not have reached it.
   const seen = new Set();
   const extraSplitTickers = [];
 
@@ -214,6 +217,7 @@ function clearTickerScanCache() {
 }
 
 module.exports = {
+  STRICT_TICKER_PATTERN,
   buildSeedReferenceScores,
   clearTickerScanCache,
   extractTickersFromOcrText,
