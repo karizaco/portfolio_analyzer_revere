@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Read the SECTOR TABLE out of the grabbed frames, and check the article
 // against it.
@@ -93,11 +95,8 @@ const options = {
  * @param {string} name
  * @returns {string|null}
  */
-function readFlag(args, name) {
-  const index = args.indexOf(name);
-  if (index === -1) return null;
-  return args[index + 1] || '';
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+
 
 /**
  * Make sure the sector table has the columns this tool writes.

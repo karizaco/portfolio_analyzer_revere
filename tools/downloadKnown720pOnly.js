@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Download the videos that have NO 1080p upload, at 720p.
 //
@@ -55,11 +57,8 @@ const argv = process.argv.slice(2);
 const dryRun = argv.includes('--dry-run');
 const onlyFlag = readFlag(argv, '--only-ids');
 
-function readFlag(arr, flag) {
-  const index = arr.indexOf(flag);
-  if (index === -1) return null;
-  return arr[index + 1] || '';
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+
 
 function ffprobe(file) {
   const probe = spawnSync('ffprobe', [

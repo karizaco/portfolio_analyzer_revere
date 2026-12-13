@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Fetch YouTube auto-captions for every video in the catalog that doesn't yet
 // have a transcript on disk. Channels with English auto-captions yield the
@@ -192,8 +194,5 @@ function vttTimestampToSeconds(parsed) {
   return h * 3600 + parsed.minutes * 60 + parsed.seconds + parsed.millis / 1000;
 }
 
-function readFlag(arr, flag) {
-  const i = arr.indexOf(flag);
-  if (i === -1) return null;
-  return arr[i + 1] || '';
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+

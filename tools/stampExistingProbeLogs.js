@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // One-shot retroactive stamper: walks an existing RUN_TAG output directory,
 // joins each probe log filename's <upload_date>_<video_id> to the SQLite
@@ -172,8 +174,5 @@ console.log('');
 console.log(`[stamp] DONE — total logs scanned=${totalLogs}, stamped=${totalStamped}, skipped=${totalSkipped}`);
 console.log('[stamp] Next: node tools/aggregateOcrTimeline.js <run-tag> to refresh timeline.json');
 
-function readFlag(arr, flag) {
-  const i = arr.indexOf(flag);
-  if (i === -1) return null;
-  return arr[i + 1] || '';
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+

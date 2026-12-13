@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // martinlukkt transcripts -> the trades he stated.
 //
@@ -26,11 +28,8 @@ const { PARSER_VERSION, signalRows, tradesFromSegments } = require('../src/marti
 
 const DB_PATH = path.resolve('data/video_pipeline/state.sqlite');
 
-function readFlag(argv, flag) {
-  const index = argv.indexOf(flag);
-  if (index === -1) return null;
-  return argv[index + 1] || '';
-}
+function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }
+
 
 function replaceActions(db, videoId, transcriptId, rows) {
   // A fresh clone gets these from schema_derived.sql. An existing database

@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // FundedMind quality scorecard from derived.fundedmind_setups and trade_signals.
 //
@@ -17,11 +19,8 @@ const DB_PATH = path.join(ROOT, 'data', 'video_pipeline', 'state.sqlite');
 const OUT_DIR = path.join(ROOT, 'data');
 
 const argv = process.argv.slice(2);
-function readFlag(name) {
-  const i = argv.indexOf(name);
-  if (i === -1) return '';
-  return argv[i + 1] || '';
-}
+function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }
+
 
 const options = {
   parser: readFlag('--parser') || 'fundedmind-10',

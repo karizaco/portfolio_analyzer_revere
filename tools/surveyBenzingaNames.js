@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Survey the ENGLISH company names spoken in the Benzinga transcripts.
 //
@@ -70,11 +72,8 @@ const options = {
   toDate: readFlag(argv, '--to') || '',
 };
 
-function readFlag(args, name) {
-  const index = args.indexOf(name);
-  if (index === -1) return null;
-  return args[index + 1] || '';
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+
 
 /**
  * The sentences a word was said in, so a candidate can be judged.

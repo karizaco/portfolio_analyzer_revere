@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Run the OCR scanner over every row in data/video_pipeline/state.sqlite whose
 // status is `scanning` and whose MP4 exists on disk. Skips rows whose probe log
@@ -234,11 +236,8 @@ const typeSummary = Object.entries(typeCounts).map(([k, v]) => `${k}=${v}`).join
 if (typeSummary) console.log(`[run-all-ocr] video types: ${typeSummary}`);
 console.log(`[run-all-ocr] summary at ${summaryPath}`);
 
-function readFlag(arr, flag) {
-  const i = arr.indexOf(flag);
-  if (i === -1) return null;
-  return arr[i + 1] || '';
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+
 
 // Maintain data/video_scan_<YYYYMMDD>/<run-tag>/.STATUS.json so a future session
 // can pick up where this one left off (or report progress to a reviewer) without

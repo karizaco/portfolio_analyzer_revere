@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Survey the ENGLISH company names spoken in the T3Live transcripts.
 //
@@ -69,10 +71,8 @@ const options = {
   writeCandidates: readFlag(argv, '--write-candidates') || '',
 };
 
-function readFlag(args, name) {
-  const index = args.indexOf(name);
-  return index === -1 ? null : args[index + 1] || '';
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+
 
 /**
  * The sentences a word was said in, so a candidate can be judged.

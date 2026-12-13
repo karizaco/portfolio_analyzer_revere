@@ -1,4 +1,6 @@
 ﻿'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Catalogue the StockTwits symbols this project follows.
 //
@@ -20,11 +22,8 @@ const { loadSp500Symbols, parseSymbolList, symbolsFromCorpus } = require('../src
 const { openCatalog, saveSymbol } = require('../src/stocktwits/store');
 
 const argv = process.argv.slice(2);
-function readFlag(name) {
-  const index = argv.indexOf(name);
-  if (index === -1) return null;
-  return argv[index + 1] || '';
-}
+function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }
+
 
 const options = {
   dbPath: readFlag('--db') ? readFlag('--db') : null,

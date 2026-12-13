@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 /**
  * Tally the re-download progress against `data/_lost_videos_ledger.json`.
@@ -36,10 +38,8 @@ const KNOWN_720P_ONLY = new Set(
    'pomzmadhQV0,sUU3mXKLgok,ttKgeB-cZbY,u84s3-ehrw4').split(',')
 );
 
-function readFlag(flag) {
-  const i = process.argv.indexOf(flag);
-  return i === -1 ? null : process.argv[i + 1];
-}
+function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }
+
 
 function catalog() {
   const script = `

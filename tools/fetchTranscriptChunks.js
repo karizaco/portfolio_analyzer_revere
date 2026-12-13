@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Fetch transcripts for a list of video ids, in small serial chunks.
 //
@@ -130,10 +132,8 @@ function parseChunkOutput(output) {
   return { fetched, noCaptions, noCaptionsByReason, quarantined, otherFailures, rateLimited };
 }
 
-function readFlag(argv, flag, fallback = '') {
-  const index = argv.indexOf(flag);
-  return index === -1 ? fallback : (argv[index + 1] || fallback);
-}
+function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }
+
 
 function readIds(file) {
   if (!fs.existsSync(file)) return [];

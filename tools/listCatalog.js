@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // View the YouTube-channel catalog state from data/video_pipeline/state.sqlite.
 // Prints a clean per-video table grouped by status so a reviewer can see at a
@@ -139,8 +141,5 @@ for (const r of rows) {
   console.log(`| ${channel} | ${r.upload_date || '—'} | ${r.video_id} | ${r.status} | ${downloaded} | ${title} | ${err} |`);
 }
 
-function readFlag(arr, flag) {
-  const i = arr.indexOf(flag);
-  if (i === -1) return null;
-  return arr[i + 1] || '';
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+

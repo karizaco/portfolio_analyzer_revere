@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 /**
  * The Komar WATCHLIST SCREENSHOT extraction.
@@ -59,13 +61,8 @@ const MIN_IMAGE_WIDTH = 400;
 
 const argv = process.argv.slice(2);
 
-function readFlag(args, name) {
-  const index = args.indexOf(name);
-  if (index === -1) return null;
-  const next = args[index + 1];
-  if (!next || next.startsWith('--')) return '';
-  return next;
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+
 
 const options = {
   docId: readFlag(argv, '--doc-id') || '',

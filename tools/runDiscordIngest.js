@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Node CLI wrapper for the Discord channel-ingestion POC. Mirrors
 // `tools/runWhiteboardWorker.js`: every subcommand shells out to a Python
@@ -58,11 +60,8 @@ function ensureDbExists() {
   }
 }
 
-function readFlag(arr, flag) {
-  const i = arr.indexOf(flag);
-  if (i === -1) return null;
-  return arr[i + 1] || '';
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+
 
 function commandInit() {
   const script = `

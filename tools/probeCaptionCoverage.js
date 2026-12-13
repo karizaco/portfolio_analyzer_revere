@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Which videos in a list have a caption track, and which do not.
 //
@@ -35,10 +37,8 @@ const { spawnSync } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..');
 const argv = process.argv.slice(2);
 
-function readFlag(flag, fallback = '') {
-  const index = argv.indexOf(flag);
-  return index === -1 ? fallback : (argv[index + 1] || fallback);
-}
+function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }
+
 
 const idsFile = readFlag('--ids-file');
 const limit = Number(readFlag('--limit', '0')) || 0;

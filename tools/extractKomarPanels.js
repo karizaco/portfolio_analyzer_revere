@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 /**
  * Extract the PANEL FRAMES of the Komar corpus.
@@ -48,13 +50,8 @@ const SOURCE_DIR = process.env.KOMAR_SOURCE_DIR || 'D:\\courses_nosync\\julian_k
 
 const argv = process.argv.slice(2);
 
-function readFlag(args, name) {
-  const index = args.indexOf(name);
-  if (index === -1) return null;
-  const next = args[index + 1];
-  if (!next || next.startsWith('--')) return '';
-  return next;
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+
 
 const options = {
   out: readFlag(argv, '--out') || path.join(ROOT, 'data', 'komar_work', 'panels'),

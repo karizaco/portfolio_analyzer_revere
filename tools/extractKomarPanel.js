@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 /**
  * Extract Komar on-screen panel positions into komar_panel_positions.
@@ -42,13 +44,8 @@ const DB_PATH = path.join(ROOT, 'data', 'video_pipeline', 'state.sqlite');
 const FIXTURES = path.join(ROOT, 'test', 'fixtures', 'komar_panel');
 const PARSER_VERSION = 'komar-panel-1';
 
-function readFlag(args, name) {
-  const index = args.indexOf(name);
-  if (index === -1) return null;
-  const next = args[index + 1];
-  if (!next || next.startsWith('--')) return '';
-  return next;
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+
 
 function openDb(options = {}) {
   const dbPath = options.dbPath || DB_PATH;

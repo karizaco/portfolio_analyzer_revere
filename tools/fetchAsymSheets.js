@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Fetch the Market Monitor Google Sheets linked from free AsymTrading posts.
 //
@@ -40,11 +42,8 @@ const options = {
   force: argv.includes('--force'),
 };
 
-function readFlag(args, name) {
-  const index = args.indexOf(name);
-  if (index === -1) return null;
-  return args[index + 1] || '';
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+
 
 function openCatalog() {
   if (!fs.existsSync(DB_PATH)) {

@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Try every speech-to-text provider on the SAME short clip, side by side.
 //
@@ -40,11 +42,8 @@ const { resolveFfmpegBin } = require('../src/video/ffmpegBin');
 loadEnv();
 
 const argv = process.argv.slice(2);
-function readFlag(name, fallback = '') {
-  const index = argv.indexOf(name);
-  if (index === -1) return fallback;
-  return argv[index + 1] || fallback;
-}
+function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }
+
 
 const options = {
   audio: readFlag('--audio'),

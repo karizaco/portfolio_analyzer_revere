@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Fetch a transcript for every Sevcik video that does not have one yet.
 //
@@ -993,11 +995,8 @@ function countBy(values) {
   return counts;
 }
 
-function readFlag(arr, flag) {
-  const index = arr.indexOf(flag);
-  if (index === -1) return null;
-  return arr[index + 1] || '';
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+
 
 module.exports = { classifyMissingCaptions };
 

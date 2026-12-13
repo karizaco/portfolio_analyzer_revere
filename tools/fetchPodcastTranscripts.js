@@ -1,4 +1,6 @@
 ﻿'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Transcribe episodes of a podcast show with speech-to-text.
 //
@@ -60,11 +62,8 @@ const AUDIO_DIR = path.join(ROOT, 'data', 'video_pipeline', 'audio_podcast');
 loadEnv();
 
 const argv = process.argv.slice(2);
-function readFlag(name) {
-  const index = argv.indexOf(name);
-  if (index === -1) return null;
-  return argv[index + 1] || '';
-}
+function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }
+
 
 const showKey = readFlag('--show') || 'tradecz-plechac';
 const options = {

@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Select the pilot sample for the Benzinga source.
 //
@@ -36,10 +38,8 @@ const { classifyBenzingaVideo, titleAirDate } = require('../src/benzinga/content
 const ROOT = path.resolve(__dirname, '..');
 const argv = process.argv.slice(2);
 
-function readFlag(flag, fallback = '') {
-  const index = argv.indexOf(flag);
-  return index === -1 ? fallback : (argv[index + 1] || fallback);
-}
+function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }
+
 
 const perEra = Number(readFlag('--per-era', '4')) || 4;
 const outPath = path.resolve(readFlag('--out', path.join(ROOT, 'data', 'catalog_flat', 'benzinga_pilot_ids.txt')));

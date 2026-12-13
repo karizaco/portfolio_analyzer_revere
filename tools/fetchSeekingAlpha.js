@@ -1,4 +1,6 @@
 ﻿'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Fetch full Seeking Alpha articles for the current portfolio tickers.
 //
@@ -36,11 +38,8 @@ const RAW_DIR = path.join(ROOT, 'data', 'seekingalpha', 'raw');
 // on.
 
 const argv = process.argv.slice(2);
-function readFlag(name) {
-  const i = argv.indexOf(name);
-  if (i === -1) return null;
-  return argv[i + 1] || '';
-}
+function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }
+
 
 const options = {
   cookiesPath: readFlag('--cookies') || '',

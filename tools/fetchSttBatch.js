@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Run the speech-to-text fetch over a list of ids, in small chunks.
 //
@@ -36,10 +38,8 @@ const FETCH_TOOL = path.join(__dirname, 'fetchSevcikTranscripts.js');
 const TRANSCRIPTS_DIR = path.join(ROOT, 'data', 'video_pipeline', 'transcripts');
 
 const argv = process.argv.slice(2);
-function readFlag(flag, fallback = '') {
-  const index = argv.indexOf(flag);
-  return index === -1 ? fallback : (argv[index + 1] || fallback);
-}
+function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }
+
 
 const channel = readFlag('--channel', 't3live');
 const idsFile = readFlag('--ids-file');

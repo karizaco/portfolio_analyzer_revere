@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Does a re-fetch of the SAME video produce the SAME caption track?
 //
@@ -42,10 +44,8 @@ const TRANSCRIPTS_DIR = path.join(ROOT, 'data', 'video_pipeline', 'transcripts')
 const FETCH = path.join(ROOT, 'tools', 'fetchSevcikTranscripts.js');
 
 const argv = process.argv.slice(2);
-function readFlag(flag, fallback = '') {
-  const index = argv.indexOf(flag);
-  return index === -1 ? fallback : (argv[index + 1] || fallback);
-}
+function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }
+
 
 const videoId = readFlag('--video-id');
 const channel = readFlag('--channel', 'benzinga');
