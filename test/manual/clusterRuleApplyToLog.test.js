@@ -140,7 +140,7 @@ test('the corroboration rule applied to the shipped-rule production logs', () =>
     //
     // This distinction matters: 20230522's `LI` is held by the video and
     // MISSED by BOTH rules (the clusterer absorbed it into a neighbour --
-    // the defect CLAUDE.md records for 20230523). Blaming the rule for it
+    // the defect docs/ocr/clusterer.md records for 20230523). Blaming the rule for it
     // would be wrong, and the first version of this test did exactly that.
     const shippedPublished = [...shipped];
     const lostByTheRule = shippedPublished.filter((t) => !ruled.has(t));

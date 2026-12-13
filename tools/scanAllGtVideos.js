@@ -57,7 +57,7 @@ function findVideo(dateKey) {
 // EasyOCR is about 60s a frame, and this tool's default budget is 12 frames,
 // so a 300s kill fires mid-OCR on every video. On Windows that leaves ffmpeg
 // and EasyOCR grandchildren running, and the next video's frame extraction
-// stalls behind them — the freeze CLAUDE.md documents. The batch runner's
+// stalls behind them — the freeze docs/infra/processes.md documents. The batch runner's
 // budget is 40 minutes. Tesseract at these flags fits the old 300s budget.
 function timeoutMsForEngine(ocrEngine) {
   return String(ocrEngine || '').toLowerCase() === 'easyocr' ? 40 * 60 * 1000 : 300 * 1000;
@@ -90,7 +90,7 @@ async function runScan(dateKey, videoFile, runTag, options) {
   //   - The tree kill: on Windows, killing the direct child does NOT kill
   //     its ffmpeg and EasyOCR grandchildren. They become zombies, and the
   //     NEXT video's frame extraction stalls behind their I/O -- which is
-  //     what looked like a frozen machine (CLAUDE.md, 'Scan orchestration
+  //     what looked like a frozen machine (docs/infra/processes.md, 'Scan orchestration
   //     safety (Windows)').
   const { status, code, stdoutTail, stderr } = await superviseChild(cmd, process.env, {
     timeoutMs: timeoutMsForEngine(options.ocrEngine),

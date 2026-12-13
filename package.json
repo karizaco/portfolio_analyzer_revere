@@ -8,6 +8,9 @@
     "prepare": "node tools/installGitHooks.js",
     "hooks:install": "node tools/installGitHooks.js",
     "hooks:check": "node tools/installGitHooks.js --check",
+    "worktree": "node tools/worktree.js",
+    "status": "node tools/buildStatus.js",
+    "status:check": "node tools/buildStatus.js --check",
     "derived:status": "node tools/derivedRecord.js status",
     "derived:export": "node tools/derivedRecord.js export",
     "derived:rebuild": "node tools/derivedRecord.js rebuild",
@@ -238,10 +241,7 @@
     "seekingalpha:backfill-shorts": "node tools/backfillSeekingAlphaShorts.js",
     "seekingalpha:otc-resolve": "node tools/resolveSaGlobalOtcs.js",
     "seekingalpha:rescan": "node tools/rescanSeekingAlphaFull.js",
-    "podcast:transcripts": "node tools/fetchPodcastTranscripts.js --show tradecz-plechac",
-    "ccswitch:models": "node tools/ccSwitchCodexModels.js --status",
-    "ccswitch:models:sync": "node tools/ccSwitchCodexModels.js --sync",
-    "ccswitch:models:watch": "node tools/ccSwitchCodexModels.js --watch 5000"
+    "podcast:transcripts": "node tools/fetchPodcastTranscripts.js --show tradecz-plechac"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.11.0",

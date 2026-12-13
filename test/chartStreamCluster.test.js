@@ -56,7 +56,7 @@
 // behaviour; it does not assert the corpus numbers, because the corpus is
 // untracked.
 //
-// A capture-level metric cannot see any of this: CLAUDE.md records the same
+// A capture-level metric cannot see any of this: docs/ocr/clusterer.md records the same
 // conclusion twice, for `REGN` on 20230609 and for `AAPL` on 20230605.
 
 const test = require('node:test');

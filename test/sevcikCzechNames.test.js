@@ -15,7 +15,7 @@
 //      a ticker at all.
 //   3. A Czech inflection -- "Applu" for "Apple" -- still resolves.
 //
-// The measured numbers these claims came from are in CLAUDE.md: 12 real
+// The measured numbers these claims came from are in docs/sources/sevcik.md: 12 real
 // transcripts, 10,847 segments.
 
 const test = require('node:test');

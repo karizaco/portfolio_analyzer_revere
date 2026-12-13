@@ -30,7 +30,7 @@
 // EasyOCR's failure is worse than a miss: "3 of 9" collapses to "30", so the
 // COUNT would be read WRONG rather than not at all.
 //
-// That inversion is consistent with CLAUDE.md's own engine table rather than a
+// That inversion is consistent with the engine table in docs/ocr/chart-stream-pipeline.md rather than a
 // surprise. The footer is a line of printed prose, which is what Tesseract
 // (document-trained) is for; the ticker column is short isolated tokens on a
 // dark panel, which is what EasyOCR (scene-text-trained) is for. The right

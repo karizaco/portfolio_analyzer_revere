@@ -261,7 +261,7 @@ test('analyzeFrameBeforeOcr honours a resolution override, and the default is un
 
   // At the default 160x90 the sidebar's ticker rectangle is a handful of
   // pixels, which is the whole reason the mid-tone signal is degenerate
-  // there (CLAUDE.md § 'The prefilter's rectangle'). A larger working
+  // there (docs/ocr/chart-stream-prefilter-and-crop.md § 'The prefilter's rectangle'). A larger working
   // resolution gives the same rectangle more pixels, and that is the point
   // of the override: it lets the resolution be MEASURED.
   const large = await analyzeFrameBeforeOcr(filePath, region, { width: 640, height: 360 });

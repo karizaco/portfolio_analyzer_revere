@@ -1,5 +1,55 @@
 # TODO
 
+## Open follow-ups (2026-12-12)
+
+Noted so a later session can pick them up. The docs restructure, the STATUS.md
+generator, the small fixes and the parallel-session helper are on `main`.
+
+- **The repository is PUBLIC** (checked 2026-12-12), and it publishes 1,080
+  Seeking Alpha Premium articles in full, the message payloads of private
+  Discord servers (and their text, inside the catalog), and 116 transcripts of
+  the paid Komar membership. No key or cookie is committed. Making it private
+  is the owner's decision; removing what history already holds would need a
+  history rewrite.
+- **The shared checkout's next pull needs preparing**: it holds untracked
+  copies of files that `main` now tracks (the X archives from #19, and the
+  FundedMind transcripts), and an uncommitted edit to a file `main` changed.
+  Run `node tools/worktree.js prepare-pull --apply`, then commit the
+  TradingView work or `git pull --autostash` (`docs/runbooks/parallel-sessions.md`).
+- **`test/chartStreamCluster.test.js` fails 6 tests on `main`** (checked
+  2026-12-12 on an unmodified checkout). They still assert that the
+  corroboration rule is off by default, which stopped being true when it became
+  the default (`b14df2d`, 2026-11-03). Update the expectations to the shipped
+  default. A full run of the suite, which has not been done, would find the
+  rest of this kind.
+
+- **The restore computer has not run the one-time migration.** Do it before that
+  computer pushes again: `docs/runbooks/second-computer.md`.
+- **Keith McCullough's X archive is not committed.** A browser crawl (this
+  computer, `tools/runXPipeline.js`, handle KeithMcCullough) was still writing
+  `data/x_pipeline/archive/18378349/` on 2026-12-12, so that folder was left
+  out of the idle-archive commit. Commit it once the crawl has released its lock.
+- **Three X accounts have no user id:** `kirasepictrades`, `michaelpbento`,
+  `shashus007`. A lookup is a paid API call, so it was not done. The browser
+  crawl pins the id itself the next time it opens one of their windows
+  (`resolveUserId` in `src/x/registry.js`).
+- **The renamed source ids are dropped in code, not yet in the live catalog.**
+  `komar` still sits beside `web:komar` until the next `npm run consensus:calls`
+  (or `node tools/buildSourceCalls.js`). `oconnell` is cited by consensus
+  members and is kept on purpose.
+- **TradingView MCP ban is uncommitted** in the shared working tree: the
+  AGENTS.md section, `tools/runTradingviewMcpSingleton.ps1`,
+  `tools/killTradingviewMcp.ps1`, `docs/mcp-tradingview-ban.md`, and the extra
+  block in `.claude/hooks/limit-processes.ps1`. Whoever owns that work should
+  commit the section and the scripts together.
+- **Deepgram is out of credit** (HTTP 402, 2026-12-08). None of the 2,014
+  podcast episodes have a transcript. Needs the account topped up.
+- **33 Seeking Alpha articles that exist only on this computer have no
+  metadata.** The crawl computer is the one that can fetch it.
+- **STATUS.md is not regenerated automatically.** `npm run status` regenerates
+  it, and the pre-push hook warns when it is stale; it does not regenerate it.
+
+
 > **Progress 2026-12-02 (panel production trust):**
 > - Measure gate met: eras **52/52** in-order, sessions **179/182** in-order / **182/182** found.
 > - `tools/extractKomarPanel.js` loads the 12-session fixture set, replace-writes `komar_panel_positions`.

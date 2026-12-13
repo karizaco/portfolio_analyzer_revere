@@ -36,7 +36,7 @@
 // `data/video_pipeline/downloads_asym/` is its own directory rather than
 // one of the three historical download directories, because those are
 // described by RESOLUTION and are known to hold mixed content (see
-// CLAUDE.md). A new directory with a new name holds exactly one source's
+// AGENTS.md). A new directory with a new name holds exactly one source's
 // media and nothing else.
 
 const fs = require('node:fs');

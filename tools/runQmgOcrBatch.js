@@ -284,7 +284,7 @@ function parseArgs(argv) {
     chunk: null,
     allUnscanned: false,
     dryRun: false,
-    // Production EasyOCR path defaults to low-cpu (CLAUDE.md). Opt out with --no-low-cpu.
+    // Production EasyOCR path defaults to low-cpu (AGENTS.md). Opt out with --no-low-cpu.
     lowCpu: QMG_PRODUCTION_OCR_PROFILE.lowCpu,
     runTag: null,
     clusterRule: DEFAULT_CLUSTER_RULE,
@@ -608,7 +608,7 @@ async function main() {
 
   // The run tag names the RUN, and a re-run with different parameters has to
   // be distinguishable from the one it supersedes without opening the
-  // directory (CLAUDE.md, Â§ 'Scan output directories'). The default is the
+  // directory (docs/infra/media-and-downloads.md § 'Scan output directories'). The default is the
   // date; `--run-tag` overrides it for a run whose parameters differ.
   const runTag = args.runTag || `qmg-easyocr-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}`;
   console.log(`\n=== QMG EasyOCR Batch ===`);

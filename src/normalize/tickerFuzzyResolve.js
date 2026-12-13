@@ -8,8 +8,8 @@
  *   match — what a token MAY be. The seed lexicon plus the observed one.
  *           A real ticker the seed does not know resolves to ITSELF here
  *           rather than to a neighbouring seed ticker: CRH must not become
- *           CRM, which is a different instrument. (CLAUDE.md: "the clusterer
- *           repairs against the OBSERVED lexicon, not the seed lexicon".)
+ *           CRM, which is a different instrument. (docs/sources/revere.md,
+ *           "Two lexicons, two jobs".)
  *   allow — what may be REPORTED. The seed.
  *
  * A token that resolves to a known ticker which is not on the allow list is

@@ -11,7 +11,7 @@
 // reader -- the footer sits BELOW the crop's bottom edge (source y 950 in the
 // 2022 era, 994 in the 2023 era).
 //
-// CLAUDE.md proposes a dedicated footer strip at source y ~1000-1040. Before
+// docs/ocr/chart-stream-production-scans.md proposes a dedicated footer strip at source y ~1000-1040. Before
 // building that, two things had to be measured, because a strip built on a
 // wrong assumption reads nothing while looking like a working feature:
 //
@@ -31,7 +31,7 @@
 // COUNT would be read WRONG. A wrong count is worse than no count, which is
 // the project's own standing rule.
 //
-// That inversion is consistent with CLAUDE.md's own engine table. The footer
+// That inversion is consistent with the engine table in docs/ocr/chart-stream-pipeline.md. The footer
 // is a long line of printed prose, which is what Tesseract (document-trained)
 // is for; the ticker column is short isolated tokens on a dark panel, which is
 // what EasyOCR (scene-text-trained) is for. The right engine depends on the

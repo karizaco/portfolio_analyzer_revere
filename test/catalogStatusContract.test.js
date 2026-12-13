@@ -204,5 +204,5 @@ test('the artifact columns are empty, and that is a known state', {
   db.close();
   assert.equal(row.n, 0,
     'the whiteboard scan path has never run against this catalog -- if it has, '
-    + 'update this test and the "done points at no artifact" note in CLAUDE.md');
+    + 'update this test and the "done points at no artifact" note in docs/infra/catalog.md');
 });

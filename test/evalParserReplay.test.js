@@ -1,6 +1,6 @@
 'use strict';
 
-// The replay tool's headline number is quoted in CLAUDE.md, so its
+// The replay tool's headline number is quoted in docs/ocr/replay-and-scoring.md, so its
 // METHODOLOGY has to be pinned, not just its output.
 //
 // These tests use synthetic ground truth and synthetic probe logs in a

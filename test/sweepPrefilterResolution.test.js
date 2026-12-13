@@ -2,7 +2,7 @@
 
 // The prefilter-resolution SWEEP: `tools/sweepPrefilterResolution.js`.
 //
-// This is the wide measurement CLAUDE.md requires before the prefilter's
+// This is the wide measurement docs/ocr/chart-stream-prefilter-and-crop.md requires before the prefilter's
 // working resolution can be changed. The corpus it measures is untracked, so
 // the real numbers cannot be asserted here — what CAN be asserted is the
 // tool's own judgement logic, because that is what turns a ranking into a

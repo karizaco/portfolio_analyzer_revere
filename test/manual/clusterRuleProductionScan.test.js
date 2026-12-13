@@ -9,7 +9,7 @@
 // stays where it is until a WIDER measurement says otherwise.
 //
 // This is that wider measurement: the four 2023-era dates whose shipped-rule
-// production scan is recorded in CLAUDE.md § *The 2023-era production scan,
+// production scan is recorded in docs/ocr/chart-stream-production-scans.md § *The 2023-era production scan,
 // four more dates*, re-scanned under the rule and scored against the same
 // pixel-verified ground truth.
 //
@@ -33,7 +33,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const RUN_TAG = 'qmg-easyocr-20261103-corroborated';
 
 // The four dates, and the shipped-rule production scan they were measured
-// under (CLAUDE.md § *The 2023-era production scan, four more dates*).
+// under (docs/ocr/chart-stream-production-scans.md § *The 2023-era production scan, four more dates*).
 const DATES = ['20230522', '20230523', '20230602', '20230605', '20230608', '20230609'];
 
 const SHIPPED_BASELINE = {

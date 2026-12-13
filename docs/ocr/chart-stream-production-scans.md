@@ -49,7 +49,7 @@ those "false positives" were the holdings the union did not yet carry.
 The two levels differ because production clusters **every** OCR'd candidate
 frame while a rebuild has only the selected captures. Both are reported by
 `test/manual/qmgCurrentParserScore.test.js`, and the difference is the same
-one CLAUDE.md records in § *The log does NOT carry the clusterer's input*.
+one docs/ocr/clusterer.md records in § *The log does NOT carry the clusterer's input*.
 
 **Six more alias rows, all pixel-verified, and the alias tables are worth
 +7 hits and −8 false positives.** Measured over the 40-date corpus with the

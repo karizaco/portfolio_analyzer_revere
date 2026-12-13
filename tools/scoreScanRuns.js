@@ -16,7 +16,7 @@
  * production consumers read (`tools/runQmgOcrBatch.js` and
  * `tools/aggregateScanResults.js`). It is NOT the capture-level
  * `capture.chart_stream.position_list`: the two have disagreed on record (see
- * CLAUDE.md, "The video-level reading -- merged_position_list"), and a
+ * docs/ocr/clusterer.md, "The video-level reading -- merged_position_list"), and a
  * capture-level metric cannot see either disagreement.
  *
  * THE GROUND TRUTH'S DENOMINATOR

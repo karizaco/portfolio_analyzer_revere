@@ -99,3 +99,19 @@ test('globs and placeholders are not taken for paths', () => {
     ['tools/a.js', 'data/b.json'],
   );
 });
+
+test('code that points at CLAUDE.md, and docs that point at its old sections, are refused', () => {
+  const { root, write } = validTree();
+  const { execFileSync } = require('node:child_process');
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@x.invalid', ...args],
+    { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
+  write('tools/tool.js', '// the rule is in CLAUDE.md\n');
+  write('tools/checkDocs.js', '// this file is about CLAUDE.md itself, so it may name it\n');
+  write('docs/topic.md', '# Topic\n\nSee CLAUDE.md § *Filter B*.\n');
+  git('init', '-q');
+  git('add', '-A');
+  const problems = checkDocs(root);
+  assert.ok(problems.some((p) => p.startsWith('tools/tool.js:1 points at CLAUDE.md')), problems.join('\n'));
+  assert.ok(problems.some((p) => p.startsWith('docs/topic.md:3 points at a section of CLAUDE.md')), problems.join('\n'));
+  assert.ok(!problems.some((p) => p.startsWith('tools/checkDocs.js')), 'the allowlisted file was reported');
+});

@@ -3,7 +3,7 @@
 /**
  * Verify the real resolution of every file in the out-of-tree media dirs.
  *
- * Filesize tells you nothing about resolution (see CLAUDE.md), so this asks
+ * Filesize tells you nothing about resolution (see AGENTS.md), so this asks
  * ffprobe for the actual frame dimensions. It is the check that caught revere's
  * 1080p uploads measuring 1670x1080 / 1728x1080 / 1920x1078 rather than a
  * uniform 1920x1080.

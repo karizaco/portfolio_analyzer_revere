@@ -1,6 +1,6 @@
 'use strict';
 
-// The Revere score is quoted in CLAUDE.md, so its METHODOLOGY has to be
+// The Revere score is quoted in docs/sources/revere.md, so its METHODOLOGY has to be
 // pinned, not just its output.
 //
 // These tests use a synthetic ground truth and synthetic probe logs: the real

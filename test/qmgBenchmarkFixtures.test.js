@@ -16,7 +16,7 @@
 // (3) is the important one. A frame's identity is its FILE, not its name:
 // several DIFFERENT 1920x1080 images share each snapshot filename across
 // run directories — five copies of qmg_20220606_2.png, three of them md5
-// 93514908, which is the frame CLAUDE.md's position_table section describes
+// 93514908, which is the frame docs/ocr/position-table.md describes
 // as the bad one. Before the frames were pinned, which image the benchmark
 // scored depended on directory-walk order.
 

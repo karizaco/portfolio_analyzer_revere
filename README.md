@@ -40,6 +40,8 @@ The tooling is Windows-first (Git Bash, PowerShell helpers).
   `node tools/runWhiteboardWorker.js catalog --channel <name> --source-url <url>`.
 - **OCR batches**: `docs/runbooks/qmg-ocr-batch.md`. Read `docs/infra/processes.md` first: an OCR
   sweep can saturate the machine.
+- **Where everything stands**: `STATUS.md`, regenerated with `node tools/buildStatus.js` (calls per
+  source, catalog coverage, the X backfill, the derived record, the repository's size budgets).
 - **Scoring**: `npm run consensus:calls`, `consensus:build`, `consensus:outcomes`, `consensus:report`
   (the consensus ledger); `npm run desk` (the unified positions desk).
 - **Tests**: a file at a time, `node --test --test-concurrency=4 test/<file>.test.js`

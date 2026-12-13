@@ -9,7 +9,7 @@
 //
 //   1. The scored reading is `merged_position_list` -- the VIDEO-level
 //      consensus -- and NOT `capture.chart_stream.position_list`. The two have
-//      disagreed on record three times (CLAUDE.md, "The video-level reading --
+//      disagreed on record three times (docs/ocr/clusterer.md, "The video-level reading --
 //      merged_position_list"): 20230609 published `REGN` in the merged list and
 //      `RGTI` in the capture, 20230523 lost `LI` to `AI` at the cluster step,
 //      and 20230605 published `AAPL`, which no capture of the video ever read.

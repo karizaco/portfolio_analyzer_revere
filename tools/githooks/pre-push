@@ -5,4 +5,9 @@
 # commit that is inside the budget.
 HOOKS=$(dirname "$0")
 node "$HOOKS/../checkCatalogSize.js" --pre-push
-exit $?
+status=$?
+
+# STATUS.md out of date with the data it counts is a WARNING, never a block: it
+# says nothing when the page is current or the data has uncommitted changes.
+node "$HOOKS/../buildStatus.js" --check --hook < /dev/null || true
+exit $status
