@@ -133,14 +133,35 @@ async function loadCsvRows(filePath) {
     }
 
     const headers = records[0];
-    return records.slice(1).map((values) => {
+    // A RECORD WITH MORE CELLS THAN HEADERS IS NOT A ROW.
+    //
+    // An unquoted comma in a hand-edited or third-party CSV shifts every
+    // column after it, and the extra cells used to be SILENTLY DROPPED:
+    // the row survived with blank fields where its own values should be,
+    // and nothing said so. `tools/measureEntryRule.js` reads the same kind
+    // of file, checks and SKIPS such rows and counts them -- so the two
+    // readers gave two different corpora out of one file.
+    //
+    // A MISSING trailing cell is legal CSV (the empty fields can be
+    // omitted), so only too many cells is refused.
+    const kept = [];
+    let skipped = 0;
+    for (const values of records.slice(1)) {
+      if (values.length > headers.length) {
+        skipped += 1;
+        continue;
+      }
       const row = {};
       for (let index = 0; index < headers.length; index += 1) {
         row[headers[index]] = values[index] || '';
       }
+      kept.push(row);
+    }
+    if (skipped) {
+      console.error(`readCsv: ${filePath} has ${skipped} record(s) with more cells than the header; they are skipped.`);
+    }
 
-      return row;
-    });
+    return kept;
   } catch (error) {
     if (error && error.code === 'ENOENT') {
       return [];

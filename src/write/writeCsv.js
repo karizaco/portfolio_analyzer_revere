@@ -15,7 +15,10 @@ function serializeCell(value) {
 
 function escapeCsv(value) {
   const text = serializeCell(value);
-  if (/[",\n]/.test(text)) {
+  // A CARRIAGE RETURN IS QUOTED TOO. A field containing one was written
+  // unquoted, and the reader DELETED it -- so the value read back was not
+  // the value written, and nothing said so.
+  if (/[",\r\n]/.test(text)) {
     return `"${text.replace(/"/g, '""')}"`;
   }
 

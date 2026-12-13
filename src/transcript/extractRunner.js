@@ -222,7 +222,17 @@ function loadSegments(transcriptId, videoId, db) {
  */
 function replaceSignals(db, videoId, transcriptId, signals) {
   attachDerived(db);
-  try { db.exec('ALTER TABLE trade_signals ADD COLUMN claim_kind TEXT'); } catch (_) {}
+  // THE COLUMN HAS A DEFAULT, AND THE OLD ROWS ARE BACKFILLED.
+  //
+  // The runtime ALTER added a NULLABLE column with no default, while the
+  // schema declares it `NOT NULL DEFAULT 'forward'` -- so every row that
+  // pre-existed the column got `claim_kind = NULL`, and the aggregators
+  // read `row.claim_kind || 'forward'`, which turns a RETROSPECTIVE row
+  // into a forward one.
+  try {
+    db.exec("ALTER TABLE trade_signals ADD COLUMN claim_kind TEXT NOT NULL DEFAULT 'forward'");
+  } catch (_) { /* the column is already there */ }
+  db.prepare("UPDATE trade_signals SET claim_kind = 'forward' WHERE claim_kind IS NULL").run();
 
   db.prepare('DELETE FROM trade_signals WHERE video_id = ?').run(videoId);
 
@@ -236,7 +246,10 @@ function replaceSignals(db, videoId, transcriptId, signals) {
   for (const signal of signals) {
     insert.run(
       signal.video_id,
-      signal.transcript_id === null ? transcriptId : signal.transcript_id,
+      // `== null` catches an UNDEFINED as well as a null: a source that
+      // leaves the field undefined inserted `undefined` into a NOT NULL
+      // column.
+      signal.transcript_id == null ? transcriptId : signal.transcript_id,
       signal.segment_start_index,
       signal.segment_end_index,
       signal.event_time_sec,
@@ -334,19 +347,6 @@ function runExtraction(db, options) {
   attachDerived(db, options.derivedPath ? { derivedPath: options.derivedPath } : {});
   ensureSegmentsAttached(db, options.segmentsPath);
 
-  // A FULL run clears what an older parser wrote. A partial run does not:
-  // it would clear rows it is not going to replace.
-  if (options.parserVersion && !options.dryRun && !options.videoId && !options.limit) {
-    const purged = purgeSupersededRows(db, {
-      channel: options.channel,
-      version: options.parserVersion,
-      table: options.table || 'trade_signals',
-    });
-    if (purged) {
-      console.log(`[${label}] cleared ${purged} row(s) written by a superseded parser version`);
-    }
-  }
-
   const registered = registerDiskTranscripts(db, options);
   if (registered) {
     console.log(`[${label}] registered ${registered} disk transcript(s) into video_transcripts`);
@@ -384,6 +384,34 @@ function runExtraction(db, options) {
     totalSignals += signals.length;
     perVideo.push({ video, segments: segments.length, signals });
     if (typeof options.onVideo === 'function') options.onVideo(video, signals, segments);
+  }
+
+  // A FULL run clears what an older parser wrote -- and it does so AT THE
+  // END, because it used to do it FIRST.
+  //
+  // The purge deletes every row of the channel whose `parser_version`
+  // differs, before a single video has been re-extracted. A crash, a
+  // Ctrl-C or an OOM kill half-way through therefore left the
+  // not-yet-processed videos with NO ROWS AT ALL: the previous version's
+  // rows were gone and the new ones were never written.
+  //
+  // Now the per-video replacement handles the rows it reaches (it deletes
+  // by video id, so a re-run replaces them whatever version they carry),
+  // and the superseded rows go at the end -- when every video has been
+  // written. An interrupted run keeps the old rows of the videos it did
+  // not reach, which is the state it was in.
+  //
+  // A partial run still does not purge at all: it would clear rows it is
+  // not going to replace.
+  if (options.parserVersion && !options.dryRun && !options.videoId && !options.limit) {
+    const purged = purgeSupersededRows(db, {
+      channel: options.channel,
+      version: options.parserVersion,
+      table: options.table || 'trade_signals',
+    });
+    if (purged) {
+      console.log(`[${label}] cleared ${purged} row(s) written by a superseded parser version`);
+    }
   }
 
   return { videos: videos.length, signals: totalSignals, perVideo };

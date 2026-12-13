@@ -110,6 +110,12 @@ const DERIVED_TABLES = [
   'kryptospace_turns',
   'kryptospace_claims',
   'podcast_claims',
+  // Created by their own source schema modules, so they are in neither
+  // `data/db/schema_derived.sql` nor this list -- until now. They live in
+  // derived.sqlite (154 and 47 rows) and had no shadow, but a table that
+  // is not on the list is a table a future CREATE can shadow in `main`.
+  'rdt_live_trades',
+  'sleepers_readings',
   'lanceb_documents',
   'lanceb_videos',
   'lanceb_report_cards',
@@ -126,6 +132,43 @@ function pythonLauncher() {
   if (process.env.PYTHON) return { command: process.env.PYTHON, prefix: [] };
   if (process.platform === 'win32') return { command: 'py', prefix: ['-3'] };
   return { command: 'python3', prefix: [] };
+}
+
+let cachedSchemaTables = null;
+
+/**
+ * The derived tables: the SCHEMA and the hand-kept list, UNIONED.
+ *
+ * Keeping two lists is how a table gets added to one and not the other,
+ * and the failure is silent: a table in the schema and not in the list
+ * lands in `main` and SILENTLY SHADOWS the real rows (an unqualified
+ * CREATE TABLE on the catalog connection leaves an empty MAIN shadow that
+ * wins). Measured on the shipped catalog: `monoszon_readings` and
+ * `martinklass_readings` were in BOTH files -- the catalog and the
+ * derived one -- because the hand list did not have them.
+ *
+ * The union covers the case that matters most: a table added to the
+ * SCHEMA is derived without anyone remembering the list. The other
+ * direction (a table created by a per-source schema module, such as
+ * `discord_attachment_hints`) still has to be in the list, and that is
+ * what the test asserts -- the two lists cannot drift apart without the
+ * test saying so.
+ *
+ * @returns {Set<string>}
+ */
+function derivedTablesFromSchema() {
+  if (cachedSchemaTables) return cachedSchemaTables;
+  const names = new Set(DERIVED_TABLES);
+  try {
+    const sql = fs.readFileSync(DERIVED_SCHEMA_PATH, 'utf8');
+    const create = /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([A-Za-z_][A-Za-z0-9_]*)/g;
+    let match;
+    while ((match = create.exec(sql)) !== null) names.add(match[1]);
+  } catch (_) {
+    // The hand list alone, which is what it was before.
+  }
+  cachedSchemaTables = names;
+  return names;
 }
 
 /**
@@ -235,7 +278,7 @@ function tableHome(db, name) {
   // Prefer the derived file for tables that belong there. An unqualified
   // CREATE TABLE on the catalog connection can leave an empty MAIN shadow
   // that would otherwise win and hide the real rows.
-  if (attached && DERIVED_TABLES.includes(String(name || ''))) {
+  if (attached && derivedTablesFromSchema().has(String(name || ''))) {
     if (db.prepare("SELECT 1 FROM derived.sqlite_master WHERE type='table' AND name=?").get(name)) {
       return 'derived';
     }
@@ -310,7 +353,7 @@ function attachDerived(db, options = {}) {
  * @returns {boolean}
  */
 function isDerivedTable(name) {
-  return DERIVED_TABLES.includes(name);
+  return derivedTablesFromSchema().has(name);
 }
 
 module.exports = {
