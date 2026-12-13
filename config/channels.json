@@ -36,7 +36,7 @@
     ],
     "transcript": {
       "subLangs": "cs-orig,en",
-      "deepgramLanguage": "cs",
+      "sttLanguage": "cs",
       "vttSuffix": ""
     },
     "inferPatterns": [
@@ -55,7 +55,7 @@
     ],
     "transcript": {
       "subLangs": "en",
-      "deepgramLanguage": "en",
+      "sttLanguage": "en",
       "vttSuffix": ""
     },
     "inferPatterns": [
@@ -76,7 +76,7 @@
     ],
     "transcript": {
       "subLangs": "en",
-      "deepgramLanguage": "en",
+      "sttLanguage": "en",
       "vttSuffix": "benzinga"
     },
     "inferPatterns": [
@@ -94,7 +94,7 @@
     ],
     "transcript": {
       "subLangs": "en",
-      "deepgramLanguage": "en",
+      "sttLanguage": "en",
       "vttSuffix": "martinlukkt"
     },
     "inferPatterns": [
@@ -112,7 +112,7 @@
     ],
     "transcript": {
       "subLangs": "sk-orig,cs-orig,cs,en",
-      "deepgramLanguage": "cs",
+      "sttLanguage": "cs",
       "vttSuffix": "fundedmind"
     },
     "inferPatterns": [
@@ -130,7 +130,7 @@
     ],
     "transcript": {
       "subLangs": "cs-orig,cs",
-      "deepgramLanguage": "cs",
+      "sttLanguage": "cs",
       "vttSuffix": "tradecz"
     },
     "inferPatterns": [

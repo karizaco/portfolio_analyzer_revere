@@ -78,7 +78,7 @@ function channelFromSourceUrl(sourceUrl) {
  */
 const TRANSCRIPT_DEFAULTS = {
   subLangs: 'en',
-  deepgramLanguage: 'en',
+  sttLanguage: 'en',
   vttSuffix: 'martinlukkt',
 };
 

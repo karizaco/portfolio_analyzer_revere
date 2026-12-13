@@ -76,7 +76,7 @@ const { DatabaseSync } = require('node:sqlite');
 const { attachDerived } = require('../src/db/derivedStore');
 
 const { createAsymClient } = require('../src/asym/substackClient');
-const { extractAudio } = require('../src/transcript/deepgramClient');
+const { extractAudio } = require('../src/transcript/stt/audio');
 const { downloadTo, progressLine: sharedProgressLine } = require('../src/media/httpDownload');
 const {
   ASYM_AUDIO_DIR,

@@ -11,11 +11,6 @@ generator, the small fixes and the parallel-session helper are on `main`.
   the paid Komar membership. No key or cookie is committed. Making it private
   is the owner's decision; removing what history already holds would need a
   history rewrite.
-- **The shared checkout's next pull needs preparing**: it holds untracked
-  copies of files that `main` now tracks (the X archives from #19, and the
-  FundedMind transcripts), and an uncommitted edit to a file `main` changed.
-  Run `node tools/worktree.js prepare-pull --apply`, then commit the
-  TradingView work or `git pull --autostash` (`docs/runbooks/parallel-sessions.md`).
 - **`test/chartStreamCluster.test.js` fails 6 tests on `main`** (checked
   2026-12-12 on an unmodified checkout). They still assert that the
   corroboration rule is off by default, which stopped being true when it became
@@ -37,12 +32,14 @@ generator, the small fixes and the parallel-session helper are on `main`.
   `komar` still sits beside `web:komar` until the next `npm run consensus:calls`
   (or `node tools/buildSourceCalls.js`). `oconnell` is cited by consensus
   members and is kept on purpose.
-- **TradingView MCP ban is uncommitted** in the shared working tree: the
-  AGENTS.md section, `tools/runTradingviewMcpSingleton.ps1`,
-  `tools/killTradingviewMcp.ps1`, `docs/mcp-tradingview-ban.md`, and the extra
-  block in `.claude/hooks/limit-processes.ps1`. Whoever owns that work should
-  commit the section and the scripts together.
-- **Deepgram is out of credit** (HTTP 402, 2026-12-08). None of the 2,014
+- **`tools/killTradingviewMcp.ps1` has a dead regex alternative**:
+  `\\btradingview-mcp\\b` in a single-quoted PowerShell string is a literal
+  backslash, so it never matches. The other two alternatives catch the server
+  it was written for. Use `\btradingview-mcp\b` if bare `tradingview-mcp`
+  processes should be caught too.
+- **Deepgram is out of credit** (HTTP 402, 2026-12-08). Since 2026-12-12 the
+  transcribers can use other speech-to-text providers too
+  (`docs/infra/speech-to-text.md`). None of the 2,014
   podcast episodes have a transcript. Needs the account topped up.
 - **33 Seeking Alpha articles that exist only on this computer have no
   metadata.** The crawl computer is the one that can fetch it.

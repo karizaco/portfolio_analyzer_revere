@@ -96,7 +96,7 @@ function fetchOnce(label) {
     '--channel', channel,
     '--video-id', videoId,
     '--force',
-    '--no-deepgram-fallback',
+    '--no-stt-fallback',
     '--rate-limit-attempts', '1',
     '--rate-limit-wait', '5',
   ], { cwd: ROOT, encoding: 'utf8', timeout: 300000 });

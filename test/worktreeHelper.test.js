@@ -123,3 +123,107 @@ test('remove finishes the job when a process holds the emptied folder open', () 
     holder.kill();
   }
 });
+
+// ---- pull: bring a checkout with uncommitted work up to date, never stashing it
+
+const { pull } = require('../tools/worktree');
+
+/**
+ * A repository whose `incoming` branch changes line 1 of notes.md and adds
+ * data/new.json, while main has uncommitted work of its own. core.autocrlf is
+ * on, so the clean/smudge path the shared checkout uses is the one tested.
+ */
+function pullRepo({ incomingEdits = {}, localEdits = {}, untracked = {}, appendBoth = '' } = {}) {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'worktree-pull-'));
+  const root = path.join(base, 'repo');
+  fs.mkdirSync(path.join(root, 'data'), { recursive: true });
+  git(root, 'init', '-q', '-b', 'main');
+  git(root, 'config', 'core.autocrlf', 'true');
+  fs.writeFileSync(path.join(root, 'notes.md'), 'one\ntwo\nthree\nfour\nfive\n');
+  fs.writeFileSync(path.join(root, 'data', 'db.sqlite'), Buffer.from([0, 1, 2, 3, 255]));
+  fs.writeFileSync(path.join(root, 'keep.txt'), 'keep\n');
+  git(root, 'add', '.');
+  git(root, 'commit', '-q', '-m', 'base');
+  git(root, 'checkout', '-q', '-b', 'incoming');
+  fs.writeFileSync(path.join(root, 'notes.md'), `ONE\ntwo\nthree\nfour\nfive\n${appendBoth}`);
+  fs.writeFileSync(path.join(root, 'data', 'new.json'), '{"a":1}\n');
+  for (const [file, data] of Object.entries(incomingEdits)) fs.writeFileSync(path.join(root, file), data);
+  git(root, 'add', '.');
+  git(root, 'commit', '-q', '-m', 'incoming');
+  git(root, 'checkout', '-q', 'main');
+  for (const [file, data] of Object.entries(localEdits)) fs.writeFileSync(path.join(root, file), data);
+  for (const [file, data] of Object.entries(untracked)) fs.writeFileSync(path.join(root, file), data);
+  return { base, root };
+}
+
+const head = (root) => git(root, 'rev-parse', 'HEAD').trim();
+const lfText = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+
+test('pull merges an uncommitted change into the pulled file, and touches nothing else', () => {
+  const { base, root } = pullRepo({
+    localEdits: { 'notes.md': 'one\ntwo\nthree\nfour\nFIVE\n', 'data/db.sqlite': Buffer.from([0, 1, 2, 3, 254]) },
+    untracked: { 'data/new.json': '{"a":1}\n' },
+  });
+  const plan = pull(root, { ref: 'incoming', fetch: false, backupRoot: base });
+  assert.deepEqual(plan.refused, []);
+  assert.deepEqual(plan.blockers, ['data/new.json']);
+  assert.deepEqual(plan.merged.map((m) => m.file), ['notes.md']);
+  assert.equal(head(root), git(root, 'rev-parse', 'incoming').trim());
+  assert.equal(lfText(path.join(root, 'notes.md')), 'ONE\ntwo\nthree\nfour\nFIVE\n', 'both changes are in');
+  assert.equal(git(root, 'diff', '--numstat', '--', 'notes.md').trim(), '1\t1\tnotes.md', 'only YOUR line differs from HEAD');
+  assert.deepEqual([...fs.readFileSync(path.join(root, 'data', 'db.sqlite'))], [0, 1, 2, 3, 254], 'the database is untouched');
+  assert.equal(lfText(path.join(root, 'data', 'new.json')), '{"a":1}\n');
+  assert.equal(lfText(path.join(plan.backup, 'notes.md')), 'one\ntwo\nthree\nfour\nFIVE\n', 'your version is backed up');
+});
+
+test('pull: the same change on both sides becomes the pulled version, with nothing left over', () => {
+  // The TradingView case: the block was uncommitted here and committed elsewhere.
+  const block = '\n## Added on both sides\n\n- the same text\n';
+  const { base, root } = pullRepo({
+    appendBoth: block,
+    localEdits: { 'notes.md': `one\ntwo\nthree\nfour\nfive\n${block}` },
+  });
+  const plan = pull(root, { ref: 'incoming', fetch: false, backupRoot: base });
+  assert.deepEqual(plan.refused, []);
+  assert.equal(spawnSync('git', ['diff', '--quiet', '--', 'notes.md'], { cwd: root }).status, 0, 'notes.md equals HEAD');
+});
+
+test('pull refuses a conflict, a different untracked copy, and local commits, and changes nothing', () => {
+  const conflicting = pullRepo({
+    localEdits: { 'notes.md': 'uno\ntwo\nthree\nfour\nfive\n' },
+    untracked: { 'data/new.json': '{"a":1}\n' },
+  });
+  const before = head(conflicting.root);
+  let plan = pull(conflicting.root, { ref: 'incoming', fetch: false });
+  assert.match(plan.refused.join('\n'), /notes\.md: your change and the pull's overlap/);
+  assert.equal(head(conflicting.root), before);
+  assert.equal(lfText(path.join(conflicting.root, 'notes.md')), 'uno\ntwo\nthree\nfour\nfive\n');
+  assert.ok(fs.existsSync(path.join(conflicting.root, 'data', 'new.json')), 'nothing was removed');
+
+  const differing = pullRepo({ untracked: { 'data/new.json': '{"a":2}\n' } });
+  plan = pull(differing.root, { ref: 'incoming', fetch: false });
+  assert.match(plan.refused.join('\n'), /data\/new\.json: a copy here, untracked or ignored, differs/);
+  assert.equal(lfText(path.join(differing.root, 'data', 'new.json')), '{"a":2}\n');
+
+  const committed = pullRepo();
+  fs.writeFileSync(path.join(committed.root, 'keep.txt'), 'local commit\n');
+  git(committed.root, 'commit', '-q', '-am', 'local');
+  plan = pull(committed.root, { ref: 'incoming', fetch: false });
+  assert.match(plan.refused.join('\n'), /HEAD has 1 commit\(s\) that incoming lacks/);
+});
+
+test('pull refuses to change a database unless allowDb, and a dry run changes nothing', () => {
+  const { root } = pullRepo({ incomingEdits: { 'data/db.sqlite': Buffer.from([9, 9, 9]) } });
+  const before = head(root);
+  let plan = pull(root, { ref: 'incoming', fetch: false });
+  assert.match(plan.refused.join('\n'), /the pull changes data\/db\.sqlite/);
+  assert.equal(head(root), before);
+
+  plan = pull(root, { ref: 'incoming', fetch: false, allowDb: true, dryRun: true });
+  assert.deepEqual(plan.refused, []);
+  assert.equal(head(root), before, 'a dry run does not move HEAD');
+
+  plan = pull(root, { ref: 'incoming', fetch: false, allowDb: true });
+  assert.deepEqual(plan.refused, []);
+  assert.equal(head(root), git(root, 'rev-parse', 'incoming').trim());
+});

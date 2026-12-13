@@ -66,18 +66,53 @@ It also unlinks any link it finds at the top of a worktree before git sees it.
 
 ## Pulling into the main checkout
 
-**git refuses a pull that would create a file that already exists there untracked, even when the two
-are byte-identical** (measured 2026-12-12). That happens whenever data that sat untracked in the main
-checkout was committed from a worktree.
+The main checkout usually holds another session's uncommitted work, and often the live catalog that a
+crawl has open. Pull into it with the helper, dry run first:
 
 ```bash
-node tools/worktree.js prepare-pull            # report what blocks the pull
-node tools/worktree.js prepare-pull --apply    # remove the identical copies; the pull puts them back
-git pull --autostash                           # if it listed tracked files you changed
+node tools/worktree.js pull --dry-run     # what it would do; changes nothing
+node tools/worktree.js pull               # do it
 ```
 
-`prepare-pull` compares each untracked file with the one the pull brings, as git would store it
-(`git hash-object`). It removes a file only when the two are identical, and never removes one that
-differs: a person decides those. It exits 1 while anything still blocks the pull.
+`pull` touches ONLY the files the pull changes, and checks everything before it changes anything:
 
-The code is `tools/worktree.js`; `test/worktreeHelper.test.js` pins both measured facts.
+- It only **fast-forwards**. If the checkout has commits of its own, it refuses (see below).
+- **A file the pull creates that already exists here**, untracked or ignored, is removed when it is
+  identical to what the pull brings, and the pull puts it back. If it differs, `pull` refuses. git
+  itself refuses a pull over an untracked file even when the two are byte-identical (measured
+  2026-12-12), and it would silently overwrite an ignored one.
+- **A file you changed that the pull also changes** is merged three ways (base `HEAD`, your copy, the
+  pulled one), so your change stays on top of the pulled version. A conflict, a binary file, a
+  deletion or a database refuses.
+- **A database the pull would change** (`*.sqlite`) refuses unless `--allow-db`, because replacing it
+  under an open connection corrupts it.
+
+The files it touches are backed up first (it prints where). A merged file is written back only if
+it is exactly what git just checked out, so a concurrent edit is never overwritten.
+
+**Never `git pull --autostash` in the main checkout.** Autostash stashes and resets EVERY modified
+tracked file, then puts it back. That includes `data/video_pipeline/state.sqlite` while a crawl has it
+open.
+
+`node tools/worktree.js prepare-pull` (and `--apply`) remains as a report of what blocks a pull.
+
+### When the main checkout has commits of its own
+
+A session that committed in the main checkout without pushing leaves it "ahead and behind", and
+`pull` refuses. Integrate on a branch, never in the main checkout itself. This was done on
+2026-12-13 for five speech-to-text commits:
+
+```bash
+node tools/worktree.js create merge/<name> --base <main checkout's HEAD>
+cd ../portfolio_analyzer_revere.worktrees/merge-<name>
+git merge origin/main                    # resolve conflicts here, run the tests
+git push -u origin merge/<name>
+gh pr create ... && gh pr merge <n> --merge     # a MERGE commit, not squash or rebase
+cd /c/Users/admin/Projects/portfolio_analyzer_revere
+node tools/worktree.js pull              # now a fast-forward
+```
+
+The PR must be merged with a merge commit. Squash or rebase would rewrite the session's commits,
+and the main checkout could no longer fast-forward.
+
+The code is `tools/worktree.js`; `test/worktreeHelper.test.js` pins the measured facts and the `pull` rules.

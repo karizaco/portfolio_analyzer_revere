@@ -78,7 +78,7 @@ function channelFromSourceUrl(sourceUrl) {
 /**
  * How this channel's TRANSCRIPTS are read.
  *
- * English. Deepgram nova-2 with language=en is the fallback.
+ * English. Speech-to-text with language=en (any provider) is the fallback.
  *
  * WHY IT LIVES HERE
  *
@@ -90,7 +90,7 @@ function channelFromSourceUrl(sourceUrl) {
  */
 const TRANSCRIPT_DEFAULTS = {
   subLangs: 'en',
-  deepgramLanguage: 'en',
+  sttLanguage: 'en',
   vttSuffix: '',
 };
 

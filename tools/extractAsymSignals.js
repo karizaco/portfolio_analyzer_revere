@@ -61,6 +61,7 @@ const { loadSevcikLexicon } = require('../src/sevcik/lexicon');
 const { extractSignals } = require('../src/sevcik/signalExtractor');
 const { findEnglishCompanyNames, ENGLISH_SYMBOL_STOPLIST } = require('../src/t3live/englishNames');
 const { attachSegments } = require('../src/transcript/segmentStore');
+const { TRANSCRIPT_PROVIDERS } = require('../src/transcript/stt/providers');
 const { normalizeTranscript } = require('../src/transcript/transcriptNormalize');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -243,7 +244,9 @@ function registerDiskTranscripts(db) {
     if (!segments.length) continue;
 
     const providerRaw = String(body.provider || '').toLowerCase();
-    const provider = ['deepgram', 'youtube_auto', 'manual'].includes(providerRaw) ? providerRaw : 'deepgram';
+    // An unlabelled Asym transcript predates the label, and every one of
+    // those came from Deepgram.
+    const provider = TRANSCRIPT_PROVIDERS.includes(providerRaw) ? providerRaw : 'deepgram';
     const language = String(body.language || body.lang || '');
     const textBlob = segments.map((segment) => segment.text || '').join('\n');
     const checksum = crypto.createHash('md5').update(textBlob).digest('hex');

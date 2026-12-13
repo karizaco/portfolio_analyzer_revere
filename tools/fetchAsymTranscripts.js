@@ -1,38 +1,40 @@
 'use strict';
 
-// Transcribe the video of a free AsymTrading post with Deepgram.
+// Transcribe the video of a free AsymTrading post with speech-to-text.
 //
-// WHY DEEPGRAM IS NOT OPTIONAL HERE
+// WHY SPEECH-TO-TEXT IS NOT OPTIONAL HERE
 //
 // Every other transcript source in this project can fall back on YouTube's
 // own auto-captions. This one cannot: the video is served from Substack's
 // Mux CDN, not from YouTube, and Mux's assets carry
 // `CLOSED-CAPTIONS=NONE` -- there are no captions to fetch. So there is
-// exactly one path to a transcript, and it costs money.
+// exactly one path to a transcript, and it costs money. The provider is
+// configuration (src/transcript/stt: STT_PROVIDERS, or `--stt-provider`).
 //
 // THE LANGUAGE IS `en`, AND IT IS A HARD FILTER
 //
-// The shared client defaults to `cs` because the Sevcik channel is Czech.
-// The language selects the ACOUSTIC MODEL, so pointing the Czech model at
+// The shared default is `cs` because the Sevcik channel is Czech. The
+// language selects the ACOUSTIC MODEL, so pointing the Czech model at
 // English audio produces no transcript rather than a bad one. The
-// default is overridden per call, which is exactly what the client's
-// `overrides.language` parameter exists for.
+// default is overridden per call.
 //
 // THE COST
 //
 // Deepgram nova-2 is roughly $0.0043 per minute of audio. The 24 free
 // posts carry 16.8 hours of audio, so a full run is on the order of
-// $4.30. The audio is uploaded to Deepgram, which is a deliberate
-// consequence of using a hosted transcription service.
+// $4.30 (the other providers' approximate prices are in
+// src/transcript/stt/providers.js). The audio is uploaded to the
+// provider, which is a deliberate consequence of using a hosted
+// transcription service.
 //
 // THE AUDIO-ONLY PATH
 //
 // The downloader has a mode that keeps only the audio -- a 16 kHz mono MP3
 // of the whole free corpus is about 360 MB, against 8.51 GB of video --
-// and the source's audio is then ALREADY in the shape Deepgram wants. So
-// when the media row says the file is an MP3, it is sent as it is, with no
-// extraction step at all. When it says MP4, the audio is extracted first,
-// and the extraction is temporary.
+// and the source's audio is then ALREADY in the shape the providers want.
+// So when the media row says the file is an MP3, it is sent as it is, with
+// no extraction step at all. When it says MP4, the audio is extracted
+// first, and the extraction is temporary.
 //
 // WHAT IT WRITES
 //
@@ -63,12 +65,9 @@ const { DatabaseSync } = require('node:sqlite');
 const { attachDerived } = require('../src/db/derivedStore');
 
 const { loadEnv } = require('../src/transcript/loadEnv');
-const {
-  extractAudio,
-  hasDeepgramKey,
-  transcribeAudio,
-} = require('../src/transcript/deepgramClient');
-const { normalizeTranscript } = require('../src/transcript/transcriptNormalize');
+const { extractAudio } = require('../src/transcript/stt/audio');
+const stt = require('../src/transcript/stt');
+const { assertCatalogAcceptsProviders } = require('../src/transcript/stt/catalogProviders');
 const { attachSegments } = require('../src/transcript/segmentStore');
 const { ASYM_MEDIA_STATUS, ensureAsymMediaSchema } = require('../src/asym/mediaStore');
 
@@ -99,6 +98,8 @@ const options = {
   dryRun: argv.includes('--dry-run'),
   force: argv.includes('--force'),
   keepAudio: argv.includes('--keep-audio'),
+  // The run's own speech-to-text order (overrides STT_PROVIDERS).
+  sttProviders: readFlag(argv, '--stt-provider') || '',
 };
 
 /**
@@ -170,21 +171,23 @@ function workList(db) {
 /**
  * Write the transcript JSON.
  *
- * The shape is the project's: `{provider, language, fetched_at, segments}`.
+ * The shape is the project's: `{provider, model, language, fetched_at, segments}`.
  * The extractors' disk-registration reads exactly this, so a transcript
  * written here is picked up by the same code path as a YouTube one.
  *
  * @param {object} post
  * @param {Array<object>} segments
+ * @param {{provider: string, model?: string, language?: string}} made - what made it
  * @returns {string} the path written
  */
-function writeTranscriptJson(post, segments) {
+function writeTranscriptJson(post, segments, made) {
   fs.mkdirSync(TRANSCRIPTS_DIR, { recursive: true });
   const filePath = path.join(TRANSCRIPTS_DIR, `${post.video_id}.json`);
   const body = {
     video_id: post.video_id,
-    provider: 'deepgram',
-    language: ASYM_LANGUAGE,
+    provider: made.provider,
+    model: made.model || '',
+    language: made.language || ASYM_LANGUAGE,
     fetched_at: new Date().toISOString(),
     segments,
   };
@@ -199,9 +202,10 @@ function writeTranscriptJson(post, segments) {
  * @param {object} post
  * @param {Array<object>} segments
  * @param {string} filePath
+ * @param {{provider: string, language?: string}} made - what made it
  * @returns {number} the transcript id
  */
-function registerTranscript(db, post, segments, filePath) {
+function registerTranscript(db, post, segments, filePath, made) {
   const relPath = path.relative(ROOT, filePath).replace(/\\/g, '/');
   const textBlob = segments.map((segment) => segment.text || '').join('\n');
   const checksum = crypto.createHash('md5').update(textBlob).digest('hex');
@@ -211,7 +215,7 @@ function registerTranscript(db, post, segments, filePath) {
   try {
     db.prepare(`
       INSERT INTO video_transcripts (video_id, provider, language, transcript_path, segment_count, checksum, fetched_at)
-      VALUES (?, 'deepgram', ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(video_id) DO UPDATE SET
         provider = excluded.provider,
         language = excluded.language,
@@ -220,7 +224,7 @@ function registerTranscript(db, post, segments, filePath) {
         checksum = excluded.checksum,
         fetched_at = excluded.fetched_at,
         updated_at = datetime('now')
-    `).run(post.video_id, ASYM_LANGUAGE, relPath, segments.length, checksum, fetchedAt);
+    `).run(post.video_id, made.provider, made.language || ASYM_LANGUAGE, relPath, segments.length, checksum, fetchedAt);
 
     const transcriptId = Number(
       db.prepare('SELECT id FROM video_transcripts WHERE video_id = ?').get(post.video_id).id,
@@ -266,13 +270,19 @@ async function main() {
     console.error(`No SQLite at ${DB_PATH}. Run 'npm run video:init' first.`);
     process.exit(1);
   }
-  if (!options.dryRun && !hasDeepgramKey()) {
-    console.error('DEEPGRAM_API_KEY is not set. Add it to .env (see .env.example).');
+  const resolved = stt.resolveProviderChain({ requested: options.sttProviders, language: ASYM_LANGUAGE });
+  if (!options.dryRun && !resolved.chain.length) {
+    console.error(`[asym-transcripts] no speech-to-text provider is configured -- ${stt.describeChain(resolved)}`);
+    console.error('[asym-transcripts] Add a key to .env (see .env.example).');
     process.exit(1);
   }
 
   const db = openCatalog();
   ensureAsymMediaSchema(db);
+  // A transcript the catalog would refuse is never paid for.
+  if (!options.dryRun) assertCatalogAcceptsProviders(db, resolved.chain);
+  console.log(`[asym-transcripts] ${stt.describeChain(resolved)}`);
+  const sttState = stt.createRunState((line) => console.error(`[asym-transcripts] ${line}`));
   let work = workList(db);
   if (options.limit) work = work.slice(0, options.limit);
 
@@ -316,8 +326,8 @@ async function main() {
       continue;
     }
 
-    // An audio-only download IS the Deepgram input already, so there is
-    // nothing to extract. A video download has to be extracted first.
+    // An audio-only download IS the speech-to-text input already, so there
+    // is nothing to extract. A video download has to be extracted first.
     const isAudio = String(post.media_kind || '') === 'audio';
     const audioPath = isAudio ? videoPath : path.join(AUDIO_DIR, `${post.video_id}.mp3`);
     try {
@@ -331,22 +341,33 @@ async function main() {
         }
       }
 
-      const result = await transcribeAudio(audio.path, { language: ASYM_LANGUAGE });
+      const result = await stt.transcribe(audio.path, {
+        language: ASYM_LANGUAGE,
+        providers: options.sttProviders,
+        state: sttState,
+        durationSec: Number(post.duration_sec) || undefined,
+      });
       if (!result.ok) {
         summary.failed += 1;
         console.error(`[asym-transcripts] ${label} transcription failed: ${result.error}`);
+        // Every provider out of credit is the accounts, not this post.
+        if (result.allExhausted) {
+          console.error('[asym-transcripts] stopping: every speech-to-text provider is out of credit or refused the key.');
+          break;
+        }
         continue;
       }
 
-      const segments = normalizeTranscript(result.payload, 'deepgram');
+      const segments = result.segments;
       if (!segments.length) {
         summary.failed += 1;
-        console.error(`[asym-transcripts] ${label} transcription produced no segments`);
+        console.error(`[asym-transcripts] ${label} transcription by ${result.provider} produced no segments`);
         continue;
       }
 
-      const filePath = writeTranscriptJson(post, segments);
-      registerTranscript(db, post, segments, filePath);
+      const made = { provider: result.provider, model: result.model, language: result.language };
+      const filePath = writeTranscriptJson(post, segments, made);
+      registerTranscript(db, post, segments, filePath, made);
 
       // Only the EXTRACTED audio is temporary. An audio-only download is
       // the artifact, and deleting it would mean re-downloading to
@@ -361,10 +382,11 @@ async function main() {
         video_id: post.video_id,
         upload_date: post.upload_date,
         transcript: path.relative(ROOT, filePath).replace(/\\/g, '/'),
+        provider: result.provider,
         segments: segments.length,
         action: 'transcribed',
       });
-      console.log(`[asym-transcripts] ${label} transcribed: ${segments.length} segment(s)`);
+      console.log(`[asym-transcripts] ${label} transcribed by ${result.provider}: ${segments.length} segment(s)`);
     } catch (error) {
       summary.failed += 1;
       console.error(`[asym-transcripts] ${label} failed: ${error && error.message ? error.message : error}`);

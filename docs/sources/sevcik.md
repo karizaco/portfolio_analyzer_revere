@@ -217,17 +217,20 @@ The order is `--sub-lang cs-orig,en` and it is a flag, not a constant —
 
 1. **YouTube auto-captions** — free, no key, no upload, and the audio never
    leaves the machine.
-2. **Deepgram** (`nova-2`) — needs `DEEPGRAM_API_KEY`, uploads audio, costs
+2. **Speech-to-text** — Deepgram, Speechmatics, Gladia, AssemblyAI or
+   Cloudflare Workers AI, in the order `STT_PROVIDERS` (or `--stt-provider`)
+   gives (`docs/infra/speech-to-text.md`). Needs a key, uploads audio, costs
    money, and is the **only** way to reach the older videos, which carry no
    captions at all.
 
-Captions are tried first **even when a Deepgram key is configured**, because
-they are free and instant. Deepgram is the fallback, not the default. The
-provider is recorded in `video_transcripts.provider`, because the two are not
-equally trustworthy and a later reader has to know which one a signal came
-from.
+Captions are tried first **even when a speech-to-text key is configured**,
+because they are free and instant. Speech-to-text is the fallback, not the
+default. The provider (and the model) is recorded in the transcript file and
+`video_transcripts.provider`, because the providers are not equally
+trustworthy and a later reader has to know which one a signal came from.
+(Until 2026-12-12 Deepgram was the only provider.)
 
-**The Deepgram key is never logged.** Error bodies are redacted before they
+**No key is ever logged.** Error bodies are redacted before they
 are printed, because an error body can echo the request headers.
 
 ### The Deepgram `language` is a MODEL choice, not a hint — and it is read too late
@@ -702,19 +705,20 @@ The language that was actually used is recorded in
 | # | provider | cost | when it is used |
 |---|---|---|---|
 | 1 | **YouTube auto-captions** | free, no key, no upload | always tried first |
-| 2 | **Deepgram** | needs `DEEPGRAM_API_KEY`, uploads the audio | the fallback |
+| 2 | **Speech-to-text** (Deepgram, Speechmatics, Gladia, AssemblyAI, Cloudflare) | needs a key, uploads the audio | the fallback |
 
-Captions are tried first **even when a Deepgram key is configured** — they
-are free and instant. Deepgram is the only way to reach videos that carry no
-captions at all, and it is the only part of this pipeline that needs a
-credential.
+Captions are tried first **even when a speech-to-text key is configured** —
+they are free and instant. Speech-to-text is the only way to reach videos
+that carry no captions at all, and it is the only part of this pipeline that
+needs a credential. When every configured provider is out of credit the run
+stops.
 
 The provider that produced a transcript is recorded in
 `video_transcripts.provider`, because the two are not equally trustworthy,
 and the language is recorded in `video_transcripts.language`, so a reader
 always knows what they are looking at.
 
-**The Deepgram `language` is an ACOUSTIC MODEL, not a hint.** Pointing the
+**The speech-to-text `language` is an ACOUSTIC MODEL, not a hint.** Pointing the
 wrong one at Czech audio does not produce a worse transcript — it produces
 **no transcript**: on one real 50-minute stream, `language=en` returned 15
 segments of isolated words and `language=cs` returned 881 segments of full
@@ -848,17 +852,18 @@ step. Every signal row expands to the transcript text it came from.
 
 | variable | what it does |
 |---|---|
-| `DEEPGRAM_API_KEY` | enables the Deepgram fallback |
-| `DEEPGRAM_MODEL` | the model to use (default `nova-2`) |
-| `DEEPGRAM_LANGUAGE` | the language hint (default `en`) |
+| `STT_PROVIDERS` | the speech-to-text providers, in order (see `docs/infra/speech-to-text.md`) |
+| `DEEPGRAM_API_KEY`, `SPEECHMATICS_API_KEY`, `GLADIA_API_KEY`, `ASSEMBLYAI_API_KEY`, `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` | enable a provider (`.env.example` lists the rest) |
+| `DEEPGRAM_MODEL` | Deepgram's model (default `nova-2`) |
+| `STT_LANGUAGE` (old name `DEEPGRAM_LANGUAGE`) | the language when a tool names none (default `cs`); the channel's own `sttLanguage` wins |
 | `YOUTUBE_COOKIES` | a cookie file, for the audio download |
 
 The API key is read from the environment only. It is never written to a
 file, never logged, and never included in an error message — the error text
 goes into a log that gets committed.
 
-> **The audio upload leaves the machine.** Deepgram is a hosted service, so
-> a stream's audio is uploaded to be transcribed. That is a deliberate
+> **The audio upload leaves the machine.** Every speech-to-text provider is a
+> hosted service, so a stream's audio is uploaded to be transcribed. That is a deliberate
 > consequence of using one, and it is worth being explicit about.
 
 ### Known friction: the subtitle endpoint throttles hard

@@ -77,8 +77,12 @@ function runHookForNpmRule(command) {
 test('the hook script exists and is wired into the settings', () => {
   assert.ok(fs.existsSync(HOOK), '.claude/hooks/limit-processes.ps1 exists');
   const settings = JSON.parse(fs.readFileSync(path.join(ROOT, '.claude', 'settings.json'), 'utf8'));
-  const hooks = settings.hooks?.PreToolUse || [];
-  const command = hooks[0]?.hooks?.[0]?.command || '';
+  // The guard is one of several PreToolUse hooks (since 2026-12-09 it is the
+  // second, after tools/guardDestructiveBash.js), so it is looked up, not
+  // assumed to be first.
+  const command = (settings.hooks?.PreToolUse || [])
+    .flatMap((entry) => (entry.hooks || []).map((hook) => hook.command || ''))
+    .find((text) => /limit-processes\.ps1/.test(text)) || '';
   assert.match(command, /limit-processes\.ps1/,
     'the hook runs the script, not an inline command');
   assert.doesNotMatch(command, /-Command\s+"/,
@@ -180,4 +184,36 @@ test('the script never uses a reserved automatic variable for its input', () => 
   const source = fs.readFileSync(HOOK, 'utf8');
   assert.doesNotMatch(source, /\$input\s*=/,
     '`$input` is a reserved PowerShell automatic variable');
+});
+
+// The TradingView MCP rule (2026-12-08). Every agent session that started its
+// own `npx -y tradingview-mcp-server` left one behind: 38 orphan node.exe. The
+// server may only start through the singleton wrapper, which keeps at most
+// TV_MCP_MAX of them (docs/mcp-tradingview-ban.md). The count rule can also
+// fire while the suite runs, so these ask about the TradingView rule itself.
+const blockedByTvRule = (command) => {
+  const { status, stderr } = runHook(command);
+  return status === 2 && /BLOCKED: raw TradingView MCP spawn/.test(stderr);
+};
+
+test('a raw TradingView MCP spawn is BLOCKED, whatever form it takes', () => {
+  for (const command of [
+    'npx -y tradingview-mcp-server',
+    'cmd /c npx -y tradingview-mcp-server',
+    'npx tradingview-mcp',
+    'npx -y @tradingview/mcp',
+    'echo "[mcp_servers.tradingview-advanced]" >> ~/.codex/config.toml',
+  ]) {
+    assert.ok(blockedByTvRule(command), `"${command}" must be blocked by the TradingView rule`);
+  }
+});
+
+test('the singleton wrapper, the cleanup and the doc are not blocked by the TradingView rule', () => {
+  for (const command of [
+    'powershell -NoProfile -ExecutionPolicy Bypass -File tools/runTradingviewMcpSingleton.ps1',
+    'powershell -NoProfile -ExecutionPolicy Bypass -File tools/killTradingviewMcp.ps1',
+    'cat docs/mcp-tradingview-ban.md',
+  ]) {
+    assert.ok(!blockedByTvRule(command), `"${command}" must not be blocked by the TradingView rule`);
+  }
 });

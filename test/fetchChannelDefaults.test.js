@@ -59,18 +59,18 @@ test('every registered channel has its own caption languages and model', () => {
   // registry. Pinning the values here is what stops a silent drift of a
   // channel's language back into a hard-coded table.
   const expected = {
-    [SEVCIK_CHANNEL]: { subLangs: 'cs-orig,en', deepgramLanguage: 'cs', vttSuffix: '' },
-    [T3LIVE_CHANNEL]: { subLangs: 'en', deepgramLanguage: 'en', vttSuffix: '' },
-    [BENZINGA_CHANNEL]: { subLangs: 'en', deepgramLanguage: 'en', vttSuffix: 'benzinga' },
-    [MARTINLUKKT_CHANNEL]: { subLangs: 'en', deepgramLanguage: 'en', vttSuffix: 'martinlukkt' },
-    [FUNDEDMIND_CHANNEL]: { subLangs: 'sk-orig,cs-orig,cs,en', deepgramLanguage: 'cs', vttSuffix: 'fundedmind' },
-    [TRADECZ_CHANNEL]: { subLangs: 'cs-orig,cs', deepgramLanguage: 'cs', vttSuffix: 'tradecz' },
+    [SEVCIK_CHANNEL]: { subLangs: 'cs-orig,en', sttLanguage: 'cs', vttSuffix: '' },
+    [T3LIVE_CHANNEL]: { subLangs: 'en', sttLanguage: 'en', vttSuffix: '' },
+    [BENZINGA_CHANNEL]: { subLangs: 'en', sttLanguage: 'en', vttSuffix: 'benzinga' },
+    [MARTINLUKKT_CHANNEL]: { subLangs: 'en', sttLanguage: 'en', vttSuffix: 'martinlukkt' },
+    [FUNDEDMIND_CHANNEL]: { subLangs: 'sk-orig,cs-orig,cs,en', sttLanguage: 'cs', vttSuffix: 'fundedmind' },
+    [TRADECZ_CHANNEL]: { subLangs: 'cs-orig,cs', sttLanguage: 'cs', vttSuffix: 'tradecz' },
   };
   for (const [channel, want] of Object.entries(expected)) {
     const got = transcriptDefaults(channel);
     assert.ok(got, `channel ${channel} is registered with transcript defaults`);
     assert.equal(got.subLangs, want.subLangs, `${channel}.subLangs`);
-    assert.equal(got.deepgramLanguage, want.deepgramLanguage, `${channel}.deepgramLanguage`);
+    assert.equal(got.sttLanguage, want.sttLanguage, `${channel}.sttLanguage`);
     assert.equal(got.vttSuffix || '', want.vttSuffix, `${channel}.vttSuffix`);
   }
   // And the fetcher builds its table from the registry, not a private copy.

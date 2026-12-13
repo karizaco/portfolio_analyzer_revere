@@ -73,7 +73,7 @@ function channelFromSourceUrl(sourceUrl) {
 /**
  * How this channel's TRANSCRIPTS are read.
  *
- * CZ/SK multi-host live desks. Measured captions: sk-orig (original) + cs auto. Prefer original Slovak, then Czech tracks, then en. Deepgram cs is the nearest shipped model until a Slovak pilot is measured. The VTT carries the channel so intermediates stay untracked.
+ * CZ/SK multi-host live desks. Measured captions: sk-orig (original) + cs auto. Prefer original Slovak, then Czech tracks, then en. Speech-to-text runs in cs, the nearest measured language, until a Slovak pilot is measured. The VTT carries the channel so intermediates stay untracked.
  *
  * WHY IT LIVES HERE
  *
@@ -85,7 +85,7 @@ function channelFromSourceUrl(sourceUrl) {
  */
 const TRANSCRIPT_DEFAULTS = {
   subLangs: 'sk-orig,cs-orig,cs,en',
-  deepgramLanguage: 'cs',
+  sttLanguage: 'cs',
   vttSuffix: 'fundedmind',
 };
 

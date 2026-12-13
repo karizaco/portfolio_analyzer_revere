@@ -109,6 +109,8 @@ order and records them in `schema_version`:
 | 4 | adds `catalog_runs.not_listed_count` |
 | 5 | adds `catalog_runs.listing_complete` |
 | 6 | adds `catalog_runs.row_count_kind`, then reconstructs it for the old rows |
+| 7–11 | caption availability, date lookups, `analysis_state`, `ocr_scan_outcomes`, `discord_sources.author_id` (see the comments in `_apply_migrations`) |
+| 12 | REBUILDS `video_transcripts` so `provider` accepts every speech-to-text provider (Speechmatics, Gladia, AssemblyAI, Cloudflare beside youtube_auto/manual/deepgram); same ids and rows, counted before and after. Measured on a backup copy of the catalog 2026-12-12: 5,635 rows before and after. The JS tools refuse a paid run on an unmigrated catalog and name `node tools/runWhiteboardWorker.js init` (`docs/infra/speech-to-text.md`) |
 
 **`row_count` means two different things.** A catalog run counts the rows a
 channel listing yielded; a `fill-dates` run counts the videos in its work

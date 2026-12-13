@@ -455,6 +455,102 @@ def _apply_migrations(connection: sqlite3.Connection) -> None:
         )
         connection.commit()
 
+    # Version 12: a transcript may come from any speech-to-text provider.
+    #
+    # `video_transcripts.provider` had CHECK (provider IN ('youtube_auto',
+    # 'deepgram', 'manual')), so a transcript from Speechmatics, Gladia,
+    # AssemblyAI or Cloudflare could not be recorded at all -- the insert
+    # fails. SQLite cannot change a CHECK in place, so the table is REBUILT
+    # with the wider list (src/transcript/stt/providers.js names the same
+    # providers): same columns, same ids, same rows, counted before and
+    # after. A catalog whose table already has the wider list (a fresh
+    # clone, which gets it from schema.sql) is left alone.
+    if current < 12:
+        row = connection.execute(
+            "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'video_transcripts'"
+        ).fetchone()
+        if row is not None and "'speechmatics'" not in (row['sql'] or ''):
+            _rebuild_video_transcripts_v12(connection)
+        connection.execute(
+            "INSERT OR IGNORE INTO schema_version (version) VALUES (12)"
+        )
+        connection.commit()
+
+
+# The table as version 12 makes it. Frozen here, as a migration's own copy:
+# schema.sql may change the table again later, and that is a new version.
+_VIDEO_TRANSCRIPTS_V12 = '''
+CREATE TABLE video_transcripts_v12 (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    video_id TEXT NOT NULL,
+    provider TEXT NOT NULL CHECK (provider IN (
+        'youtube_auto', 'manual', 'deepgram', 'speechmatics', 'gladia', 'assemblyai', 'cloudflare'
+    )),
+    language TEXT NOT NULL DEFAULT '',
+    transcript_path TEXT NOT NULL DEFAULT '',
+    segment_count INTEGER NOT NULL DEFAULT 0,
+    -- Provider-reported quality, when there is one. Most speech-to-text
+    -- providers return a per-word confidence; the YouTube auto-captions
+    -- (and Whisper) carry none, so this stays NULL for them rather than
+    -- being invented.
+    quality_score REAL,
+    -- md5 of the transcript text. Two runs of the same provider over the
+    -- same video produce the same text, so this is what makes a re-run
+    -- idempotent instead of a second row.
+    checksum TEXT NOT NULL DEFAULT '',
+    fetched_at TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(video_id)
+)
+'''
+
+_VIDEO_TRANSCRIPTS_COLUMNS = (
+    'id', 'video_id', 'provider', 'language', 'transcript_path', 'segment_count',
+    'quality_score', 'checksum', 'fetched_at', 'created_at', 'updated_at',
+)
+
+
+def _rebuild_video_transcripts_v12(connection: sqlite3.Connection) -> None:
+    """Rebuild video_transcripts with the version 12 CHECK, keeping every row and id.
+
+    SQLite's own recipe for a constraint change: foreign keys off, create the
+    new table, copy, drop the old one, rename, recreate the index -- in ONE
+    transaction, so an interrupted run leaves the old table untouched.
+    """
+    existing = {
+        row['name'] for row in connection.execute('PRAGMA table_info(video_transcripts)')
+    }
+    columns = ', '.join(name for name in _VIDEO_TRANSCRIPTS_COLUMNS if name in existing)
+    connection.commit()
+    # PRAGMA foreign_keys cannot change inside a transaction, so it is
+    # switched off before BEGIN and back on after COMMIT.
+    connection.execute('PRAGMA foreign_keys = OFF')
+    try:
+        connection.execute('BEGIN IMMEDIATE')
+        connection.execute('DROP TABLE IF EXISTS video_transcripts_v12')
+        connection.execute(_VIDEO_TRANSCRIPTS_V12)
+        connection.execute(
+            f'INSERT INTO video_transcripts_v12 ({columns}) SELECT {columns} FROM video_transcripts'
+        )
+        before = connection.execute('SELECT COUNT(*) AS n FROM video_transcripts').fetchone()['n']
+        after = connection.execute('SELECT COUNT(*) AS n FROM video_transcripts_v12').fetchone()['n']
+        if before != after:
+            raise RuntimeError(
+                f'video_transcripts rebuild copied {after} of {before} rows; nothing was changed'
+            )
+        connection.execute('DROP TABLE video_transcripts')
+        connection.execute('ALTER TABLE video_transcripts_v12 RENAME TO video_transcripts')
+        connection.execute(
+            'CREATE INDEX IF NOT EXISTS idx_video_transcripts_provider ON video_transcripts(provider)'
+        )
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.execute('PRAGMA foreign_keys = ON')
+
 
 def initialize_schema(connection: sqlite3.Connection) -> None:
     """Load and execute data/db/schema.sql, then run any pending data migrations."""

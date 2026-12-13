@@ -1,29 +1,33 @@
 'use strict';
 
-// Transcribe KryptoSpace episodes with Deepgram -- the PRIMARY route.
+// Transcribe KryptoSpace episodes with speech-to-text -- the PRIMARY route.
 //
-// WHY DEEPGRAM, AND WHY DIARIZED
+// WHY SPEECH-TO-TEXT, AND WHY DIARIZED
 //
 // Every score in this source is PER PERSON (the user's rule, 2026-12-03),
 // and on KryptoSpace the calls are made by the guests: Adam Kracík's market
 // analysis, the HOPIUM panel, Bybit's David Zábranský. YouTube's captions
-// carry no speakers at all; Deepgram with `diarize=true` labels every
-// utterance with a voice (0, 1, 2 ...), and src/kryptospace/speakers.js
-// names the voices. So this route is the one that makes a per-person score
-// possible, and it runs on the publisher's own MP3 from the RSS enclosure
-// -- no YouTube request, so no YouTube throttling.
+// carry no speakers at all; a diarizing provider labels every utterance
+// with a voice (0, 1, 2 ...), and src/kryptospace/speakers.js names the
+// voices. So this route is the one that makes a per-person score possible,
+// and it runs on the publisher's own MP3 from the RSS enclosure -- no
+// YouTube request, so no YouTube throttling.
 //
-// THE LANGUAGE IS `cs`, PER CALL. It selects Deepgram's ACOUSTIC MODEL;
+// THE PROVIDER is configuration (src/transcript/stt: STT_PROVIDERS, or
+// `--stt-provider`): Deepgram, Speechmatics, Gladia, AssemblyAI, or
+// Cloudflare's nova-3. A provider that cannot label speakers (Cloudflare's
+// Whisper) is never used while the run is diarized.
+//
+// THE LANGUAGE IS `cs`, PER CALL. It selects the provider's ACOUSTIC MODEL;
 // the wrong one produces almost no transcript, not a worse one.
 //
-// THE COST. 182 hours is about 10,900 minutes. The repository quotes two
-// nova-2 rates ($0.0043/min in fetchAsymTranscripts.js, $0.0077/min in
-// docs/sources/komar.md), and diarization may be billed on top --
-// `--dry-run` prints the minutes and both estimates before a cent is spent.
+// THE COST. 182 hours is about 10,900 minutes; `--dry-run` prints the
+// minutes and every usable provider's estimate before a cent is spent.
 //
-// WHEN THE ACCOUNT IS EXHAUSTED. An HTTP 401, 402 or 403 from Deepgram is
-// the ACCOUNT (its limit or its key), not this episode, so the run STOPS
-// and says so -- the remaining episodes keep their YouTube captions as the
+// WHEN THE ACCOUNTS ARE EXHAUSTED. An account that refuses (credit or key)
+// is skipped and the SAME episode moves to the next account, then to the
+// next provider. When every provider has refused, the run STOPS and says
+// so -- the remaining episodes keep their YouTube captions as the
 // registered transcript (tools/fetchKryptospaceCaptions.js), and a later
 // run picks them up where this one stopped.
 //
@@ -34,7 +38,9 @@
 //   video_transcripts + transcript_segments     the index and the segment cache
 //                                               (replacing a caption transcript)
 //   videos.transcript_*                         the catalog's own pointer
-//   kryptospace_episodes.deepgram_*             the route's state
+//   kryptospace_episodes.deepgram_*             the voice route's state (the columns keep
+//                                               their old name; `primary_provider` says
+//                                               which provider made the transcript)
 //
 // The MP3 is downloaded to data/video_pipeline/audio_kryptospace/ (untracked),
 // checked against the feed's duration, down-mixed to 16 kHz mono for the
@@ -45,6 +51,7 @@
 //   node tools/fetchKryptospaceTranscripts.js --limit 5
 //   node tools/fetchKryptospaceTranscripts.js --video-id kryptospace_<uuid>[,kryptospace_<uuid>...]
 //   node tools/fetchKryptospaceTranscripts.js --series hopium --limit 3
+//   node tools/fetchKryptospaceTranscripts.js --stt-provider speechmatics,gladia --limit 2
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -57,9 +64,9 @@ const { DatabaseSync } = require('node:sqlite');
 const { attachDerived } = require('../src/db/derivedStore');
 const { attachSegments } = require('../src/transcript/segmentStore');
 const { loadEnv } = require('../src/transcript/loadEnv');
-const { extractAudio, transcribeAudio } = require('../src/transcript/deepgramClient');
-const { deepgramKeyPool, transcribeWithKeyPool } = require('../src/transcript/deepgramKeys');
-const { normalizeTranscript } = require('../src/transcript/transcriptNormalize');
+const { extractAudio } = require('../src/transcript/stt/audio');
+const stt = require('../src/transcript/stt');
+const { assertCatalogAcceptsProviders } = require('../src/transcript/stt/catalogProviders');
 const { downloadTo, progressLine } = require('../src/media/httpDownload');
 const { ensureFreeSpace, probeAudio, takeDownloadLock } = require('../src/asym/mediaStore');
 const { KRYPTOSPACE_CHANNEL, KRYPTOSPACE_LANGUAGE } = require('../src/kryptospace/channel');
@@ -74,17 +81,13 @@ const TRANSCRIPTS_DIR = process.env.KRYPTOSPACE_TRANSCRIPTS_DIR
 const AUDIO_DIR = process.env.KRYPTOSPACE_AUDIO_DIR
   || path.join(ROOT, 'data', 'video_pipeline', 'audio_kryptospace');
 
-/** The two nova-2 rates this repository quotes, per minute of audio. */
-const QUOTED_RATES = [0.0043, 0.0077];
-
 /**
- * The Deepgram accounts, in order (DEEPGRAM_API_KEY, DEEPGRAM_API_KEY_2, ...).
- * An account that answers 401/402/403 is skipped for the rest of the run and
- * the SAME episode is retried on the next one; the run stops only when every
- * account has refused. See src/transcript/deepgramKeys.js.
+ * The run's speech-to-text state: an account that refuses is skipped for the
+ * rest of the run and the SAME episode is retried on the next account, then
+ * the next provider; the run stops only when every provider has refused.
+ * See src/transcript/stt/index.js.
  */
-const KEY_POOL = deepgramKeyPool();
-const KEY_STATE = { exhausted: new Set(), log: (line) => console.error(`[kryptospace-deepgram] ${line}`) };
+const STT_STATE = stt.createRunState((line) => console.error(`[kryptospace-stt] ${line}`));
 
 const argv = process.argv.slice(2);
 function readFlag(name) {
@@ -101,6 +104,7 @@ const options = {
   series: readFlag('--series') || '',
   order: readFlag('--order') === 'newest' ? 'DESC' : 'ASC',
   diarize: !argv.includes('--no-diarize'),
+  sttProviders: readFlag('--stt-provider') || '',
   // Podcast hosts can insert ads, so the file may differ from the feed's
   // stated duration by more than the 2% the video pipeline allows.
   durationTolerance: Number(readFlag('--duration-tolerance')) || 0.05,
@@ -172,16 +176,16 @@ function registerTranscript(db, episode, segments, filePath, meta) {
   try {
     db.prepare(`
       INSERT INTO video_transcripts (video_id, provider, language, transcript_path, segment_count, quality_score, checksum, fetched_at)
-      VALUES (?, 'deepgram', ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(video_id) DO UPDATE SET
         provider = excluded.provider, language = excluded.language, transcript_path = excluded.transcript_path,
         segment_count = excluded.segment_count, quality_score = excluded.quality_score, checksum = excluded.checksum,
         fetched_at = excluded.fetched_at, updated_at = datetime('now')
-    `).run(episode.video_id, meta.language, relPath, segments.length, quality, checksum, now);
+    `).run(episode.video_id, meta.provider, meta.language, relPath, segments.length, quality, checksum, now);
     const transcriptId = Number(db.prepare('SELECT id FROM video_transcripts WHERE video_id = ?').get(episode.video_id).id);
 
-    // A re-run, or a Deepgram transcript replacing the caption one, must
-    // not leave the old segments beside the new ones.
+    // A re-run, or a speech-to-text transcript replacing the caption one,
+    // must not leave the old segments beside the new ones.
     db.prepare('DELETE FROM transcript_segments WHERE transcript_id = ?').run(transcriptId);
     const insert = db.prepare(
       'INSERT INTO transcript_segments (transcript_id, video_id, segment_index, start_sec, end_sec, text, confidence) VALUES (?, ?, ?, ?, ?, ?, ?)',
@@ -202,7 +206,7 @@ function registerTranscript(db, episode, segments, filePath, meta) {
       deepgram_at: now,
       audio_bytes: meta.audioBytes,
       audio_duration_sec: meta.audioDuration,
-      primary_provider: 'deepgram',
+      primary_provider: meta.provider,
     });
     db.exec('COMMIT');
   } catch (error) {
@@ -228,12 +232,12 @@ async function transcribeEpisode(db, episode, summary) {
   if (!fs.existsSync(mp3)) {
     await downloadTo(episode.enclosure_url, partial, {
       headers: { 'User-Agent': 'Mozilla/5.0 (podcast-catalog)' },
-      onProgress: options.json ? null : (info) => console.log(progressLine(`[kryptospace-deepgram] ${label}`, info)),
+      onProgress: options.json ? null : (info) => console.log(progressLine(`[kryptospace-stt] ${label}`, info)),
     });
     fs.renameSync(partial, mp3);
   }
 
-  // 2. Is it all of it? A truncated MP3 still decodes, and Deepgram would
+  // 2. Is it all of it? A truncated MP3 still decodes, and a provider would
   //    transcribe it without complaint -- only the length gives it away.
   const probe = probeAudio(mp3);
   const expected = Number(episode.duration_sec) || 0;
@@ -246,27 +250,30 @@ async function transcribeEpisode(db, episode, summary) {
     }
   }
 
-  // 3. 16 kHz mono for the upload -- a quarter of the bytes, the rate
-  //    Deepgram recommends for speech.
+  // 3. 16 kHz mono for the upload -- a quarter of the bytes, the rate the
+  //    providers recommend for speech.
   const extracted = extractAudio(mp3, upload);
   if (!extracted.ok) throw new Error(`audio down-mix failed: ${extracted.error}`);
 
-  // 4. Deepgram, on the first account in the pool that still has credit.
-  const result = await transcribeWithKeyPool(
-    (apiKey) => transcribeAudio(upload, { apiKey, language: KRYPTOSPACE_LANGUAGE, diarize: options.diarize }),
-    KEY_POOL,
-    KEY_STATE,
-  );
+  // 4. Speech-to-text, on the first provider and account that still has credit.
+  const result = await stt.transcribe(upload, {
+    language: KRYPTOSPACE_LANGUAGE,
+    diarize: options.diarize,
+    providers: options.sttProviders,
+    state: STT_STATE,
+    durationSec: probe.duration,
+  });
   if (!result.ok) {
-    const error = new Error(result.error || 'Deepgram failed');
-    // Every account refused: that is the pool, not this episode.
+    const error = new Error(result.error || 'speech-to-text failed');
+    // Every provider refused: that is the accounts, not this episode.
     if (result.allExhausted) error.stopRun = true;
     error.status = result.status;
     throw error;
   }
-  summary.by_key[result.keyName] = (summary.by_key[result.keyName] || 0) + 1;
-  const segments = normalizeTranscript(result.payload, 'deepgram');
-  if (!segments.length) throw new Error('Deepgram returned no speech');
+  const keyLabel = `${result.provider}:${result.keyName}`;
+  summary.by_key[keyLabel] = (summary.by_key[keyLabel] || 0) + 1;
+  const segments = result.segments;
+  if (!segments.length) throw new Error(`${result.provider} returned no speech`);
   const speakers = new Set(segments.map((s) => s.speaker).filter((s) => s !== undefined)).size;
 
   // 5. The record, then the index.
@@ -274,7 +281,7 @@ async function transcribeEpisode(db, episode, summary) {
   const filePath = path.join(TRANSCRIPTS_DIR, `${episode.video_id}.json`);
   fs.writeFileSync(filePath, JSON.stringify({
     video_id: episode.video_id,
-    provider: 'deepgram',
+    provider: result.provider,
     language: result.language || KRYPTOSPACE_LANGUAGE,
     model: result.model || '',
     diarize: Boolean(result.diarize),
@@ -283,6 +290,7 @@ async function transcribeEpisode(db, episode, summary) {
     segments,
   }, null, 2), 'utf8');
   registerTranscript(db, episode, segments, filePath, {
+    provider: result.provider,
     language: result.language || KRYPTOSPACE_LANGUAGE,
     model: result.model,
     speakers,
@@ -294,45 +302,60 @@ async function transcribeEpisode(db, episode, summary) {
 
   summary.transcribed += 1;
   summary.minutes += probe.duration / 60;
-  summary.rows.push({ video_id: episode.video_id, episode: episode.episode_number, segments: segments.length, speakers });
-  console.log(`[kryptospace-deepgram] ${label} transcribed: ${segments.length} segments, ${speakers} speaker(s)`);
+  summary.rows.push({ video_id: episode.video_id, episode: episode.episode_number, provider: result.provider, segments: segments.length, speakers });
+  console.log(`[kryptospace-stt] ${label} transcribed by ${result.provider} ${result.model || ''}: ${segments.length} segments, ${speakers} speaker(s)`);
 }
 
 async function main() {
   const db = openCatalog();
   const work = workList(db);
   const minutes = work.reduce((s, e) => s + (Number(e.duration_sec) || 0), 0) / 60;
+  const resolved = stt.resolveProviderChain({
+    requested: options.sttProviders,
+    needDiarize: options.diarize,
+    language: KRYPTOSPACE_LANGUAGE,
+  });
   const summary = {
     candidates: work.length,
     minutes_planned: Math.round(minutes),
-    estimate_usd: QUOTED_RATES.map((rate) => ({ rate_per_min: rate, usd: Number((minutes * rate).toFixed(2)) })),
+    providers: resolved.chain,
+    skipped_providers: resolved.skipped,
+    estimate_usd: resolved.chain.map((name) => ({
+      provider: name,
+      usd_per_hour: stt.APPROX_USD_PER_HOUR[name],
+      usd: Number(((minutes / 60) * stt.APPROX_USD_PER_HOUR[name]).toFixed(2)),
+    })),
     diarize: options.diarize,
     transcribed: 0,
     failed: 0,
     stopped: '',
     minutes: 0,
-    keys: KEY_POOL.map((k) => k.name),
     by_key: {},
     rows: [],
     failures: [],
   };
 
-  console.log(`[kryptospace-deepgram] ${work.length} episode(s), ${summary.minutes_planned} min of audio;`
-    + ` estimate ${summary.estimate_usd.map((e) => `$${e.usd} at $${e.rate_per_min}/min`).join(' or ')}`
-    + `${options.diarize ? ' (diarized; check whether the plan bills diarization extra)' : ''}`);
-  console.log(`[kryptospace-deepgram] ${KEY_POOL.length} Deepgram account(s) configured: ${summary.keys.join(', ') || 'none'}`);
+  console.log(`[kryptospace-stt] ${work.length} episode(s), ${summary.minutes_planned} min of audio`
+    + `${options.diarize ? ' (diarized)' : ''}`);
+  console.log(`[kryptospace-stt] ${stt.describeChain(resolved)}`);
+  for (const estimate of summary.estimate_usd) {
+    console.log(`[kryptospace-stt]   ${estimate.provider}: about $${estimate.usd} at ~$${estimate.usd_per_hour}/h (approximate list price, 2026-12-12)`);
+  }
 
   if (options.dryRun || !work.length) {
-    if (options.dryRun) console.log('[kryptospace-deepgram] dry run: nothing was downloaded or transcribed.');
+    if (options.dryRun) console.log('[kryptospace-stt] dry run: nothing was downloaded or transcribed.');
     db.close();
     if (options.json) console.log(JSON.stringify(summary, null, 2));
     return;
   }
-  if (!KEY_POOL.length) {
+  if (!resolved.chain.length) {
     db.close();
-    console.error('[kryptospace-deepgram] no Deepgram key is set (.env: DEEPGRAM_API_KEY, DEEPGRAM_API_KEY_2, ...).');
+    console.error('[kryptospace-stt] no speech-to-text provider can do this run (.env: DEEPGRAM_API_KEY, SPEECHMATICS_API_KEY,'
+      + ' GLADIA_API_KEY, ASSEMBLYAI_API_KEY ...; see .env.example).');
     process.exit(1);
   }
+  // A transcript the catalog would refuse is never paid for.
+  assertCatalogAcceptsProviders(db, resolved.chain);
 
   const lock = takeDownloadLock(AUDIO_DIR);
   try {
@@ -347,12 +370,12 @@ async function main() {
           deepgram_status: error.stopRun && error.status ? 'limit' : 'failed',
           deepgram_error: message.slice(0, 500),
         });
-        console.error(`[kryptospace-deepgram] #${episode.episode_number} ${episode.video_id} failed: ${message}`);
+        console.error(`[kryptospace-stt] #${episode.episode_number} ${episode.video_id} failed: ${message}`);
         if (error.stopRun) {
           summary.stopped = message;
-          console.error('[kryptospace-deepgram] STOPPING: every Deepgram account refused (credit or key), or the disk is full --'
-            + ' not this episode. Add an account as DEEPGRAM_API_KEY_2 (or _3 ...) in .env and re-run; it resumes where it stopped.'
-            + ' The YouTube captions stay the registered transcript meanwhile.');
+          console.error('[kryptospace-stt] STOPPING: every speech-to-text provider refused (credit or key), or the disk is full --'
+            + ' not this episode. Add an account (e.g. DEEPGRAM_API_KEY_2, SPEECHMATICS_API_KEY ...) in .env and re-run;'
+            + ' it resumes where it stopped. The YouTube captions stay the registered transcript meanwhile.');
           break;
         }
       }
@@ -365,12 +388,12 @@ async function main() {
 
   summary.minutes = Math.round(summary.minutes);
   if (options.json) console.log(JSON.stringify(summary, null, 2));
-  console.log(`[kryptospace-deepgram] transcribed=${summary.transcribed} failed=${summary.failed}`
+  console.log(`[kryptospace-stt] transcribed=${summary.transcribed} failed=${summary.failed}`
     + ` minutes=${summary.minutes}${summary.stopped ? ' (STOPPED)' : ''}`);
   if (summary.stopped) process.exitCode = 3;
 }
 
 main().catch((error) => {
-  console.error(`[kryptospace-deepgram] failed: ${error && error.stack ? error.stack : error}`);
+  console.error(`[kryptospace-stt] failed: ${error && error.stack ? error.stack : error}`);
   process.exit(1);
 });

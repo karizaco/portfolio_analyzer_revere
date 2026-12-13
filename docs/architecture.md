@@ -55,7 +55,7 @@ has one writer: `docs/infra/data-layout.md`, and the one-time steps on the other
 | FundedMind | YouTube transcripts | `src/fundedmind/` | `docs/fundedmind-source-plan.md`, `docs/fundedmind-setup-pairing.md` |
 | MartinLukkt | YouTube transcripts | `src/martinlukkt/` | `docs/martinlukkt-source-plan.md` |
 | TradeCZ / Petr Plechac | YouTube captions and a podcast; also Discord and Telegram | `src/tradecz/`, `src/discord/plechac/` | `docs/sources/tradecz.md`, `docs/sources/discord-plechac.md`, `docs/tradecz-quality-and-catalog.md` |
-| KryptoSpace | Czech crypto podcast, Deepgram with speakers | `src/kryptospace/`, `src/podcast/` | `docs/sources/kryptospace.md`, `docs/kryptospace-source.md` |
+| KryptoSpace | Czech crypto podcast, speech-to-text with speakers | `src/kryptospace/`, `src/podcast/` | `docs/sources/kryptospace.md`, `docs/kryptospace-source.md` |
 | CZ/SK podcasts, Hedgeye | podcasts | `src/podcasts/` | `docs/sources/telegram-stocktwits-etoro.md`, `docs/hedgeye-mccullough-source.md` |
 | X | posts (Keith McCullough and other accounts) | `src/x/` | `docs/sources/x.md`, `docs/x-source-plan.md` |
 | Discord traders | posts: drendel, ariel, HariSeldon, Plechac, Monoszon, Martin Klass, RealDayTrading | `src/discord/` | `docs/sources/discord.md`, `docs/sources/discord-*.md`, `docs/discord-traders.md` |
@@ -72,7 +72,7 @@ has one writer: `docs/infra/data-layout.md`, and the one-time steps on the other
 | layer | code | doc |
 | --- | --- | --- |
 | the databases | `src/db/` | `docs/infra/catalog.md`, `docs/infra/data-layout.md` |
-| transcripts: normalise, Deepgram, the extract runner, the segment cache | `src/transcript/` | `docs/infra/signal-extraction.md`, `docs/infra/captions-and-transcripts.md` |
+| transcripts: normalise, speech-to-text (`stt/`: Deepgram, Speechmatics, Gladia, AssemblyAI, Cloudflare), the extract runner, the segment cache | `src/transcript/` | `docs/infra/signal-extraction.md`, `docs/infra/captions-and-transcripts.md`, `docs/infra/speech-to-text.md` |
 | tickers and lexicons | `src/normalize/`, `config/` | `docs/infra/confirmed-names.md` |
 | OCR and video frames | `src/ocr/`, `src/video/`, `src/parse/`, `src/table/` | `docs/ocr/` |
 | channels and the source registry | `src/sources/channels.js`, `src/sources/registry.js` | `docs/infra/channel-registry.md` |

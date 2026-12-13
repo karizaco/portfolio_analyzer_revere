@@ -13,6 +13,7 @@
  *   node tools/worktree.js list
  *   node tools/worktree.js remove <branch|path> [--delete-branch] [--force]
  *   node tools/worktree.js prepare-pull [--ref origin/main] [--apply] [--no-fetch]
+ *   node tools/worktree.js pull [--ref origin/main] [--dry-run] [--allow-db] [--no-fetch]
  *
  * WHERE. A worktree goes to <parent of the main checkout>/<its name>.worktrees/
  * <branch, with / turned into ->. ONE link, <...>.worktrees/node_modules ->
@@ -30,10 +31,15 @@
  * pull brings (`git hash-object` against the incoming blob, so line endings are
  * filtered the way git filters them). With --apply it deletes ONLY the
  * identical ones, which the pull puts back. It also lists the tracked files you
- * changed that the pull changes too: commit those first, or `git pull --autostash`.
+ * changed that the pull changes too.
+ *
+ * PULL. Brings a checkout with uncommitted work up to date without stashing it
+ * (see pull() below). Never `git pull --autostash` in the shared checkout: it
+ * stashes and resets every modified tracked file, the live catalog included.
  */
 
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
 
@@ -236,10 +242,228 @@ function report(result) {
   }
   lines.push(`  tracked files you changed that the pull also changes: ${result.overlapping.length}`);
   for (const file of result.overlapping) lines.push(`      ${file}`);
-  if (result.overlapping.length) lines.push('    -> commit them first, or pull with: git pull --autostash');
+  if (result.overlapping.length) {
+    lines.push('    -> node tools/worktree.js pull merges them in place (never git pull --autostash here)');
+  }
   const blocked = result.different.length || result.overlapping.length || (!result.applied && result.identical.length);
   lines.push(blocked ? '  the pull is not clear yet' : '  nothing blocks the pull');
   return { text: lines.join('\n'), blocked: Boolean(blocked) };
+}
+
+// A database a writer may have open. A pull that changes one is refused unless
+// --allow-db: replacing it under an open connection corrupts it.
+const DB_FILE = /\.(sqlite3?|db)(-wal|-shm|-journal)?$/i;
+
+/** `git diff --name-status -z`: status letter by path. */
+function nameStatus(text) {
+  const parts = nulList(text);
+  const out = new Map();
+  for (let i = 0; i + 1 < parts.length; i += 2) out.set(parts[i + 1], parts[i][0]);
+  return out;
+}
+
+function gitBuffer(cwd, args, input) {
+  return execFileSync('git', args, {
+    cwd, input, stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 1024 * 1024 * 1024,
+  });
+}
+
+/** Blob ids of files as git would store them (filters applied by path). */
+function cleanHashes(top, files) {
+  return files.length
+    ? git(top, ['hash-object', '--stdin-paths'], { input: `${files.join('\n')}\n` }).trim().split('\n')
+    : [];
+}
+
+function blobIds(top, ref, files) {
+  return new Map(inChunks(files, 200, (chunk) => nulList(git(top, ['ls-tree', '-z', ref, '--', ...chunk]))
+    .map((entry) => {
+      const tab = entry.indexOf('\t');
+      return [entry.slice(tab + 1), entry.slice(0, tab).split(' ')[2]];
+    })));
+}
+
+function isBinaryChange(top, args) {
+  return /^-\t-\t/.test(git(top, ['diff', '--numstat', ...args]));
+}
+
+/** 3-way merge of one file: base HEAD, ours the working copy, theirs the target. */
+function mergeOne(top, file, target, scratch) {
+  const oursRaw = fs.readFileSync(path.join(top, file));
+  const oursBlob = git(top, ['hash-object', '-w', `--path=${file}`, '--stdin'], { input: oursRaw }).trim();
+  const parts = {
+    base: gitBuffer(top, ['show', `HEAD:${file}`]),
+    ours: gitBuffer(top, ['cat-file', 'blob', oursBlob]),
+    theirs: gitBuffer(top, ['show', `${target}:${file}`]),
+  };
+  const paths = {};
+  for (const [name, data] of Object.entries(parts)) {
+    paths[name] = path.join(scratch, `${name}-${Object.keys(paths).length}`);
+    fs.writeFileSync(paths[name], data);
+  }
+  const result = spawnSync('git', ['merge-file', '-p', paths.ours, paths.base, paths.theirs], {
+    cwd: top, maxBuffer: 1024 * 1024 * 1024,
+  });
+  if (result.status !== 0) {
+    return { conflict: result.status > 0 && result.status < 128 ? `${result.status} conflict(s)` : 'git merge-file failed' };
+  }
+  const mergedBlob = git(top, ['hash-object', '-w', '--no-filters', '--stdin'], { input: result.stdout }).trim();
+  return { file, oursRaw, working: gitBuffer(top, ['cat-file', '--filters', `--path=${file}`, mergedBlob]) };
+}
+
+function save(root, file, data) {
+  const target = path.join(root, file);
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(target, data);
+}
+
+/**
+ * Bring a checkout with uncommitted work up to date WITHOUT stashing it.
+ *
+ * `git pull --autostash` stashes every modified tracked file and resets it,
+ * then puts it back. In the shared checkout that includes the live catalog
+ * while a crawl has it open, so it is never used there. This touches ONLY the
+ * files the pull changes:
+ *   - it fast-forwards or refuses: local commits are integrated on a branch
+ *     first (docs/runbooks/parallel-sessions.md);
+ *   - a file the pull creates that already exists here, untracked or ignored,
+ *     is removed when identical (the pull puts it back) and refused when not;
+ *   - a modified file the pull also changes is merged 3-way (base HEAD, yours,
+ *     the target's); a conflict, a binary, a deletion or a database refuses;
+ *   - a database the pull would change refuses unless allowDb.
+ * Nothing changes until every check has passed. Then: the files it will touch
+ * are backed up, the overlapping ones are put back to HEAD, `git merge
+ * --ff-only` runs, and each merged version is written only if the file is
+ * exactly what git just checked out.
+ *
+ * @param {string} cwd
+ * @param {{ref?: string, fetch?: boolean, dryRun?: boolean, allowDb?: boolean, backupRoot?: string}} [options]
+ */
+function pull(cwd, { ref = 'origin/main', fetch = true, dryRun = false, allowDb = false, backupRoot } = {}) {
+  const top = git(cwd, ['rev-parse', '--show-toplevel']).trim();
+  const gitDir = path.resolve(top, git(top, ['rev-parse', '--git-dir']).trim());
+  const plan = { ref, refused: [], changed: 0, blockers: [], merged: [], skipped: [], dryRun };
+  for (const name of ['index.lock', 'MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'rebase-merge', 'rebase-apply']) {
+    if (fs.existsSync(path.join(gitDir, name))) plan.refused.push(`${name} exists: another git operation is in progress`);
+  }
+  if (plan.refused.length) return plan;
+  if (fetch && ref.startsWith('origin/') && hasOrigin(top)) git(top, ['fetch', '-q', 'origin']);
+  plan.head = git(top, ['rev-parse', 'HEAD']).trim();
+  plan.target = git(top, ['rev-parse', '--verify', `${ref}^{commit}`]).trim();
+  if (plan.head === plan.target) return { ...plan, upToDate: true };
+  if (spawnSync('git', ['merge-base', '--is-ancestor', 'HEAD', plan.target], { cwd: top }).status !== 0) {
+    const ahead = git(top, ['rev-list', '--count', `${plan.target}..HEAD`]).trim();
+    plan.refused.push(`HEAD has ${ahead} commit(s) that ${ref} lacks: merge ${ref} into them on a branch first `
+      + '(docs/runbooks/parallel-sessions.md)');
+    return plan;
+  }
+  if (spawnSync('git', ['diff', '--cached', '--quiet'], { cwd: top }).status !== 0) {
+    plan.refused.push('there are staged changes: commit or unstage them first');
+    return plan;
+  }
+
+  const incoming = nameStatus(git(top, ['diff', '--no-renames', '--name-status', '-z', 'HEAD', plan.target]));
+  const local = nameStatus(git(top, ['diff', '--no-renames', '--name-status', '-z']));
+  plan.changed = incoming.size;
+  if (!allowDb) {
+    const dbs = [...incoming.keys()].filter((f) => DB_FILE.test(f));
+    if (dbs.length) plan.refused.push(`the pull changes ${dbs.join(', ')}: stop whatever writes it, then pass --allow-db`);
+  }
+
+  const existing = [...incoming].filter(([f, s]) => s === 'A' && fs.existsSync(path.join(top, f))).map(([f]) => f);
+  const dirs = existing.filter((f) => !fs.statSync(path.join(top, f)).isFile());
+  for (const f of dirs) plan.refused.push(`${f}: the pull creates it, and a directory is in the way`);
+  const files = existing.filter((f) => !dirs.includes(f));
+  const theirBlobs = blobIds(top, plan.target, files);
+  cleanHashes(top, files).forEach((hash, i) => {
+    if (hash === theirBlobs.get(files[i])) plan.blockers.push(files[i]);
+    else plan.refused.push(`${files[i]}: a copy here, untracked or ignored, differs from what the pull brings`);
+  });
+
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'worktree-pull-merge-'));
+  try {
+    for (const [file, mine] of local) {
+      const theirs = incoming.get(file);
+      if (!theirs) continue;
+      const why = [];
+      if (mine !== 'M') why.push(mine === 'D' ? 'deleted here' : `changed here as ${mine}`);
+      if (theirs !== 'M') why.push(theirs === 'D' ? 'the pull deletes it' : `the pull changes it as ${theirs}`);
+      if (DB_FILE.test(file)) why.push('a database');
+      if (!why.length && (isBinaryChange(top, ['HEAD', plan.target, '--', file]) || isBinaryChange(top, ['--', file]))) {
+        why.push('binary');
+      }
+      if (why.length) {
+        plan.refused.push(`${file}: you changed it and the pull changes it (${why.join(', ')})`);
+        continue;
+      }
+      const merge = mergeOne(top, file, plan.target, scratch);
+      if (merge.conflict) plan.refused.push(`${file}: your change and the pull's overlap (${merge.conflict})`);
+      else plan.merged.push(merge);
+    }
+  } finally {
+    fs.rmSync(scratch, { recursive: true, force: true });
+  }
+  if (plan.refused.length || dryRun) return plan;
+
+  // Everything checked. Back up what will be touched, then go.
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  plan.backup = fs.mkdtempSync(path.join(backupRoot || os.tmpdir(), `worktree-pull-${stamp}-`));
+  for (const m of plan.merged) save(plan.backup, m.file, m.oursRaw);
+  for (const f of plan.blockers) save(plan.backup, f, fs.readFileSync(path.join(top, f)));
+
+  // Compare-and-swap: nothing may have changed since the checks.
+  const moved = plan.merged.filter((m) => !fs.readFileSync(path.join(top, m.file)).equals(m.oursRaw)).map((m) => m.file);
+  cleanHashes(top, plan.blockers).forEach((hash, i) => {
+    if (hash !== theirBlobs.get(plan.blockers[i])) moved.push(plan.blockers[i]);
+  });
+  if (moved.length) {
+    plan.refused.push(`changed while checking, nothing was touched: ${moved.join(', ')}`);
+    return plan;
+  }
+
+  for (const f of plan.blockers) fs.unlinkSync(path.join(top, f));
+  if (plan.merged.length) git(top, ['checkout', '--', ...plan.merged.map((m) => m.file)]);
+  const ff = spawnSync('git', ['merge', '--ff-only', plan.target], { cwd: top, encoding: 'utf8' });
+  plan.gitOutput = `${ff.stdout || ''}${ff.stderr || ''}`.trim();
+  if (ff.status !== 0) {
+    for (const m of plan.merged) fs.writeFileSync(path.join(top, m.file), m.oursRaw);
+    for (const f of plan.blockers) save(top, f, fs.readFileSync(path.join(plan.backup, f)));
+    throw new Error(`git merge --ff-only failed; your files were put back (backup: ${plan.backup}):\n${plan.gitOutput}`);
+  }
+  for (const m of plan.merged) {
+    // Only if the file is exactly what git checked out: a concurrent edit wins.
+    if (spawnSync('git', ['diff', '--quiet', '--', m.file], { cwd: top }).status === 0) {
+      fs.writeFileSync(path.join(top, m.file), m.working);
+    } else {
+      plan.skipped.push(m.file);
+    }
+  }
+  return plan;
+}
+
+function pullReport(plan) {
+  const short = (sha) => String(sha || '').slice(0, 8);
+  const lines = [`pull ${plan.ref}${plan.head ? ` (${short(plan.head)} -> ${short(plan.target)})` : ''}:`];
+  if (plan.upToDate) return `${lines[0]}\n  already up to date`;
+  if (plan.changed) lines.push(`  files the pull changes: ${plan.changed}`);
+  if (plan.blockers.length) {
+    lines.push(`  untracked copies identical to what the pull brings: ${plan.blockers.length}`
+      + `${plan.dryRun || plan.refused.length ? '' : ' (removed; the pull put them back)'}`);
+  }
+  if (plan.merged.length) {
+    lines.push(`  your changes ${plan.dryRun || plan.refused.length ? 'to merge' : 'merged'} into the pulled files:`);
+    for (const m of plan.merged) lines.push(`      ${m.file}${plan.skipped.includes(m.file) ? '  (NOT written: it changed during the pull; your version is in the backup)' : ''}`);
+  }
+  if (plan.refused.length) {
+    lines.push('  REFUSED, nothing was changed:');
+    for (const why of plan.refused) lines.push(`      ${why}`);
+  } else if (plan.dryRun) {
+    lines.push('  dry run: nothing was changed');
+  } else {
+    lines.push(`  done${plan.backup ? `; the files it touched were backed up to ${plan.backup}` : ''}`);
+  }
+  if (plan.gitOutput) lines.push(...plan.gitOutput.split('\n').map((l) => `  | ${l}`));
+  return lines.join('\n');
 }
 
 function main() {
@@ -264,18 +488,27 @@ function main() {
     const r = remove(cwd, positional[0], { deleteBranch: flag('--delete-branch'), force: flag('--force') });
     console.log(`removed ${r.path}${r.unlinked.length ? `\n  unlinked first: ${r.unlinked.join(', ')}` : ''}`
       + `${r.branch ? `\n  ${r.branch}` : ''}${r.note ? `\n  note: ${r.note}` : ''}`);
+  } else if (command === 'pull') {
+    const plan = pull(cwd, {
+      ref: value('--ref', 'origin/main'), fetch: !flag('--no-fetch'), dryRun: flag('--dry-run'), allowDb: flag('--allow-db'),
+    });
+    console.log(pullReport(plan));
+    if (plan.refused.length || plan.skipped.length) process.exitCode = 1;
   } else if (command === 'prepare-pull') {
     const out = report(preparePull(cwd, { ref: value('--ref', 'origin/main'), apply: flag('--apply'), fetch: !flag('--no-fetch') }));
     console.log(out.text);
     if (out.blocked) process.exitCode = 1;
   } else {
     console.error('usage: node tools/worktree.js create <branch> [--base origin/main] | list | '
-      + 'remove <branch|path> [--delete-branch] [--force] | prepare-pull [--ref origin/main] [--apply]');
+      + 'remove <branch|path> [--delete-branch] [--force] | prepare-pull [--ref origin/main] [--apply] | '
+      + 'pull [--ref origin/main] [--dry-run] [--allow-db]');
     process.exitCode = 2;
   }
 }
 
-module.exports = { containerFor, create, mainCheckout, preparePull, remove, report, slugFor, worktrees };
+module.exports = {
+  containerFor, create, mainCheckout, preparePull, pull, pullReport, remove, report, slugFor, worktrees,
+};
 
 if (require.main === module) {
   try {

@@ -61,7 +61,9 @@ function channelFromSourceUrl(sourceUrl) {
 /**
  * How this channel's TRANSCRIPTS are read.
  *
- * Czech, with English auto-captions as a fallback. The Deepgram model is cs until a Slovak pilot is measured.
+ * Czech, with English auto-captions as a fallback. The speech-to-text
+ * language (`sttLanguage`, passed to whichever provider runs) is cs until a
+ * Slovak pilot is measured.
  *
  * WHY IT LIVES HERE
  *
@@ -73,7 +75,7 @@ function channelFromSourceUrl(sourceUrl) {
  */
 const TRANSCRIPT_DEFAULTS = {
   subLangs: 'cs-orig,en',
-  deepgramLanguage: 'cs',
+  sttLanguage: 'cs',
   vttSuffix: '',
 };
 

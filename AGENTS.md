@@ -13,7 +13,8 @@ the calls against the market.
   podcasts); posts (X, Discord servers, Telegram, StockTwits, eToro); documents and paid corpora
   (AsymTrading, Seeking Alpha, O'Connell, Komar, Lance Breitstein).
 - **Stack**: Node.js 24 (`node:sqlite`), Python 3 (`py -3`; yt-dlp, EasyOCR, sqlite3), ffmpeg,
-  Tesseract, sharp, Deepgram, SQLite. Windows, Git Bash.
+  Tesseract, sharp, speech-to-text (Deepgram, Speechmatics, Gladia, AssemblyAI or
+  Cloudflare Workers AI, through `src/transcript/stt/`), SQLite. Windows, Git Bash.
 - **Start here**: `docs/architecture.md` (how it fits together), `docs/README.md` (every doc).
 
 ## How to use these docs
@@ -110,8 +111,9 @@ Git cannot merge a SQLite file, so the tracked data has **one writer per file**:
 - While another session works in the main checkout, work on a branch in a checkout of your own:
   `node tools/worktree.js create <branch>`, and `node tools/worktree.js remove <branch>` from the
   main checkout when done. Never `git worktree remove` a worktree with a link inside it: git deletes
-  through the link. Before pulling into the main checkout, run `node tools/worktree.js prepare-pull`.
-  `docs/runbooks/parallel-sessions.md`.
+  through the link. Pull into the main checkout with `node tools/worktree.js pull` (dry run with
+  `--dry-run`), never `git pull --autostash`: autostash stashes and resets every modified file, the
+  live catalog included. `docs/runbooks/parallel-sessions.md`.
 - The other computer has one-time steps: `docs/runbooks/second-computer.md`.
 - Background: `docs/infra/data-layout.md`, `docs/infra/catalog.md`.
 
@@ -168,6 +170,7 @@ Read these only when the task needs them. `docs/README.md` lists every doc.
 | the TradingView positions-table reader | `docs/ocr/position-table.md` |
 | Revere's whiteboard | `docs/sources/revere.md` |
 | transcripts: fetch, extract, name tables | `docs/infra/captions-and-transcripts.md`, `docs/infra/signal-extraction.md`, `docs/infra/confirmed-names.md` |
+| speech-to-text providers, keys, the chain | `docs/infra/speech-to-text.md` |
 | a particular source | `docs/sources/<source>.md` (and the older `docs/<source>-source-plan.md`) |
 | X (x.com) crawling | `docs/sources/x.md`, `docs/x-source-plan.md` |
 | Discord traders | `docs/sources/discord.md` and `docs/sources/discord-*.md` |
@@ -191,3 +194,19 @@ Read these only when the task needs them. `docs/README.md` lists every doc.
 - Never put dated measurements here: put them in the topic's doc, with the date.
 - Keep this file under 30 KiB and `CLAUDE.md` an import of it; `test/docsStructure.test.js` checks
   the sizes, that every path these files name exists, the docs index and the Copilot mirror.
+
+
+## TradingView MCP — MAX 1 INSTANCE (2026-12-08)
+
+TradingView MCP is allowed **only** via the singleton wrapper:
+
+`tools/runTradingviewMcpSingleton.ps1` (default **max 1** process, `TV_MCP_MAX`).
+
+**Forbidden:** raw `npx -y tradingview-mcp-server`, a second
+`mcp_servers.tradingview-*` entry, or unbounded session spawns (that left
+**38 orphan node.exe**).
+
+- Codex points at the wrapper only — see `docs/mcp-tradingview-ban.md`
+- Hook blocks raw spawns: `.claude/hooks/limit-processes.ps1`
+- Cleanup: `powershell -NoProfile -ExecutionPolicy Bypass -File tools/killTradingviewMcp.ps1`
+

@@ -86,6 +86,25 @@ function Stop-With($message) {
 #
 #    `npm run test:benchmark` is deliberately ALLOWED: it is a single
 #    file, so it is one process. It is slow, not wide.
+# 0. TRADINGVIEW MCP IS BANNED. HARD.
+#    Root cause 2026-12-08: Codex/Claude mcp_servers.tradingview was
+#    `cmd /c npx -y tradingview-mcp-server`. Every new agent session
+#    started another copy; old ones were never reaped. Observed: 38
+#    orphan node.exe all running tradingview-mcp-server. The entries are
+#    disabled in %USERPROFILE%\.codex\config.toml and .claude.json.
+#    This hook is the backstop so an agent cannot reintroduce the spawn
+#    via Bash even if someone re-enables the MCP config.
+# Allow ONLY the singleton wrapper. Block raw npx / second servers.
+if ($command -match 'runTradingviewMcpSingleton') {
+    # allowed — wrapper enforces TV_MCP_MAX (default 1)
+} elseif ($command -match 'tradingview-mcp-server|tradingview-mcp\b|mcp_servers\.tradingview|@tradingview/mcp|tradingview-advanced') {
+    Stop-With ('BLOCKED: raw TradingView MCP spawn is forbidden. Use the singleton ' +
+        'wrapper only (tools/runTradingviewMcpSingleton.ps1, max 1 instance). ' +
+        'Raw `npx -y tradingview-mcp-server` previously left 38 orphan node.exe. ' +
+        'See docs/mcp-tradingview-ban.md. Cleanup: ' +
+        'powershell -NoProfile -ExecutionPolicy Bypass -File tools/killTradingviewMcp.ps1')
+}
+
 if (($command -match 'npm\s+(run\s+)?test') -and ($command -notmatch 'test:benchmark')) {
     Stop-With ('BLOCKED: `npm test` starts one node process per test file, and this ' +
         'repository has hundreds of them. Run the files you need, at a concurrency the ' +
