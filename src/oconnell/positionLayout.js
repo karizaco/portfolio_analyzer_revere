@@ -270,8 +270,17 @@ function numberFromCell(cell) {
   if (!cell || !cell.text) return null;
   const text = String(cell.text);
   if (text.includes('/')) return null;
-  const cleaned = text.replace(/[^0-9.\-]/g, '');
+  // A THOUSANDS SEPARATOR is not a decimal point. Stripping every
+  // character that is not a digit or a dot turned "1,234.56" into
+  // "1.234.56", which parses as 1.234 -- a cost basis a thousand times too
+  // small, and `checkLot` cannot catch it when the gain is consistent.
+  //
+  // A separator is a comma or a space between digit groups, so it is
+  // removed only when it sits BETWEEN digits.
+  const cleaned = text.replace(/(?<=\d)[,  ](?=\d{3}(?!\d))/g, '').replace(/[^0-9.\-]/g, '');
   if (!cleaned || cleaned === '-' || cleaned === '.') return null;
+  // Two dots left after the separators went is a number that was never one.
+  if (cleaned.split('.').length > 2) return null;
   const value = Number.parseFloat(cleaned);
   if (!Number.isFinite(value)) return null;
   const sign = signFromInk(cell.inkColour);

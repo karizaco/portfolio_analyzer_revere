@@ -246,7 +246,10 @@ function priceEpisode(episode, priceAt, markDate, options = {}) {
   const exitDate = episode.exit_date || markDate;
   const entryPrice = priceAt(episode.ticker, entryDate);
   const exitPrice = exitDate ? priceAt(episode.ticker, exitDate) : null;
-  const priced = entryPrice !== null && exitPrice !== null && entryPrice > 0;
+  // A price of ZERO is not a price. A delisted or renamed ticker's series
+  // starts at 0, and `exitPrice !== null` alone let it through: the episode
+  // was published as a -100 % loss while it was still open.
+  const priced = entryPrice !== null && exitPrice !== null && entryPrice > 0 && exitPrice > 0;
   return {
     ...episode,
     direction,

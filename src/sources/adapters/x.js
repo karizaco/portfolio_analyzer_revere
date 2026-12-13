@@ -69,8 +69,22 @@ function readXCalls(db, entry) {
     .map((row) => {
       const handle = String(row.handle || '').toLowerCase();
       const person = String(row.person_key || entry.person || '').trim();
-      const family = entry.source_family
-        || (person ? person : `x:${handle}`);
+      // THE FAMILY IS THE PERSON.
+      //
+      // A `person_key` from `x_accounts` links an account to a trader the
+      // registry already knows, which is the whole point of the join -- and
+      // it was DEAD: `entry.source_family` is always set, so every X
+      // account landed in the family `x` and two different traders could
+      // never confirm each other.
+      //
+      // With none, a registered account keeps the family the registry
+      // names, and an account in the CATCH-ALL is its own person -- one
+      // account per person, which is what the registry says.
+      //
+      // This is the same rule `src/desk/adapters.js` uses for the same
+      // table, so the two readers agree.
+      const catchAll = entry.source_id === 'x:accounts';
+      const family = person || (catchAll ? `x:${handle}` : entry.source_family) || `x:${handle}`;
       return callRow({
         source_id: entry.source_id && entry.source_id !== 'x:accounts'
           ? entry.source_id

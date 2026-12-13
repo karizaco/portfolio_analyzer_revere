@@ -557,6 +557,21 @@ function matchCompanyName(spoken, options = {}) {
   // is the "ticker as a name" case, and it is what the corpus shows:
   // "SPCX" (7), "NVDA" (5), "PSX" (3) all occur as spoken symbols.
   //
+  // THE DENIAL LIST COMES FIRST, and it covers the SYMBOL path too.
+  //
+  // The list is the corpus's own words that happen to be tickers: "roku"
+  // is the Czech genitive of "rok" ("od roku 1930"), "eli" is a verb
+  // suffix, "maria" and "mario" are given names that the CZECH stemmer
+  // collapsed onto the crypto miner MARA. They are refused BY EXACT FORM.
+  //
+  // The symbol branch below tested the CONFIRMED table and returned
+  // before this list was consulted, so an upper-case "ROKU" reached the
+  // confirmed row `roku -> ROKU` and published a holding the speaker
+  // never named.
+  if (isDeniedSpokenStem(raw) || isDeniedSpokenStem(stem)) {
+    return result;
+  }
+
   // The symbol is matched EXACTLY and IN CAPS. A lowercase word is never
   // a symbol -- "nvidia" is a name, and the name path below handles it.
   //
@@ -593,10 +608,6 @@ function matchCompanyName(spoken, options = {}) {
     || SPOKEN_NAME_ALIASES[raw.toLowerCase().trim()];
   const confirmed = loadConfirmedNames();
   const confirmedTicker = confirmed[stem] || confirmed[raw.toLowerCase()];
-
-  if (isDeniedSpokenStem(raw) || isDeniedSpokenStem(stem)) {
-    return result;
-  }
 
   if (confirmedTicker) {
     if (!lexicon || lexicon.has(confirmedTicker)) {

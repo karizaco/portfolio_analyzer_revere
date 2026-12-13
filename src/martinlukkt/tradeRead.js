@@ -76,12 +76,22 @@ const TOKEN = /(?<![A-Za-z0-9$])([A-Z]{2,5})(?![A-Za-z0-9])/g;
  */
 function capitalTokens(text) {
   const out = [];
+  // A name's first word, for the case the name comes LATER in the text.
+  // Measured on the corpus: "SK Hynix's profits ... I closed my short
+  // position in SK" -- the first `SK` is refused by the rule below, and
+  // the SECOND one is accepted, so the 2x SK-Hynix ETF is published as
+  // the holding. It is the same company, and it is not a symbol.
+  const nameFirstWords = new Set();
+  const nameFirstWord = /(^|\s)([A-Z][A-Za-z]+)\s+[A-Z][a-z]/g;
+  let named;
+  while ((named = nameFirstWord.exec(text)) !== null) nameFirstWords.add(named[2].toUpperCase());
   TOKEN.lastIndex = 0;
   let match;
   while ((match = TOKEN.exec(text)) !== null) {
     if (JARGON.has(match[1])) continue;
     const rest = text.slice(match.index + match[1].length);
     if (/^\s+[A-Z][a-z]/.test(rest)) continue;
+    if (nameFirstWords.has(match[1].toUpperCase())) continue;
     out.push({ index: match.index, ticker: match[1] });
   }
   return out;

@@ -85,7 +85,11 @@ const INSTRUMENT_PATTERNS = [
   { ticker: 'NAS100', pattern: around('nasdaq\\w*|nas\\s*100|us\\s*100|nq|nasd[aá]\\w*|nazak\\w*') },
   { ticker: 'US30', pattern: around('us\\s*30|dow\\s*jones|dowjones|\\bdji\\b') },
   { ticker: 'ES', pattern: around('s\\s*&\\s*p|spx|sp\\s*500|sp500|(?<![a-z])es(?![a-z])|e-mini') },
-  { ticker: 'USDJPY', pattern: around('usd\\s*jpy|dolar\\s*(?:yen|jpy)|jpy|yen(?:u|em)?|japon(?:ec|ský|skeho)?|\\bjp\\b') },
+  // "jp" is NOT this instrument: the corpus writes "JP Morgan" and the
+  // shared extractor maps that name to JPM. The bare abbreviation was a
+  // yen trade on every mention of the bank. "yen" and "japon" are the
+  // instrument's own words and stay.
+  { ticker: 'USDJPY', pattern: around('usd\\s*jpy|dolar\\s*(?:yen|jpy)|jpy|yen(?:u|em)?|japon(?:ec|ský|skeho)?') },
   { ticker: 'EURUSD', pattern: around('eurusd|\\beuro\\b|euro\\s*(?:vůči\\s+|voci\\s+)?(?:dolaru|doláru|dolar|dollar|usd)|eur\\s*/\\s*usd') },
   { ticker: 'DXY', pattern: around('dxy|dolar(?:ový)?\\s+index|dollar\\s+index|index\\s+dolaru') },
   { ticker: 'USOIL', pattern: around('ropa|wti|brent|crude') },
@@ -109,9 +113,15 @@ function instrumentsIn(text) {
   const raw = String(text || '');
   const out = [];
   for (const item of INSTRUMENT_PATTERNS) {
-    if (item.pattern.test(raw)) out.push(item.ticker);
+    // The ORDER IS THE POSITION IN THE TEXT, not the order of the pattern
+    // list: "beru short na zlato, long na nasdaq" and "beru long na
+    // nasdaq, short na zlato" are the same trade in two words, and
+    // matching by pattern order published GOLD in both.
+    const at = raw.search(item.pattern);
+    if (at >= 0) out.push({ ticker: item.ticker, at });
   }
-  return [...new Set(out)];
+  out.sort((a, b) => a.at - b.at);
+  return [...new Set(out.map((item) => item.ticker))];
 }
 
 function matchIndex(re, raw) {

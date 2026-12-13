@@ -83,8 +83,13 @@ function buildCoverage(counts) {
     },
     {
       count: counts.withPositionLog,
-      denominator: counts.tradingDay,
-      reason: counts.withPositionLog < counts.tradingDay
+      // Every issue, not the trading-day ones: `withPositionLog` counts
+      // every issue that carries a position log, and a SPECIAL issue
+      // ("USIC Positions Update") carries one too. Comparing it with
+      // `tradingDay` (the market-analysis issues only) put two
+      // populations in one ratio.
+      denominator: counts.documents,
+      reason: counts.withPositionLog < counts.documents
         ? 'an issue without a position log carries no positions — that is absence, not an empty portfolio'
         : '',
       stage: 'Issues with a position log',
