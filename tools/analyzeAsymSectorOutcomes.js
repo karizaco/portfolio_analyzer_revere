@@ -40,7 +40,7 @@ process.on('warning', () => {});
 
 const { DatabaseSync } = require('node:sqlite');
 const { attachDerived } = require('../src/db/derivedStore');
-const { createYahooPriceProvider } = require('../src/analysis/priceProvider');
+const { createYahooPriceProvider, finitePrice } = require('../src/analysis/priceProvider');
 const {
   scoreSignalOutcome,
   shiftIsoDate,
@@ -87,11 +87,6 @@ const OUTCOME_COLUMNS = [
 const argv = process.argv.slice(2);
 const options = { json: argv.includes('--json') };
 
-function finitePrice(value) {
-  if (value === '' || value == null) return null;
-  const n = Number(value);
-  return Number.isFinite(n) ? n : null;
-}
 
 async function attachSameCallOnSpy(row, provider, asOfDate) {
   const sign = row.bias === 'bullish' ? 1 : row.bias === 'bearish' ? -1 : 0;

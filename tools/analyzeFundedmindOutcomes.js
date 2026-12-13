@@ -12,7 +12,7 @@ const path = require('node:path');
 
 const { DatabaseSync } = require('node:sqlite');
 const { attachDerived } = require('../src/db/derivedStore');
-const { createYahooPriceProvider } = require('../src/analysis/priceProvider');
+const { createYahooPriceProvider, finitePrice } = require('../src/analysis/priceProvider');
 const { fundedmindPriceSymbolFor } = require('../src/fundedmind/priceSymbols');
 const {
   buildSpyBaseline,
@@ -53,11 +53,6 @@ const OUTCOME_COLUMNS = [
   'hit_1w', 'hit_1m', 'price_status', 'evidence_text',
 ];
 
-function finitePrice(value) {
-  if (value === '' || value == null) return null;
-  const n = Number(value);
-  return Number.isFinite(n) ? n : null;
-}
 
 function ymdToIso(ymd) {
   const s = String(ymd || '');

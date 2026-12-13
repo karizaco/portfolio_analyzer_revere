@@ -35,7 +35,7 @@ const path = require('node:path');
 process.removeAllListeners('warning');
 process.on('warning', () => {});
 
-const { createYahooPriceProvider } = require('../src/analysis/priceProvider');
+const { createYahooPriceProvider, finitePrice } = require('../src/analysis/priceProvider');
 const {
   buildSpyBaseline,
   scoreSignalOutcome,
@@ -240,11 +240,6 @@ async function main() {
   console.log('[t3live-outcomes] wrote data/t3live_outcomes.csv, data/t3live_outcome_ticker_summary.csv, data/t3live_outcome_summary.json');
 }
 
-function finitePrice(value) {
-  if (value === '' || value == null) return null;
-  const n = Number(value);
-  return Number.isFinite(n) ? n : null;
-}
 
 /** Index calls: scored on their own, because "beat SPY" is meaningless for SPY. */
 const MARKET_TICKERS = new Set(['SPY', 'QQQ', 'IWM', 'DIA']);

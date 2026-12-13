@@ -45,7 +45,7 @@ const path = require('node:path');
 process.removeAllListeners('warning');
 process.on('warning', () => {});
 
-const { createYahooPriceProvider } = require('../src/analysis/priceProvider');
+const { createYahooPriceProvider, finitePrice } = require('../src/analysis/priceProvider');
 const {
   buildSpyBaseline,
   scoreSignalOutcome,
@@ -90,11 +90,6 @@ function biasFor(direction) {
   return '';
 }
 
-function finitePrice(value) {
-  if (value === '' || value == null) return null;
-  const number = Number(value);
-  return Number.isFinite(number) ? number : null;
-}
 
 async function main() {
   if (!fs.existsSync(INPUT_JSON)) {

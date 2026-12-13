@@ -84,6 +84,27 @@ const VENDOR_EXCHANGE_SUFFIXES = new Map([
   ['XETRA', 'DE'],   // the Xetra cash market -> Yahoo's .DE
 ]);
 
+/**
+ * A price as a number, or null when there is no price.
+ *
+ * WHY IT IS HERE AND NOT IN EVERY TOOL
+ *
+ * Nine copies of this lived in the outcome tools, and eight of them
+ * agreed: an empty string is NOT a price. The ninth did not -- it was
+ * `Number(value)`, and `Number('')` is `0`, so a MISSING price became
+ * `0`: the row carried a price of zero, and it was not counted in
+ * `missing_prices` either, because zero is a finite number. The row
+ * vanished from the denominator without being reported.
+ *
+ * @param {unknown} value
+ * @returns {number|null}
+ */
+function finitePrice(value) {
+  if (value === '' || value === null || value === undefined) return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
 function normalizeTickerSymbol(ticker) {
   const raw = String(ticker || '').trim().toUpperCase();
   if (!raw) return '';
@@ -595,6 +616,7 @@ function createYahooPriceProvider(options = {}) {
 module.exports = {
   createUnconfiguredPriceProvider,
   createYahooPriceProvider,
+  finitePrice,
   normalizeTickerSymbol,
   selectPricePoint
 };

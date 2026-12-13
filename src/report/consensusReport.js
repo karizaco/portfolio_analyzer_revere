@@ -80,7 +80,7 @@ function renderVerdict(payload) {
     <p class="cs-tables" style="display:block">
       <span style="color:var(--muted)">n ${escapeHtml(outcome.n || 0)} signals &middot;
       hit rate 1w <strong>${pct(outcome.hit_rate_1w)}</strong> &middot; 1m <strong>${pct(outcome.hit_rate_1m)}</strong>
-      &middot; SPY on the same days 1w <strong>${pct(outcome.baseline_1w)}</strong> &middot; 1m <strong>${pct(outcome.baseline_1m)}</strong></span>
+      &middot; the same call on SPY 1w <strong>${pct(outcome.baseline_1w)}</strong> &middot; 1m <strong>${pct(outcome.baseline_1m)}</strong></span>
     </p>
     <p style="color:var(--muted);max-width:52rem">Without the transcript family, which takes part in most of the clusters:
       <strong>n ${escapeHtml(without.n || 0)}</strong>, hit rate 1w <strong>${pct(without.hit_rate_1w)}</strong>,

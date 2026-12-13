@@ -391,8 +391,26 @@ function summarizeOutcomes(rows, options = {}) {
 }
 
 /**
- * Build a long-only SPY baseline across the same event dates as claims.
- * A bullish baseline "hit" is SPY up over the horizon; bearish is SPY down.
+ * Build the SPY baseline over the SAME CLAIMS the hit rate is computed on.
+ *
+ * WHAT IT IS
+ *
+ * The baseline is "the same call on SPY": a bullish claim is a hit when
+ * SPY rose over the horizon, a bearish one when SPY fell. That is the
+ * same rule the claim hit rate uses (`directionHit`), over the same
+ * population -- one row per claim.
+ *
+ * WHAT IT WAS
+ *
+ * It was a LONG-ONLY baseline: SPY up was a hit for EVERY claim, and
+ * the denominator was the number of distinct event DATES. So a bearish
+ * call was scored against a baseline that said SPY rose, and a date with
+ * twenty calls counted once in the baseline and twenty times in the hit
+ * rate. The two rates were not over the same population, and they were
+ * not measuring the same thing.
+ *
+ * The prices are still fetched once per date -- the provider caches them
+ * -- and the evaluation is per claim.
  *
  * @param {Array<{event_date:string, bias:string}>} claims
  * @param {object} provider yahoo price provider
@@ -409,6 +427,8 @@ async function buildSpyBaseline(claims, provider, horizons) {
   const rets1w = [];
   const rets1m = [];
 
+  // The SPY return for each event date, once.
+  const returns = new Map();
   for (const eventDate of dates) {
     const weekDate = shiftIsoDate(eventDate, horizons.weekDays);
     const monthDate = shiftIsoDate(eventDate, horizons.monthDays);
@@ -416,26 +436,38 @@ async function buildSpyBaseline(claims, provider, horizons) {
     const entryPx = Number(entry && entry.price);
     if (!Number.isFinite(entryPx) || entryPx <= 0) continue;
 
+    let week = null;
     if (weekDate && weekDate <= horizons.asOfDate) {
-      const week = await provider.getPricePoint(symbol, weekDate);
-      const weekPx = Number(week && week.price);
-      const ret = simpleReturn(entryPx, weekPx);
-      if (Number.isFinite(ret)) {
-        scored1w += 1;
-        rets1w.push(ret);
-        // long-only baseline: up = hit
-        if (ret > 0) hits1w += 1;
-      }
+      const weekPx = Number((await provider.getPricePoint(symbol, weekDate)).price);
+      week = simpleReturn(entryPx, weekPx);
     }
+    let month = null;
     if (monthDate && monthDate <= horizons.asOfDate) {
-      const month = await provider.getPricePoint(symbol, monthDate);
-      const monthPx = Number(month && month.price);
-      const ret = simpleReturn(entryPx, monthPx);
-      if (Number.isFinite(ret)) {
-        scored1m += 1;
-        rets1m.push(ret);
-        if (ret > 0) hits1m += 1;
-      }
+      const monthPx = Number((await provider.getPricePoint(symbol, monthDate)).price);
+      month = simpleReturn(entryPx, monthPx);
+    }
+    returns.set(eventDate, { week, month });
+  }
+
+  // The evaluation, per claim: the SAME call on SPY.
+  for (const claim of claims) {
+    const eventDate = claim.event_date;
+    if (!eventDate) continue;
+    const got = returns.get(eventDate);
+    if (!got) continue;
+    const bias = String(claim.bias || '');
+
+    const hit1w = directionHit(bias, got.week);
+    if (hit1w !== null) {
+      scored1w += 1;
+      rets1w.push(got.week);
+      if (hit1w) hits1w += 1;
+    }
+    const hit1m = directionHit(bias, got.month);
+    if (hit1m !== null) {
+      scored1m += 1;
+      rets1m.push(got.month);
+      if (hit1m) hits1m += 1;
     }
   }
 
@@ -451,7 +483,7 @@ async function buildSpyBaseline(claims, provider, horizons) {
     avg_return_1m: rets1m.length
       ? Number((rets1m.reduce((a, b) => a + b, 0) / rets1m.length).toFixed(4))
       : null,
-    method: 'long_only_spy_on_claim_event_dates',
+    method: 'same_call_on_spy_over_the_claims',
   };
 }
 

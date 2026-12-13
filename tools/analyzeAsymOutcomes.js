@@ -41,7 +41,7 @@ const path = require('node:path');
 process.removeAllListeners('warning');
 process.on('warning', () => {});
 
-const { createYahooPriceProvider } = require('../src/analysis/priceProvider');
+const { createYahooPriceProvider, finitePrice } = require('../src/analysis/priceProvider');
 const {
   buildSpyBaseline,
   scoreSignalOutcome,
@@ -208,11 +208,6 @@ async function main() {
   console.log('[asym-outcomes] wrote data/asym_outcomes.csv, data/asym_outcome_ticker_summary.csv, data/asym_outcome_summary.json');
 }
 
-function finitePrice(value) {
-  if (value === '' || value == null) return null;
-  const n = Number(value);
-  return Number.isFinite(n) ? n : null;
-}
 
 /** Index calls: scored on their own, because "beat SPY" is meaningless for SPY. */
 const MARKET_TICKERS = new Set(['SPY', 'QQQ', 'IWM', 'DIA']);

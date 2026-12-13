@@ -18,7 +18,7 @@ const path = require('node:path');
 process.removeAllListeners('warning');
 process.on('warning', () => {});
 
-const { createYahooPriceProvider } = require('../src/analysis/priceProvider');
+const { createYahooPriceProvider, finitePrice } = require('../src/analysis/priceProvider');
 const {
   buildSpyBaseline,
   isScorableSetup,
@@ -39,11 +39,6 @@ const CACHE_DIR = path.join(ROOT, 'data', 'price_cache', 'yahoo');
 const HORIZON_1W_DAYS = 7;
 const HORIZON_1M_DAYS = 30;
 
-function finitePrice(value) {
-  if (value === '' || value == null) return null;
-  const n = Number(value);
-  return Number.isFinite(n) ? n : null;
-}
 
 const OUTCOME_COLUMNS = [
   'source', 'video_id', 'upload_date', 'event_date', 'ticker', 'yahoo_symbol', 'bias',

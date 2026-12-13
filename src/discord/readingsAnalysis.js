@@ -46,7 +46,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { createYahooPriceProvider } = require('../analysis/priceProvider');
+const { createYahooPriceProvider, finitePrice } = require('../analysis/priceProvider');
 const {
   buildSpyBaseline,
   scoreSignalOutcome,
@@ -62,18 +62,6 @@ const HORIZON_1M_DAYS = 30;
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const CACHE_DIR = path.join(ROOT, 'data', 'price_cache', 'yahoo');
-
-/**
- * A price, or null.
- *
- * @param {*} value
- * @returns {number|null}
- */
-function finitePrice(value) {
-  if (value === '' || value == null) return null;
-  const n = Number(value);
-  return Number.isFinite(n) ? n : null;
-}
 
 /**
  * The same call made on one baseline instrument, on the same dates.
