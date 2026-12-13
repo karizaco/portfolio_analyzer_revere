@@ -59,7 +59,12 @@
 const { findSubjects } = require('./subjects');
 const { readCertainty } = require('../sevcik/certainty');
 
-const PARSER_VERSION = 'kryptospace-claims-1';
+// 2 (2026-12-13): a call that STATES A TARGET is no longer refused (the
+// verb was refused whenever a number followed it, which is exactly when
+// the speaker gives the level), a level belongs to its own CLAUSE and not
+// to the next instrument, a percentage and a bare four-digit year are not
+// levels, and the condition opener accepts the ASCII "kdyz" the ASR writes.
+const PARSER_VERSION = 'kryptospace-claims-2';
 
 const B = '(?<![\\p{L}\\p{N}])';
 const E = '(?![\\p{L}\\p{N}])';
@@ -92,17 +97,17 @@ const NOT_EXPECT = 'nečekám|neočekávám|nepředpokládám|nevidím';
 const RULES = [
   // --- forward, indicative (perfective present = future) -------------------
   { name: 'future_verb', stance: 'bullish', kind: 'forward', modality: 'will', priority: 5,
-    re: `${B}(?:poroste|porostou|vyroste|vyrostou|vyletí|vystřelí|stoupne|stoupnou|posílí|odrazí|prorazí|pumpne|pumpnou|překoná|překonají|vyskočí)${E}(?!\\s+(?:o|vo|na)\\s+\\d)` },
+    re: `${B}(?:poroste|porostou|vyroste|vyrostou|vyletí|vystřelí|stoupne|stoupnou|posílí|odrazí|prorazí|pumpne|pumpnou|překoná|překonají|vyskočí)${E}` },
   { name: 'future_verb', stance: 'bearish', kind: 'forward', modality: 'will', priority: 5,
-    re: `${B}(?:spadne|spadnou|klesne|klesnou|propadne|propadnou|oslabí|dumpne|dumpnou|zkoriguje|zkorigujou)${E}(?!\\s+(?:o|vo|na)\\s+\\d)` },
+    re: `${B}(?:spadne|spadnou|klesne|klesnou|propadne|propadnou|oslabí|dumpne|dumpnou|zkoriguje|zkorigujou)${E}` },
   { name: 'future_go', stance: 'bullish', kind: 'forward', modality: 'will', priority: 6,
     re: `${B}(?:půjde|půjdou|půjdeme|pude)${GAP(1)}(?:${UP_ADV})${E}` },
   { name: 'future_go', stance: 'bearish', kind: 'forward', modality: 'will', priority: 6,
     re: `${B}(?:půjde|půjdou|půjdeme|pude)${GAP(1)}(?:${DOWN_ADV})${E}` },
   { name: 'future_be', stance: 'bullish', kind: 'forward', modality: 'will', priority: 6,
-    re: `${B}(?:bude|budou|budem|budeme)${GAP(1)}(?:růst|stoupat|posilovat|pumpovat)${E}(?!\\s+(?:o|vo|na)\\s+\\d)` },
+    re: `${B}(?:bude|budou|budem|budeme)${GAP(1)}(?:růst|stoupat|posilovat|pumpovat)${E}` },
   { name: 'future_be', stance: 'bearish', kind: 'forward', modality: 'will', priority: 6,
-    re: `${B}(?:bude|budou|budem|budeme)${GAP(1)}(?:klesat|padat|oslabovat|dumpovat|krvácet)${E}(?!\\s+(?:o|vo|na)\\s+\\d)` },
+    re: `${B}(?:bude|budou|budem|budeme)${GAP(1)}(?:klesat|padat|oslabovat|dumpovat|krvácet)${E}` },
   { name: 'future_look', stance: 'bullish', kind: 'forward', modality: 'will', priority: 6,
     re: `${B}(?:se\\s+)?podív(?:á|áme|ají)(?:\\s+se)?${GAP(2)}(?:${UP_ADV})${E}` },
   { name: 'future_look', stance: 'bearish', kind: 'forward', modality: 'will', priority: 6,
@@ -112,9 +117,9 @@ const RULES = [
 
   // --- forward, negated ----------------------------------------------------
   { name: 'future_negated', stance: 'bullish', kind: 'forward', modality: 'will', negated: true, priority: 5,
-    re: `${B}(?:nespadne|nespadnou|neklesne|neklesnou|nepropadne)${E}(?!\\s+(?:o|vo|na)\\s+\\d)` },
+    re: `${B}(?:nespadne|nespadnou|neklesne|neklesnou|nepropadne)${E}` },
   { name: 'future_negated', stance: 'bearish', kind: 'forward', modality: 'will', negated: true, priority: 5,
-    re: `${B}(?:neporoste|neporostou|nevyroste|nevyrostou|nevystřelí|nevyletí)${E}(?!\\s+(?:o|vo|na)\\s+\\d)` },
+    re: `${B}(?:neporoste|neporostou|nevyroste|nevyrostou|nevystřelí|nevyletí)${E}` },
   { name: 'future_negated', stance: 'bearish', kind: 'forward', modality: 'will', negated: true, priority: 6,
     re: `${B}(?:nepůjde|nepůjdou)${GAP(2)}(?:${UP_ADV})${E}` },
   { name: 'future_negated', stance: 'bullish', kind: 'forward', modality: 'will', negated: true, priority: 6,
@@ -130,9 +135,9 @@ const RULES = [
   { name: 'modal', stance: 'bearish', kind: 'forward', modality: 'may', priority: 7,
     re: `${B}(?:${MODALS})${GAP(2)}(?:jít|jet|letět)${GAP(1)}(?:${DOWN_ADV})${E}` },
   { name: 'modal', stance: 'bullish', kind: 'forward', modality: 'may', priority: 6,
-    re: `${B}(?:${MODALS})${GAP(1)}(?:${UP_INF})${E}(?!\\s+(?:o|vo|na)\\s+\\d)` },
+    re: `${B}(?:${MODALS})${GAP(1)}(?:${UP_INF})${E}` },
   { name: 'modal', stance: 'bearish', kind: 'forward', modality: 'may', priority: 6,
-    re: `${B}(?:${MODALS})${GAP(1)}(?:${DOWN_INF})${E}(?!\\s+(?:o|vo|na)\\s+\\d)` },
+    re: `${B}(?:${MODALS})${GAP(1)}(?:${DOWN_INF})${E}` },
 
   // --- forward, an expectation ("čekám korekci") ---------------------------
   { name: 'expect', stance: 'bullish', kind: 'forward', modality: 'expect', priority: 4, objectFirst: true,
@@ -199,7 +204,7 @@ const RULES = [
 ].map((rule) => ({ ...rule, re: new RegExp(rule.re, 'giu') }));
 
 /** An IF-clause opener: the verb that follows it, before a "tak", is the condition. */
-const CONDITION_OPENER = new RegExp(`${B}(?:když|kdyby|kdybys|kdybychom|pokud|jestli|jestliže|jakmile|ať už|v momentě,? kdy|ve chvíli,? kdy)${E}`, 'giu');
+const CONDITION_OPENER = new RegExp(`${B}(?:když|kdyz|kdyby|kdybys|kdybychom|pokud|jestli|jestliže|jakmile|ať už|v momentě,? kdy|ve chvíli,? kdy)${E}`, 'giu');
 /** The word that ends an IF clause and opens its consequence. */
 const CONSEQUENCE_OPENER = new RegExp(`${B}(?:tak|pak|potom|takže)${E}`, 'giu');
 
@@ -232,7 +237,7 @@ const HORIZONS = [
   /(?<![\p{L}])(?:do\s+vánoc|na\s+jaře|v\s+létě|na\s+podzim|v\s+zimě)(?![\p{L}])/iu,
 ];
 
-const LEVEL = /(?<![\p{L}\p{N}])(\d{1,3}(?:[  .]\d{3})+|\d+(?:[.,]\d+)?\s?(?:tisíc\p{L}*|k|milion\p{L}*)|\d{3,6})(?![\p{L}\p{N}])/gu;
+const LEVEL = /(?<![\p{L}\p{N}])(\d{1,3}(?:[  .]\d{3})+|\d+(?:[.,]\d+)?\s?(?:tis(?:i|í)c\p{L}*|k|milion\p{L}*)|\d{3,6})(?![\p{L}\p{N}])/gu;
 
 /** How far the subject may sit from the verb, in characters. */
 const WINDOW_BEFORE = 100;
@@ -361,15 +366,51 @@ function attachSubject(text, hit, subjects, bounds) {
   return last ? { subject: last.subject, index: last.index, form: last.form, from: 'anaphora' } : null;
 }
 
-function nearestLevel(text, from, to, anchor) {
+/**
+ * The level ONE claim carries.
+ *
+ * TWO RULES, and both were wrong.
+ *
+ * THE LEVEL BELONGS TO THIS CLAIM. The level was the nearest number to
+ * the verb in a window that reached 60 characters past it, so in "Když
+ * Bitcoin klesne, tak Ethereum poroste na 4000" the BITCOIN claim
+ * carried ETHEREUM's target. A claim's level is the number in its own
+ * clause: from the verb up to the next instrument named after it.
+ *
+ * A PERCENTAGE IS NOT A LEVEL. "poroste o 100 %" is a magnitude, and the
+ * number is followed by the percent sign.
+ *
+ * @param {string} text
+ * @param {{index:number, end:number}} hit - the direction word
+ * @param {{left:number, right:number}} bounds - the sentence
+ * @param {Array<{index:number}>} subjects - every instrument named in the text
+ * @returns {string}
+ */
+function levelOf(text, hit, bounds, subjects) {
+  const next = (subjects || []).find((s) => s.index > hit.end);
+  const from = Math.max(bounds.left, hit.index - 40);
+  const to = Math.min(bounds.right, next ? next.index : hit.end + 60);
+  if (to <= from) return '';
   LEVEL.lastIndex = 0;
   const slice = text.slice(from, to);
   let best = null;
   let m;
   while ((m = LEVEL.exec(slice)) !== null) {
     const at = from + m.index;
+    const after = slice.slice(m.index + m[0].length, m.index + m[0].length + 14);
+    // A percentage is not a price level.
+    if (/^\s*(?:%|procent)/iu.test(after)) continue;
+    // A BARE FOUR-DIGIT NUMBER IN 1900-2099 IS NOT A LEVEL.
+    //
+    // The corpus says what it is: "v květnu 2021", "v prosinci 2021",
+    // "v roce 2021 a 2022", "na podzim 2021", "za poslední 2000 let".
+    // A number with a unit ("2 tisíc", "1 milion") is a level and is not
+    // refused. Measured over the corpus: 12 such levels, 11 of them dates
+    // and one a real price -- and a wrong level is worse than a missing
+    // one.
+    if (/^(?:19|20)\d{2}$/.test(m[0].trim())) continue;
     // A target usually FOLLOWS the verb ("půjde na 120 tisíc").
-    const distance = at >= anchor ? at - anchor : (anchor - at) * 2;
+    const distance = at >= hit.end ? at - hit.end : (hit.end - at) * 2;
     if (!best || distance < best.distance) best = { value: m[1], distance };
   }
   return best ? best.value : '';
@@ -456,7 +497,7 @@ function readClaims(text, context = {}) {
       rule: hit.rule.name,
       direction_word: hit.word.replace(/\s+/gu, ' '),
       horizon_text: horizon ? horizon[0] : '',
-      level_text: nearestLevel(source, Math.max(bounds.left, hit.index - 40), Math.min(bounds.right, hit.end + 60), hit.end),
+      level_text: levelOf(source, hit, bounds, subjects),
       certainty: readCertainty(evidence).level,
       evidence_text: evidence,
     });
