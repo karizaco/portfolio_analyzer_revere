@@ -183,7 +183,7 @@ supplies its own vocabulary.
 
 ### Counting and publication
 
- at the EARLIEST
+- `src/sources/consensus.js` dates a consensus signal at the EARLIEST
   member of the cluster although the window is symmetric, so a "two
   families agree" signal is entered up to **5 days before the agreement
   existed**.
