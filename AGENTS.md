@@ -111,8 +111,9 @@ Git cannot merge a SQLite file, so the tracked data has **one writer per file**:
 - While another session works in the main checkout, work on a branch in a checkout of your own:
   `node tools/worktree.js create <branch>`, and `node tools/worktree.js remove <branch>` from the
   main checkout when done. Never `git worktree remove` a worktree with a link inside it: git deletes
-  through the link. Before pulling into the main checkout, run `node tools/worktree.js prepare-pull`.
-  `docs/runbooks/parallel-sessions.md`.
+  through the link. Pull into the main checkout with `node tools/worktree.js pull` (dry run with
+  `--dry-run`), never `git pull --autostash`: autostash stashes and resets every modified file, the
+  live catalog included. `docs/runbooks/parallel-sessions.md`.
 - The other computer has one-time steps: `docs/runbooks/second-computer.md`.
 - Background: `docs/infra/data-layout.md`, `docs/infra/catalog.md`.
 
