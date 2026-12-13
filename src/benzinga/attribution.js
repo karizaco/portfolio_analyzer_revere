@@ -177,8 +177,30 @@ function isBrokerMention(text, ticker) {
   return new RegExp(`\\b${token}\\b`).test(window) && /\b(?:analyst|desk|note|research|bank)\b/i.test(window);
 }
 
+/**
+ * This source's own words for the ledger's shared vocabulary.
+ *
+ * `reported` here is somebody ELSE's opinion ("Wedbush's Dan Ives remains
+ * very bullish on Tesla") -- not Benzinga's call -- so it maps to
+ * `attributed`, which the ledger does not score. It is NOT the same word
+ * as Telegram's `reported`, which is the channel reporting its own action.
+ *
+ * A `sponsor` segment is not a call at all, and a `plan` is an
+ * intention, not a call.
+ *
+ * @type {Record<string, string>}
+ */
+const CLAIM_KIND_MAP = {
+  forward: 'forward',
+  reported: 'attributed',
+  plan: 'plan',
+  retrospective: 'retrospective',
+  sponsor: 'attributed',
+};
+
 module.exports = {
   BROKER_NAMES,
+  CLAIM_KIND_MAP,
   REPORTED_CUES,
   isBrokerMention,
   isFirstPerson,

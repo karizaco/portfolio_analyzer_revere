@@ -150,16 +150,60 @@ test('the claim kinds are the corpus\'s own vocabulary, kept', () => {
   assert.equal(toClaimKind('forward'), 'forward');
   assert.equal(toClaimKind('retrospective'), 'retrospective');
   assert.equal(toClaimKind('reported'), 'reported');
-  // 'plan' and 'present' are forward-looking; the source's word survives
-  // in `source_claim_kind`.
-  assert.equal(toClaimKind('plan'), 'forward');
-  assert.equal(toClaimKind('present'), 'forward');
+  // A `plan` is an INTENTION and a `present` is a POSITION HELD RIGHT
+  // NOW. They used to be flattened into 'forward' here, which is how they
+  // became live, scorable calls. The source's own word survives in
+  // `source_claim_kind`, and the shared kind says what it is.
+  assert.equal(toClaimKind('plan'), 'plan');
+  assert.equal(toClaimKind('present'), 'present');
+});
+
+test('a source\'s own word maps onto the SHARED vocabulary', () => {
+  // The map is the source's own (src/<source>/...), and it is needed
+  // because two sources used the same word for two opposite things.
+  const telegram = { forward: 'forward', reported: 'reported', retrospective: 'retrospective' };
+  const kryptospace = { forward: 'forward', reported: 'attributed' };
+  assert.equal(toClaimKind('reported', telegram), 'reported',
+    'the channel reporting its OWN action is a scorable call');
+  assert.equal(toClaimKind('reported', kryptospace), 'attributed',
+    "somebody ELSE's view is not a call at all");
+  assert.equal(toClaimKind('plan', { plan: 'plan' }), 'plan');
+});
+
+test('a word nobody mapped is kept, and it is not scored', () => {
+  // Nothing is lost: the row still carries the word, and the ledger does
+  // not score it -- because the ledger scores the SHARED kinds.
+  const row = callRow({ source_id: 'x', source_family: 'x', ticker: 'NVDA', direction: 'bullish', claim_kind: 'brand_new_kind' });
+  assert.equal(row.claim_kind, 'brand_new_kind');
+  assert.equal(row.source_claim_kind, 'brand_new_kind');
+  const built = buildConsensus([
+    call('a', 'famA', 'NVDA', 'bullish', '2026-01-05', { claim_kind: 'brand_new_kind' }),
+    call('b', 'famB', 'NVDA', 'bullish', '2026-01-05', { claim_kind: 'brand_new_kind' }),
+  ], { windowDays: 5 });
+  assert.equal(built.signals.length, 0, 'an unmapped kind is not a scorable call');
 });
 
 test('a row keeps the source\'s own claim kind', () => {
   const row = callRow({ source_id: 'x', source_family: 'x', ticker: 'NVDA', direction: 'bullish', claim_kind: 'plan' });
-  assert.equal(row.claim_kind, 'forward');
+  assert.equal(row.claim_kind, 'plan');
   assert.equal(row.source_claim_kind, 'plan');
+});
+
+test('a PLAN is not a call: an intention is not scored', () => {
+  const built = buildConsensus([
+    call('a', 'famA', 'NVDA', 'bullish', '2026-01-05', { claim_kind: 'plan' }),
+    call('b', 'famB', 'NVDA', 'bullish', '2026-01-05', { claim_kind: 'plan' }),
+  ], { windowDays: 5 });
+  assert.equal(built.signals.length, 0, 'two families agreeing on an intention is not a consensus');
+  assert.equal(built.stats.calls_excluded, 2);
+});
+
+test('a PRESENT position is not a call: he holds it now', () => {
+  const built = buildConsensus([
+    call('a', 'famA', 'NVDA', 'bullish', '2026-01-05', { claim_kind: 'present' }),
+    call('b', 'famB', 'NVDA', 'bullish', '2026-01-05', { claim_kind: 'present' }),
+  ], { windowDays: 5 });
+  assert.equal(built.signals.length, 0, 'a position held right now is not a prediction');
 });
 
 test('TradeCZ quality tags survive toClaimKind (not collapsed to forward)', () => {

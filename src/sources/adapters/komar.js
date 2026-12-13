@@ -43,6 +43,7 @@ function readKomarCalls(db, entry) {
     call_date: row.session_date,
     confidence: row.confidence_score,
     claim_kind: row.claim_kind,
+    claimKinds: entry.claimKinds,
     evidence_text: row.evidence_text,
     ref_table: 'komar_setups',
     ref_id: row.id,

@@ -197,7 +197,27 @@ function applyTradeczQuality(signal) {
   };
 }
 
+/**
+ * This source's own words for the ledger's shared vocabulary.
+ *
+ * The five long-form quality tags all mean the same thing to the ledger:
+ * this is NOT the host's own call. They keep their own word in
+ * `source_claim_kind`, and they map to `attributed`, which is not scored.
+ *
+ * @type {Record<string, string>}
+ */
+const CLAIM_KIND_MAP = {
+  forward: 'forward',
+  retrospective: 'retrospective',
+  other_person: 'attributed',
+  screen: 'attributed',
+  narrative: 'attributed',
+  false_positive: 'attributed',
+  ambiguous: 'attributed',
+};
+
 module.exports = {
+  CLAIM_KIND_MAP,
   classifyTradeczEvidence,
   applyTradeczQuality,
   PERSONAL_KINDS,

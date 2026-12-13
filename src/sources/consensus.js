@@ -56,7 +56,7 @@
  * the sources see the same instrument differently?
  */
 
-const { NON_PERSONAL_KINDS } = require('../tradecz/signalQuality');
+const { SCORED_CLAIM_KINDS } = require('../config/schema');
 
 const DIRECTIONS = ['bullish', 'bearish'];
 
@@ -101,26 +101,32 @@ function withinWindow(left, right, windowDays) {
  * @param {number} [options.windowDays] - how close in time (default 5)
  * @param {number} [options.minFamilies] - how many independent families
  *   (default 2)
+ * @param {string[]} [options.scoredClaimKinds] - the kinds that are scored
  * @returns {{signals: object[], stats: object}}
  */
 function buildConsensus(calls, options = {}) {
   const windowDays = Number.isFinite(options.windowDays) ? options.windowDays : 5;
   const minFamilies = Number.isFinite(options.minFamilies) ? options.minFamilies : 2;
-  const excludedKinds = options.excludedClaimKinds || [
-    'retrospective',
-    // TradeCZ long-form tags (src/tradecz/signalQuality.js). Kept in the
-    // ledger, excluded from the scorable consensus subset. The list is
-    // the ONE the source module exports -- it was written out here as
-    // well, and a scoring gate with three copies is three chances to
-    // diverge.
-    ...NON_PERSONAL_KINDS,
-  ];
+  // THE GATE IS AN INCLUSION LIST.
+  //
+  // It used to be an exclusion list -- "retrospective, plus the five
+  // TradeCZ tags" -- and every kind the list did not name was SCORED.
+  // That is how a `plan` (an intention) and a `present` (a position he
+  // holds right now) became live, scorable calls: the ledger flattened
+  // them into `forward` on the way in.
+  //
+  // Now the kinds are SHARED (`src/config/schema.js`), every source maps
+  // its own words onto them (the map lives in the source's own module),
+  // and the ledger scores the shared kinds that are calls and nothing
+  // else. A kind nobody mapped is kept, so it cannot vanish, and it is
+  // not scored.
+  const scoredKinds = options.scoredClaimKinds || [...SCORED_CLAIM_KINDS];
 
   const decisive = (calls || []).filter((call) => call
     && call.call_kind === 'call'
     && DIRECTIONS.includes(call.direction)
     && call.call_date);
-  const usable = decisive.filter((call) => !excludedKinds.includes(call.claim_kind));
+  const usable = decisive.filter((call) => scoredKinds.includes(call.claim_kind));
 
   const byTicker = new Map();
   for (const call of usable) {
@@ -219,7 +225,7 @@ function buildConsensus(calls, options = {}) {
       min_families: minFamilies,
       calls_considered: usable.length,
       calls_excluded: decisive.length - usable.length,
-      excluded_claim_kinds: excludedKinds,
+      scored_claim_kinds: scoredKinds,
       signals: signals.length,
       bullish: signals.filter((signal) => signal.direction === 'bullish').length,
       bearish: signals.filter((signal) => signal.direction === 'bearish').length,

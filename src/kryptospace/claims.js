@@ -474,7 +474,32 @@ function readClaims(text, context = {}) {
  */
 const SCORED_KINDS = new Set(['forward']);
 
+/**
+ * This source's own words for the ledger's shared vocabulary.
+ *
+ * `reported` here means somebody ELSE's view ("JP Morgan tvrdí, že Bitcoin
+ * poroste") -- NOT the host's own call -- so it maps to `attributed`, which
+ * the ledger does not score. It is NOT the same word as Telegram's
+ * `reported`, which is the channel reporting its own action.
+ *
+ * `position` and `present` are the speaker's own position, and `condition`
+ * is a claim inside an "if" clause: this module's own `SCORED_KINDS` says
+ * only `forward` is scored, and the ledger now agrees.
+ *
+ * @type {Record<string, string>}
+ */
+const CLAIM_KIND_MAP = {
+  forward: 'forward',
+  position: 'present',
+  present: 'present',
+  condition: 'condition',
+  reported: 'attributed',
+  question: 'question',
+  retrospective: 'retrospective',
+};
+
 module.exports = {
+  CLAIM_KIND_MAP,
   PARSER_VERSION,
   RULES,
   SCORED_KINDS,

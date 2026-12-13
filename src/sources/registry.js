@@ -1,5 +1,12 @@
 ﻿'use strict';
 
+const { CLAIM_KIND_MAP: BENZINGA_CLAIM_KINDS } = require('../benzinga/attribution');
+const { CLAIM_KIND_MAP: FUNDEDMIND_CLAIM_KINDS } = require('../fundedmind/signalExtractor');
+const { CLAIM_KIND_MAP: KRYPTOSPACE_CLAIM_KINDS } = require('../kryptospace/claims');
+const { CLAIM_KIND_MAP: MARTINLUKKT_CLAIM_KINDS } = require('../martinlukkt/signalRows');
+const { CLAIM_KIND_MAP: TELEGRAM_CLAIM_KINDS } = require('../telegram/parser');
+const { CLAIM_KIND_MAP: TRADECZ_CLAIM_KINDS } = require('../tradecz/signalQuality');
+
 /**
  * The source registry: every source the project reads, and the INDEPENDENCE
  * FAMILY it belongs to.
@@ -9,6 +16,19 @@
  * A family is a group of sources whose calls are NOT independent. It is
  * what stops the consensus ledger counting one voice twice: "three sources
  * agree" is only evidence if the three are three opinions.
+ *
+ * THE CLAIM-KIND MAP
+ *
+ * Each entry may carry `claimKinds`: how the SOURCE's own words for a
+ * verdict map onto the ledger's SHARED vocabulary
+ * (`src/config/schema.js`). The map lives in the SOURCE's own module --
+ * a source's quirks are its own -- and the registry only points at it.
+ *
+ * It is needed because two sources used the same word for two opposite
+ * things: Telegram's `reported` is the channel reporting ITS OWN action
+ * (a scorable call) and KryptoSpace's `reported` is somebody else's view
+ * (not a call at all). One word, two meanings, and no way to exclude one
+ * without excluding the other.
  *
  * The Benzinga content filter says it in the repo's own words:
  *
@@ -143,6 +163,7 @@ const SOURCES = {
   'transcript:benzinga': {
     family: 'benzinga_t3live', label: 'Benzinga', platform: 'youtube', person: '',
     adapter: 'transcript', table: 'trade_signals', channel: 'benzinga',
+    claimKinds: BENZINGA_CLAIM_KINDS,
     note: '3,559 calls. NOT independent of t3live: same hosts.',
   },
   'transcript:davidsevcik': {
@@ -153,16 +174,19 @@ const SOURCES = {
   'transcript:fundedmind': {
     family: 'fundedmind', label: 'FundedMind', platform: 'youtube', person: '',
     adapter: 'transcript', table: 'trade_signals', channel: 'fundedmind',
+    claimKinds: FUNDEDMIND_CLAIM_KINDS,
     note: '1,395 calls. `fundedmind_setups` is a 100 % subset of these (593 of 593 pairs), so it is NOT read.',
   },
   'transcript:martinlukkt': {
     family: 'martinlukkt', label: 'MartinLukkt', platform: 'youtube', person: 'martinlukkt',
     adapter: 'martinlukkt', table: 'martinlukkt_trade_actions', channel: '',
+    claimKinds: MARTINLUKKT_CLAIM_KINDS,
     note: 'The action table is a SUPERSET of the 229 trade_signals (234 distinct pairs vs 119), and an "open" with a side is the decision itself.',
   },
   'transcript:tradecz': {
     family: 'tradecz', label: 'TradeCZ - Petr Plecháč (YouTube)', platform: 'youtube', person: 'plechac',
     adapter: 'transcript', table: 'trade_signals', channel: 'tradecz',
+    claimKinds: TRADECZ_CLAIM_KINDS,
     note: 'YouTube mirror of the podcast. SAME PERSON as discord/telegram plechac. 2026-12-08 audit: raw extractor precision on personal calls is low on long-form Czech; non-personal rows are tagged (other_person/screen/narrative/...) and excluded from consensus. See docs/tradecz-quality-and-catalog.md.',
   },
   'discord:drendel': {
@@ -198,6 +222,7 @@ const SOURCES = {
   'podcast:kryptospace': {
     family: 'kryptospace', label: 'KryptoSpace', platform: 'podcast', person: 'petr_lukac',
     adapter: 'podcast', table: 'kryptospace_claims', channel: '',
+    claimKinds: KRYPTOSPACE_CLAIM_KINDS,
     note: '930 claims, each attributed to a SPEAKER -- the only source that can say who said what.',
   },
   // The Telegram channels are SEPARATE SOURCES, and one of them is not in
@@ -207,21 +232,25 @@ const SOURCES = {
   'telegram:plechac': {
     family: 'tradecz', label: 'Plechac (Telegram)', platform: 'telegram', person: 'plechac',
     adapter: 'telegram', table: 'telegram_signals', where: "channel_handle = 'PetrPlechacTradeczTraderInvestor'",
+    claimKinds: TELEGRAM_CLAIM_KINDS,
     note: 'The same person as discord:plechac and as the TradeCZ podcast. MUST NOT be a second independent voice.',
   },
   'telegram:tradecz': {
     family: 'tradecz', label: 'TradeCZ (Telegram)', platform: 'telegram', person: '',
     adapter: 'telegram', table: 'telegram_signals', where: "channel_handle = 'TradeCZ'",
+    claimKinds: TELEGRAM_CLAIM_KINDS,
     note: 'The community channel -- the same organisation. It serves no posts today.',
   },
   'telegram:ultratrading': {
     family: 'telegram', label: 'Trading Elita CZ/SK', platform: 'telegram', person: '',
     adapter: 'telegram', table: 'telegram_signals', where: "channel_handle = 'UltraTradingChannel'",
+    claimKinds: TELEGRAM_CLAIM_KINDS,
     note: '39 calls, and 3 of them read as MIXED -- the channel describes a market in transition, and a mixed reading is not a side.',
   },
   'telegram:cryptoclub': {
     family: 'telegram', label: 'Crypto Trading Club', platform: 'telegram', person: '',
     adapter: 'telegram', table: 'telegram_signals', where: "channel_handle = 'Crypto_Trading_Club'",
+    claimKinds: TELEGRAM_CLAIM_KINDS,
     note: '73 calls, machine-shaped posts.',
   },
   'web:komar': {

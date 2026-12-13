@@ -65,6 +65,21 @@
 const { SUBJECT_PATTERNS } = require('./subjects');
 
 /**
+ * This source's own words for the ledger's shared vocabulary.
+ *
+ * `present` is a position he holds RIGHT NOW -- this module says so
+ * itself ("they are NOT scored") -- so it maps to the shared kind that
+ * the ledger does not score.
+ *
+ * @type {Record<string, string>}
+ */
+const CLAIM_KIND_MAP = {
+  forward: 'forward',
+  retrospective: 'retrospective',
+  present: 'present',
+};
+
+/**
  * The BULLISH vocabulary, and the case endings Czech adds to it.
  *
  * "long" -> "longu" ("do longu"), "longa", "longem".
@@ -591,6 +606,7 @@ function parseMessage(text, context = {}) {
 }
 
 module.exports = {
+  CLAIM_KIND_MAP,
   BULLISH_WORDS,
   BEARISH_WORDS,
   FUTURE_WORDS,

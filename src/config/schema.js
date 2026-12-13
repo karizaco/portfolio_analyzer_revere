@@ -1,3 +1,54 @@
+/**
+ * THE VERDICT VOCABULARY THE LEDGER SPEAKS.
+ *
+ * Every source decides for itself what a claim IS -- a call, an
+ * intention, a position, somebody else's view -- and each writes its own
+ * word for it. The ledger is where the words have to mean the same thing,
+ * because the scoring gate is ONE gate.
+ *
+ * So the vocabulary is shared, and a source's own word is kept beside it
+ * (`source_claim_kind`), so nothing is lost.
+ *
+ * WHY IT IS SHARED AND NOT A PER-SOURCE FIELD: two sources used the same
+ * word for two opposite things. Telegram's `reported` is "the channel is
+ * reporting ITS OWN action" -- a scorable call -- and KryptoSpace's
+ * `reported` is "somebody ELSE's view" -- not a call at all. One word,
+ * two meanings, and no way to exclude one without excluding the other.
+ *
+ * The KINDS:
+ *
+ *   forward       a call about the future -- SCORED
+ *   reported      the SOURCE's own action, reported -- SCORED
+ *   retrospective a call being GRADED about what happened -- not scored
+ *   attributed    somebody ELSE's claim -- not scored
+ *   plan          an intention, not a call -- not scored
+ *   present       a position held RIGHT NOW -- not scored
+ *   condition     a conditional claim -- not scored
+ *   question      a question, not a claim -- not scored
+ *
+ * A source's own word that no map covers is KEPT as it is -- so a new
+ * kind cannot silently vanish -- and it is not scored, because the ledger
+ * scores the shared kinds and nothing else.
+ */
+const CLAIM_KINDS = {
+  FORWARD: 'forward',
+  REPORTED: 'reported',
+  RETROSPECTIVE: 'retrospective',
+  ATTRIBUTED: 'attributed',
+  PLAN: 'plan',
+  PRESENT: 'present',
+  CONDITION: 'condition',
+  QUESTION: 'question',
+};
+
+/**
+ * The kinds the ledger SCORES.
+ *
+ * `reported` is in it because the claim is the source's own: the channel
+ * wrote "I bought", and the claim is dated the day the post was written.
+ */
+const SCORED_CLAIM_KINDS = new Set([CLAIM_KINDS.FORWARD, CLAIM_KINDS.REPORTED]);
+
 const SNAPSHOT_COLUMNS = [
   'source_file',
   'as_of_date',
@@ -383,6 +434,7 @@ const OCONNELL_TICKER_COLUMNS = [
 ];
 
 module.exports = {
+  CLAIM_KINDS,
   LOW_CONFIDENCE_THRESHOLD,
   OCONNELL_DAILY_COLUMNS,
   OCONNELL_POSITION_COLUMNS,
@@ -395,6 +447,7 @@ module.exports = {
   POSITION_EVENT_COLUMNS,
   POSITION_PERFORMANCE_COLUMNS,
   POSITION_PERFORMANCE_SUMMARY_COLUMNS,
+  SCORED_CLAIM_KINDS,
   SEVCIK_SETUP_COLUMNS,
   SEVCIK_SETUP_DAILY_COLUMNS,
   SEVCIK_SETUP_TICKER_COLUMNS,

@@ -83,6 +83,7 @@ function readXCalls(db, entry) {
         call_date: row.as_of_date,
         confidence: row.confidence,
         claim_kind: row.claim_kind,
+        claimKinds: entry.claimKinds,
         evidence_text: row.evidence_text,
         ref_table: 'x_signals',
         ref_id: row.id,

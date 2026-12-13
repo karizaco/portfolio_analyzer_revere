@@ -14,6 +14,7 @@
  */
 
 const { callRow } = require('../callRow');
+const { claimKindForRow } = require('../../martinlukkt/signalRows');
 
 const OPENINGS = new Set(['open']);
 
@@ -26,7 +27,7 @@ const OPENINGS = new Set(['open']);
  */
 function readMartinLukktCalls(db, entry) {
   const rows = db.prepare(`
-    SELECT id, ticker, action, side, session_date, evidence_text
+    SELECT id, ticker, action, side, session_date, evidence_text, kind, session_kind
     FROM derived.martinlukkt_trade_actions
     ORDER BY id
   `).all();
@@ -43,7 +44,11 @@ function readMartinLukktCalls(db, entry) {
       action: row.action,
       call_date: row.session_date,
       confidence: null,
-      claim_kind: 'forward',
+      // The source's OWN claim kind: an `open` of a PLAN is an intention,
+      // not a call, and the ledger must not score it as a prediction. The
+      // rule is the source's (`claimKindForRow`), not the adapter's.
+      claim_kind: claimKindForRow(row),
+      claimKinds: entry.claimKinds,
       evidence_text: row.evidence_text || `${row.action} ${row.side} ${row.ticker}`,
       ref_table: 'martinlukkt_trade_actions',
       ref_id: row.id,

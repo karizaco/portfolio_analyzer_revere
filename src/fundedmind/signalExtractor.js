@@ -155,7 +155,23 @@ function extractSignals(rawSegments, meta = {}) {
   return extractLiveSignals(rawSegments, meta);
 }
 
+/**
+ * This source's own words for the ledger's shared vocabulary.
+ *
+ * A `plan` is an intention, not a call: it is what the desk says it WILL
+ * do, so it is not scored. It used to be flattened into `forward` by the
+ * ledger, which scored it as a prediction.
+ *
+ * @type {Record<string, string>}
+ */
+const CLAIM_KIND_MAP = {
+  forward: 'forward',
+  plan: 'plan',
+  retrospective: 'retrospective',
+};
+
 module.exports = {
+  CLAIM_KIND_MAP,
   PARSER_VERSION,
   extractSignals,
   extractLiveSignals,

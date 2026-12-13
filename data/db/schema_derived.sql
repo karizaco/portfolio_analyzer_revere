@@ -2207,8 +2207,10 @@ CREATE TABLE IF NOT EXISTS source_calls (
     action         TEXT NOT NULL DEFAULT '',
     call_date      TEXT NOT NULL DEFAULT '',
     confidence     REAL,
-    -- forward | reported | retrospective -- the same three the corpus
-    -- uses, plus the source's own value in `source_claim_kind`.
+    -- The SHARED verdict vocabulary (src/config/schema.js): forward |
+    -- reported | retrospective | attributed | plan | present | condition |
+    -- question. A source's own word is kept in `source_claim_kind`, and
+    -- the ledger SCORES only `forward` and `reported`.
     claim_kind     TEXT NOT NULL DEFAULT 'forward',
     source_claim_kind TEXT NOT NULL DEFAULT '',
     evidence_text  TEXT NOT NULL DEFAULT '',

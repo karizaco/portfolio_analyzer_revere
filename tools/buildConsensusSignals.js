@@ -60,7 +60,7 @@ function main() {
 
   const stats = built.stats;
   console.log(`[consensus] calls ${stats.calls_considered}  window ${stats.window_days}d  min families ${stats.min_families}`);
-  console.log(`  excluded ${stats.calls_excluded} calls whose claim kind is ${JSON.stringify(stats.excluded_claim_kinds)} -- they are calls being GRADED, and the shared engine will not score them.`);
+  console.log(`  excluded ${stats.calls_excluded} calls whose claim kind is not one of ${JSON.stringify(stats.scored_claim_kinds)} -- a graded call, an intention, a position held now, or somebody else's claim, and the shared engine will not score them.`);
   console.log(`  signals ${stats.signals}  (bullish ${stats.bullish} / bearish ${stats.bearish})  tickers ${stats.tickers}  families ${stats.families}`);
   console.log(`  signals with a conflict inside the window: ${stats.conflicts}`);
   console.log(`  cluster sizes (by independent families): ${JSON.stringify(stats.cluster_sizes)}`);

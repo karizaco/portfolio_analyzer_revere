@@ -37,6 +37,7 @@ function readOconnellCalls(db, entry) {
     call_date: '',
     confidence: null,
     claim_kind: row.claim_kind,
+    claimKinds: entry.claimKinds,
     evidence_text: row.evidence_text || row.thesis || '',
     ref_table: 'oconnell_setups',
     ref_id: row.id,

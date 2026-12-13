@@ -17,6 +17,26 @@ const { resolveSpokenTicker } = require('./lexicon');
 const PARSER_VERSION = 'martinlukkt-signals-1';
 
 /**
+ * The claim kind of a row in the action table.
+ *
+ * The table's `kind` column is the RECORD type ('action' or 'plan'), not
+ * the claim kind, and the claim kind also depends on the SESSION: a
+ * review session is a call being graded, so it is retrospective.
+ *
+ * The rule is the SOURCE's own -- it is the same one `tradesFromSegments`
+ * applies when it writes the rows -- and the ledger's adapter asks for it
+ * rather than re-deciding it.
+ *
+ * @param {{kind?: string, session_kind?: string}} row
+ * @returns {string}
+ */
+function claimKindForRow(row) {
+  const session = String((row && row.session_kind) || '').toLowerCase();
+  if (session === 'review') return 'retrospective';
+  return String((row && row.kind) || '').toLowerCase() === 'plan' ? 'plan' : 'forward';
+}
+
+/**
  * @param {{text: string, start_sec?: number}[]} segments
  * @param {{video_id?: string, title?: string, upload_date?: string}} video
  * @returns {object[]}
@@ -77,8 +97,25 @@ function signalRows(trades) {
   return trades.filter((trade) => trade.ticker);
 }
 
+/**
+ * This source's own words for the ledger's shared vocabulary.
+ *
+ * A `plan` is an intention, not a call: it is what the host says he WILL
+ * do, so it is not scored. It used to be flattened into `forward` by the
+ * ledger, which scored it as a prediction.
+ *
+ * @type {Record<string, string>}
+ */
+const CLAIM_KIND_MAP = {
+  forward: 'forward',
+  plan: 'plan',
+  retrospective: 'retrospective',
+};
+
 module.exports = {
+  CLAIM_KIND_MAP,
   PARSER_VERSION,
+  claimKindForRow,
   signalRows,
   tradesFromSegments,
 };

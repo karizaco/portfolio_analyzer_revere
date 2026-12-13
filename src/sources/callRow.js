@@ -18,7 +18,10 @@
  * too, and it is wrong the same way it is wrong in its own report.
  */
 
-const { NON_PERSONAL_KINDS } = require('../tradecz/signalQuality');
+const { CLAIM_KINDS } = require('../config/schema');
+
+/** The shared vocabulary the ledger speaks (src/config/schema.js). */
+const SHARED_CLAIM_KINDS = new Set(Object.values(CLAIM_KINDS));
 
 /** The directions a call can have. */
 const DIRECTIONS = {
@@ -83,22 +86,35 @@ function normaliseTicker(value) {
  * @param {unknown} value
  * @returns {string}
  */
-function toClaimKind(value) {
+/**
+ * The shared verdict a source's own word maps onto.
+ *
+ * WHY A MAP AND NOT A RULE
+ *
+ * Two sources used the same word for two opposite things: Telegram's
+ * `reported` is the channel reporting ITS OWN action -- a scorable call,
+ * dated the day the post was written -- and KryptoSpace's `reported` is
+ * somebody else's view, which is not a call at all. One word, two
+ * meanings, and no way to exclude one without excluding the other.
+ *
+ * So the map is the SOURCE's own (it lives in the source's module, and
+ * the registry entry points at it), and the vocabulary the map lands on
+ * is SHARED (`src/config/schema.js`).
+ *
+ * A word that no map covers is kept as it is -- so a new kind cannot
+ * silently vanish -- and it is not scored, because the ledger scores the
+ * shared kinds and nothing else.
+ *
+ * @param {unknown} value - the source's own word
+ * @param {Record<string, string>} [map] - the source's own map
+ * @returns {string}
+ */
+function toClaimKind(value, map) {
   const text = String(value || '').trim().toLowerCase();
-  if (text === 'retrospective') return 'retrospective';
-  if (text === 'reported') return 'reported';
-  // TradeCZ long-form quality tags (src/tradecz/signalQuality.js). They
-  // must survive into the ledger claim_kind so consensus can exclude them.
-  // Collapsing them to 'forward' (the old default) put non-personal rows
-  // back into the scorable set.
-  //
-  // The list is the ONE the source module exports. It was written out
-  // here and in src/sources/consensus.js as well, and three copies of a
-  // scoring gate are three chances to diverge.
-  if (NON_PERSONAL_KINDS.has(text)) return text;
-  // 'plan' and 'present' are both forward-looking statements about a
-  // trade that has not happened yet.
-  return 'forward';
+  if (!text) return '';
+  if (map && map[text]) return String(map[text]);
+  if (SHARED_CLAIM_KINDS.has(text)) return text;
+  return text;
 }
 
 /**
@@ -168,8 +184,8 @@ function callRow(input) {
     action: String(input.action || ''),
     call_date: toIsoDate(input.call_date),
     confidence: toConfidence(input.confidence),
-    claim_kind: toClaimKind(input.claim_kind),
-    source_claim_kind: String(input.claim_kind || ''),
+    claim_kind: toClaimKind(input.claim_kind, input.claimKinds),
+    source_claim_kind: String(input.source_claim_kind || input.claim_kind || ''),
     evidence_text: excerpt(input.evidence_text),
     ref_table: String(input.ref_table || ''),
     ref_id: input.ref_id === null || input.ref_id === undefined ? null : Number(input.ref_id),

@@ -41,6 +41,7 @@ function readTelegramCalls(db, entry) {
     call_date: row.posted_date,
     confidence: row.confidence_score,
     claim_kind: row.claim_kind,
+    claimKinds: entry.claimKinds,
     evidence_text: row.evidence_text,
     ref_table: 'telegram_signals',
     ref_id: row.id,

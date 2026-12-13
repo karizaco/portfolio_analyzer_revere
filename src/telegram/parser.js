@@ -306,7 +306,24 @@ function parsePost(text, options = {}) {
   return { signals, readings };
 }
 
+/**
+ * This source's own words for the ledger's shared vocabulary.
+ *
+ * `reported` here means the channel is reporting ITS OWN action ("nakoupil
+ * jsem dals akcie" -- "I bought shares"), so it is a scorable claim, dated
+ * the day the post was written. It is NOT the same word as KryptoSpace's
+ * `reported`, which is somebody else's view.
+ *
+ * @type {Record<string, string>}
+ */
+const CLAIM_KIND_MAP = {
+  forward: 'forward',
+  reported: 'reported',
+  retrospective: 'retrospective',
+};
+
 module.exports = {
+  CLAIM_KIND_MAP,
   matches,
   parseAction,
   parseDirection,
