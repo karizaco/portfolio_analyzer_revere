@@ -155,6 +155,49 @@ test('the writer replaces every table whole, so a second run changes nothing', (
   }
 });
 
+test('a catalog rerun keeps the evidence tables and marks evidence from a changed file stale', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lanceb-'));
+  const catalog = path.join(dir, 'state.sqlite');
+  new DatabaseSync(catalog).close();
+  const db = new DatabaseSync(catalog);
+  try {
+    ensureLancebSchema(db);
+    const base = { cards: [], documents: [], sections: [], segments: [], trades: [] };
+    const videos = (fp) => [
+      { fingerprint: fp, kind: 'market_prep', rel_path: 'a.mp4', video_id: 'a' },
+      { fingerprint: 'g1', kind: 'market_prep', rel_path: 'b.mp4', video_id: 'b' },
+    ];
+    writeRows(db, { ...base, videos: videos('f1') });
+    const insert = db.prepare(`INSERT INTO derived.lanceb_video_dates
+      (video_id, fingerprint, disposition, reader_version) VALUES (?, ?, 'verified', 'v')`);
+    insert.run('a', 'f1');
+    insert.run('b', 'g1');
+    db.prepare(`INSERT INTO derived.lanceb_frame_dates
+      (frame_id, video_id, fingerprint, frame_sec, region, reader_version)
+      VALUES ('a@60#top_bar', 'a', 'f1', 60, 'top_bar', 'v')`).run();
+    const status = () => Object.fromEntries(db.prepare(
+      `SELECT video_id, status FROM derived.lanceb_video_dates
+       UNION ALL SELECT frame_id, status FROM derived.lanceb_frame_dates ORDER BY 1`
+    ).all().map((r) => [r.video_id, r.status]));
+
+    assert.equal(writeRows(db, { ...base, videos: videos('f1') }).staleChanged, 0);
+    assert.deepEqual(status(), { a: 'current', 'a@60#top_bar': 'current', b: 'current' });
+
+    // an unprobed run proves nothing; a removed video and a changed file do
+    writeRows(db, { ...base, videos: [{ ...videos('')[0] }] });
+    assert.deepEqual(status(), { a: 'current', 'a@60#top_bar': 'current', b: 'stale' });
+    assert.equal(writeRows(db, { ...base, videos: videos('f2') }).staleChanged, 3);
+    assert.deepEqual(status(), { a: 'stale', 'a@60#top_bar': 'stale', b: 'current' });
+
+    // the original file restored makes the same evidence current again
+    writeRows(db, { ...base, videos: videos('f1') });
+    assert.deepEqual(status(), { a: 'current', 'a@60#top_bar': 'current', b: 'current' });
+  } finally {
+    db.close();
+    fs.rmSync(dir, { force: true, recursive: true });
+  }
+});
+
 function pick(parsed) {
   return { date: parsed.date, grammar: parsed.grammar, precision: parsed.precision };
 }

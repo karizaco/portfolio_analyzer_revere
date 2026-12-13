@@ -26,8 +26,10 @@ SEGMENT COLUMNS COME FROM THE TABLE'S OWN HEADER** (`PTD Only` in one era,
 **A FILENAME DATE IS A HINT WITH A PRECISION.** A compact code is accepted
 only when exactly one calendar date fits (`12124` stays ambiguous, both
 candidates recorded); a month name is month precision; a `(3)` is a
-download counter. Most videos are undated by name; the thinkorswim top bar
-on screen is how they will be dated (phase 3).
+download counter. Most videos are undated by name; phase 3 reads
+thinkorswim screen-date evidence separately and does not overwrite the
+filename hint. A screen date is a recording-date candidate, not proof of
+when members received the video.
 
 **DUPLICATES ARE GROUPED, NOT DELETED** (`duplicate_of`, `duplicate_kind`):
 the same recording in two folders, two containers or two resolutions.
@@ -45,17 +47,31 @@ the corpus's own trade subjects, the ETF list or the SEC list
 delisted names are left out on purpose: missing beats wrong.
 
 ```bash
-npm run lanceb:catalog        # catalog + parse; rewrites the eight lanceb_* tables whole
+npm run lanceb:catalog        # catalog + parse; rewrites the eight catalog-owned lanceb_* tables whole
 npm run lanceb:catalog:dry    # the same, writing nothing
+node tools/dateLancebVideos.js --dry-run --kind market_prep --limit 5
+node tools/dateLancebVideos.js --kind market_prep --limit 5  # sequential, bounded OCR batch
+node tools/dateLancebVideos.js --review  # unresolved/stale rows with date snippets and confidence
 npm run lanceb:test
 npm run derived:export        # then commit data/derived/
 ```
+
+The date reader uses `tesseract.js` locally; sampled frames live in a
+temporary folder and are removed after the run. The tracked record stores
+only matched date snippets, crop coordinates and OCR confidence, not
+screenshots or full screen text. Use `--no-write --only-ids <id>` for a
+local OCR pilot and `--replay-ids <id>` only after confirming a video is
+an OnDemand replay; the visible OnDemand button alone is not sufficient.
 
 - `src/lancebreitstein/channel.js` - identity, the namespaced ids, the corpus folder
 - `src/lancebreitstein/corpusCatalog.js` - the folder walk, the filename date grammar, classification, duplicates
 - `src/lancebreitstein/reportCard.js` - the Daily Report Card parser
 - `src/lancebreitstein/documentItems.js` - the Top Opps summary and case-notes parser
 - `src/lancebreitstein/mentions.js` - the prose ticker rule (stoplist + arbiters)
-- `src/lancebreitstein/schema.js` - the eight tables (declared in `data/db/schema_derived.sql`)
+- `src/lancebreitstein/screenDate.js` - screen-date parsing and resolution; clock, candle, replay and post dates stay distinct
+- `src/lancebreitstein/schema.js` - which tables the catalog owns (eight, rebuilt whole) and which
+  are evidence (`lanceb_frame_dates`, `lanceb_video_dates`: never deleted by the catalog, only marked
+  `stale` when their video vanishes or its fingerprint changes; an unprobed run leaves them alone)
 - `tools/catalogLancebreitstein.js` - the catalog tool
+- `tools/dateLancebVideos.js` - bounded frame extraction, crop-relative OCR, evidence and review queue
 - `test/lancebreitsteinCatalog.test.js`, `test/lancebreitsteinReportCard.test.js`, `test/lancebreitsteinDocuments.test.js`

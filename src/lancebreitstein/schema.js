@@ -9,7 +9,8 @@
 
 const { attachDerived } = require('../db/derivedStore');
 
-const LANCEB_TABLES = Object.freeze([
+// Rebuilt whole by tools/catalogLancebreitstein.js on every run.
+const LANCEB_CATALOG_TABLES = Object.freeze([
   'lanceb_documents',
   'lanceb_videos',
   'lanceb_report_cards',
@@ -19,6 +20,41 @@ const LANCEB_TABLES = Object.freeze([
   'lanceb_doc_items',
   'lanceb_card_mentions',
 ]);
+
+// Written incrementally by their own tools and keyed by video_id +
+// fingerprint. The catalog never deletes them; it only marks them stale.
+const LANCEB_EVIDENCE_TABLES = Object.freeze([
+  'lanceb_frame_dates',
+  'lanceb_video_dates',
+]);
+
+const LANCEB_TABLES = Object.freeze([...LANCEB_CATALOG_TABLES, ...LANCEB_EVIDENCE_TABLES]);
+
+/**
+ * Flag evidence read from a video that is gone or whose file changed.
+ * An empty catalog fingerprint (a `--no-probe` run) proves nothing, so
+ * it leaves the status alone; a matching fingerprint makes it current again.
+ *
+ * @param {import('node:sqlite').DatabaseSync} db - derived attached
+ * @returns {number} rows whose status changed
+ */
+function markStaleEvidence(db) {
+  const same = `EXISTS (SELECT 1 FROM derived.lanceb_videos v
+                        WHERE v.video_id = e.video_id AND v.fingerprint = e.fingerprint)`;
+  const unprobed = `EXISTS (SELECT 1 FROM derived.lanceb_videos v
+                            WHERE v.video_id = e.video_id AND v.fingerprint = '')`;
+  let changed = 0;
+  for (const table of LANCEB_EVIDENCE_TABLES) {
+    changed += Number(db.prepare(
+      `UPDATE derived.${table} AS e SET status = 'stale'
+       WHERE status <> 'stale' AND NOT ${same} AND NOT ${unprobed}`
+    ).run().changes);
+    changed += Number(db.prepare(
+      `UPDATE derived.${table} AS e SET status = 'current' WHERE status <> 'current' AND ${same}`
+    ).run().changes);
+  }
+  return changed;
+}
 
 /**
  * @param {import('node:sqlite').DatabaseSync} db
@@ -30,4 +66,10 @@ function ensureLancebSchema(db, options = {}) {
   attachDerived(db, options);
 }
 
-module.exports = { LANCEB_TABLES, ensureLancebSchema };
+module.exports = {
+  LANCEB_CATALOG_TABLES,
+  LANCEB_EVIDENCE_TABLES,
+  LANCEB_TABLES,
+  ensureLancebSchema,
+  markStaleEvidence,
+};

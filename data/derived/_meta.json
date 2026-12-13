@@ -4,7 +4,7 @@
     "application_id": 0,
     "user_version": 0
   },
-  "schema_sha256": "234649edffcb729e4344d56dac7cc5ea91beb9cea0ff27f3bc6350017ce4f2f2",
+  "schema_sha256": "f059e0da1cd249b68ea6710c8cda43a23394861053defc4b0b75b4d4c1125a83",
   "sqlite_sequence": {
     "asym_articles": 42,
     "asym_frames": 192,
@@ -280,10 +280,20 @@
       "rows": 195,
       "sha256": "9fe82e4a205d10b500a1dc4540a708303b963fc2ac0d9bb8effcc990abc62fb6"
     },
+    "lanceb_frame_dates": {
+      "file": "lanceb_frame_dates.jsonl",
+      "rows": 760,
+      "sha256": "1caf5d914e3c2b215f04312f6fee4c868b75a669565b91db5ab3c575699c0f02"
+    },
     "lanceb_report_cards": {
       "file": "lanceb_report_cards.jsonl",
       "rows": 187,
       "sha256": "167474aa2871a5e02bd6fe54cbcefe5ec97c10a94b02bf088e3d7c5f99039d8b"
+    },
+    "lanceb_video_dates": {
+      "file": "lanceb_video_dates.jsonl",
+      "rows": 60,
+      "sha256": "ccb7b76d46a01a3f376c9aad6a5ba2f2d93b5f5c16af8faf380de76a9c055eb6"
     },
     "lanceb_videos": {
       "file": "lanceb_videos.jsonl",

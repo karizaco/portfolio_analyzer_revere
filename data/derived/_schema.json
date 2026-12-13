@@ -259,9 +259,21 @@
  },
  {
   "type": "table",
+  "name": "lanceb_frame_dates",
+  "tbl_name": "lanceb_frame_dates",
+  "sql": "CREATE TABLE lanceb_frame_dates (\n    frame_id TEXT PRIMARY KEY,               -- <video_id>@<frame_sec>#<region>\n    video_id TEXT NOT NULL,\n    fingerprint TEXT NOT NULL DEFAULT '',    -- lanceb_videos.fingerprint when read\n    frame_sec REAL NOT NULL,\n    region TEXT NOT NULL,                    -- top_bar | chart_header | title\n    crop_json TEXT NOT NULL DEFAULT '{}',    -- {x,y,w,h} in source pixels\n    ocr_engine TEXT NOT NULL DEFAULT '',     -- tesseract | easyocr\n    raw_text TEXT NOT NULL DEFAULT '',\n    candidates_json TEXT NOT NULL DEFAULT '[]',  -- [{role, month, day, year?, raw}]\n    reader_version TEXT NOT NULL,\n    status TEXT NOT NULL DEFAULT 'current'   -- current | stale\n)"
+ },
+ {
+  "type": "table",
   "name": "lanceb_report_cards",
   "tbl_name": "lanceb_report_cards",
   "sql": "CREATE TABLE lanceb_report_cards (\n    doc_id TEXT PRIMARY KEY,\n    card_date TEXT NOT NULL,                 -- YYYYMMDD, from the card's own header\n    grade TEXT NOT NULL DEFAULT '',          -- A++ .. F-, '' when absent or not a grade\n    grade_raw TEXT NOT NULL DEFAULT '',\n    grade_uncertain INTEGER NOT NULL DEFAULT 0,  -- the author wrote \"B?\"\n    grade_source TEXT NOT NULL DEFAULT '',   -- header | grade_section | ''\n    pnl_usd REAL,                            -- the day's reported P&L; NULL when absent or ambiguous\n    pnl_text TEXT NOT NULL DEFAULT '',\n    pnl_note TEXT NOT NULL DEFAULT '',       -- multiple_amounts | unknown | ''\n    header_raw TEXT NOT NULL DEFAULT '',\n    goal TEXT NOT NULL DEFAULT '',\n    segment_columns TEXT NOT NULL DEFAULT '',\n    segment_count INTEGER NOT NULL DEFAULT 0,\n    trade_count INTEGER NOT NULL DEFAULT 0,\n    issues_json TEXT NOT NULL DEFAULT '[]',\n    parser_version TEXT NOT NULL\n)"
+ },
+ {
+  "type": "table",
+  "name": "lanceb_video_dates",
+  "tbl_name": "lanceb_video_dates",
+  "sql": "CREATE TABLE lanceb_video_dates (\n    video_id TEXT PRIMARY KEY,\n    fingerprint TEXT NOT NULL DEFAULT '',\n    disposition TEXT NOT NULL,               -- verified | partial | ambiguous | replay_only | evergreen | no_date_observed | error\n    recording_date TEXT NOT NULL DEFAULT '', -- YYYYMMDD | YYYYMM | --MMDD (no year)\n    recording_precision TEXT NOT NULL DEFAULT '',  -- day | month | month_day | ''\n    replay_date TEXT NOT NULL DEFAULT '',    -- an OnDemand date: the example, not the session\n    year_source TEXT NOT NULL DEFAULT '',    -- chart_live | filename | doc_link | report_card | manual | ''\n    evidence_json TEXT NOT NULL DEFAULT '[]',     -- the frame_ids behind the answer\n    conflicts_json TEXT NOT NULL DEFAULT '[]',\n    manual_reason TEXT NOT NULL DEFAULT '',  -- set when a label from config/ decided it\n    error TEXT NOT NULL DEFAULT '',\n    reader_version TEXT NOT NULL,\n    status TEXT NOT NULL DEFAULT 'current'   -- current | stale\n)"
  },
  {
   "type": "table",
@@ -844,6 +856,12 @@
   "name": "idx_lanceb_doc_items_date",
   "tbl_name": "lanceb_doc_items",
   "sql": "CREATE INDEX idx_lanceb_doc_items_date ON lanceb_doc_items(event_date)"
+ },
+ {
+  "type": "index",
+  "name": "idx_lanceb_frame_dates_video",
+  "tbl_name": "lanceb_frame_dates",
+  "sql": "CREATE INDEX idx_lanceb_frame_dates_video ON lanceb_frame_dates(video_id)"
  },
  {
   "type": "index",

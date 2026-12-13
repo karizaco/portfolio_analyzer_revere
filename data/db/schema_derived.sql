@@ -2500,3 +2500,41 @@ CREATE TABLE IF NOT EXISTS lanceb_card_mentions (
     PRIMARY KEY (doc_id, origin, ticker)
 );
 CREATE INDEX IF NOT EXISTS idx_lanceb_card_mentions_ticker ON lanceb_card_mentions(ticker, card_date);
+-- PHASE-3 EVIDENCE TABLES. These are written by tools/dateLancebVideos.js,
+-- not by the catalog: a catalog run never deletes them. It only sets
+-- `status` to 'stale' when the video they were read from is gone or its
+-- fingerprint changed (src/lancebreitstein/schema.js markStaleEvidence).
+
+-- One OCR reading of one screen region in one sampled frame.
+CREATE TABLE IF NOT EXISTS lanceb_frame_dates (
+    frame_id TEXT PRIMARY KEY,               -- <video_id>@<frame_sec>#<region>
+    video_id TEXT NOT NULL,
+    fingerprint TEXT NOT NULL DEFAULT '',    -- lanceb_videos.fingerprint when read
+    frame_sec REAL NOT NULL,
+    region TEXT NOT NULL,                    -- top_bar | chart_header | taskbar | ondemand | post
+    crop_json TEXT NOT NULL DEFAULT '{}',    -- {x,y,w,h} in source pixels
+    ocr_engine TEXT NOT NULL DEFAULT '',     -- tesseract | easyocr
+    raw_text TEXT NOT NULL DEFAULT '',       -- only the matched date snippet, not screen prose
+    candidates_json TEXT NOT NULL DEFAULT '[]',  -- [{role, month, day, year?, raw}]
+    reader_version TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'current'   -- current | stale
+);
+CREATE INDEX IF NOT EXISTS idx_lanceb_frame_dates_video ON lanceb_frame_dates(video_id);
+
+-- The resolved date disposition of one video. Kept apart from
+-- lanceb_videos.session_date (the FILENAME hint) on purpose.
+CREATE TABLE IF NOT EXISTS lanceb_video_dates (
+    video_id TEXT PRIMARY KEY,
+    fingerprint TEXT NOT NULL DEFAULT '',
+    disposition TEXT NOT NULL,               -- verified | partial | ambiguous | replay_only | evergreen | no_date_observed | error
+    recording_date TEXT NOT NULL DEFAULT '', -- YYYYMMDD | YYYYMM | --MMDD (no year)
+    recording_precision TEXT NOT NULL DEFAULT '',  -- day | month | month_day | ''
+    replay_date TEXT NOT NULL DEFAULT '',    -- an OnDemand date: the example, not the session
+    year_source TEXT NOT NULL DEFAULT '',    -- chart_live | filename | doc_link | report_card | manual | ''
+    evidence_json TEXT NOT NULL DEFAULT '[]',     -- the frame_ids behind the answer
+    conflicts_json TEXT NOT NULL DEFAULT '[]',
+    manual_reason TEXT NOT NULL DEFAULT '',  -- set when a label from config/ decided it
+    error TEXT NOT NULL DEFAULT '',
+    reader_version TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'current'   -- current | stale
+);

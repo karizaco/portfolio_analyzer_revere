@@ -60,7 +60,11 @@ const {
 const { parseReportCard } = require('../src/lancebreitstein/reportCard');
 const { parseCaseNotes, parseTopOpps } = require('../src/lancebreitstein/documentItems');
 const { findMentions } = require('../src/lancebreitstein/mentions');
-const { LANCEB_TABLES, ensureLancebSchema } = require('../src/lancebreitstein/schema');
+const {
+  LANCEB_CATALOG_TABLES,
+  ensureLancebSchema,
+  markStaleEvidence,
+} = require('../src/lancebreitstein/schema');
 const { loadMarketTickers } = require('../src/normalize/marketTickers');
 const { checksumFile } = require('../src/newsletter/documentCatalog');
 const { readTextMany } = require('../src/newsletter/pdfReader');
@@ -417,15 +421,18 @@ function insertAll(db, table, rows) {
 }
 
 /**
- * Replace every Lance Breitstein table with these rows, in one transaction.
+ * Replace every catalog-owned Lance Breitstein table with these rows, in one
+ * transaction. The evidence tables (screen dates, later transcripts) are
+ * not touched except to mark rows from a changed or vanished video stale.
  *
  * @param {import('node:sqlite').DatabaseSync} db - derived attached
  * @param {object} rows
+ * @returns {{staleChanged: number}}
  */
 function writeRows(db, rows) {
   db.exec('BEGIN IMMEDIATE');
   try {
-    for (const table of LANCEB_TABLES) db.exec(`DELETE FROM derived.${table}`);
+    for (const table of LANCEB_CATALOG_TABLES) db.exec(`DELETE FROM derived.${table}`);
     insertAll(db, 'lanceb_documents', rows.documents);
     insertAll(db, 'lanceb_videos', rows.videos);
     insertAll(db, 'lanceb_report_cards', rows.cards);
@@ -434,7 +441,9 @@ function writeRows(db, rows) {
     insertAll(db, 'lanceb_card_trades', rows.trades);
     insertAll(db, 'lanceb_doc_items', rows.items || []);
     insertAll(db, 'lanceb_card_mentions', rows.mentions || []);
+    const staleChanged = markStaleEvidence(db);
     db.exec('COMMIT');
+    return { staleChanged };
   } catch (error) {
     db.exec('ROLLBACK');
     throw error;
@@ -525,7 +534,7 @@ function main(argv = process.argv.slice(2)) {
     const db = new DatabaseSync(options.dbPath);
     try {
       ensureLancebSchema(db);
-      writeRows(db, rows);
+      summary.evidence_status_changed = writeRows(db, rows).staleChanged;
     } finally {
       db.close();
     }

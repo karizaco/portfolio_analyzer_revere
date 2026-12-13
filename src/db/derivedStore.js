@@ -118,6 +118,8 @@ const DERIVED_TABLES = [
   'lanceb_card_trades',
   'lanceb_doc_items',
   'lanceb_card_mentions',
+  'lanceb_frame_dates',
+  'lanceb_video_dates',
 ];
 
 function pythonLauncher() {

@@ -3,8 +3,14 @@
 **Status:** Phase 1 (catalog + Daily Report Card parser) **implemented
 2026-12-12**. Phase 2 (Top Opps summaries, case notes, prose mentions)
 **implemented 2026-12-12**. Phases 3-7 are planned step by step in
-*Phases 3-7 -- the executable plan* and not started. Every number below
-was measured on 2026-12-12 against the corpus in `P:\courses_F\lanceBreitstein`.
+*Phases 3-7 -- the executable plan*. Phase 3 is **in progress**: the
+evidence-preserving writer, date resolver and frame/OCR tool are built.
+The date census after the 2026-12-13 batches is 60 dispositions
+(15 verified, 5 partial, 2 ambiguous, 5 evergreen, 33 no-date) and 760
+frame-evidence rows, exported and in sync. Trade reviews and Top Opps
+are fully dispositioned; 55 lessons are still undated. Corpus counts
+below were measured on 2026-12-12 against
+`P:\courses_F\lanceBreitstein`.
 
 ---
 
@@ -254,7 +260,13 @@ strategies 2, stream 2, trade_review 2). The corpus has **8 frame sizes**
 (854x480 up to 2880x1920, including 1926x1080 and 1284x720 captures), so
 no crop may assume 1920x1080.
 
-### Cross-cutting change first: who owns which table
+### Cross-cutting change first: who owns which table -- **built 2026-12-12**
+
+Built as planned: `LANCEB_CATALOG_TABLES` / `LANCEB_EVIDENCE_TABLES` and
+`markStaleEvidence()` in `src/lancebreitstein/schema.js`; the phase-3
+tables `lanceb_frame_dates` and `lanceb_video_dates` exist (empty). The
+catalog reports `evidence_status_changed`; an unchanged rerun kept the
+record hash (`796f9acc...`). The design, as written before building:
 
 `tools/catalogLancebreitstein.js` runs `DELETE FROM` over every table in
 `LANCEB_TABLES` and rebuilds it. Evidence written by later tools (dates,
@@ -270,6 +282,26 @@ transcripts, claims) must survive that. Before phase 3 writes anything:
   `stale` instead of deleting or silently reusing them.
 
 ## Phase 3 -- date the videos from the screen
+
+**Status: in progress (2026-12-13).** Schema ownership, the resolver, the
+frame tool and focused tests are implemented. Re-read from
+`derived.sqlite` and confirmed by `npm run derived:status` (`in_sync`,
+record sha256 `094de5df…`): 60 `lanceb_video_dates` rows and 760
+`lanceb_frame_dates` rows. Dispositions: 15 verified, 5 partial, 2
+ambiguous, 5 evergreen, 33 `no_date_observed`. Coverage: market prep 11/11, new
+release 4/4, strategies 3/3, streams 4/4, trade review 14/14, Top Opps
+19/19, lesson sample 4/21, course-lesson sample 1/39. Still undated:
+lesson 17, course lesson 38. Of the 15 verified dates, the year came
+from a live chart bar in 8, the OS clock in 3 and a filename hint in 4.
+Filename years are corroboration, not independent proof. Day-dated
+filenames compared so far: 4 agree (Clover 2024-06-22, DXYZ 2024-11-12,
+Thoughts Ahead of Manic Monday 2024-08-04, Manic Monday 2024-08-05),
+12 missed the clock and stayed `no_date_observed`, 0 disagreed. August
+2024 AMA remains `no_date_observed`. July 2024 Top Opps read Aug 18 and
+May 2025 Top Opps read Jul 6; both stayed partial because the month did
+not match the filename. These are checkpoint measurements, not the
+held-out acceptance result. No availability date has been evidenced.
+No `--replay-ids` label was applied.
 
 **Goal:** give every video a date *disposition*, and a verified session
 date with its role and evidence for the time-sensitive ones. More rows
@@ -298,28 +330,90 @@ with a date is not the success measure; zero wrong accepted dates is.
 
 ### 3.2 Files and tables
 
+**Pilot findings (2026-12-12).** One frame took 2.7 s with ffmpeg.
+There is no Tesseract CLI on this machine, so the tool uses the installed
+`tesseract.js` package. A no-write three-frame run and the persisted
+pilot both read the top bar and chart header:
+
+| video | what the frame shows | reading |
+|---|---|---|
+| Market Prep (4), 1280x720, black-boxed | sampled clock `Oct 5`; header `D: 10/5/26` across two frames | visually checked; verified 2026-10-05 |
+| ACB Breakout (file 2024-04-05) | clock `Apr 5`, header `D: 4/2/24` (cursor bar) | bar 3 days back; year agrees with the file |
+| Clover stream (file 2024-06-22, a Saturday) | clock `Jun 22`, header `D: 6/21/24` | the Friday bar |
+| SMCI stream, 2880x1920 | clock `Feb 25`, header `D: 8/3/23` (historical bar), **taskbar `2/25/2024`** | the OS clock gives the year |
+| New Release (7) | produced talking head, no screen | needs later frames; may have no date |
+| Top Opps Aug 2024 | a tweet card `Sep 3, 2024` | a lower bound only |
+
+The next 5-video market-prep batch produced 3 verified dates (CRCL
+Gameplan Prep: 2025-06-19; Market Prep (15): 2026-11-09; Market Prep (8):
+2026-11-23), one partial date (Sep 28, year unknown), and one ambiguous
+video (Sep 1 vs Sep 21 across frames). The conflict remains unresolved.
+That paragraph described the first 11 videos only. Later batches through
+2026-12-12 brought the checkpoint to the 22-row census above. The 12
+unresolved rows stay unresolved: partial market prep Sep 28 and Nov 16,
+partial new release Oct 20, ambiguous market prep (2) and strategies
+real-world application, and 7 no-date videos. They are not retried
+without `--refresh`.
+
+**2026-12-13 batches.** One trade-review video timed at 7.4 s (three
+frames, tesseract.js, sequential). Trade reviews then ran as 1 + 6 and
+7; Top Opps as 7, 7 and 5; then five lesson samples (the three
+day-dated lessons, Reading the Tape Jul 2026, and course lesson 137).
+A second run of `--kind trade_review` and `--kind top_opps` selected
+nothing, and the export hash did not change. Three new verified frames
+were looked at: VVOS taskbar is 12/1/2023 (the ambiguous `12124`
+filename was not used); DXYZ taskbar is 11/12/2024, matching the
+filename, while the chart bar `D: 11/6/24` is historical; Manic Monday
+clock is Aug 5 and the chart bar is `D: 8/5/24`. The date tool now passes `evergreen` for `lesson` and `course_lesson`
+only on the final resolve, after the 60s, 40% and 75% frames. A date
+found on any sampled frame still wins. The five sampled lessons were
+refreshed and are `evergreen`, with no recording date. Phase 3 is not
+complete: 55 lessons have no disposition, and 9 of 12 day-dated trade
+reviews still have no recording date. ACB is one explained miss: the chart bars
+were read, the clock was not.
+
+The tool detects black borders, crops `top_bar`, `chart_header`,
+`taskbar`, and `ondemand` regions relative to the detected screen size,
+then samples a full frame for dates in Top Opps cards or when the other
+regions find no date. It samples 60 seconds (25% for a video shorter than
+60 seconds), then 40% and 75% only when unresolved. Each ffmpeg call took
+2.7 seconds in the initial pilot. The local worker runs sequentially.
+Replay mode is not inferred from the always-visible OnDemand button;
+`--replay-ids` is an explicit manual label. No OnDemand clip has yet been
+confirmed. Stored OCR is limited to matched date snippets, crop boxes and
+confidence, not full screen prose or frames.
+
+`src/lancebreitstein/screenDate.js` implements parsing and resolution;
+`tools/dateLancebVideos.js` performs extraction and writes the two
+evidence tables. The date/reader and tool tests currently cover 11
+focused cases. Tesseract.js is the first engine; EasyOCR fallback and
+manual correction input remain to be evaluated, not silently substituted.
+
+The design as first written:
+
 ```
-src/lancebreitstein/screenDate.js   pure: OCR text -> candidates {role, month, day, year?, raw}
-src/lancebreitstein/videoDates.js   pure: candidates + filename hints + links -> disposition
-tools/dateLancebVideos.js           ffprobe -> frames -> crop -> OCR -> write evidence
-config/lancebreitstein_video_dates.csv   manual labels / corrections (video_id, date, role, reason, frame_sec)
+src/lancebreitstein/screenDate.js   pure date parsing and conflict-safe resolution
+tools/dateLancebVideos.js           ffmpeg -> detected screen crop -> Tesseract.js -> evidence tables
 test/lancebreitsteinVideoDates.test.js
+test/lancebreitsteinDateTool.test.js
 ```
 
-* `lanceb_frame_dates` (evidence): `video_id, fingerprint, frame_sec,
-  region (top_bar|chart_header|title), crop_json, ocr_engine, raw_text,
-  candidates_json, reader_version`.
+* `lanceb_frame_dates` (evidence): `frame_id, video_id, fingerprint,
+  frame_sec, region, crop_json, ocr_engine, raw_text` (matched date
+  snippet only), `candidates_json, reader_version, status`.
 * `lanceb_video_dates` (resolution): `video_id, fingerprint, disposition
-  (verified|partial|ambiguous|replay_only|evergreen|no_date_observed|error),
-  recording_date, precision, replay_date, year_source, evidence_json,
-  conflicts_json, manual_label, reader_version, status (current|stale)`.
+  (verified|partial|ambiguous|replay_only|no_date_observed|error),
+  recording_date, recording_precision, replay_date, year_source,
+  evidence_json, conflicts_json, manual_reason, error, reader_version,
+  status (current|stale)`.
 * The catalog does **not** overwrite `lanceb_videos.session_date`;
   consumers read the resolution table (a view joins them). That keeps
   filename hints and screen evidence apart.
 
 ### 3.3 Steps
 
-1. **Schema split** (above) with its test. No corpus access.
+1. **Schema split** (above) with its scratch-database preservation,
+   changed-fingerprint and unprobed-run tests. **Built.**
 2. **Ground-truth set, labelled before any crop is designed.** ~24 videos:
    the 12 day-dated trade reviews and 3 day-dated lessons (a filename day
    to check the reader against), 4 Top Opps (month+year), the ambiguous
@@ -335,12 +429,14 @@ test/lancebreitsteinVideoDates.test.js
 4. **Crop.** Detect the content rectangle (black-border trim) first, then
    take the top bar and chart-header strips as fractions of that
    rectangle, calibrated per frame-size class on the design set.
-5. **OCR.** Tesseract through `src/ocr/ocrImage.js` with a date
-   whitelist; EasyOCR (`src/ocr/easyocrAdapter.js`, single-threaded) only
-   for crops Tesseract cannot read. Both are measured on the design set
-   before either is chosen as the default.
-6. **Resolve** with `videoDates.js`: agreeing frames + an independent
-   year -> `verified`; month/day without a year -> `partial`; frames that
+5. **OCR.** Tesseract.js via the installed Node dependency, using line
+   OCR for the top bar and sparse-text OCR for other crops. The shared
+   `src/ocr/ocrImage.js` is Qullamaggie-specific and is not reused here.
+   EasyOCR fallback is not yet implemented; it will be added only if the
+   held-out set shows Tesseract misses that it can resolve.
+6. **Resolve** with `screenDate.js`: matching clock/bar dates across two
+   frames, or a separately corroborated full date, -> `verified`;
+   month/day without a year -> `partial`; frames that
    disagree -> `ambiguous` (review queue); only OnDemand dates ->
    `replay_only`. A manual label overrides, with its reason kept.
 7. **Run.** One video with the exact command, timed (wall time and peak
@@ -349,14 +445,16 @@ test/lancebreitsteinVideoDates.test.js
    `ffmpeg.exe`/`node.exe`. Expected volume: about 40 videos x <=3
    frames -- minutes, not hours, so there is no reason to fan out.
 8. **Review queue.** `tools/dateLancebVideos.js --review` lists every
-   `ambiguous`/`partial` row with its frame times so the label CSV can be
-   completed; every automatically `verified` date of this first run is
+   `ambiguous`/`partial` row with its frame times, matched text and OCR
+   confidence. Every automatically `verified` date in the first run is
    checked against its frame once.
 
 ```bash
-node tools/dateLancebVideos.js --dry-run --only-ids <id>   # one video, prints evidence, writes nothing
-node tools/dateLancebVideos.js --only-ids <id1,..,id5>     # a batch
-node tools/dateLancebVideos.js --review                    # the queue
+node tools/dateLancebVideos.js --dry-run --only-ids <id>   # list the selected video; no OCR or writes
+node tools/dateLancebVideos.js --no-write --only-ids <id>  # OCR, print evidence, do not persist
+node tools/dateLancebVideos.js --kind market_prep --limit 5
+node tools/dateLancebVideos.js --only-ids <id1,id2> --replay-ids <id2>
+node tools/dateLancebVideos.js --review
 npm run derived:export
 ```
 
