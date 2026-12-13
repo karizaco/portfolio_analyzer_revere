@@ -143,58 +143,91 @@ function snapshotsFromPositions(positions) {
  * Build episodes from partial text mentions. An omitted ticker in a later
  * post is not evidence of an exit, so these episodes remain open until an
  * explicit action parser reports a close.
+ *
+ * TWO RULES THE OLD VERSION BROKE, and both publish a wrong holding:
+ *
+ * **A RE-ENTRY IS A NEW EPISODE.** The episodes were keyed by position and
+ * never looked at whether the previous one had been closed, so a name that
+ * was exited and bought again kept the FIRST entry date and the FIRST
+ * exit: one trade silently became two, with the wrong entry.
+ *
+ * **AN EXIT BELONGS TO ONE SIDE.** The exit was matched on ticker and
+ * handle only, so a trader who is long X and short X had BOTH episodes
+ * closed by one exit row -- the short closed by the long's exit. An exit
+ * that states its own side closes that side; an exit that states none and
+ * finds two open sides is AMBIGUOUS, and it closes nothing.
  */
 function episodesFromPartialSnapshots(snapshots, actions = []) {
-  const byPosition = new Map();
   const ordered = [...(snapshots || [])].sort((a, b) => a.as_of_date.localeCompare(b.as_of_date));
-  for (const snapshot of ordered) {
-    for (const position of snapshot.positions || []) {
-      const account = position.account || 'x';
-      const side = position.side || 'long';
-      const subAccount = position.sub_account || '';
-      const ticker = String(position.ticker || '');
-      if (!ticker) continue;
-      const key = `${account}|${subAccount}|${side}|${ticker}`;
-      if (!byPosition.has(key)) {
-        byPosition.set(key, {
-          account,
-          entry_date: snapshot.as_of_date,
-          exit_date: '',
-          entry_weight: position.weight_pct == null ? null : position.weight_pct,
-          exit_weight: null,
-          is_new: Boolean(position.is_new),
-          left_censored: true,
-          side,
-          sub_account: subAccount,
-          ticker,
-          source_post_ids: [],
-        });
-      }
-      const episode = byPosition.get(key);
-      const postId = String(position.source_post_id || '');
-      if (postId && !episode.source_post_ids.includes(postId)) episode.source_post_ids.push(postId);
-    }
-  }
-
-  // A later explicit exit is evidence of closure. Missing a ticker from a
-  // partial text post is not. Match by account and symbol because exit verbs
-  // do not reliably state whether the closed position was long or short.
   const exits = [...(actions || [])]
     .filter((action) => action.action === 'exit' || action.action === 'stop_out')
-    .sort((a, b) => String(a.as_of_date || a.session_date || '').localeCompare(String(b.as_of_date || b.session_date || '')));
-  for (const episode of byPosition.values()) {
-    const close = exits.find((action) => (
-      String(action.ticker || '').toUpperCase() === episode.ticker.toUpperCase()
-      && (!action.handle || action.handle === episode.account)
-      && String(action.as_of_date || action.session_date || '') >= episode.entry_date
-    ));
-    if (!close) continue;
-    episode.exit_date = String(close.as_of_date || close.session_date || '');
+    .map((action) => ({ date: String(action.as_of_date || action.session_date || ''), action }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  // The events, in date order. A snapshot is read BEFORE an exit on the
+  // same day, so an exit closes what that day's post showed.
+  const events = [
+    ...ordered.map((snapshot) => ({ date: snapshot.as_of_date, kind: 'snapshot', snapshot })),
+    ...exits.map((exit) => ({ date: exit.date, kind: 'exit', exit: exit.action })),
+  ].sort((a, b) => a.date.localeCompare(b.date)
+    || (a.kind === b.kind ? 0 : (a.kind === 'snapshot' ? -1 : 1)));
+
+  const episodes = [];
+  const open = new Map();
+
+  for (const event of events) {
+    if (event.kind === 'snapshot') {
+      for (const position of event.snapshot.positions || []) {
+        const account = position.account || 'x';
+        const side = position.side || 'long';
+        const subAccount = position.sub_account || '';
+        const ticker = String(position.ticker || '');
+        if (!ticker) continue;
+        const key = `${account}|${subAccount}|${side}|${ticker}`;
+        if (!open.has(key)) {
+          const episode = {
+            account,
+            entry_date: event.snapshot.as_of_date,
+            exit_date: '',
+            entry_weight: position.weight_pct == null ? null : position.weight_pct,
+            exit_weight: null,
+            is_new: Boolean(position.is_new),
+            left_censored: true,
+            side,
+            sub_account: subAccount,
+            ticker,
+            source_post_ids: [],
+          };
+          open.set(key, episode);
+          episodes.push(episode);
+        }
+        const episode = open.get(key);
+        const postId = String(position.source_post_id || '');
+        if (postId && !episode.source_post_ids.includes(postId)) episode.source_post_ids.push(postId);
+      }
+      continue;
+    }
+
+    // An exit: close the ONE open episode it belongs to.
+    const close = event.exit;
+    const ticker = String(close.ticker || '').toUpperCase();
+    if (!ticker) continue;
+    const stated = String(close.side || '').toLowerCase();
+    const candidates = [...open.entries()].filter(([, episode]) => episode.ticker.toUpperCase() === ticker
+      && (!close.handle || close.handle === episode.account)
+      && (!stated || episode.side === stated));
+    // Two open sides and an exit that does not say which: ambiguous, and
+    // an ambiguous exit closes nothing.
+    if (candidates.length !== 1) continue;
+    const [key, episode] = candidates[0];
+    episode.exit_date = event.date;
     episode.exit_weight = 0;
     episode.left_censored = false;
     episode.close_action = close;
+    open.delete(key);
   }
-  return [...byPosition.values()].sort((a, b) => a.entry_date.localeCompare(b.entry_date));
+
+  return episodes.sort((a, b) => a.entry_date.localeCompare(b.entry_date));
 }
 
 module.exports = {

@@ -151,103 +151,72 @@ function readDiscord(db) {
 function readX(db) {
   const holdings = [];
   const trades = [];
-  if (tableExists(db, 'x_positions')) {
-    const rows = db.prepare(`
-      SELECT id, handle, snapshot_post_id, as_of_date, as_of_basis,
-             side, ticker, weight_pct, row_verified, snapshot_complete, evidence_text
-      FROM derived.x_positions
-      ORDER BY id
-    `).all();
-    for (const row of rows) {
-      const handle = String(row.handle || '').toLowerCase();
-      const meta = xIds(handle, personForXHandle(db, handle));
-      holdings.push(holdingRow({
-        ...meta,
-        ticker: row.ticker,
-        side: String(row.side || 'long').toLowerCase(),
-        qty_basis: row.weight_pct == null ? 'unknown' : 'weight_pct',
-        qty_value: row.weight_pct,
-        as_of_date: row.as_of_date,
-        as_of_basis: row.as_of_basis || 'post_time',
-        still_open: 1,
-        row_verified: row.row_verified,
-        snapshot_complete: row.snapshot_complete,
-        claim_kind: 'holding',
-        evidence_text: row.evidence_text,
-        ref_table: 'x_positions',
-        ref_id: row.id,
-        url: row.snapshot_post_id ? `https://x.com/${handle}/status/${row.snapshot_post_id}` : '',
-      }));
-    }
-  }
-  if (tableExists(db, 'x_episodes')) {
-    const rows = db.prepare(`
-      SELECT id, handle, ticker, side, entry_date, exit_date, entry_weight, exit_weight,
-             entry_price, exit_price
-      FROM derived.x_episodes
-      ORDER BY id
-    `).all();
-    for (const row of rows) {
-      const handle = String(row.handle || '').toLowerCase();
-      const meta = xIds(handle, personForXHandle(db, handle));
-      const side = String(row.side || 'long').toLowerCase();
+  // THE EPISODES ARE THE LIFECYCLE, AND THEY ARE BUILT FROM THE OTHER TWO.
+  //
+  // `x_episodes` is built FROM `x_positions` (the text mentions) and
+  // `x_trade_actions` (the parsed verbs), so reading all three published
+  // the same opening three times: 144 opens from the actions plus 121 from
+  // the episodes = 265 for one handle. And every `x_positions` row became a
+  // HOLDING with `still_open: 1` -- a partial text mention, or a position
+  // that was closed the next day.
+  //
+  // So the desk reads the episodes and nothing else: a trade per episode
+  // (open, and close when it has one) and a holding per episode that is
+  // still open.
+  if (!tableExists(db, 'x_episodes')) return { holdings, trades };
+  const rows = db.prepare(`
+    SELECT id, handle, ticker, side, entry_date, exit_date, entry_weight, exit_weight,
+           entry_price, exit_price
+    FROM derived.x_episodes
+    ORDER BY id
+  `).all();
+  for (const row of rows) {
+    const handle = String(row.handle || '').toLowerCase();
+    const meta = xIds(handle, personForXHandle(db, handle));
+    const side = String(row.side || 'long').toLowerCase();
+    trades.push(tradeRow({
+      ...meta,
+      ticker: row.ticker,
+      side,
+      event: 'open',
+      event_date: row.entry_date,
+      price: row.entry_price,
+      weight_delta: row.entry_weight,
+      still_open: row.exit_date ? 0 : 1,
+      evidence_text: `${row.ticker} ${side} open ${row.entry_date}`,
+      ref_table: 'x_episodes',
+      ref_id: row.id,
+    }));
+    if (row.exit_date) {
       trades.push(tradeRow({
         ...meta,
         ticker: row.ticker,
         side,
-        event: 'open',
-        event_date: row.entry_date,
-        price: row.entry_price,
-        weight_delta: row.entry_weight,
-        still_open: row.exit_date ? 0 : 1,
-        evidence_text: `${row.ticker} ${side} open ${row.entry_date}`,
+        event: 'close',
+        event_date: row.exit_date,
+        price: row.exit_price,
+        weight_delta: row.exit_weight,
+        still_open: 0,
+        evidence_text: `${row.ticker} ${side} close ${row.exit_date}`,
         ref_table: 'x_episodes',
         ref_id: row.id,
       }));
-      if (row.exit_date) {
-        trades.push(tradeRow({
-          ...meta,
-          ticker: row.ticker,
-          side,
-          event: 'close',
-          event_date: row.exit_date,
-          price: row.exit_price,
-          weight_delta: row.exit_weight,
-          still_open: 0,
-          evidence_text: `${row.ticker} ${side} close ${row.exit_date}`,
-          ref_table: 'x_episodes',
-          ref_id: row.id,
-        }));
-      }
-    }
-  }
-  if (tableExists(db, 'x_trade_actions')) {
-    const rows = db.prepare(`
-      SELECT id, handle, post_id, as_of_date, ticker, side, action, price, size_pct, evidence_text
-      FROM derived.x_trade_actions
-      ORDER BY id
-    `).all();
-    for (const row of rows) {
-      const handle = String(row.handle || '').toLowerCase();
-      const meta = xIds(handle, personForXHandle(db, handle));
-      const action = String(row.action || '').toLowerCase();
-      let event = 'open';
-      if (action.includes('trim')) event = 'trim';
-      else if (action.includes('close') || action.includes('sell') || action.includes('cover') || action.includes('exit')) event = 'close';
-      else if (action.includes('add')) event = 'add';
-      trades.push(tradeRow({
+    } else {
+      // A holding is a position that is STILL OPEN. A closed episode is a
+      // trade, not a holding.
+      holdings.push(holdingRow({
         ...meta,
         ticker: row.ticker,
-        side: String(row.side || 'long').toLowerCase(),
-        event,
-        event_date: row.as_of_date,
-        price: row.price,
-        weight_delta: row.size_pct,
-        still_open: event === 'open' || event === 'add' ? 1 : 0,
-        evidence_text: row.evidence_text,
-        ref_table: 'x_trade_actions',
+        side,
+        qty_basis: row.entry_weight == null ? 'unknown' : 'weight_pct',
+        qty_value: row.entry_weight,
+        as_of_date: row.entry_date,
+        as_of_basis: 'entry_date',
+        still_open: 1,
+        claim_kind: 'holding',
+        evidence_text: `${row.ticker} ${side} still open from ${row.entry_date}`,
+        ref_table: 'x_episodes',
         ref_id: row.id,
-        url: row.post_id ? `https://x.com/${handle}/status/${row.post_id}` : '',
       }));
     }
   }
