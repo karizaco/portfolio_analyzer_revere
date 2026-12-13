@@ -110,20 +110,29 @@ const prices = await pricesForClaim(provider, { symbol, eventDate, horizons: { w
   // The same measurement WITHOUT the transcript family, because most of
   // the clusters involve it, and a consensus that is mostly one family
   // confirmed by another is not a consensus.
+  //
+  // THE SUBSET GETS ITS OWN BASELINE. The subset's hit rate used to be
+  // compared with a baseline computed over the WHOLE sample, so the two
+  // numbers were not over the same population -- every other tool builds
+  // the baseline per subset.
   const withoutTranscript = scored.filter((row) => !row.members
     .some((member) => member.source_family === 'benzinga_t3live'));
   const without1w = withoutTranscript.filter((row) => row.hit_1w === true || row.hit_1w === false);
   const withoutRate = without1w.length
     ? without1w.filter((row) => row.hit_1w === true).length / without1w.length
     : null;
+  const withoutBaseline = withoutTranscript.length
+    ? await buildSpyBaseline(withoutTranscript.filter((row) => row.event_date), provider, horizons)
+    : null;
   const withoutTranscriptResult = without1w.length ? {
     n: withoutTranscript.length,
     scored_1w: without1w.length,
     hit_rate_1w: withoutRate,
+    baseline_1w: withoutBaseline && withoutBaseline.hit_rate_1w,
     verdict: assessEdge({
       n: without1w.length,
       hitRate: withoutRate,
-      baseline: baseline && baseline.hit_rate_1w,
+      baseline: withoutBaseline && withoutBaseline.hit_rate_1w,
     }),
   } : null;
 

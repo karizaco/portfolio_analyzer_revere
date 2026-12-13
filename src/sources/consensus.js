@@ -160,6 +160,19 @@ function buildConsensus(calls, options = {}) {
         const cluster = [anchor, ...members];
         for (const member of cluster) used.add(callKey(member));
 
+        // THE SIGNAL IS DATED WHEN THE AGREEMENT EXISTED -- and that is
+        // the LATEST member, not the earliest.
+        //
+        // The window is symmetric, so a member can be up to `windowDays`
+        // LATER than the anchor. The signal used to be dated at the
+        // anchor, so a "two families agree" signal was entered up to five
+        // days before the second family had said anything -- credit for a
+        // move that happened before anyone agreed.
+        const signalDate = cluster.reduce(
+          (latest, call) => (call.call_date > latest ? call.call_date : latest),
+          anchor.call_date,
+        );
+
         const clusterFamilies = [...new Set(cluster.map((call) => call.source_family))];
         if (clusterFamilies.length < minFamilies) continue;
 
@@ -183,7 +196,7 @@ function buildConsensus(calls, options = {}) {
 
         signals.push({
           ticker,
-          signal_date: anchor.call_date,
+          signal_date: signalDate,
           direction,
           family_count: clusterFamilies.length,
           source_count: sources.length,

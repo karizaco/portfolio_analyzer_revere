@@ -84,6 +84,7 @@ function renderVerdict(payload) {
     </p>
     <p style="color:var(--muted);max-width:52rem">Without the transcript family, which takes part in most of the clusters:
       <strong>n ${escapeHtml(without.n || 0)}</strong>, hit rate 1w <strong>${pct(without.hit_rate_1w)}</strong>,
+      the same call on SPY <strong>${pct(without.baseline_1w)}</strong>,
       verdict <strong>${escapeHtml(without.verdict || 'not scored')}</strong>.</p>
   </div>`;
 }
