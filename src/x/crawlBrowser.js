@@ -360,9 +360,40 @@ async function crawlBrowserWindows(options) {
   }
   pending = pending
     .filter((window) => window.window_start >= since && window.window_end <= until)
-    .filter((window) => !(options.windowId && window.id !== Number(options.windowId)))
-    // Newest first, and a range's two split queries next to each other.
-    .sort((a, b) => b.window_start.localeCompare(a.window_start) || a.query_kind.localeCompare(b.query_kind));
+    .filter((window) => !(options.windowId && window.id !== Number(options.windowId)));
+
+  // Skip windows that already look well covered in the index (or by prior
+  // posts_seen). Newest-first backfills were re-scrolling Sep/Aug 2026 for
+  // an hour with posts_new=0 while 2023-2026 gaps stayed pending.
+  const skipIfCovered = Number(options.skipIfCovered);
+  if (Number.isFinite(skipIfCovered) && skipIfCovered > 0 && indexDb) {
+    const before = pending.length;
+    pending = pending.filter((window) => {
+      if (Number(window.posts_seen) >= skipIfCovered) return false;
+      try {
+        const row = indexDb.prepare(
+          `SELECT COUNT(*) AS c FROM x_posts
+           WHERE user_id = ? AND created_at >= ? AND created_at < ?`
+        ).get(
+          account.user_id,
+          `${window.window_start}T00:00:00.000Z`,
+          `${window.window_end}T00:00:00.000Z`,
+        );
+        return !(row && Number(row.c) >= skipIfCovered);
+      } catch (_) {
+        return true;
+      }
+    });
+    const skipped = before - pending.length;
+    if (skipped) log(`[x-browser] skipped ${skipped} window(s) already covered (>= ${skipIfCovered} posts)`);
+  }
+
+  // Default remains newest-first; --oldest-first walks the archive gap first.
+  if (options.oldestFirst) {
+    pending.sort((a, b) => a.window_start.localeCompare(b.window_start) || a.query_kind.localeCompare(b.query_kind));
+  } else {
+    pending.sort((a, b) => b.window_start.localeCompare(a.window_start) || a.query_kind.localeCompare(b.query_kind));
+  }
   registry.updateRun(catalogDb, runId, { windows_planned: pending.length });
 
   const report = {
@@ -630,6 +661,14 @@ async function crawlBrowserWindows(options) {
         // Occasional longer pause as if reading a post (human profile).
         if (readingEvery > 0 && tracker.scrolls > 0 && tracker.scrolls % readingEvery === 0) {
           await nap(jitter(readingPause[0], readingPause[1]));
+        }
+        // Heartbeat so a live crawl is distinguishable from a dead "running" row.
+        if (tracker.scrolls % 5 === 0) {
+          registry.updateWindow(catalogDb, window.id, {
+            posts_seen: tracker.seen,
+            oldest_seen: tracker.oldest || '',
+          });
+          log(`[x-browser] heartbeat scrolls=${tracker.scrolls} seen=${tracker.seen} oldest=${tracker.oldest || '-'}`);
         }
       }
 

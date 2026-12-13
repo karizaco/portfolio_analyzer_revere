@@ -13,7 +13,7 @@
  *                                                       API count requests ($0.01 each): posts and read cost per year
  *   crawl --route api --handle H --budget-usd N --yes [--since D] [--until D] [--unit year|month] [--max-posts N] [--incremental]
  *   crawl --route browser --handle H [--since D] [--until D] [--unit month|week] [--max-windows N] [--window-id ID]
- *         [--concurrency 1|2] [--headed|--headless] [--human] [--query all|split|originals] [--report json]
+ *         [--concurrency 1|2] [--headed|--headless] [--human] [--oldest-first] [--skip-if-covered N] [--query all|split|originals] [--report json]
  *                                                       free (the user's own session, no API credits). Default headless + moderate pace.
  *                                                       --human: one headed tab, slower jittered scrolls, reading pauses,
  *                                                       longer cool-downs, fatter rate reserve (fewer challenges).
@@ -41,6 +41,69 @@
 const path = require('node:path');
 
 process.removeAllListeners('warning');
+
+// When the agent shell or the user kills a long crawl, finish the run row so
+// it does not stay "running" forever with a dead process.
+const activeBrowserRun = { catalogDb: null, runId: null, account: null, rawDir: '' };
+const BROWSER_LOCK = path.resolve(__dirname, '..', 'data', 'x_pipeline', '.browser.lock');
+
+/**
+ * Finish a crawl that was interrupted: run row, any windows still "running"
+ * for that run, and the session lock. Without this, a SIGHUP leaves the DB
+ * claiming the crawl is live and blocks the next start.
+ */
+function abandonActiveBrowserCrawl(why) {
+  if (!activeBrowserRun.catalogDb || !activeBrowserRun.runId) return;
+  const db = activeBrowserRun.catalogDb;
+  const runId = activeBrowserRun.runId;
+  const reason = String(why || 'abandoned').slice(0, 200);
+  const now = new Date().toISOString();
+  try {
+    db.prepare(`
+      UPDATE x_crawl_windows
+      SET status = 'partial',
+          stop_reason = CASE WHEN IFNULL(stop_reason, '') = '' THEN ? ELSE stop_reason END,
+          updated_at = ?
+      WHERE last_run_id = ? AND status = 'running'
+    `).run(reason, now, runId);
+  } catch (_) { /* best-effort */ }
+  try {
+    // eslint-disable-next-line global-require
+    const reg = require('../src/x/registry');
+    reg.finishRun(db, runId, {
+      status: 'partial',
+      stopReason: reason,
+      account: activeBrowserRun.account,
+      rawDir: activeBrowserRun.rawDir,
+      command: process.argv.slice(2).join(' '),
+    });
+  } catch (_) { /* best-effort */ }
+  try {
+    const fs = require('node:fs');
+    if (fs.existsSync(BROWSER_LOCK)) {
+      const holder = JSON.parse(fs.readFileSync(BROWSER_LOCK, 'utf8'));
+      if (!holder || !holder.pid || Number(holder.pid) === process.pid) {
+        fs.rmSync(BROWSER_LOCK, { force: true });
+      }
+    }
+  } catch (_) { /* best-effort */ }
+  activeBrowserRun.runId = null;
+}
+
+function installCrawlExitHooks() {
+  let exiting = false;
+  const onSignal = (sig) => {
+    if (exiting) return;
+    exiting = true;
+    abandonActiveBrowserCrawl(`signal_${String(sig).toLowerCase()}`);
+    process.exit(130);
+  };
+  for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+    try { process.on(sig, () => onSignal(sig)); } catch (_) { /* Windows may lack SIGHUP */ }
+  }
+}
+installCrawlExitHooks();
+
 process.on('warning', () => {});
 
 const { loadEnv } = require('../src/transcript/loadEnv');
@@ -182,6 +245,19 @@ function budgetFrom(catalogDb, args, fallbackUsd, account) {
  * @param {string} [rawDir]
  */
 function finishRun(catalogDb, runId, status, stopReason = '', account = null, rawDir = '') {
+  try {
+    if (runId) {
+      const now = new Date().toISOString();
+      const reason = String(stopReason || status || 'run_finished').slice(0, 200);
+      catalogDb.prepare(`
+        UPDATE x_crawl_windows
+        SET status = 'partial',
+            stop_reason = CASE WHEN IFNULL(stop_reason, '') = '' THEN ? ELSE stop_reason END,
+            updated_at = ?
+        WHERE last_run_id = ? AND status = 'running'
+      `).run(reason, now, runId);
+    }
+  } catch (_) { /* best-effort */ }
   registry.finishRun(catalogDb, runId, {
     status, stopReason, account, rawDir, command: process.argv.slice(2).join(' '),
   });
@@ -399,6 +475,10 @@ async function main() {
             'reading-every': args['reading-every'],
             'reading-pause-ms': args['reading-pause-ms'],
           });
+          activeBrowserRun.catalogDb = catalogDb;
+          activeBrowserRun.runId = runId;
+          activeBrowserRun.account = account;
+          activeBrowserRun.rawDir = rawDir;
           const report = await crawlBrowserWindows({
             catalogDb, indexDb, account, runId, rawDir,
             sessionCookies: session.missing.length || session.malformed.length ? [] : session.cookies,
@@ -412,8 +492,14 @@ async function main() {
             headless: pacing.headless,
             concurrency: pacing.concurrency,
             queryMode: args.query === 'split' ? 'split' : (args.query === 'originals' ? 'originals' : 'all_own'),
+            oldestFirst: Boolean(args['oldest-first']),
+            // Skip windows already dense in the index (default on with --human deep backfill).
+            skipIfCovered: args['skip-if-covered'] !== undefined
+              ? Number(args['skip-if-covered'])
+              : (args.human ? 200 : 0),
             log: args.report === 'json' ? (line) => console.error(line) : console.log,
           });
+          activeBrowserRun.runId = null;
           finishRun(catalogDb, runId, report.status, report.stop_reason, account, rawDir);
           console.log(JSON.stringify(report, null, 2));
           if (report.status !== 'ok') process.exitCode = report.stop_reason === 'account_locked' ? 4 : 3;

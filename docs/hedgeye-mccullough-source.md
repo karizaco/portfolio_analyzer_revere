@@ -1,6 +1,6 @@
-﻿# Keith McCullough / Hedgeye source — status
+﻿# Keith McCullough / Hedgeye — status snapshot
 
-*Registered and first-crawled 2026-12-11.*
+*Updated after crawl pause + final save (2026-12-13). See also `data/keith_mccullough_status.json`.*
 
 ## Identity
 
@@ -15,37 +15,31 @@
 
 - Lifetime posts at lookup: **282,849**
 - Originals since 2019-01-01 (API count estimate): **~81,650** → full API backfill ≈ **$408**
-- First paid API crawl: **~$15** budget → **2,619** new posts (Oct–Dec 2026 window; stopped on budget)
-- Browser crawl: started for free depth; X search rate-limits apply (long holds)
-- Index after crawl: ~2.7k+ Keith posts (expanding while browser runs)
-- Claims (`x-claims-2`): **151** after English stoplist expansion (still some residual FP: PPT, H, POST, NOTE, TEAM…)
-- Positions/actions/episodes from text: non-zero (see pipeline status)
+- API path: partial (~$15 / 2.6k posts), then **payment_required**
+- Browser path: `--human` detached launcher; oldest-first + skip-if-covered for the 2026 H1 gap
+- Local index after pause: see `data/keith_mccullough_status.json` (thousands of 2026 posts; H1 gap filled substantially through ~May)
+- Claims / positions / episodes / desk: exported via `npm run derived:export`
 
-Useful real signals already present: NVDA/INTC bearish TREND, CRWD/PLTR bullish TREND, JPM/MS, GOLD regime language, SPY commentary, #Quad4 macro.
-
-## Podcast crawl
+## Podcast
 
 - Feed: `https://rss.buzzsprout.com/88009.rss`
 - Catalogued: **623 audio episodes**, **2010-05-22 → 2026-12-08**
-- Transcripts: **blocked** 2026-12-11 — Deepgram HTTP **402** (no credits)
+- Transcripts: blocked while Deepgram has no credit (HTTP 402)
 - Claims table `podcast_claims`: empty until transcripts exist
+
+## Local data (authoritative on disk)
+
+- Posts archive: `data/x_pipeline/archive/18378349/`
+- Index: `data/x_pipeline/x_index.sqlite` (rebuild: `node tools/runXPipeline.js rebuild-index`)
+- Catalog runs/windows: `data/video_pipeline/state.sqlite`
+- Claims/positions/desk: rebuild derived with `npm run derived:rebuild` (JSONL under `data/derived/`)
 
 ## Commands
 
 ```bash
-node tools/runXPipeline.js status --handle KeithMcCullough
-node tools/runXPipeline.js crawl --route api --handle KeithMcCullough --budget-usd 25 --yes --since 2019-01-01
-node tools/runXPipeline.js crawl --route browser --handle KeithMcCullough --since 2019-01-01 --unit month --query originals
 node tools/runXPipeline.js claims --handle KeithMcCullough
 node tools/runXPipeline.js positions --handle KeithMcCullough
-node tools/catalogPodcasts.js --show hedgeye
-node tools/fetchPodcastTranscripts.js --show hedgeye --language en --limit 2   # needs Deepgram credit
-npm run consensus:calls
+npm run desk
+powershell -NoProfile -File tools/startXBrowserCrawl.ps1 -Handle KeithMcCullough -Human -OldestFirst `
+  -Since 2026-05-11 -Until 2026-07-01 -Unit week -MaxWindows 8
 ```
-
-## Next
-
-1. Top up Deepgram → batch-transcribe Hedgeye (cost ~$0.25–0.40/hour of audio; 623 eps is large — start with Real Conversations subset).
-2. Hedgeye-specific claim rules: cashtag-first, Quad/G-I macro readings table, map “NAT GAS”→UNG, “Dr Copper”→copper proxy.
-3. Continue browser backfill for 2019–2025 X history (or fund API).
-4. Wire person card into unified desk (`docs/unified-positions-dashboard-plan.md`).

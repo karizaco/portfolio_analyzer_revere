@@ -1,0 +1,27 @@
+{
+  "saved_at": "2026-12-13T19:18:25.834Z",
+  "handle": "keithmccullough",
+  "user_id": "18378349",
+  "crawl_run": {
+    "id": 161,
+    "status": "running",
+    "posts_seen": 1180,
+    "posts_new": 730,
+    "started_at": "2026-12-13T17:24:28.399Z"
+  },
+  "posts": {
+    "c": 7412,
+    "first": "2026-01-04T18:51:29.000Z",
+    "last": "2026-12-11T02:32:53.000Z"
+  },
+  "gap_2026H1": 3260,
+  "derived": {
+    "signals": 379,
+    "positions": 125,
+    "episodes": 205,
+    "actions": 381,
+    "desk_holdings": 125,
+    "desk_trades": 625
+  },
+  "note": "Snapshot of local catalog/index/derived after rebuild-index + claims + positions + desk. Archive JSONL under data/x_pipeline/archive/18378349 is the source of truth for posts."
+}
