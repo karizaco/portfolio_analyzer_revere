@@ -211,19 +211,70 @@ the list of instruments this corpus can actually be measured on.
 ## The measured accuracy, with the corpus as it now stands
 
 Scored by the project's own engine (`src/x/outcomes.js`, `x-outcomes-2`),
-399 claims, 2026-01-05 → 2026-12-10, and the same call on SPY on the
+399 claims, 2026-01-05 → 2026-12-10, against the same call on SPY on the
 same rows:
 
-| | n scored | hit rate | the same call on SPY | mean excess |
-| --- | --- | --- | --- | --- |
-| one week | **262** of 399 | **55.0 %** (CI 48.9–60.9) | 55.7 % | **−0.74 pp** |
-| one month | **196** of 399 | **52.6 %** (CI 45.6–59.4) | 51.5 % | **−1.21 pp** |
+| | n scored | hit rate | the same call on SPY | ALIGNED excess | verdict |
+| --- | --- | --- | --- | --- | --- |
+| one week (7 calendar days) | **273** of 399 | **54.2 %** (CI 48.3–60.0) | 54.9 % | **+0.86 pp** (CI −0.02 to +1.74) | `no_clear_edge` |
+| one month (30 calendar days) | **225** of 399 | **55.6 %** (CI 49.0–61.9) | 56.0 % | **+2.24 pp** (CI +0.35 to +4.13) | `no_clear_edge` |
 
-`assessEdge` says **`no_clear_edge`** at both horizons. The bullish half
-hits 52.3 % (132) and the bearish half 57.7 % (130).
+Bullish half 51.1 % (135), bearish half 57.2 % (138).
 
-That is the same reading every other source in this corpus gets: a
-plausible hit rate and **no edge over the index**.
+**TWO THINGS HAD TO BE FIXED BEFORE THAT NUMBER MEANT ANYTHING**, and
+both were in the X module, not in the corpus:
+
+1. **THE HORIZONS WERE NOT THE CORPUS'S.** The X source scored at 5 and
+   21 **sessions**; every other source scores at 7 and 30 **calendar
+   days** (`src/sources/outcomes.js`). A trading session is 7 calendar
+   days on average but not exactly, and 21 sessions is 29 on average but
+   not exactly -- so an X claim was not comparable with any other row in
+   the ledger. It is 7 and 30 calendar days now, with the horizon date
+   snapped to the last session on or before it, exactly as the shared
+   price provider does.
+2. **THE EXCESS WAS NOT ALIGNED.** The corpus stores
+   `excess_aligned_1w` as `sign × (tickerReturn − spyReturn)`, with the
+   sign the direction of the claim. The X module stored the RAW
+   difference, so a bearish call that was RIGHT -- the ticker fell while
+   SPY rose -- read as a negative excess. Fixing the sign moved the
+   one-week excess from **−0.96 pp to +0.86 pp** and the one-month from
+   **−2.49 pp to +2.24 pp**. The column is now `excess_aligned_1w`, the
+   same name every other source uses.
+
+### AND THE HORIZON MOVES THE ANSWER MORE THAN THE SOURCE DOES
+
+`node tools/measureXHorizons.js` scores the SAME claims at every
+horizon, with the same entry and the same baseline:
+
+| horizon | scored | hit rate | SPY, same rows | ALIGNED excess | 95 % CI |
+| --- | --- | --- | --- | --- | --- |
+| 3 d | 273 | 55.3 % | 56.0 % | +0.92 pp | +0.34 to +1.50 |
+| 7 d | 273 | 54.2 % | 54.9 % | +0.86 pp | −0.02 to +1.74 |
+| 14 d | 269 | 58.7 % | 56.1 % | +1.80 pp | +0.55 to +3.05 |
+| 21 d | 253 | 59.3 % | 57.3 % | +2.09 pp | +0.69 to +3.50 |
+| 30 d | 225 | 55.6 % | 56.0 % | +2.24 pp | +0.35 to +4.13 |
+| 45 d | 190 | 45.3 % | 52.6 % | −0.96 pp | −3.36 to +1.43 |
+| 60 d | 179 | 41.3 % | 48.0 % | −2.35 pp | −5.10 to +0.40 |
+
+Two readings, and they must be read together:
+
+- **He looks best at two to four weeks**, and one week is the
+  CONSERVATIVE horizon for him: the excess there is +0.86 pp with an
+  interval that just includes zero, while at 21 and 30 days it is +2.09
+  and +2.24 pp with intervals that do not. A source that only looks good
+  over a month is a SLOW call, not a better one.
+- **Past 45 days the excess turns negative**, and the cause is partly
+  the data: the price cache ends 2026-11-25, so a 60-day horizon scores
+  only claims from before October (the newest scored row walks backwards
+  from 2026-11-25 to 2026-10-02). The horizon comparison is not clean,
+  and the tool prints the row count and the newest row so that it is
+  visible rather than assumed.
+
+The project's own verdict vocabulary still says `no_clear_edge` at both
+horizons, because `assessEdge` compares HIT RATES with a three-point
+threshold. The paired excess is the more sensitive test, and it is
+positive here -- which is a different statement from "he beats the
+index", and it is the statement this corpus's other sources do not get.
 
 ---
 

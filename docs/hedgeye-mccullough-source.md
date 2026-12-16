@@ -103,21 +103,42 @@ right, so a short was published as a long.
 **He is in the consensus now.** He was not: `source_calls` had 151 of his
 calls (a stale build) and the consensus was built before any of them.
 
-## The measured accuracy (2026-12-15)
+## The measured accuracy (2026-12-16)
 
-Scored by the project's own engine (`x-outcomes-2`), 399 claims, and the
-same call on SPY on the same rows:
+Scored by the project's own engine (`x-outcomes-2`), 399 claims, the
+corpus's horizons (7 and 30 **calendar** days), against the same call on
+SPY on the same rows:
 
-| | n scored | hit rate | SPY, same rows | mean excess | verdict |
+| | n scored | hit rate | SPY, same rows | ALIGNED excess | verdict |
 |---|---|---|---|---|---|
-| one week | 262 of 399 | **55.0 %** (CI 48.9–60.9) | 55.7 % | **−0.74 pp** | `no_clear_edge` |
-| one month | 196 of 399 | **52.6 %** (CI 45.6–59.4) | 51.5 % | **−1.21 pp** | `no_clear_edge` |
+| one week | **273** of 399 | **54.2 %** (CI 48.3–60.0) | 54.9 % | **+0.86 pp** (CI −0.02 to +1.74) | `no_clear_edge` |
+| one month | **225** of 399 | **55.6 %** (CI 49.0–61.9) | 56.0 % | **+2.24 pp** (CI +0.35 to +4.13) | `no_clear_edge` |
 
-Bullish half 52.3 % (132), bearish half 57.7 % (130). The same reading
-every other source in this corpus gets: a plausible hit rate and **no
-edge over the index**.
+Bullish half 51.1 % (135), bearish half 57.2 % (138).
 
-Only 262 of the 399 claims can be scored at one week, because the price
+**The hit rate is indistinguishable from the index, and the paired
+excess is positive.** The paired excess -- the same claim, the same
+days, minus the same call on SPY -- is +2.24 pp at one month with an
+interval that does not include zero. That is a different statement from
+"he beats the index", and it is one this corpus's other sources do not
+get.
+
+**The horizon moves the answer more than the source does.** At 21 days
+the excess is +2.09 pp and at 30 days +2.24 pp; at seven days it is
++0.86 pp with an interval that just includes zero; past 45 days it
+turns negative, on an older and smaller set of claims. `node
+tools/measureXHorizons.js` prints the whole sweep, with the row count
+and the newest scored row, because the comparison is not clean and the
+reader should see that rather than assume it.
+
+**Two things in the X module had to be fixed before that number meant
+anything**: the horizons were 5 and 21 *sessions* while every other
+source uses 7 and 30 *calendar days*, and the excess was a RAW
+difference rather than a direction-ALIGNED one -- so a right bearish
+call read as a negative excess. Fixing the sign moved the one-week
+excess from −0.96 pp to +0.86 pp.
+
+Only 273 of his 399 claims can be scored at one week, because the price
 cache ends 2026-11-25 and does not carry the off-corpus ETFs he names.
 
 ## The desk

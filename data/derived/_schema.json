@@ -429,7 +429,7 @@
   "type": "table",
   "name": "x_outcomes",
   "tbl_name": "x_outcomes",
-  "sql": "CREATE TABLE x_outcomes (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    handle TEXT NOT NULL DEFAULT '',\n    post_id TEXT NOT NULL DEFAULT '',\n    as_of_date TEXT NOT NULL DEFAULT '',\n    ticker TEXT NOT NULL,\n    bias TEXT NOT NULL DEFAULT '',\n    claim_kind TEXT NOT NULL DEFAULT 'forward',\n    return_1w REAL,\n    return_1m REAL,\n    hit_1w INTEGER,\n    hit_1m INTEGER,\n    spy_return_1w REAL,\n    spy_return_1m REAL,\n    excess_return_1w REAL,\n    excess_return_1m REAL,\n    live_vs_backfill TEXT NOT NULL DEFAULT '',\n    evidence_text TEXT NOT NULL DEFAULT '',\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\n    UNIQUE(post_id, ticker, bias, parser_version)\n)"
+  "sql": "CREATE TABLE x_outcomes (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    handle TEXT NOT NULL DEFAULT '',\n    post_id TEXT NOT NULL DEFAULT '',\n    as_of_date TEXT NOT NULL DEFAULT '',\n    ticker TEXT NOT NULL,\n    bias TEXT NOT NULL DEFAULT '',\n    claim_kind TEXT NOT NULL DEFAULT 'forward',\n    return_1w REAL,\n    return_1m REAL,\n    hit_1w INTEGER,\n    hit_1m INTEGER,\n    spy_return_1w REAL,\n    spy_return_1m REAL,\n    excess_return_1w REAL,\n    excess_return_1m REAL,\n    live_vs_backfill TEXT NOT NULL DEFAULT '',\n    evidence_text TEXT NOT NULL DEFAULT '',\n    created_at TEXT NOT NULL DEFAULT (datetime('now')), excess_aligned_1w REAL, excess_aligned_1m REAL,\n    UNIQUE(post_id, ticker, bias, parser_version)\n)"
  },
  {
   "type": "table",

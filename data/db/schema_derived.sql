@@ -1800,8 +1800,12 @@ CREATE TABLE IF NOT EXISTS x_outcomes (
     hit_1m INTEGER,
     spy_return_1w REAL,
     spy_return_1m REAL,
-    excess_return_1w REAL,
-    excess_return_1m REAL,
+    -- The ALIGNED excess: sign * (ticker return - the same call on SPY),
+    -- with the sign the DIRECTION of the claim. The same value and the
+    -- same name every other source's outcome table uses
+    -- (`excess_aligned_1w`).
+    excess_aligned_1w REAL,
+    excess_aligned_1m REAL,
     live_vs_backfill TEXT NOT NULL DEFAULT '',
     evidence_text TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL DEFAULT (datetime('now')),

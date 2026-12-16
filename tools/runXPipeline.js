@@ -873,21 +873,31 @@ async function main() {
       if (!args['dry-run'] && !args.dryRun) {
         const { PARSER_VERSION: X_OUTCOMES_PARSER_VERSION } = require('../src/x/outcomes');
         const oHome = tableHome(catalogDb, 'x_outcomes') || 'main';
+        // The ALIGNED excess columns, added at runtime if the table was
+        // created before them -- the same pattern as `src/sources/store.js`.
+        const haveCols = new Set(catalogDb.prepare(`PRAGMA ${oHome}.table_info(x_outcomes)`).all().map((c) => c.name));
+        for (const [name, ddl] of [['excess_aligned_1w', 'REAL'], ['excess_aligned_1m', 'REAL']]) {
+          if (!haveCols.has(name)) {
+            catalogDb.exec(`ALTER TABLE ${oHome}.x_outcomes ADD COLUMN ${name} ${ddl}`);
+          }
+        }
         const stmt = catalogDb.prepare(`
           INSERT INTO ${oHome}.x_outcomes (
             parser_version, handle, post_id, as_of_date, ticker, bias, claim_kind,
             return_1w, return_1m, hit_1w, hit_1m, spy_return_1w, spy_return_1m,
-            excess_return_1w, excess_return_1m, live_vs_backfill, evidence_text
+            excess_aligned_1w, excess_aligned_1m, live_vs_backfill, evidence_text
           ) VALUES (
             @parser_version, @handle, @post_id, @as_of_date, @ticker, @bias, @claim_kind,
             @return_1w, @return_1m, @hit_1w, @hit_1m, @spy_return_1w, @spy_return_1m,
-            @excess_return_1w, @excess_return_1m, @live_vs_backfill, @evidence_text
+            @excess_aligned_1w, @excess_aligned_1m, @live_vs_backfill, @evidence_text
           )
           ON CONFLICT(post_id, ticker, bias, parser_version) DO UPDATE SET
             return_1w = excluded.return_1w,
             return_1m = excluded.return_1m,
             hit_1w = excluded.hit_1w,
-            hit_1m = excluded.hit_1m
+            hit_1m = excluded.hit_1m,
+            excess_aligned_1w = excluded.excess_aligned_1w,
+            excess_aligned_1m = excluded.excess_aligned_1m
         `);
         const hasLimit = Number(args.limit) > 0;
         const deleteAccount = catalogDb.prepare(`DELETE FROM ${oHome}.x_outcomes WHERE handle = ?`);
@@ -920,8 +930,8 @@ async function main() {
               hit_1m: hitToInt(row.hit_1m),
               spy_return_1w: row.spy_return_1w,
               spy_return_1m: row.spy_return_1m,
-              excess_return_1w: row.excess_return_1w,
-              excess_return_1m: row.excess_return_1m,
+              excess_aligned_1w: row.excess_aligned_1w,
+              excess_aligned_1m: row.excess_aligned_1m,
               live_vs_backfill: row.live_vs_backfill || '',
               evidence_text: row.evidence_text || '',
             });

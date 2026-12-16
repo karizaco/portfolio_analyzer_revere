@@ -4,7 +4,7 @@
     "application_id": 0,
     "user_version": 0
   },
-  "schema_sha256": "f059e0da1cd249b68ea6710c8cda43a23394861053defc4b0b75b4d4c1125a83",
+  "schema_sha256": "bb7120566ee73aee023eb60f42fa93ea7b5d28ea8fc20c7d4a5975be35303347",
   "sqlite_sequence": {
     "asym_articles": 42,
     "asym_frames": 192,
@@ -60,7 +60,7 @@
     "trader_exposures": 16452,
     "x_episodes": 2239,
     "x_image_readings": 1253,
-    "x_outcomes": 399,
+    "x_outcomes": 1197,
     "x_positions": 2548,
     "x_signals": 2108,
     "x_trade_actions": 5854
@@ -283,8 +283,8 @@
     },
     "lanceb_frame_dates": {
       "file": "lanceb_frame_dates.jsonl",
-      "rows": 760,
-      "sha256": "0fdb704286a5668ac989f28537d1fa2e1b406e00c45a97802f63a8400a1a4dfa"
+      "rows": 1580,
+      "sha256": "78424ebe1178bf6cbfc59ec1156d7c14ac549c05bdb8b2dd06666eedd19e2666"
     },
     "lanceb_report_cards": {
       "file": "lanceb_report_cards.jsonl",
@@ -293,8 +293,8 @@
     },
     "lanceb_video_dates": {
       "file": "lanceb_video_dates.jsonl",
-      "rows": 60,
-      "sha256": "41781c4e0252308a7e4eb2954f67753c23317e2b94d3fa0a8fc70adf2c5d6364"
+      "rows": 115,
+      "sha256": "b24b20e7243df18736cc136733bcf8b5525d6dd37ab313584dae575aa70d8164"
     },
     "lanceb_videos": {
       "file": "lanceb_videos.jsonl",
@@ -424,7 +424,7 @@
     "x_outcomes": {
       "file": "x_outcomes.jsonl",
       "rows": 399,
-      "sha256": "6a146dbb1bc686453ea7f239a1ad8b21e64a7be55ea1c7481e0e9709c66acbca"
+      "sha256": "85fae235e5421fced29820023e7f1cfe72e30dbafb150bafe7feb978f6bc97b4"
     },
     "x_positions": {
       "file": "x_positions.jsonl",
