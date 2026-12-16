@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Grab FRAMES from the AsymTrading videos, so the sector table can be read.
 //
@@ -83,11 +85,8 @@ const options = {
  * @param {string} name
  * @returns {string|null}
  */
-function readFlag(args, name) {
-  const index = args.indexOf(name);
-  if (index === -1) return null;
-  return args[index + 1] || '';
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+
 
 /**
  * Open the catalog, applying the schema.

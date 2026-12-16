@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // The Benzinga signal extractor.
 //
@@ -81,11 +83,8 @@ const PARSER_VERSION = 'benzinga-signals-5';
 
 const argv = process.argv.slice(2);
 
-function readFlag(arr, flag) {
-  const index = arr.indexOf(flag);
-  if (index === -1) return null;
-  return arr[index + 1] || '';
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+
 
 const options = {
   limit: Number(readFlag(argv, '--limit')) || 0,

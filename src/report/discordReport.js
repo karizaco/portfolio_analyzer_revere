@@ -1,4 +1,6 @@
 'use strict';
+const { escapeHtml } = require('./escapeHtml');
+
 
 /**
  * The Discord traders' dashboard.
@@ -52,11 +54,7 @@ const CSS = `
   @media(max-width:700px) { header.hero { grid-template-columns:1fr; } .meta { border-left:0; border-top:1px solid var(--rule); padding:1rem 0 0; } }
 `;
 
-function escapeHtml(value) {
-  return String(value === null || value === undefined ? '' : value)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
+
 
 function num(value, digits = 2) {
   if (value === null || value === undefined || value === '') return '&mdash;';

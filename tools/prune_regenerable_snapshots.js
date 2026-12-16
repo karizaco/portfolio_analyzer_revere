@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 /**
  * Prune REGENERABLE OCR snapshot images, keeping the irreplaceable OCR text.
@@ -73,10 +75,8 @@ const GT_FIXTURES = new Set([
   'qmg_20230609.png',
 ]);
 
-function readFlag(argv, name) {
-  const i = argv.indexOf(name);
-  return i >= 0 && argv[i + 1] ? argv[i + 1] : null;
-}
+function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }
+
 
 function readFlags(argv, name) {
   const out = [];

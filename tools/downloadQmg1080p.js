@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // QMG 1080p downloader for qullamaggie YouTube videos.
 //
@@ -391,8 +393,5 @@ function saveCheckpoint() {
   }
 }
 
-function readFlag(arr, flag) {
-  const i = arr.indexOf(flag);
-  if (i === -1) return null;
-  return arr[i + 1] || '';
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+

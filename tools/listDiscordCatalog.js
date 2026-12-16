@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Mirrors `tools/listCatalog.js` for the Discord pipeline. Prints a per-source
 // table with name, channel_id, message_count, last_message_id, last_run_at,
@@ -116,8 +118,5 @@ if (data.rows.length === 1) {
   }
 }
 
-function readFlag(arr, flag) {
-  const i = arr.indexOf(flag);
-  if (i === -1) return null;
-  return arr[i + 1] || '';
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+

@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 /**
  * Catalog the Lance Breitstein corpus and parse its Daily Report Cards.
@@ -83,12 +85,8 @@ const MENTIONS_PARSER_VERSION = 'lanceb-card-mentions-1';
 const SEGMENT_COLUMNS = ['grade', 'ptd_only', 'selectivity', 'sizing', 'in_my_favor'];
 const FINGERPRINT_BYTES = 1024 * 1024;
 
-function readFlag(args, name) {
-  const index = args.indexOf(name);
-  if (index === -1) return null;
-  const next = args[index + 1];
-  return !next || next.startsWith('--') ? '' : next;
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+
 
 /**
  * Size plus the md5 of the first and last MiB: enough to tell two copies of

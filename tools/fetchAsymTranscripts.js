@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Transcribe the video of a free AsymTrading post with speech-to-text.
 //
@@ -109,11 +111,8 @@ const options = {
  * @param {string} name
  * @returns {string|null}
  */
-function readFlag(args, name) {
-  const index = args.indexOf(name);
-  if (index === -1) return null;
-  return args[index + 1] || '';
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+
 
 /**
  * Open the catalog with the segments database attached.

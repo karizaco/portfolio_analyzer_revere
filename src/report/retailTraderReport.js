@@ -1,4 +1,6 @@
 'use strict';
+const { escapeHtml } = require('./escapeHtml');
+
 
 const {
   SOURCE_SHELL_CSS,
@@ -278,10 +280,6 @@ ${renderSourceHeader(source)}
 </body></html>`;
 }
 
-function escapeHtml(value) {
-  return String(value === null || value === undefined ? '' : value)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
+
 
 module.exports = { renderRetailTraderReport };

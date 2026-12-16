@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Which original video files the published reading no longer needs.
 //
@@ -69,9 +71,8 @@ const DOWNLOAD_DIRS = [_media.downloads, _media.downloads_hires, _media.download
 
 const SKIP_DIRS = new Set(['frames', 'snapshots', 'crops', 'node_modules']);
 
-function readFlag(argv, name) {
-  return argv.includes(name);
-}
+function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }
+
 
 /**
  * Probe-log files under the scan roots. `frames/`, `snapshots/` and

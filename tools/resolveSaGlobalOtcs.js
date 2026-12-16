@@ -1,4 +1,6 @@
 ﻿'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Resolve non-US standing watchlist names to OTC/US SA symbols and save map.
 //
@@ -11,11 +13,8 @@ const { buildGlobalOtcMap, MAP_PATH } = require('../src/seekingalpha/otcMap');
 const { loadStandingWatchlist } = require('../src/seekingalpha/watchlist');
 
 const argv = process.argv.slice(2);
-function readFlag(name) {
-  const i = argv.indexOf(name);
-  if (i === -1) return null;
-  return argv[i + 1] || '';
-}
+function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }
+
 const dryRun = argv.includes('--dry-run');
 const limit = Number(readFlag('--limit') || 0) || 0;
 const sleepMs = Number(readFlag('--sleep-ms') || 600) || 600;

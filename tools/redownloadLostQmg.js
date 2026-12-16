@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 /**
  * Unattended re-download driver for the qullamaggie videos destroyed by the
@@ -62,11 +64,8 @@ const KNOWN_720P_ONLY = new Set(
    'pomzmadhQV0,sUU3mXKLgok,ttKgeB-cZbY,u84s3-ehrw4').split(',')
 );
 
-function readFlag(arr, flag) {
-  const i = arr.indexOf(flag);
-  if (i === -1) return null;
-  return arr[i + 1] || '';
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+
 
 /** Free space on the volume holding `dir`, in GB. */
 function freeGb(dir) {

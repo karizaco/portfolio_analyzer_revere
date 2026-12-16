@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 /**
  * Transcribe the Komar corpus with speech-to-text.
@@ -82,13 +84,8 @@ const KOMAR_LANGUAGE = 'en';
 
 const argv = process.argv.slice(2);
 
-function readFlag(args, name) {
-  const index = args.indexOf(name);
-  if (index === -1) return null;
-  const next = args[index + 1];
-  if (!next || next.startsWith('--')) return '';
-  return next;
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+
 
 const options = {
   dryRun: argv.includes('--dry-run'),

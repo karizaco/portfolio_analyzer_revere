@@ -1,4 +1,6 @@
 ﻿'use strict';
+const { escapeHtml } = require('./escapeHtml');
+
 
 // The Telegram dashboard.
 //
@@ -26,15 +28,7 @@ const KIND_LABELS = {
   community: 'Community',
 };
 
-/**
- * @param {unknown} value
- * @returns {string}
- */
-function escapeHtml(value) {
-  return String(value === null || value === undefined ? '' : value)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
+
 
 /**
  * A score as a percentage, or an em dash.

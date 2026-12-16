@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Import a flat YouTube listing (id<TAB>title) into videos.
 //
@@ -41,11 +43,8 @@ const ROOT = path.resolve(__dirname, '..');
 
 const argv = process.argv.slice(2);
 
-function readFlag(flag) {
-  const index = argv.indexOf(flag);
-  if (index === -1) return '';
-  return argv[index + 1] || '';
-}
+function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }
+
 
 // WHERE the catalog is. A scratch copy is how the tool is tested without
 // touching the real one.

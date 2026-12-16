@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Score the Benzinga directional calls against what the price did next.
 //
@@ -448,11 +450,8 @@ function serializeOutcome(row) {
   };
 }
 
-function readFlag(arr, flag) {
-  const index = arr.indexOf(flag);
-  if (index === -1) return '';
-  return arr[index + 1] || '';
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+
 
 main().catch((error) => {
   console.error(`[benzinga-outcomes] failed: ${error && error.stack ? error.stack : error}`);

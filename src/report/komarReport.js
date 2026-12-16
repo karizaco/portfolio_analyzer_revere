@@ -1,4 +1,6 @@
 'use strict';
+const { escapeHtml } = require('./escapeHtml');
+
 
 /**
  * The Komar dashboard.
@@ -29,11 +31,7 @@ const {
   renderSourceHeader,
 } = require('./sourceDashboardShell');
 
-function escapeHtml(value) {
-  return String(value === null || value === undefined ? '' : value)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
+
 
 function percent(value) {
   if (value === null || value === undefined || !Number.isFinite(Number(value))) return '—';

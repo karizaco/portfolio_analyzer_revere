@@ -1,4 +1,6 @@
 ﻿'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 // Cross-check Sevcik directional claims against subsequent market prices.
 //
 // Scores:
@@ -220,11 +222,8 @@ function serializeOutcome(row) {
   };
 }
 
-function readFlag(arr, flag) {
-  const index = arr.indexOf(flag);
-  if (index === -1) return null;
-  return arr[index + 1] || '';
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+
 
 main().catch((error) => {
   console.error(`[sevcik-outcomes] failed: ${error && error.stack ? error.stack : error}`);

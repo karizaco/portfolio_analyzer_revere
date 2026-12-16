@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // THE MEASUREMENT.
 //
@@ -66,13 +68,8 @@ function removeBaseCopies() {
 const NEW_EXTRACTOR = require('../src/sevcik/signalExtractor');
 
 const argv = process.argv.slice(2);
-function readFlag(name, fallback = '') {
-  const i = argv.indexOf(name);
-  if (i === -1) return fallback;
-  const next = argv[i + 1];
-  if (!next || next.startsWith('--')) return fallback;
-  return next;
-}
+function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }
+
 
 const options = {
   channel: readFlag('--channel', 'davidsevcik'),

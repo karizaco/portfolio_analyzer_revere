@@ -1,4 +1,6 @@
 ﻿'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Backfill Seeking Alpha rows that only got LIST TEASERS (~200-300 chars).
 // Premium is fine; the bug was skipping /articles/:id for type fullArticle.
@@ -21,11 +23,8 @@ const ROOT = path.resolve(__dirname, '..');
 const RAW_DIR = path.join(ROOT, 'data', 'seekingalpha', 'raw');
 
 const argv = process.argv.slice(2);
-function readFlag(name) {
-  const i = argv.indexOf(name);
-  if (i === -1) return null;
-  return argv[i + 1] || '';
-}
+function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }
+
 const options = {
   max: Number(readFlag('--max') || 0) || 0,
   sleepMs: Number(readFlag('--sleep-ms') || 800) || 800,

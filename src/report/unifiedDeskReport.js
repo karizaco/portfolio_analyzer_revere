@@ -1,14 +1,8 @@
 ﻿'use strict';
+const { escapeHtml } = require('./escapeHtml');
 
-/**
- * Render the unified positions/trades desk HTML.
- */
 
-function escapeHtml(value) {
-  return String(value === null || value === undefined ? '' : value)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
+
 
 function renderUnifiedDeskReport(payload) {
   const data = JSON.stringify(payload).replace(/</g, '\\u003c');

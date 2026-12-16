@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Aggregate every probe-log JSON in one or more OCR run-tag directories into a
 // single timeline.json that a Chart.js viewer can render. The output is a
@@ -25,11 +27,8 @@ const { resolveLogsDirectory } = require('../src/video/probeLogDirs');
 // aggregate scans from prior dates — e.g. a `qmg-ocr-20260917-missing19` run
 // that lives under `data/video_scan_20260917/` even when the script is invoked
 // on a later day.
-function readFlag(arr, flag) {
-  const i = arr.indexOf(flag);
-  if (i === -1) return null;
-  return arr[i + 1] || '';
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+
 
 const argv = process.argv.slice(2);
 const dateTagArg = readFlag(argv, '--date-tag');

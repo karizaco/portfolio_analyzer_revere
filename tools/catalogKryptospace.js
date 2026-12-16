@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Catalog every KryptoSpace episode from the podcast's RSS feed.
 //
@@ -58,11 +60,8 @@ const SCHEMA_PATH = path.join(ROOT, 'data', 'db', 'schema.sql');
 
 const argv = process.argv.slice(2);
 
-function readFlag(name) {
-  const index = argv.indexOf(name);
-  if (index === -1) return null;
-  return argv[index + 1] || '';
-}
+function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }
+
 
 const options = {
   dbPath: readFlag('--db') ? path.resolve(readFlag('--db')) : DEFAULT_DB_PATH,

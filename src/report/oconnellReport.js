@@ -1,4 +1,6 @@
 'use strict';
+const { escapeHtml } = require('./escapeHtml');
+
 
 /**
  * The O'Connell dashboard.
@@ -21,11 +23,7 @@ const {
   renderSourceHeader,
 } = require('./sourceDashboardShell');
 
-function escapeHtml(value) {
-  return String(value === null || value === undefined ? '' : value)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
+
 
 function num(value, digits = 2) {
   if (value === null || value === undefined || value === '') return '—';

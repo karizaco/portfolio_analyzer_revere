@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Write the market, sector and macro-event readings a show makes.
 //
@@ -82,11 +84,8 @@ const STANCE_RULES = {
 
 const argv = process.argv.slice(2);
 
-function readFlag(arr, flag) {
-  const index = arr.indexOf(flag);
-  if (index === -1) return null;
-  return arr[index + 1] || '';
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+
 
 const options = {
   limit: Number(readFlag(argv, '--limit')) || 0,

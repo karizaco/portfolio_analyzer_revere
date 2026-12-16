@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Pair every KryptoSpace episode with its YouTube copies (the caption fallback).
 //
@@ -52,11 +54,8 @@ const PY = process.platform === 'win32' ? 'py' : 'python3';
 const THROTTLE_PATTERN = /HTTP\s*Error\s*429|too many requests|rate.?limited|sign in to confirm|not a bot|page needs to be reloaded|try again later/i;
 
 const argv = process.argv.slice(2);
-function readFlag(name) {
-  const index = argv.indexOf(name);
-  if (index === -1) return null;
-  return argv[index + 1] || '';
-}
+function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }
+
 
 const options = {
   dbPath: readFlag('--db') ? path.resolve(readFlag('--db')) : DEFAULT_DB_PATH,

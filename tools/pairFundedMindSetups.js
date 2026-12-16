@@ -1,4 +1,6 @@
 ﻿'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Pair FundedMind trade_signals into session setups / day books.
 // Writes JSON under data/video_pipeline/fundedmind_setups/ and
@@ -70,11 +72,8 @@ CREATE INDEX IF NOT EXISTS idx_fundedmind_setups_parser
 `;
 
 const argv = process.argv.slice(2);
-function readFlag(list, name) {
-  const i = list.indexOf(name);
-  if (i === -1) return '';
-  return list[i + 1] || '';
-}
+function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }
+
 const options = {
   limit: Number(readFlag(argv, '--limit')) || 0,
   day: readFlag(argv, '--day') || '',

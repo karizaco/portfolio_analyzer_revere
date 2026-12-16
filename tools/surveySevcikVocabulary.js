@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Survey the Czech trading vocabulary in the fetched transcripts.
 //
@@ -308,11 +310,8 @@ function main() {
  * @param {string} name
  * @returns {string}
  */
-function readFlag(args, name) {
-  const index = args.indexOf(name);
-  if (index === -1) return '';
-  return String(args[index + 1] || '');
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+
 
 if (require.main === module) main();
 

@@ -1,4 +1,6 @@
 ﻿'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Extract trade signals from FundedMind transcripts.
 //
@@ -42,11 +44,8 @@ const options = {
   dryRun: argv.includes('--dry-run'),
 };
 
-function readFlag(list, name) {
-  const i = list.indexOf(name);
-  if (i === -1) return '';
-  return list[i + 1] || '';
-}
+function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }
+
 
 function main() {
   if (!fs.existsSync(DB_PATH)) {

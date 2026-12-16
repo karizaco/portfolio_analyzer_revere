@@ -1,4 +1,6 @@
 ﻿'use strict';
+const { escapeHtml } = require('./escapeHtml');
+
 
 // The StockTwits dashboard.
 //
@@ -21,15 +23,7 @@
 
 const { SOURCE_SHELL_CSS, renderCoverage, renderSourceHeader } = require('./sourceDashboardShell');
 
-/**
- * @param {unknown} value
- * @returns {string}
- */
-function escapeHtml(value) {
-  return String(value === null || value === undefined ? '' : value)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
+
 
 /**
  * A rate as a percentage, or an em dash when it was not measured.

@@ -1,4 +1,6 @@
 ﻿'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Fetch the posts of the Telegram channels this project follows.
 //
@@ -22,11 +24,8 @@ const { parsePreview } = require('../src/telegram/preview');
 const { openCatalog, saveChannel, savePosts } = require('../src/telegram/store');
 
 const argv = process.argv.slice(2);
-function readFlag(name) {
-  const index = argv.indexOf(name);
-  if (index === -1) return null;
-  return argv[index + 1] || '';
-}
+function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }
+
 
 const options = {
   dbPath: readFlag('--db') ? readFlag('--db') : null,

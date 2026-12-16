@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Fetch the YouTube Czech auto-captions of every KryptoSpace episode -- the FALLBACK route.
 //
@@ -90,19 +92,16 @@ const PO_TOKEN_PATTERN = /PO token|po_token/i;
 const COOKIE_PATTERN = /does not look like a Netscape format|cookies? (?:are|is) no longer valid/i;
 
 const argv = process.argv.slice(2);
-function readFlag(name) {
-  const index = argv.indexOf(name);
-  if (index === -1) return null;
-  return argv[index + 1] || '';
-}
+function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }
+
 
 const options = {
   dbPath: readFlag('--db') ? path.resolve(readFlag('--db')) : DEFAULT_DB_PATH,
   segmentsPath: readFlag('--segments-db') ? path.resolve(readFlag('--segments-db')) : '',
-  limit: readFlag('--limit') !== null ? Number(readFlag('--limit')) || 0 : 15,
+  limit: readFlag('--limit') ? Number(readFlag('--limit')) || 0 : 15,
   videoIds: (readFlag('--video-id') || '').split(',').map((s) => s.trim()).filter(Boolean),
   delaySec: Number(readFlag('--delay-sec')) || 45,
-  jitterSec: readFlag('--jitter-sec') !== null ? Number(readFlag('--jitter-sec')) : 30,
+  jitterSec: readFlag('--jitter-sec') ? Number(readFlag('--jitter-sec')) : 30,
   retryNoCaptions: argv.includes('--retry-no-captions'),
   ignoreQuiet: argv.includes('--ignore-quiet-hour'),
   cookies: readFlag('--cookies') || '',

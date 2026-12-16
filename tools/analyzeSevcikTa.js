@@ -1,4 +1,6 @@
 ﻿'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Technical-analysis evaluation of Sevcik signals & setups.
 //
@@ -222,11 +224,8 @@ function serializeFeatureRow(row) {
   };
 }
 
-function readFlag(arr, flag) {
-  const index = arr.indexOf(flag);
-  if (index === -1) return null;
-  return arr[index + 1] || '';
-}
+function readFlag(args, name) { return readFlagFrom(args, name); }
+
 
 main().catch((error) => {
   console.error(`[sevcik-ta] failed: ${error && error.stack ? error.stack : error}`);

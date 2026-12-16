@@ -1,4 +1,6 @@
 'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Score FundedMind day-level setups against subsequent market prices.
 //
@@ -31,11 +33,8 @@ const HORIZON_1W_DAYS = 7;
 const HORIZON_1M_DAYS = 30;
 
 const argv = process.argv.slice(2);
-function readFlag(flag) {
-  const i = argv.indexOf(flag);
-  if (i === -1) return '';
-  return argv[i + 1] || '';
-}
+function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }
+
 
 const options = {
   parser: readFlag('--parser') || 'fundedmind-10',

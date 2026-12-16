@@ -1,3 +1,5 @@
+
+const { escapeHtml } = require('./escapeHtml');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 
@@ -8,13 +10,7 @@ const PORTFOLIO_COLORS = {
   TURBO: '#0d47a1'
 };
 
-function escapeHtml(value) {
-  return String(value || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+
 
 function parseNumber(value) {
   if (value === undefined || value === null || value === '') {

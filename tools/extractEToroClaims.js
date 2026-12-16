@@ -1,4 +1,6 @@
 ﻿'use strict';
+const { readFlag: readFlagFrom } = require('../src/io/readFlags');
+
 
 // Read the theses out of the copy traders' public profiles.
 //
@@ -18,11 +20,8 @@ const { PARSER_VERSION, parseTheses } = require('../src/copytrading/parser');
 const { openCatalog, replaceClaims } = require('../src/copytrading/store');
 
 const argv = process.argv.slice(2);
-function readFlag(name) {
-  const index = argv.indexOf(name);
-  if (index === -1) return null;
-  return argv[index + 1] || '';
-}
+function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }
+
 
 const options = {
   dbPath: readFlag('--db') ? readFlag('--db') : null,
