@@ -25,7 +25,7 @@ const { readFlag: readFlagFrom } = require('../src/io/readFlags');
 const { openCatalog, replaceReadings } = require('../src/stocktwits/store');
 const { readSentiment } = require('../src/stocktwits/sentiment');
 
-const PARSER_VERSION = 'stocktwits-1';
+const PARSER_VERSION = 'stocktwits-2';
 
 const argv = process.argv.slice(2);
 function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }

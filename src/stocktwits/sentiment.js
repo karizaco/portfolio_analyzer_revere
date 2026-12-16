@@ -72,8 +72,8 @@ const BULLISH_PATTERNS = [
 
 /** Language that says the price is going down. */
 const BEARISH_PATTERNS = [
-  { pattern: /(?<![\p{L}\p{N}])(?:i'?m|i am|we'?re|gonna|im)\s+(?:going\s+to\s+)?(?:sell|short|shorting|dumping)(?![\p{L}\p{N}])/giu, weight: 1.0 },
-  { pattern: /(?<![\p{L}\p{N}])(?:sell|selling|sold|short|shorting|dump|dumping|shed)(?![\p{L}\p{N}])/giu, weight: 0.7 },
+  { pattern: /(?<![\p{L}\p{N}])(?:i'?m|i am|we'?re|gonna|im)\s+(?:going\s+to\s+)?(?:sell(?!-?\s*off)|short|shorting|dumping)(?![\p{L}\p{N}])/giu, weight: 1.0 },
+  { pattern: /(?<![\p{L}\p{N}])(?:sell(?!-?\s*off)|selling|sold|short|shorting|dump|dumping|shed)(?![\p{L}\p{N}])/giu, weight: 0.7 },
   { pattern: /(?<![\p{L}\p{N}])puts?\b(?![\p{L}\p{N}])/giu, weight: 0.6 },
   { pattern: /(?<![\p{L}\p{N}])(?:bearish|bears?\s+(?:are|is)\s+(?:in|getting|the\s+one)|dump|crash|plunge|plunging|downside|overvalued|topping?|fade|avoid|red|lower|coming\s+down|bloody|dead\s+cat|blowoff)(?![\p{L}\p{N}])/giu, weight: 0.5 },
   { pattern: /(?<![\p{L}\p{N}])(?:short\s+squeeze\s+over|top\s+is\s+in|blow\s+off|dead\s+cat|going\s+down|pulling\s+back|give\s+back|less\s+than\s+half)(?![\p{L}\p{N}])/giu, weight: 0.6 },
@@ -86,25 +86,6 @@ const BEARISH_PATTERNS = [
 const NEGATORS = /(?:not|never|no|isn'?t|aren'?t|won'?t|don'?t|dont|cant|can'?t|ain'?t)\b[^.!?\n]{0,30}$/i;
 
 /**
- * The best matching pattern of a list, with where it matched.
- *
- * @param {string} text
- * @param {{pattern: RegExp, weight: number}[]} patterns
- * @returns {{weight: number, match: string, index: number}|null}
- */
-function bestMatch(text, patterns) {
-  let best = null;
-  for (const entry of patterns) {
-    const pattern = new RegExp(entry.pattern.source, entry.pattern.flags);
-    const found = pattern.exec(text);
-    if (found && (!best || entry.weight > best.weight)) {
-      best = { weight: entry.weight, match: found[0], index: found.index };
-    }
-  }
-  return best;
-}
-
-/**
  * Is the phrase at this position negated?
  *
  * @param {string} text
@@ -115,6 +96,22 @@ function isNegated(text, index) {
   if (index < 0) return false;
   const window = text.slice(Math.max(0, index - 40), index);
   return NEGATORS.test(window);
+}
+
+/**
+ * Is this a future sale at a stated price target rather than a bearish
+ * direction signal?
+ *
+ * @param {string} text
+ * @param {number} index
+ * @returns {boolean}
+ */
+function isConditionalPriceTargetSale(text, index) {
+  const context = text.slice(Math.max(0, index - 80), index + 40);
+  const futureSale = /\b(?:will|plan(?:ning)?|going\s+to|intend(?:ing)?)\s+(?:be\s+)?sell(?:ing)?\b/i;
+  const priceTarget = /\$\s*\d+(?:\.\d+)?(?:\s*[kKmM])?\s*\+?/;
+
+  return futureSale.test(context) && priceTarget.test(text);
 }
 
 /**
@@ -135,12 +132,20 @@ function readSentiment(text) {
       const pattern = new RegExp(entry.pattern.source, entry.pattern.flags);
       let found = pattern.exec(source);
       while (found) {
+        const negated = isNegated(source, found.index);
         const candidate = {
           index: found.index,
           match: found[0],
-          negated: isNegated(source, found.index),
+          negated,
           weight: entry.weight,
         };
+
+        if (!negated && entry === BEARISH_PATTERNS[1]
+          && isConditionalPriceTargetSale(source, found.index)) {
+          found = pattern.exec(source);
+          continue;
+        }
+
         if (!best
           || candidate.weight > best.weight
           || (candidate.weight === best.weight && best.negated && !candidate.negated)) {
@@ -199,7 +204,6 @@ module.exports = {
   BEARISH_PATTERNS,
   BULLISH_PATTERNS,
   NEGATORS,
-  bestMatch,
   isNegated,
   normaliseLabel,
   readSentiment,

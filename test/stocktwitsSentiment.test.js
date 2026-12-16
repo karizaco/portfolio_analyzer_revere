@@ -18,3 +18,15 @@ test('a negated direction with no later explicit direction remains opposite', ()
   assert.equal(result.stance, 'bullish');
   assert.equal(result.score, 0.7);
 });
+
+test('sell-off is not a bearish direction signal', () => {
+  const result = readSentiment('Never selling. This sell-off is overdone');
+
+  assert.notEqual(result.stance, 'bearish');
+});
+
+test('a future sale at a price target is not a bearish direction signal', () => {
+  const result = readSentiment('Not selling till its $300+. I will sell there');
+
+  assert.notEqual(result.stance, 'bearish');
+});
