@@ -117,7 +117,12 @@ function findProbeLog(outputRoot, outputKind) {
 const ffmpegBin = detectFfmpeg();
 const fixtureAvailable = fs.existsSync(FIXTURE_VIDEO);
 
-test('end-to-end whiteboard scan produces a status:done screenshot', { skip: !ffmpegBin || !fixtureAvailable }, () => {
+// SKIP_E2E=1 leaves these out: they run ffmpeg and the real OCR over
+// synthetic fixtures, and a routine sweep is not about OCR.
+const SKIP_E2E = Boolean(process.env.SKIP_E2E);
+const skipE2E = (extra) => SKIP_E2E || extra;
+
+test('end-to-end whiteboard scan produces a status:done screenshot', { skip: skipE2E(!ffmpegBin || !fixtureAvailable) }, () => {
   assert.ok(ffmpegBin, 'ffmpeg binary must be resolvable for this test to run');
   assert.ok(fixtureAvailable, `Synthetic fixture missing: ${FIXTURE_VIDEO}. Run: node tools/buildSyntheticWhiteboardVideo.js`);
 
@@ -151,7 +156,7 @@ test('end-to-end whiteboard scan produces a status:done screenshot', { skip: !ff
   }
 });
 
-test('end-to-end snapshot scan produces a revere_YYYYMMDD.png screenshot', { skip: !ffmpegBin || !fixtureAvailable }, () => {
+test('end-to-end snapshot scan produces a revere_YYYYMMDD.png screenshot', { skip: skipE2E(!ffmpegBin || !fixtureAvailable) }, () => {
   assert.ok(ffmpegBin, 'ffmpeg binary must be resolvable for this test to run');
   assert.ok(fixtureAvailable, `Synthetic fixture missing: ${FIXTURE_VIDEO}. Run: node tools/buildSyntheticWhiteboardVideo.js`);
 
@@ -204,7 +209,7 @@ test('parseArgs produces the same options that the CLI parses from argv', () => 
   assert.equal(options.confusionRadius, 2);
 });
 
-test('CLI writes status:error log when the input file is not a real video', { skip: !ffmpegBin }, () => {
+test('CLI writes status:error log when the input file is not a real video', { skip: skipE2E(!ffmpegBin) }, () => {
   const stubFixture = path.join(WORKSPACE_ROOT, 'test', 'fixtures', 'local_20260104_sample.mp4');
   assert.ok(fs.existsSync(stubFixture), `expected stub fixture at ${stubFixture}`);
 
@@ -233,7 +238,7 @@ test('CLI writes status:error log when the input file is not a real video', { sk
   }
 });
 
-test('text-heavy scan captures multi-screen output with enriched JSON log', { skip: !ffmpegBin || !fs.existsSync(FIXTURE_TEXT_HEAVY_VIDEO) }, () => {
+test('text-heavy scan captures multi-screen output with enriched JSON log', { skip: skipE2E(!ffmpegBin || !fs.existsSync(FIXTURE_TEXT_HEAVY_VIDEO)) }, () => {
   assert.ok(ffmpegBin, 'ffmpeg binary must be resolvable for this test to run');
   assert.ok(fs.existsSync(FIXTURE_TEXT_HEAVY_VIDEO), `Text-heavy fixture missing: ${FIXTURE_TEXT_HEAVY_VIDEO}. Run: node tools/buildSyntheticWhiteboardVideo.js`);
 

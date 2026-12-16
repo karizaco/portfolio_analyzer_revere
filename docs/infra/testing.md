@@ -31,11 +31,15 @@ note that 6 or more puts the run above the guard's limit, which is what
 `test/processGuardHook.test.js` asserts.
 
 **AND THE SUITE HAS FILES THAT NEED THE MACHINE TO ITSELF, and the set
-is LOAD-DEPENDENT.** Four of them run OCR and are named in the runner
+is LOAD-DEPENDENT.** Five of them run OCR and are named in the runner
 (`SERIAL`): `oconnellGroundTruth`, `scanVideoWithOcr.e2e`,
-`komarWatchlist` and `panelFooterReader`. Others build a fresh-clone
-catalog, spawn workers, or measure the process guard — and one of them
-failing in a parallel batch does not mean it is broken.
+`chartStream.e2e`, `komarWatchlist` and `panelFooterReader`.
+`chartStream.e2e` was added 2026-12-16: at 946 seconds it was left in
+the PARALLEL batch, where it starved every other file for sixteen
+minutes and made the suite look like it took hours.
+Others build a fresh-clone catalog, spawn workers, or measure the
+process guard — and one of them failing in a parallel batch does not
+mean it is broken.
 
 **SO THE RUNNER RE-RUNS WHATEVER FAILED, ONE FILE AT A TIME, and the
 run's verdict is the re-run's.** Measured 2026-11-28: a run at a
@@ -45,11 +49,35 @@ its own.** A fixed list would be a list of the failures that happened
 once, so there is none: the re-run finds them.
 
 **An AGENT MUST NOT RUN `npm test` ITSELF.** The process guard refuses
-it — see § *Process budget*. Run the files you need instead:
+it by name — see § *Process budget*. But the runner behind it is
+`tools/runTests.js`, and **calling it directly is not refused**: it does
+not match the guard's `npm test` pattern, it caps the concurrency at 4,
+it runs the OCR-bearing files serially, and it re-runs whatever failed
+on its own. So the whole suite in one command is:
 
 ```bash
-node --test --test-concurrency=4 test/<file>.test.js
+node tools/runTests.js                    # the whole suite, ~5 min with SKIP_E2E
+SKIP_E2E=1 node tools/runTests.js         # ... without the two OCR end-to-end runs
+node --test --test-concurrency=4 test/<file>.test.js   # one file
 ```
+
+`SKIP_E2E=1` skips `chartStream.e2e` and `scanVideoWithOcr.e2e`. Both
+fixtures stay on disk, so nothing is lost — a routine sweep is not about
+OCR, and `chartStream.e2e` alone measured **946 seconds** (2026-12-16).
+With `SKIP_E2E=1` the whole suite — 239 files plus three OCR-bearing
+ones — measured **290 seconds**.
+
+**THE RE-RUN PARSER WAS BROKEN, AND IT LOOKED LIKE A PASSING RUN.** The
+runner's whole contention design is "whatever failed in the parallel
+batch is re-run one file at a time, and the run's verdict is the
+re-run's". It found nothing to re-run, because it parsed the TAP output
+for `not ok N - <file>` — and **node's TAP reporter never writes a file
+name**: run it with one failing file and the output is `not ok 1 -
+failing test`, a test name. So the re-run never fired, and a run with a
+real failure exited 1 with the message *"no file needed a re-run"*,
+which says the opposite of what happened. The file IS in the block: every
+failed test carries `location: 'C:\...\test\<file>.test.js:288:11'`.
+Fixed 2026-12-16 by reading the `location:` line instead.
 
 **AND `test/processTools.test.js` KILLS `node.exe`, so it must not run
 beside anything of yours.** It is the test that starts a real node

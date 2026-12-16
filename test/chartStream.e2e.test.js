@@ -94,7 +94,13 @@ function findProbeLog(outputRoot, outputKind) {
 const ffmpegBin = detectFfmpeg();
 const fixtureAvailable = fs.existsSync(FIXTURE_VIDEO);
 
-test('end-to-end chart-stream scan produces a qmg_YYYYMMDD.png snapshot', { skip: !ffmpegBin || !fixtureAvailable }, () => {
+// SKIP_E2E=1 leaves this out: it is the most expensive file in the
+// repository -- 946 seconds measured on 2026-12-16, because it runs
+// ffmpeg and the real chart-stream OCR over a synthetic fixture. A
+// routine sweep is not about OCR.
+const SKIP_E2E = Boolean(process.env.SKIP_E2E);
+
+test('end-to-end chart-stream scan produces a qmg_YYYYMMDD.png snapshot', { skip: SKIP_E2E || !ffmpegBin || !fixtureAvailable }, () => {
   assert.ok(ffmpegBin, 'ffmpeg binary must be resolvable for this test to run');
   assert.ok(fixtureAvailable, `Synthetic chart-stream fixture missing: ${FIXTURE_VIDEO}. Run: node tools/buildSyntheticChartStreamVideo.js`);
 

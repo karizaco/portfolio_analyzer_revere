@@ -14,6 +14,7 @@
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
+const { parseFailedFiles } = require('./tapFailedFiles');
 
 const ROOT = path.resolve(__dirname, '..');
 const TEST_DIR = path.join(ROOT, 'test');
@@ -41,18 +42,30 @@ const CONCURRENCY = Math.max(1, Number(process.env.TEST_CONCURRENCY) || 4);
 
 // THE OCR-BEARING FILES RUN ON THEIR OWN, ONE AT A TIME.
 //
-// These four read images through EasyOCR or Tesseract, and an OCR pass
+// These five read images through EasyOCR or Tesseract, and an OCR pass
 // wants the whole machine: measured on 2026-11-28 they failed in a
 // parallel batch and passed one at a time. So they are not in the
 // parallel batch at all -- they run afterwards, serially, and their
 // result is reported with the batch's.
 //
-// The benchmark is the fifth, and it is excluded rather than serialised:
+// `chartStream.e2e.test.js` was MISSING from this list, and it is the
+// most expensive file in the repository: measured on 2026-12-16 it took
+// **946 seconds** (15.8 minutes) on its own -- it runs ffmpeg and the
+// real chart-stream OCR over a synthetic fixture. Left in the parallel
+// batch it starved every other file for sixteen minutes, which is what
+// made the suite look like it took hours.
+//
+// The benchmark is the sixth, and it is excluded rather than serialised:
 // it is a 23-minute EasyOCR benchmark, and `npm run test:benchmark` is
 // where it belongs.
+//
+// SKIP_E2E=1 skips the two end-to-end OCR runs entirely, for a routine
+// sweep that is not about OCR. The fixtures stay on disk, so the runs
+// are one command away.
 const SERIAL = [
   'oconnellGroundTruth.test.js',
   'scanVideoWithOcr.e2e.test.js',
+  'chartStream.e2e.test.js',
   'komarWatchlist.test.js',
   'panelFooterReader.test.js',
 ];
@@ -61,30 +74,13 @@ const EXCLUDED = new Map([
   ['qmgGroundTruth.test.js', 'a 23-minute EasyOCR benchmark; run `npm run test:benchmark` for it'],
 ]);
 
-/**
- * The test files that failed, from the TAP output.
- *
- * The TAP reporter writes one `not ok N - <file>` line per failed file,
- * and the file name is the last thing on it. The path separators are
- * whatever the platform uses, so they are normalised to the file's name.
- *
- * @param {string} output  the runner's stdout
- * @returns {string[]} the file names, without duplicates
- */
-function parseFailedFiles(output) {
-  const names = [];
-  for (const line of String(output || '').split(/\r?\n/)) {
-    if (!line.startsWith('not ok ')) continue;
-    const tail = line.slice(line.indexOf(' - ') + 3).trim();
-    const name = tail.split(/[\s(]/)[0].replace(/\\/g, '/').split('/').pop();
-    if (name && name.endsWith('.test.js') && !names.includes(name)) names.push(name);
-  }
-  return names;
-}
-
 const all = fs.readdirSync(TEST_DIR)
   .filter((name) => name.endsWith('.test.js'))
-  .filter((name) => !EXCLUDED.has(name));
+  .filter((name) => !EXCLUDED.has(name))
+  // SKIP_E2E=1 leaves out the two end-to-end OCR runs. They are not
+  // broken by being skipped; they are slow, and a routine sweep is not
+  // about OCR. `node tools/runTests.js` with no SKIP_E2E runs them.
+  .filter((name) => !(process.env.SKIP_E2E && name.endsWith('.e2e.test.js')));
 
 const serial = SERIAL.filter((name) => all.includes(name));
 const parallel = all
