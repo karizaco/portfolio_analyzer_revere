@@ -399,6 +399,19 @@ two frames, so it is `verified` with the year from the OS clock, and
 bar of `D: 8/30/23`, so it stays `partial`. That is 115 of 115 videos with
 a disposition. The held-out acceptance check in 3.4 has not been run.
 
+**2026-12-16: the holdout.** The 9 verified dates that no filename
+confirms were checked against their frames. Eight agree with what the
+frame shows: the taskbar reads `12/1/2023` on Case Studies and on VVOS
+(both frames of each), and `2/25/2024` on the SMCI review beside a clock
+of Feb 25; the chart bar trails the clock by 0-4 days on the four market
+preps of 2025-06-19, 2026-08-03, 2026-10-05 and 2026-11-09. The ninth, the
+CRCL follow-up, reads `Jun, 26` on the clock; its first frame's bar is
+`D: 6/12/25`, fourteen days back, but its second frame's bar is
+`D: 6/24/25`, which is within the four-day lag, and the current reader
+still verifies 2025-06-26 from that frame. **Zero false verified dates**
+in the nine. The two HUBS reviews stay unresolved: 7/10/24 shows `Jul, 15`
+on the clock against `D: 7/10/24` on the bar, and `71524` reads no date.
+
 The tool detects black borders, crops `top_bar`, `chart_header`,
 `taskbar`, and `ondemand` regions relative to the detected screen size,
 then samples a full frame for dates in Top Opps cards or when the other
