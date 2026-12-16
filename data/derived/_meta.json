@@ -16,10 +16,10 @@
     "clement_posts": 2920,
     "clement_theme_stats": 187,
     "clement_watchlist_stats": 3309,
-    "consensus_signals": 11186,
+    "consensus_signals": 12180,
     "copytrading_claims": 12,
-    "desk_holdings": 4553,
-    "desk_trades": 30812,
+    "desk_holdings": 6783,
+    "desk_trades": 42432,
     "discord_attachment_hints": 14,
     "discord_episodes": 17298,
     "discord_positions": 34286,
@@ -52,18 +52,18 @@
     "sevcik_setups": 9483,
     "sevcik_ta_features": 14253,
     "sleepers_readings": 47,
-    "source_calls": 310562,
+    "source_calls": 331263,
     "stocktwits_readings": 92,
     "telegram_readings": 6,
     "telegram_signals": 783,
     "trade_signals": 117997,
     "trader_exposures": 16452,
-    "x_episodes": 2239,
+    "x_episodes": 2993,
     "x_image_readings": 1253,
-    "x_outcomes": 1197,
-    "x_positions": 2548,
-    "x_signals": 2108,
-    "x_trade_actions": 5854
+    "x_outcomes": 1596,
+    "x_positions": 3569,
+    "x_signals": 2507,
+    "x_trade_actions": 8056
   },
   "tables": {
     "asym_articles": {
@@ -134,7 +134,7 @@
     "consensus_signals": {
       "file": "consensus_signals.jsonl",
       "rows": 994,
-      "sha256": "54b001266678ef4566c24526e6ec8808188239151f0ca48ceb7ee56cfe4c5648"
+      "sha256": "87b6520c8f20f213516e0f24d5eb35f63ee54ac3d1eb4c0a481ff20a76503229"
     },
     "copytrading_claims": {
       "file": "copytrading_claims.jsonl",
@@ -143,13 +143,13 @@
     },
     "desk_holdings": {
       "file": "desk_holdings.jsonl",
-      "rows": 747,
-      "sha256": "5971f9e25f9d5c43feb50b7778317a30f8433f1de185b2e42a173f723899342e"
+      "rows": 742,
+      "sha256": "59a6433a752331c0522df6982c593267d831e0c99c2fbb68051d4a6f9424ccf5"
     },
     "desk_trades": {
       "file": "desk_trades.jsonl",
-      "rows": 3877,
-      "sha256": "7eb10caa59f4280e511d8cfb694914a6be1461c3c7674fbd7e6ea60d14bd9e05"
+      "rows": 3872,
+      "sha256": "6ebfe7be24b18057a149c83b660fadbc5c6e6c4658bf487104a4e701866a3b34"
     },
     "discord_attachment_hints": {
       "file": "discord_attachment_hints.jsonl",
@@ -384,7 +384,7 @@
     "source_calls": {
       "file": "source_calls.jsonl",
       "rows": 20701,
-      "sha256": "eb8920030169543a366f6648a3ec92cfea05ced868ce074b82c42bf572920616"
+      "sha256": "006d51de17d7e892a0b5a335d3ecf612060875328f65d9585362c15a7febce2a"
     },
     "stocktwits_readings": {
       "file": "stocktwits_readings.jsonl",
@@ -413,8 +413,8 @@
     },
     "x_episodes": {
       "file": "x_episodes.jsonl",
-      "rows": 782,
-      "sha256": "f4614a6ce69c79d6f5cf4c81d411f264568a9b99e7d5de4cf5ee4205b18df138"
+      "rows": 777,
+      "sha256": "8065e8369d8a836b89a9570a13148b0bd425fb4562524bd14ba2ff6b526c5cb2"
     },
     "x_image_readings": {
       "file": "x_image_readings.jsonl",
@@ -424,12 +424,12 @@
     "x_outcomes": {
       "file": "x_outcomes.jsonl",
       "rows": 399,
-      "sha256": "85fae235e5421fced29820023e7f1cfe72e30dbafb150bafe7feb978f6bc97b4"
+      "sha256": "2490287dc58a34042dfa4c5070de487da147e93770c167d68be1b30049d7d290"
     },
     "x_positions": {
       "file": "x_positions.jsonl",
-      "rows": 1033,
-      "sha256": "c47f2f603785044612b85345550a67dc2ae099abbb79b7ac6970ef299ad1eb76"
+      "rows": 1026,
+      "sha256": "756af18d98566be5496bf40cfc51561c5ac0316bee30fa39ef9d51e3bd50be59"
     },
     "x_setups": {
       "file": "x_setups.jsonl",
@@ -439,12 +439,12 @@
     "x_signals": {
       "file": "x_signals.jsonl",
       "rows": 399,
-      "sha256": "fa434e8b6370642421bfb3da64c5f293124221994aa0126b71d4e1affbb959f9"
+      "sha256": "18cdeb9e0dca387fc4c8009841242add6771b8adf69630fc917e2b55a3bdd708"
     },
     "x_trade_actions": {
       "file": "x_trade_actions.jsonl",
-      "rows": 2377,
-      "sha256": "c1b874405191a8a0c1cc2126ea86d22d91f95023ab3d95c6ffafb51338577697"
+      "rows": 2365,
+      "sha256": "3c177305fde19de08b7dad94d439063e4e2e5b2740ed95a9bdf87e699413b074"
     }
   }
 }

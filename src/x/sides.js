@@ -37,8 +37,16 @@ const THIRD_PERSON = /\b(?:they|them|their|those|these|he|she|his|her|someone|so
  */
 const LONG_CUE = /\b(?:long|longed|longs|bought|buy(?:ing)?|own(?:ing|s)?|held|holding|add|added|adds|adding|picked\s+up|accumulated)\b(?!\s*-?\s?(?:term|time))/i;
 
-/** "Short" as a VERB. "Short End" and "short term" are not verbs. */
-const SHORT_CUE = /\b(?:short(?:ed|ing|s)?|sold\s+short|selling\s+short|bearish|bear)\b(?!\s*-?\s?(?:end|term|time|dated|position\s+in))/i;
+/**
+ * "Short" as a VERB. "Short End" and "short term" are not verbs.
+ *
+ * "bearish" and "bullish" are NOT HERE: they are DIRECTION words, not
+ * verbs, and they are read by `contextDirection`, which knows about
+ * brackets. As verbs they were a trap: "After going Bullish (from years
+ * of being bearish) Software $BUG" has "bearish" in a parenthetical
+ * about the past, and a verb list cannot tell that apart.
+ */
+const SHORT_CUE = /\b(?:short(?:ed|ing|s)?|sold\s+short|selling\s+short)\b(?!\s*-?\s?(?:end|term|time|dated|position\s+in))/i;
 
 /**
  * The post says the position is over, or was never there.
@@ -134,6 +142,68 @@ function sentenceBreaks(text, leading) {
 }
 
 /**
+ * The bracket spans of a text: (), [] and {}.
+ *
+ * A CUE BINDS ONLY WITHIN ITS OWN BRACKET CONTEXT.
+ *
+ * "After going Bullish (from years of being bearish) Software $BUG is
+ * printing new highs for us today" -- the "bearish" is inside a
+ * parenthetical that describes the PAST, and the ticker is outside it.
+ * The last cue before the ticker won, and it was the wrong one, so a
+ * BULLISH name was published as a SHORT.
+ *
+ * The fix is not "ignore the cue in brackets": "the squeeze is a
+ * feature, not a bug (although we are long of $BUG)" has the cue AND the
+ * ticker inside the same bracket, and it is a long. So the rule is that
+ * the cue and the instrument must be in the SAME bracket: a cue inside a
+ * parenthetical cannot bind to an instrument outside it, and a cue
+ * outside cannot bind to an instrument inside.
+ *
+ * @param {string} text
+ * @returns {Array<{start: number, end: number}>}
+ */
+function bracketSpans(text) {
+  const str = String(text || '');
+  const spans = [];
+  const open = [];
+  const pairs = { ')': '(', ']': '[', '}': '{' };
+  for (let i = 0; i < str.length; i += 1) {
+    const ch = str[i];
+    if (ch === '(' || ch === '[' || ch === '{') {
+      open.push({ start: i, ch });
+      continue;
+    }
+    if (!pairs[ch]) continue;
+    // Find the matching opener.
+    let depth = -1;
+    for (let j = open.length - 1; j >= 0; j -= 1) {
+      if (open[j].ch === pairs[ch]) { depth = j; break; }
+    }
+    if (depth === -1) continue;
+    const opener = open[depth];
+    open.length = depth;
+    spans.push({ start: opener.start, end: i });
+  }
+  return spans;
+}
+
+/**
+ * The innermost bracket containing an index.
+ *
+ * @param {Array<{start: number, end: number}>} spans
+ * @param {number} index
+ * @returns {object|null}
+ */
+function enclosingSpan(spans, index) {
+  let best = null;
+  for (const span of spans) {
+    if (index <= span.start || index >= span.end) continue;
+    if (!best || span.start > best.start) best = span;
+  }
+  return best;
+}
+
+/**
  * Is the instrument the one named after "instead of"?
  *
  * "OIL: we remain long of Brent instead of WTI and its +60% for us in
@@ -208,8 +278,10 @@ function sideFor(post, hit) {
     return { side: '', basis: 'third_person', clause: body };
   }
 
-  const before = bindingCue(body.slice(0, at), 'before');
-  const after = before ? null : bindingCue(body.slice(at), 'after');
+  const spans = bracketSpans(text);
+  const tickerSpan = enclosingSpan(spans, index);
+  const before = bindingCue(body.slice(0, at), 'before', spans, clause.start, tickerSpan);
+  const after = before ? null : bindingCue(body.slice(at), 'after', spans, clause.start, tickerSpan);
   const cue = before || after;
   if (cue) {
     return {
@@ -220,20 +292,88 @@ function sideFor(post, hit) {
   }
 
   // The direction of the instrument itself: "$X remains Bearish TREND".
-  if (/\bbearish\b/i.test(body)) return { side: 'short', basis: 'bearish_trend', clause: body };
-  if (/\bbullish\b/i.test(body)) return { side: 'long', basis: 'bullish_trend', clause: body };
+  //
+  // And it obeys the SAME bracket rule as a cue: in "After going Bullish
+  // (from years of being bearish) Software $BUG is printing new highs",
+  // the "bearish" is inside a parenthetical about the past and must not
+  // become the side, while the "Bullish" outside it is the side.
+  const direction = contextDirection(body, at, spans, clause.start, tickerSpan);
+  if (direction) {
+    return {
+      side: direction === 'bearish' ? 'short' : 'long',
+      basis: direction === 'bearish' ? 'bearish_trend' : 'bullish_trend',
+      clause: body,
+    };
+  }
 
   return { side: '', basis: 'no_cue', clause: body };
 }
 
 /**
+ * The direction word that belongs to the instrument, if any.
+ *
+ * @param {string} body - the clause
+ * @param {number} at - the instrument's offset inside the clause
+ * @param {Array<{start: number, end: number}>} spans
+ * @param {number} offset - where the clause starts in the post
+ * @param {object|null} tickerSpan - the bracket the instrument is in
+ * @returns {string|null} 'bullish' | 'bearish' | null
+ */
+function contextDirection(body, at, spans, offset, tickerSpan) {
+  const str = String(body || '');
+  const re = /\b(bullish|bearish)\b/gi;
+  const found = [];
+  let m;
+  while ((m = re.exec(str)) !== null) {
+    found.push({ kind: m[1].toLowerCase(), index: m.index });
+  }
+  if (!found.length) return null;
+  // The same bracket rule as a cue: the instrument's own context first,
+  // and the nearest one anywhere when that context holds none.
+  const context = spans.length
+    ? found.filter((f) => enclosingSpan(spans, offset + f.index) === tickerSpan)
+    : found;
+  const pool = context.length ? context : found;
+  // The LAST direction word BEFORE the instrument, and the FIRST one
+  // after it -- the same "the cue before the instrument binds" rule the
+  // verbs follow.
+  const before = pool.filter((f) => f.index <= at).sort((a, b) => b.index - a.index);
+  if (before.length) return before[0].kind;
+  const after = pool.filter((f) => f.index > at).sort((a, b) => a.index - b.index);
+  return after.length ? after[0].kind : null;
+}
+
+/**
  * The cue that binds to a ticker in a piece of a clause.
+ *
+ * THE BRACKET RULE, and it has two halves.
+ *
+ * A cue binds to an instrument when it is in the SAME bracket context:
+ * "the squeeze is a feature, not a bug (although we are long of $BUG)" --
+ * the cue and the instrument are both inside the parenthesis, and it is
+ * a long.
+ *
+ * A cue in ANOTHER bracket binds only when the instrument's own context
+ * holds NO cue at all. "After going Bullish (from years of being
+ * bearish) Software $BUG is printing new highs" -- the instrument is
+ * outside the parenthesis, and the parenthesis holds no cue of its own,
+ * so the "Bullish" binds and the "bearish" (which describes the PAST)
+ * does not.
+ *
+ * And the other way round: "I know CNBC is all over this today on
+ * $MSFT... but in case you care (my Bearish TREND Signal does)" -- the
+ * direction is ONLY stated inside the parenthesis, so when the
+ * instrument's own context has no cue, the nearest cue anywhere binds.
  *
  * @param {string} part - the clause before or after the ticker
  * @param {string} where - 'before' or 'after'
+ * @param {Array<{start: number, end: number}>} [spans] - the bracket
+ *   spans of the WHOLE post
+ * @param {number} [offset] - where the clause starts in the post
+ * @param {object|null} [tickerSpan] - the bracket the instrument is in
  * @returns {{kind: string, index: number}|null}
  */
-function bindingCue(part, where) {
+function bindingCue(part, where, spans = [], offset = 0, tickerSpan = null) {
   const str = String(part || '');
   const matches = [];
   for (const [kind, re] of [['long', LONG_CUE], ['short', SHORT_CUE]]) {
@@ -245,19 +385,39 @@ function bindingCue(part, where) {
     }
   }
   if (!matches.length) return null;
-  matches.sort((a, b) => a.index - b.index);
+  const chosen = chooseCue(matches, spans, offset, tickerSpan, where);
+  if (!chosen) return null;
   if (where === 'before') {
-    // The LAST cue before the ticker, and it must reach it.
-    const last = matches[matches.length - 1];
-    const bridge = str.slice(last.end);
+    const bridge = str.slice(chosen.end);
     if (bridge.length > CUE_GAP) return null;
-    return last;
+    return chosen;
   }
-  // After the ticker: the FIRST cue, and it must be close.
-  const first = matches[0];
-  const bridge = str.slice(0, first.index);
+  const bridge = str.slice(0, chosen.index);
   if (bridge.length > CUE_GAP) return null;
-  return first;
+  return chosen;
+}
+
+/**
+ * The cue that binds: the nearest one in the instrument's own bracket
+ * context, or -- when that context holds no cue -- the nearest one
+ * anywhere.
+ *
+ * @param {object[]} matches - { kind, index, end }
+ * @param {Array<{start: number, end: number}>} spans
+ * @param {number} offset
+ * @param {object|null} tickerSpan
+ * @param {string} where - 'before' or 'after'
+ * @returns {object|null}
+ */
+function chooseCue(matches, spans, offset, tickerSpan, where) {
+  if (!spans.length) {
+    const sorted = [...matches].sort((a, b) => (where === 'after' ? a.index - b.index : b.index - a.index));
+    return sorted[0];
+  }
+  const context = matches.filter((m) => enclosingSpan(spans, offset + m.index) === tickerSpan);
+  const pool = context.length ? context : matches;
+  const sorted = [...pool].sort((a, b) => (where === 'after' ? a.index - b.index : b.index - a.index));
+  return sorted[0];
 }
 
 /**

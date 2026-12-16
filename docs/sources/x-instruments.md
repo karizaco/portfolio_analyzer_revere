@@ -113,7 +113,13 @@ after it.
    word into an instrument, and only with a reason.
 3. **A bare ALL-CAPS token counts** when the allow list knows it AND a
    trade cue is near it ("which remains Bearish TREND", "Latest adds:",
-   "we're long"). A ticker is written in capitals and a word is not.
+   "we're long"). A ticker is written in capitals and a word is not --
+   **unless it is one of the shared engine's ambiguous words** (ON, BE,
+   ARM, ALL, TECH, AI ...). Those are "all real tickers, and all words a
+   speaker uses constantly". A transcript may write them in capitals; a
+   **tweet writes capitals for EMPHASIS**: "for ALL my Macro Shorts" is
+   not Allstate. So for this source the list is reached only by a
+   **cashtag**: `$ARM` is Arm Holdings, a bare `ARM` is a word.
 4. **A token in brackets, or in a comma-separated run of caps tokens, is
    the author naming instruments** -- "the Russell 2000 (IWM)", "Latest
    adds: XOP, OIH, KSA".
@@ -121,6 +127,12 @@ after it.
    eleventh of November.
 6. **"the PPT" is a name, not an instrument** -- a ticker is not
    introduced with an article.
+
+Measured on the corpus (2026-12-16): 1,255 bare-caps tokens pass the
+lexicon and the cue, and the ambiguous list is **175 of them (13.9 %)**.
+The cost is **one** real mention (a bare "MU" in a post whose only
+cashtag was `$MSOS`); the other eight bare-caps `MU` hits were second
+mentions in posts that already carried `$MU`.
 
 ### The asset alias table
 
@@ -169,6 +181,31 @@ two that published wrong holdings.
 6. **Somebody else's position is not this account's position.** "some of
    them are long $BIRK because they wear them" is a joke about other
    people, and it was published as an open long.
+7. **"instead of $X" is the one he is NOT in.** "we remain long of Brent
+   instead of WTI" -- the WTI mention is the instrument he is not in.
+8. **A cue binds only within its own brackets**, with one exception:
+   a cue in another bracket binds when the instrument's own context
+   holds NO cue at all.
+
+   The reason is one post: *"After going Bullish (from years of being
+   bearish) Software $BUG is printing new highs for us today."* The
+   "bearish" is inside a parenthetical about the PAST, the ticker is
+   outside it, and the last-cue-before-the-ticker rule made the
+   parenthetical the side -- so a BULLISH name was published as a
+   SHORT. The rule is not "ignore the cue in brackets", because
+   *"The squeeze is a feature, not a bug (although we are long of $BUG)"*
+   has the cue AND the ticker inside the same parenthesis, and it is a
+   long. So: the cue and the instrument must be in the same bracket,
+   unless the instrument's own bracket holds no cue, in which case the
+   nearest cue anywhere binds (that is what makes *"I know CNBC is all
+   over this today on $MSFT... but in case you care (my Bearish TREND
+   Signal does)"* a short).
+
+9. **"bullish" and "bearish" are DIRECTION words, not verbs.** They
+   used to be in the short-verb list, which is how a parenthetical
+   "bearish" became a position. They are read by a rule that knows
+   about brackets, and they follow the same before-the-instrument
+   ordering.
 
 ### The allow list
 
@@ -202,9 +239,17 @@ the list of instruments this corpus can actually be measured on.
 - **Only Keith has a labelled sample.** The other four X accounts
   (`boujeefinances`, `chickengenius`, `reddogt3`, `stocksavvyshay`) run
   the same rules, but nobody has labelled their posts.
-- **A mention is not a position.** 332 open rows for Keith, of which
-  **42 were mentioned in the last 30 days**. The desk says so in its
-  coverage row; the corpus does not pretend the other 290 are positions.
+- **A mention is not a position.** 326 open rows for Keith, of which
+  **56 were mentioned in the last 30 days**. The desk says so in its
+  coverage row; the corpus does not pretend the other 270 are positions.
+- **A reversal is not representable.** The desk finds **45 tickers**
+  Keith holds both ways with both sides still open, and the evidence
+  shows most of them are real reversals -- short $AAPL on 2026-01-16 and
+  long $AAPL on 2026-09-30, long $GLD on 2026-11-10 and short $GLD on
+  2026-12-04. A flip is a CLOSE and an OPEN, and a mention never
+  becomes an exit, so the episode model cannot express it. That is the
+  next piece of work, and it is the difference between "326 mentions"
+  and a book.
 
 ---
 

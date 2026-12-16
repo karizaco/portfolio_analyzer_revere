@@ -129,6 +129,39 @@ test('a bearish trend is a short side', () => {
   assert.equal(sideFor(post, hit).side, 'short');
 });
 
+test('a cue binds only within its OWN bracket', () => {
+  // "After going Bullish (from years of being bearish) Software $BUG is
+  // printing new highs" -- the "bearish" is inside a parenthetical about
+  // the PAST, and the last-cue-before-the-ticker rule made it the side,
+  // so a BULLISH name was published as a SHORT.
+  const post = { text: 'After going Bullish (from years of being bearish) Software $BUG is printing new highs for us today' };
+  const hit = hitsFor(post).find((h) => h.ticker === 'BUG');
+  assert.ok(hit, 'the cashtag is the instrument');
+  assert.equal(sideFor(post, hit).side, 'long');
+});
+
+test('a word that is also a ticker may only be a ticker as a cashtag', () => {
+  // The shared engine's ambiguous list -- ON, BE, ARM, ALL, TECH, AI --
+  // is "all real tickers, and all words a speaker uses constantly". A
+  // TRANSCRIPT may write them in capitals; a TWEET writes capitals for
+  // EMPHASIS. "for ALL my Macro Shorts" is not Allstate.
+  const word = hitsFor({ text: 'Another great day on the Short Side of Software with our $CIBR and $SKYY Shorts imploding (see ETF Pro for ALL my Macro [Shorts])' });
+  assert.deepEqual(word.map((h) => h.ticker).sort(), ['CIBR', 'SKYY']);
+
+  // The cashtag is still the instrument: Allstate $ALL is a long.
+  const ticker = hitsFor({ text: "You've been in good hands if you're long Allstate $ALL with my Fam" });
+  assert.deepEqual(ticker.map((h) => h.ticker), ['ALL']);
+});
+
+test('a cue and the instrument in the SAME bracket still bind', () => {
+  // The other half of the rule: the parenthetical is where the side
+  // lives here, and both the cue and the ticker are inside it.
+  const post = { text: 'The squeeze is a feature, not a bug (although we are long of $BUG )' };
+  const hit = hitsFor(post).find((h) => h.ticker === 'BUG');
+  assert.ok(hit);
+  assert.equal(sideFor(post, hit).side, 'long');
+});
+
 // -- the published rows ---------------------------------------------------
 
 test('a joke about other people publishes no position', () => {

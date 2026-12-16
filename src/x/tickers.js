@@ -55,6 +55,7 @@
 const PARSER_VERSION = 'x-tickers-1';
 
 const { sentenceBreaks } = require('./sides');
+const { AMBIGUOUS_TICKER_WORDS } = require('../sevcik/signalPatterns');
 
 /** A cashtag as the author wrote it, with its case. */
 const CASHTAG_RE = /\$([A-Za-z]{1,6})\b/g;
@@ -320,6 +321,18 @@ function resolveTickers(post, options = {}) {
       const ticker = match[1].replace(/\.+$/, '').toUpperCase();
       if (!ticker) continue;
       if (EXCLUDED_TOKENS.has(ticker)) continue;
+      // A WORD that is also a ticker may only be a ticker when the
+      // author wrote it as one.
+      //
+      // The shared engine has this list too -- ON, BE, ARM, NET, TAN and
+      // "all real tickers, and all words a speaker uses constantly" --
+      // and it lets a token in the list count if the transcript wrote it
+      // in CAPS. In a TWEET, capitals are EMPHASIS: "for ALL my Macro
+      // Shorts" is not Allstate, and "Short Tech" is not Bio-Techne.
+      //
+      // So for this source the list may only be reached by a CASHTAG:
+      // "$ARM" is Arm Holdings, and a bare "ARM" is a word.
+      if (AMBIGUOUS_TICKER_WORDS.has(ticker)) continue;
       if (overlapsAlias(match.index)) continue;
       // "the PPT", "The MOVE" -- a name, not an instrument.
       if (THE_TOKEN_RE.test(text.slice(Math.max(0, match.index - 6), match.index))) continue;

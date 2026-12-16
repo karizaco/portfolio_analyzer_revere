@@ -143,13 +143,18 @@ cache ends 2026-11-25 and does not carry the off-corpus ETFs he names.
 
 ## The desk
 
-Keith is on the unified desk (`data/unified_desk.html`): **332 open rows
-and 426 trades**, of which **42 open rows were mentioned in the last 30
-days**. The coverage status says `unknown` — no size on any of the 332
-rows, so they are MENTIONS of a direction, not a book.
+Keith is on the unified desk (`data/unified_desk.html`): **326 open rows
+and 426 trades**, of which **56 open rows were mentioned in the last 30
+days**. The coverage status says `unknown` — no size on any of the rows,
+so they are MENTIONS of a direction, not a book.
 
 His macro regime tags are read out of the desk's own evidence: `#Quad1`,
 `#Quad2`, `#Quad3` and `#Quad4`, each with the post it came from.
+
+**45 tickers appear on both sides at once.** The evidence shows most of
+them are real reversals the episode model cannot express — a flip is a
+close and an open, and a mention never becomes an exit. See
+`docs/sources/x-instruments.md`.
 
 ## Local data (authoritative on disk)
 
