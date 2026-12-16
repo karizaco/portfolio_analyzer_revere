@@ -38,6 +38,7 @@ const BENZINGA = require('../benzinga/channel');
 const MARTINLUKKT = require('../martinlukkt/channel');
 const FUNDEDMIND = require('../fundedmind/channel');
 const KRYPTOSPACE = require('../kryptospace/channel');
+const HEDGEYE = require('../hedgeye/channel');
 const TELEGRAM = require('../telegram/channel');
 const TRADECZ = require('../tradecz/channel');
 
@@ -158,6 +159,16 @@ const CHANNELS = {
     transcript: null,
     infer: KRYPTOSPACE.channelFromSourceUrl,
     note: 'A PODCAST: the catalogue is its RSS feed, not a YouTube listing. The YouTube handle is only its mirror.',
+  },
+  hedgeye: {
+    channel: HEDGEYE.HEDGEYE_CHANNEL,
+    handle: HEDGEYE.HEDGEYE_HANDLE,
+    platform: 'youtube',
+    inferPatterns: ['@hedgeye', HEDGEYE.HEDGEYE_CHANNEL_ID.toLowerCase()],
+    sourceUrls: toUrlList(HEDGEYE.HEDGEYE_SOURCE_URLS),
+    transcript: HEDGEYE.TRANSCRIPT_DEFAULTS,
+    infer: HEDGEYE.channelFromSourceUrl,
+    note: 'Keith McCullough\'s firm. Measured 2026-12-15: 4,059 videos on /videos (2013-07-23..2026-12-12), 73 livestreams on /streams (oldest 2014-10-17), and English auto-captions (`en`, `en-orig`) on 7 of 7 sampled videos from 2013 to 2026. The SAME episodes as the podcast feed, so the same person and the same family.',
   },
   telegram: {
     channel: TELEGRAM.CHANEL_HANDLES ? 'telegram' : 'telegram',

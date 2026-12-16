@@ -266,12 +266,17 @@ const SOURCES = {
     'x:keithmccullough': {
     family: 'mccullough', label: 'Keith McCullough (X)', platform: 'x', person: 'mccullough',
     adapter: 'x', table: 'x_signals', channel: '', handle: 'keithmccullough',
-    note: 'X.com/@KeithMcCullough (user 18378349). SAME PERSON as podcast:hedgeye. Measured 2026-12-11: ~81,650 originals since 2019 (~$408 full API). First crawl: 2,626 posts indexed (2026-10-13..2026-12-11), 221 x_signals, 38 x_positions from text. Full 5y history needs browser backfill or larger API budget.',
+    note: 'X.com/@KeithMcCullough (user 18378349). SAME PERSON as podcast:hedgeye and transcript:hedgeye. Measured 2026-12-15: 7,602 posts indexed 2026-01-04..2026-12-11, 282,849 lifetime posts, ~81,650 originals since 2019 (~$408 for a full API backfill). The instruments come from src/x/tickers.js (the author\'s cashtags first) and src/x/sides.js; measured on the labelled sample of 82 posts, ticker precision 100% and recall 100%, against 38.4%/40.6% before. See docs/sources/x-instruments.md.',
   },
   'podcast:hedgeye': {
     family: 'mccullough', label: 'Hedgeye Podcasts', platform: 'podcast', person: 'mccullough',
     adapter: 'podcast', table: 'podcast_claims', channel: '', show_key: 'hedgeye',
     note: 'Apple id 1216703941 / Buzzsprout 88009. Measured 2026-12-11: 623 audio episodes 2010-05-22..2026-12-08. Guest claims must not inherit mccullough vote. Transcripts were blocked by the Deepgram HTTP 402 on 2026-12-11; any configured speech-to-text provider can do them now (docs/infra/speech-to-text.md).',
+  },
+  'transcript:hedgeye': {
+    family: 'mccullough', label: 'Hedgeye (YouTube)', platform: 'youtube', person: 'mccullough',
+    adapter: 'transcript', table: 'trade_signals', channel: 'hedgeye',
+    note: 'YouTube @hedgeye (channel UCkDxvN-bcxsKkvJ3yyiGSVQ). Measured 2026-12-15: 4,059 videos 2013-07-23..2026-12-12 + 73 livestreams from 2014-10-17, with English auto-captions (`en`, `en-orig`) on 7 of 7 sampled videos from 2013 to 2026. It carries the SAME episodes as podcast:hedgeye, so it is the same person and the same family -- but it reaches back to 2013, where the podcast feed has almost nothing, and its captions are free where the podcast needs speech-to-text. REGISTERED, NOT YET CATALOGUED: no rows in `videos`, so no calls yet.',
   },
   'x:accounts': {
     family: 'x', label: 'X accounts (other)', platform: 'x', person: '',

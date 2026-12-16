@@ -200,6 +200,31 @@ a fifth of its rows cannot be audited.
   and Plecháč's Discord and Plecháč's Telegram are one voice**, which is
   exactly what the registry is for. Not transcribed yet.
 - **The X accounts.** Registered and ready; `x_signals` holds no rows.
+
+> **Updated 2026-12-15.** The X accounts are no longer empty. Keith
+> McCullough's account now contributes **399 calls** (2026-01-05 ..
+> 2026-12-10) and takes part in **96 clusters** with `benzinga_t3live`
+> and **20** with `sevcik`. The instruments came from
+> `src/x/tickers.js`, which reads the author's own cashtags first;
+> before that, 204 of the 390 published tickers were ones the author
+> never wrote. See `docs/sources/x-instruments.md`.
+>
+> **AND THE CONSENSUS GOT WORSE WITH HIM IN IT.** Re-measured
+> 2026-12-16, 994 clusters, 13 families:
+>
+> | | one week | one month |
+> |---|---|---|
+> | n (scored) | 994 | 994 |
+> | consensus hit rate | **49.2 %** | **52.6 %** |
+> | SPY on the same days | 53.8 % | 61.5 % |
+> | `assessEdge` | `no_clear_edge` | **`possible_negative_edge`** |
+>
+> That is down from 54.7 % / 53.3 % on 2026-12-08, and the cause is
+> the 248 extra clusters McCullough's calls take part in. It is the
+> finding of §2.5 again and sharper: **a source that does not beat the
+> index makes the agreement between sources less good, not better.**
+> The numbers in the rest of this document were measured on 2026-12-08
+> and are the BEFORE picture.
 - **The conflict table is a count, not a report.** 681 clusters have a
   conflict inside the window, and the dashboard lists the tickers — but
   nothing yet MEASURES whether the conflicted ticker went up or down. That

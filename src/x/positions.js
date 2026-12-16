@@ -7,16 +7,36 @@
  *   "Portfolio: NBIS 5%, CRWD 3%, long AVGO"
  *   "I'm long $NBIS from 42"
  * Pure text — no network.
+ *
+ * THE INSTRUMENT AND THE SIDE COME FROM src/x/tickers.js AND src/x/sides.js
+ *
+ * The rules used to live here as two regexes, and they published wrong
+ * holdings:
+ *
+ *   LONG_OF  /\b(?:long|bought|holding|own(?:ing)?)\s+[\$#]?([A-Z]{1,5})\b/gi
+ *   SHORT_OF /\b(?:short|shorted)\s+[\$#]?([A-Z]{1,5})\b/gi
+ *
+ * The first is CASE-INSENSITIVE, so "still not long Gold" published a
+ * LONG position on GOLD -- Barrick Mining, not gold. The second read
+ * "our long-time Short Palladium $PALL" as a LONG, because "long" in
+ * "long-time" is a long verb. And neither asked whether the position was
+ * the AUTHOR'S: "some of them are long $BIRK because they wear them" was
+ * published as an open long.
+ *
+ * Measured on the labelled sample `test/fixtures/x_keith_tickers.json`
+ * (2026-12-15): ticker precision **38.4 % -> 100 %**, recall
+ * **40.6 % -> 100 %**, side accuracy **0/5 -> 5/5**.
  */
 
-const PARSER_VERSION = 'x-positions-2';
+const { resolveTickers } = require('./tickers');
+const { sideFor, isOwnPosition } = require('./sides');
+
+const PARSER_VERSION = 'x-positions-3';
 const EPISODES_PARSER_VERSION = 'x-episodes-3';
 
 const HOLDINGS_HEADER = /\b(?:portfolio|holdings|positions?|book|exposure)\b\s*[:\-–—]/i;
 const LINE_WEIGHT = /^[\$#]?([A-Z]{1,5})\b(?:\s*[-–—:,]|\s+)*\s*(\d{1,3}(?:\.\d+)?)\s*%/i;
 const INLINE_WEIGHT = /[\$#]?([A-Z]{1,5})\s+(\d{1,3}(?:\.\d+)?)\s*%/g;
-const LONG_OF = /\b(?:long|bought|holding|own(?:ing)?)\s+[\$#]?([A-Z]{1,5})\b/gi;
-const SHORT_OF = /\b(?:short|shorted)\s+[\$#]?([A-Z]{1,5})\b/gi;
 
 function cleanTicker(raw, lexicon) {
   const ticker = String(raw || '').toUpperCase().replace(/[^A-Z0-9.\-]/g, '');
@@ -35,14 +55,23 @@ function parseHoldingsFromPost(post, options = {}) {
   const text = String((post && (post.text || post.full_text || post.body)) || '').trim();
   if (!text) return [];
   const lexicon = options.lexicon instanceof Set ? options.lexicon : new Set(options.lexicon || []);
+  const allow = options.allow instanceof Set ? options.allow : lexicon;
   const asOf = String((post && (post.created_at || post.posted_at)) || '').slice(0, 10);
   const postId = String((post && (post.id || post.post_id)) || '');
   const handle = (post && (post.handle || options.handle)) || '';
   const rows = [];
   const seen = new Set();
 
-  const push = (ticker, side, weight) => {
-    const t = cleanTicker(ticker, lexicon.size ? lexicon : null);
+  const push = (ticker, side, weight, detail, gated) => {
+    // A CASHTAG IS NOT GATED. The author named it, so it is not a guess,
+    // and the allow list is there to stop a BARE token from being read as
+    // a ticker. It is built from SEC company names, so it has no ETFs --
+    // and an ETF book is what this source trades: gating on the lexicon
+    // dropped XLV, XLP, XLK, TLT and HYG, and gating on the allow list
+    // would drop $SPDN, $HYG and $GRNY too.
+    //
+    // A bare token in a WEIGHT BLOCK is gated: it is a guess.
+    const t = cleanTicker(ticker, gated && allow.size ? allow : null);
     if (!t) return;
     const key = `${side}|${t}`;
     if (seen.has(key)) return;
@@ -65,29 +94,33 @@ function parseHoldingsFromPost(post, options = {}) {
       gain_pct: null,
       snapshot_complete: 0,
       row_verified: 1,
-      verify_detail: 'text',
+      verify_detail: detail || 'text',
       image_md5: '',
       evidence_text: text.slice(0, 280),
     });
   };
 
-  // Dedicated portfolio block: lines after a holdings header.
+  // A PUBLISHED BOOK: a holdings header with weights. The tickers come
+  // from the block itself, and the allow list gates them.
   if (HOLDINGS_HEADER.test(text)) {
     const after = text.split(HOLDINGS_HEADER).slice(1).join(' ');
     for (const line of after.split(/\n|;|\|/)) {
       const m = line.trim().match(LINE_WEIGHT);
-      if (m) push(m[1], 'long', Number(m[2]));
+      if (m) push(m[1], 'long', Number(m[2]), 'weight_block', true);
     }
     INLINE_WEIGHT.lastIndex = 0;
     let m;
-    while ((m = INLINE_WEIGHT.exec(after)) !== null) push(m[1], 'long', Number(m[2]));
+    while ((m = INLINE_WEIGHT.exec(after)) !== null) push(m[1], 'long', Number(m[2]), 'weight_block', true);
   }
 
-  LONG_OF.lastIndex = 0;
-  let m;
-  while ((m = LONG_OF.exec(text)) !== null) push(m[1], 'long', null);
-  SHORT_OF.lastIndex = 0;
-  while ((m = SHORT_OF.exec(text)) !== null) push(m[1], 'short', null);
+  // A STATED POSITION: the post names the instrument AND says the side
+  // AND the position is the author's.
+  for (const hit of resolveTickers(post, { allow })) {
+    const { side, basis } = sideFor(post, hit);
+    if (!side) continue;
+    if (!isOwnPosition(post, hit)) continue;
+    push(hit.ticker, side, null, `text:${basis}`, false);
+  }
 
   return rows;
 }

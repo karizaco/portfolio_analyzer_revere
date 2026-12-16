@@ -151,6 +151,27 @@
     ],
     "note": "A PODCAST: the catalogue is its RSS feed, not a YouTube listing. The YouTube handle is only its mirror."
   },
+  "hedgeye": {
+    "channel": "hedgeye",
+    "handle": "@hedgeye",
+    "platform": "youtube",
+    "sourceUrls": [
+      "https://www.youtube.com/@hedgeye/streams",
+      "https://www.youtube.com/@hedgeye/videos",
+      "https://www.youtube.com/@hedgeye/shorts",
+      "https://www.youtube.com/@hedgeye/playlists"
+    ],
+    "transcript": {
+      "subLangs": "en-orig,en",
+      "sttLanguage": "en",
+      "vttSuffix": "hedgeye"
+    },
+    "inferPatterns": [
+      "@hedgeye",
+      "uckdxvn-bcxskkvj3yyigsvq"
+    ],
+    "note": "Keith McCullough's firm. Measured 2026-12-15: 4,059 videos on /videos (2013-07-23..2026-12-12), 73 livestreams on /streams (oldest 2014-10-17), and English auto-captions (`en`, `en-orig`) on 7 of 7 sampled videos from 2013 to 2026. The SAME episodes as the podcast feed, so the same person and the same family."
+  },
   "telegram": {
     "channel": "telegram",
     "handle": "",

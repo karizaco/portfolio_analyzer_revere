@@ -14,6 +14,7 @@ const registry = require('../../src/x/registry');
 const { openIndex, DEFAULT_INDEX_PATH } = require('../../src/x/indexStore');
 const { loadSevcikLexicon } = require('../../src/sevcik/lexicon');
 const { ENGLISH_SYMBOL_STOPLIST } = require('../../src/t3live/englishNames');
+const { xAllowList } = require('../../src/x/tickers');
 const {
   EPISODES_PARSER_VERSION,
   parseHoldingsFromPost,
@@ -78,7 +79,7 @@ function main() {
   let posts = [];
   try {
     const sql = `SELECT post_id AS id, post_id, created_at, text, handle,
-                        in_reply_to_post_id, quoted_post_id
+                        in_reply_to_post_id, quoted_post_id, cashtags_json
                  FROM x_posts WHERE user_id = ? ORDER BY created_at DESC`
       + (limit ? ` LIMIT ${limit}` : '');
     posts = indexDb.prepare(sql).all(account.user_id);
@@ -89,14 +90,17 @@ function main() {
   const lexicon = loadSevcikLexicon();
   // Drop common stoplist noise from holdings parse
   for (const word of ENGLISH_SYMBOL_STOPLIST || []) lexicon.delete(word);
+  // The allow list for a BARE token. A cashtag is not gated by it --
+  // the author named that instrument.
+  const allow = xAllowList({ lexicon });
 
   const positions = [];
   const actions = [];
   for (const post of posts) {
     positions.push(...parseHoldingsFromPost(post, {
-      lexicon, handle: account.handle, accountId: account.account_id,
+      lexicon, allow, handle: account.handle, accountId: account.account_id,
     }));
-    actions.push(...parseTradePost(post, { lexicon, handle: account.handle }));
+    actions.push(...parseTradePost(post, { lexicon, allow, handle: account.handle }));
   }
 
   const processedPostIds = new Set(posts.map((post) => String(post.post_id || post.id || '')).filter(Boolean));
