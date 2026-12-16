@@ -5,6 +5,35 @@
 > history, read when a task needs it. Numbers are dated where they were measured, and they decay.
 > See also: `docs/x-source-plan.md`. Index: `docs/README.md`.
 
+## The instruments and the side (2026-12-15)
+
+**An X post is English PROSE about ASSETS, and the shared transcript
+extractor is built for SPEECH.** It reads a capitalised word as a company
+name and resolves it to a ticker, which on this corpus published **204 of
+390 tickers the author never wrote** — every one of them a real ticker,
+so nothing downstream could tell it was wrong.
+
+So the instruments and the side have their own modules:
+
+| module | owns |
+| --- | --- |
+| `src/x/tickers.js` | WHICH instrument a post names: the author's own cashtags first, then a capitalised token with a trade cue, then an explicit alias table |
+| `src/x/sides.js` | WHICH WAY it points, and WHOSE position it is |
+| `src/x/positions.js` | the holdings rows and the episode lifecycle |
+| `src/x/tradeActions.js` | the verbs: what the author did |
+
+Both are measured against a hand-labelled sample of 82 posts
+(`test/fixtures/x_keith_tickers.json`), and the method, the numbers and
+the known gaps are in **`docs/sources/x-instruments.md`** — read that
+before changing either module.
+
+```bash
+node tools/measureXTickers.js        # the instruments and the side
+node tools/measureXHorizons.js        # the horizon sweep, 3 days to 60
+```
+
+---
+
 <!-- moved verbatim from CLAUDE.md lines 9739-9875 (6858bf3) -->
 ## The X (x.com) source -- any account, two interchangeable routes (2026-11-20)
 
