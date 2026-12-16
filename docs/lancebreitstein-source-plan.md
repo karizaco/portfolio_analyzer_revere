@@ -539,6 +539,22 @@ video, or an explicit failure status.
    The account returned HTTP 402 on 2026-12-08; the pilot is also the
    credit check.
 
+**2026-12-16: the pilot, on AssemblyAI.** Deepgram is out of credit, so
+the fallback is Speechmatics, which still has its free credit.
+`tools/fetchLancebTranscripts.js` transcribes through `src/transcript/stt`
+and writes the transcripts to `data/video_pipeline/transcripts/`, tracked,
+the same place as Komar's. The decision (2026-12-16): the transcripts are
+committed. Komar's 116 transcripts measure 137.7 KB per hour in this
+format, so 33.9 hours is about 4.6 MB, under the 5 MB bound set for it. Two videos, 11.4 minutes, about $0.03:
+
+| video | result |
+|---|---|
+| Timely Market Prep (295 s) | 56 segments, 295 s covered, mean confidence 0.973. It opens with "August 3rd ... the week of August 2nd, 2026", which is the date phase 3 verified from the same video's screen. |
+| ACB Breakout Dissected (386 s) | 71 segments, 380 s covered, mean confidence 0.964. It names ACB, the "$4 to $5 range", "the breakout bar on April 2nd" and "4-3", which is the chart bar phase 3 read (`D: 4/4/24` two days back). |
+
+Speechmatics was not called. The ticker vocabulary was not sent: that
+changes what the model hears, and it is measured before it is used.
+
 ### 4.2 Files and steps
 
 ```

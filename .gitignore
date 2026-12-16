@@ -274,6 +274,10 @@ data/oconnell_work/
 # The Komar source's working material: the card images extracted from
 # the PDFs, which are regenerable from the corpus at any time.
 data/komar_work/
+
+# The Lance Breitstein transcript run's audio, which is extracted, uploaded
+# and deleted. The transcripts are the corpus and are tracked.
+data/lanceb_work/
 data/oconnell_signals.json
 data/oconnell_setups.csv
 data/oconnell_positions.csv
