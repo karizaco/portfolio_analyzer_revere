@@ -1,0 +1,242 @@
+# The X source: the instruments a post names, and the side it states
+
+*Written 2026-12-15. The rules live in `src/x/tickers.js` and `src/x/sides.js`;
+the measurement lives in `test/fixtures/x_keith_tickers.json` and is re-run by
+`node tools/measureXTickers.js`.*
+
+---
+
+## Why this document exists
+
+An X post is English PROSE about ASSETS. The shared transcript extractor
+(`src/sevcik/signalExtractor.js`) was built for SPEECH: it reads a
+capitalised word as a company name and resolves it to a ticker. That is
+right for a transcript and **wrong for a tweet**, and on Keith McCullough's
+account it published wrong instruments in the majority of its rows.
+
+Every one of the wrong instruments was a REAL ticker, so nothing
+downstream could tell it was wrong:
+
+| the author wrote | the corpus published | what it actually is |
+| --- | --- | --- |
+| `still not long Gold $GLD` | `GOLD` | Barrick Mining, not gold |
+| `Long Healthcare $XLV ... Short Tech $XLK` | `TECH` | Bio-Techne, not the sector |
+| `This isn't the PPT` | `PPT` | a slide deck |
+| `Great job, Dr. Drake` | `JOB` | a compliment |
+| `haven't heard any chirping` | `HIT` | an idiom |
+| `Bruno Bud` | `BUD` | a person's name |
+
+Measured on the labelled sample: **204 of the 390 published tickers were
+not the author's**. The rule that follows is the repo's own: *a wrong
+holding in a report is worse than a missing one.*
+
+---
+
+## The measurement
+
+`test/fixtures/x_keith_tickers.json` holds **82 hand-labelled posts** from
+`@KeithMcCullough` (X user 18378349, 7,602 posts indexed
+2026-01-04..2026-12-11). Every row says which instruments the post names,
+which side it states, and whether it says THIS account holds it. Each row
+carries the reason it was labelled that way.
+
+`node tools/measureXTickers.js` runs the old path and the new path over
+that sample and prints both.
+
+| | before | after |
+| --- | --- | --- |
+| ticker precision | **38.4 %** (28 of 73 published) | **100 %** (69 of 69) |
+| ticker recall | **40.6 %** (28 of 69) | **100 %** (69 of 69) |
+| side accuracy | **0 of 5** | **5 of 5** |
+| position rows published for the 82 posts | 8 | 15 |
+
+The BEFORE ticker column is still recomputed live, because the shared
+extractor it used has not changed. The BEFORE side and position columns
+cannot be, because those modules were replaced -- they are recorded in the
+fixture's `_baseline` block.
+
+### What the rules did to the corpus
+
+Measured on the corpus itself, 2026-12-15, after the rebuild:
+
+| | before | after |
+| --- | --- | --- |
+| `x_signals` (claims) | 390 | **399** |
+| `x_positions` (Keith, text) | 130 | **523** |
+| `x_episodes` (Keith) | 206 | **379** |
+| `x_outcomes` (scored claims) | **0** | **399** |
+| calls in the ledger | 151 | **399** |
+| consensus clusters he takes part in | **0** | **60** |
+
+The claims went UP by 9 and the positions went up by 393, and both are
+right: the old rules dropped the ETFs he actually trades (the lexicon has
+no ETFs -- QQQ, TLT, XLV, XLK, HYG were all being thrown away) and the
+old rules never read his side properly, so a short was published as a
+long.
+
+---
+
+## The name finder is NOT used, and that is measured
+
+`findEnglishCompanyNames` is how the shared extractor finds a company the
+speaker said out loud. For a TRANSCRIPT that is the point. For a TWEET it
+is a cost and nothing else.
+
+Measured on 1,000 of Keith's posts (2026-12-15):
+
+| | time | signals | distinct tickers |
+| --- | --- | --- | --- |
+| with the name path | **133 s** | 44 | 27 |
+| without it | **0.19 s** | 43 | 27 |
+
+**Zero tickers came from the name path, and it cost 700 times the
+runtime.** So the X source does not use it: the symbol path finds what he
+writes, because he writes ETFs and cashtags.
+
+This also fixed a pipeline that had become unusable. A full claims run
+over 7,602 posts took **23 minutes** before the change and **5 seconds**
+after it.
+
+---
+
+## The rules
+
+### The instrument (`src/x/tickers.js`)
+
+1. **A cashtag is the instrument.** `$GLD` is GLD, and "Gold $GLD" is GLD
+   and never GOLD. The post's own `cashtags_json` is the platform's
+   record of them, and the text is the fallback: they agree for 1,811 of
+   Keith's 1,817 cashtag posts.
+   A cashtag in LOWER case is a word, not an instrument -- "$premium" in
+   "XLI implied vol now +108% $premium" is the word.
+2. **A bare word is never a ticker.** Only the alias table may turn a
+   word into an instrument, and only with a reason.
+3. **A bare ALL-CAPS token counts** when the allow list knows it AND a
+   trade cue is near it ("which remains Bearish TREND", "Latest adds:",
+   "we're long"). A ticker is written in capitals and a word is not.
+4. **A token in brackets, or in a comma-separated run of caps tokens, is
+   the author naming instruments** -- "the Russell 2000 (IWM)", "Latest
+   adds: XOP, OIH, KSA".
+5. **A month followed by a number is a date** -- "on NOV 11th" is the
+   eleventh of November.
+6. **"the PPT" is a name, not an instrument** -- a ticker is not
+   introduced with an article.
+
+### The asset alias table
+
+Keith's posts are mostly about an ASSET whose instrument he does not
+name, and dropping them would throw away the source. The mapping from
+the asset to the instrument is a JUDGEMENT, so it is written down, with
+the reason, and it is measurable:
+
+| the author writes | the instrument | why |
+| --- | --- | --- |
+| Gold | `GLD` | he writes `$GLD` for gold |
+| Gold Miners | `GDX` | he writes `$GDX` |
+| Silver | `SLV` | he writes `$SLV` |
+| Silver Miners | `SILJ` | he writes `$SILJ` |
+| Tech | `XLK` | he writes `$XLK` for the technology sector |
+| Copper | `COPX` | he writes `$COPX` |
+| the Russell | `IWM` | he writes `$IWM` |
+
+### The refusals
+
+The opposite of an alias: a word that LOOKS like a ticker and is not
+one. A refusal applies only to a BARE token -- when the author writes
+`$MOVE`, the author means Move Inc.
+
+| token | why it is refused |
+| --- | --- |
+| `MOVE` | the MOVE INDEX, the bond market's volatility gauge |
+| `FT` | the Financial Times, cited: "April 2027 (FT)" |
+
+### The side (`src/x/sides.js`)
+
+A ticker says WHICH instrument. It says nothing about WHOSE position it
+is or WHICH WAY it points, and the two rules that were missing are the
+two that published wrong holdings.
+
+1. **The cue that BINDS is the one before the instrument.** "I'm long
+   $NBIS and short $TSLA here" has both cues in one clause; the cue
+   before the ticker is the one that binds.
+2. **"long-time" and "long term" are not long verbs.** "Our long-time
+   Short Palladium $PALL continues to #Quad4 Crash" is a SHORT.
+3. **A bare "short" opens a short.** It was not in the verb list at all.
+4. **A position that is over is not a position.** "We're NO LONGER SHORT
+   Gold" closes the short; it does not open one.
+5. **A question is not a statement.** "Long $SPY Down? $SPDN yep" is a
+   question and an answer.
+6. **Somebody else's position is not this account's position.** "some of
+   them are long $BIRK because they wear them" is a joke about other
+   people, and it was published as an open long.
+
+### The allow list
+
+A bare token is a guess, so it has to be a ticker the project knows.
+**The shared lexicon alone is not enough**: it is built from SEC company
+names, so it has NO ETFs -- and an ETF book is what this source trades.
+Of the 2,203 cashtag occurrences in Keith's corpus the lexicon alone
+dropped 39 %: QQQ (63), TLT (49), SPX (44), IWM (34), XLV (30), XLK (26),
+XLF (24), XLI (21), XLU (20).
+
+The allow list is therefore the **lexicon plus the price cache**: a
+ticker the project cannot price cannot be scored either, so the cache is
+the list of instruments this corpus can actually be measured on.
+
+---
+
+## What is still open
+
+- **Two labelled instruments are still missed**: `KSA` ("Latest adds:
+  XOP, OIH, KSA") and `EWC` ("Micro Caps (EWC)"). Neither is in the
+  lexicon or the price cache, and both are off-corpus instruments.
+  The price cache is the thing to extend, not the parser.
+- **The price cache is the binding constraint on what can be SCORED.**
+  It ends 2026-11-25 and holds 1,563 tickers; Keith's corpus names
+  instruments it does not have (`HYG`, `GRNY`, `BTAL`, `CLOX`, `QAT`,
+  `PFIX`, `EWY`, `KRE`, `ZROZ`, `SPDN`, `MEME`, `IAK`). Only **262 of
+  his 399 claims** can be scored at one week, and 196 at one month.
+- **The alias table is a judgement and it is only as good as the
+  corpus.** Each row names the instrument the author himself uses; a new
+  alias needs the same evidence.
+- **Only Keith has a labelled sample.** The other four X accounts
+  (`boujeefinances`, `chickengenius`, `reddogt3`, `stocksavvyshay`) run
+  the same rules, but nobody has labelled their posts.
+- **A mention is not a position.** 332 open rows for Keith, of which
+  **42 were mentioned in the last 30 days**. The desk says so in its
+  coverage row; the corpus does not pretend the other 290 are positions.
+
+---
+
+## The measured accuracy, with the corpus as it now stands
+
+Scored by the project's own engine (`src/x/outcomes.js`, `x-outcomes-2`),
+399 claims, 2026-01-05 → 2026-12-10, and the same call on SPY on the
+same rows:
+
+| | n scored | hit rate | the same call on SPY | mean excess |
+| --- | --- | --- | --- | --- |
+| one week | **262** of 399 | **55.0 %** (CI 48.9–60.9) | 55.7 % | **−0.74 pp** |
+| one month | **196** of 399 | **52.6 %** (CI 45.6–59.4) | 51.5 % | **−1.21 pp** |
+
+`assessEdge` says **`no_clear_edge`** at both horizons. The bullish half
+hits 52.3 % (132) and the bearish half 57.7 % (130).
+
+That is the same reading every other source in this corpus gets: a
+plausible hit rate and **no edge over the index**.
+
+---
+
+## Commands
+
+```bash
+node tools/measureXTickers.js            # the measurement
+node tools/measureXTickers.js --json     # with every error listed
+node --test --test-concurrency=4 test/xTickers.test.js
+node tools/runXPipeline.js claims   --handle KeithMcCullough
+node tools/runXPipeline.js positions --handle KeithMcCullough
+node tools/runXPipeline.js outcomes  --handle KeithMcCullough
+```
+
+The parser versions move with the rules: `x-claims-3`, `x-positions-3`,
+`x-actions-3`, and the new `x-tickers-1`.

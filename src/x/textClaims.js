@@ -3,23 +3,48 @@
 /**
  * Text claims from X posts (Phase 6 of docs/x-source-plan.md).
  *
- * Runs the shared English signal extractor (src/sevcik/signalExtractor.js)
- * over each post's text as a single synthetic transcript segment. Same
- * engine Benzinga/T3Live use; this module does not change shared vocabulary.
+ * THE INSTRUMENT IS THE SOURCE'S, THE DIRECTION IS THE SHARED ENGINE'S
+ *
+ * The direction, the action, the confidence and the claim kind all come
+ * from the shared English extractor (`src/sevcik/signalExtractor.js`),
+ * which every transcript source uses. What changed is the INSTRUMENT:
+ *
+ * An X post is English prose about ASSETS, and the shared extractor
+ * reads a capitalised word as a company name and resolves it to a
+ * ticker. On Keith McCullough's corpus that published **204 of 390
+ * tickers the author never wrote** -- and every one of them was a real
+ * ticker, so nothing downstream could tell it was wrong:
+ *
+ *   "still not long Gold $GLD"   -> GOLD   (Barrick Mining, not gold)
+ *   "Long Healthcare $XLV ... Short Tech $XLK" -> TECH (Bio-Techne)
+ *   "Great job, Dr. Drake"       -> JOB
+ *
+ * So the instruments are resolved by `src/x/tickers.js` -- the author's
+ * own cashtags first, then a capitalised token with a trade cue beside
+ * it, then an explicit asset alias -- and the shared extractor is then
+ * run with a lexicon restricted to THOSE instruments. The shared engine
+ * still decides the direction; it just cannot name a ticker this source
+ * did not find.
+ *
+ * Measured on the labelled sample `test/fixtures/x_keith_tickers.json`
+ * (2026-12-15): ticker precision **38.4 % -> 100 %**, recall
+ * **40.6 % -> 100 %**.
  *
  * Pure: no network, no database. Persistence is the CLI's job.
  */
 
 const { extractSignals } = require('../sevcik/signalExtractor');
+const { resolveTickers } = require('./tickers');
 
-// 2 (2026-12-13): the shared engine's two changes -- a stated certainty is
-// not a direction, and a role keyword governs the current-price marker.
-const PARSER_VERSION = 'x-claims-2';
+// 3 (2026-12-15): the instruments come from src/x/tickers.js, and the
+// shared engine runs against a lexicon restricted to them.
+const PARSER_VERSION = 'x-claims-3';
 
 /**
  * @param {object} post
  * @param {object} options
  * @param {Set<string>} options.lexicon
+ * @param {Set<string>} [options.allow] - the tickers a bare token may be
  * @param {Set<string>} [options.symbolStoplist]
  * @param {Function} [options.nameFinderFn]
  * @param {string} [options.handle]
@@ -35,14 +60,42 @@ function extractClaimsFromPost(post, options = {}) {
     : new Set(options.lexicon || []);
   if (!lexicon.size) return [];
 
+  // THE INSTRUMENTS THIS POST NAMES. When the post names none, there is
+  // nothing to be bullish or bearish about, and a claim without an
+  // instrument is not a claim.
+  const allow = options.allow instanceof Set ? options.allow : lexicon;
+  const hits = resolveTickers(post, { allow });
+  if (!hits.length) return [];
+
+  // The engine is given a lexicon of the instruments this post names --
+  // and ONLY those. The alias instruments are given to it as NAMES, the
+  // way a company name is, so the window it reads around them is the
+  // author's own words ("We're no longer Short Gold").
+  //
+  // THE COMPANY-NAME FINDER IS NOT PASSED, AND THAT IS MEASURED.
+  //
+  // `findEnglishCompanyNames` is how the shared extractor finds a
+  // company the speaker said out loud. For a TRANSCRIPT that is the
+  // point. For a TWEET it is a cost and nothing else: measured on 1,000
+  // of Keith McCullough's posts, the name path added **zero** tickers
+  // (44 signals with it, 43 without, and the ticker sets are identical)
+  // and cost **133 seconds** -- the symbol path finds what he writes,
+  // because he writes ETFs and cashtags.
+  const instruments = new Set(hits.map((hit) => hit.ticker));
+  const aliasNames = hits
+    .filter((hit) => hit.basis === 'alias')
+    .map((hit) => ({ ticker: hit.ticker, index: hit.index }));
+  const nameFinder = (body) => aliasNames.filter((alias) => (
+    alias.index >= 0 && body.indexOf(alias.ticker) === -1
+  ));
+
   const segments = [{ start_sec: 0, end_sec: 0, text, confidence: null }];
   const signals = extractSignals({
     segments,
-    lexicon,
+    lexicon: instruments,
     videoId: String((post && (post.id || post.post_id)) || ''),
     symbolStoplist: options.symbolStoplist,
-    nameFinderFn: options.nameFinderFn,
-    confirmedSymbols: options.confirmedSymbols,
+    nameFinderFn: nameFinder,
   }) || [];
 
   const postedAt = (post && (post.created_at || post.posted_at || post.createdAt)) || '';

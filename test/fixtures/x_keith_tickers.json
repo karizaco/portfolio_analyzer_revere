@@ -1,0 +1,1293 @@
+{
+  "_note": "Ground truth for the X ticker and side rules. Hand-labelled 2026-12-15 from Keith McCullough's own posts (X user 18378349) in data/x_pipeline/x_index.sqlite. expect.tickers = the instruments the post actually names; an EMPTY list means the post names no tradeable instrument (it is prose about an ASSET, a macro event, or a person). expect.side = the side the post states for the instrument, when it states one unambiguously; null means it does not. expect.own = whether the post says THIS account holds it; null means it does not say.",
+  "_measured": {
+    "label_date": "2026-12-15",
+    "corpus": "Keith McCullough X, user 18378349, 7,602 posts indexed 2026-01-04..2026-12-11"
+  },
+  "_baseline": {
+    "note": "The BEFORE numbers, measured on this same sample on 2026-12-15 with the old rules (x-claims-1 / x-positions-2 / x-actions-2). The old ticker column is still recomputed live, because the shared extractor it used has not changed; the old side and position columns cannot be, because those modules were replaced.",
+    "tickers": {
+      "precision": "38.4%",
+      "recall": "40.6%"
+    },
+    "sides": {
+      "accuracy": "0/5",
+      "note": "the old LONG_OF/SHORT_OF regexes never produced the labelled sides"
+    },
+    "positions": {
+      "published": 8,
+      "note": "8 position rows published for 82 posts, 5 of them labelled"
+    }
+  },
+  "cases": [
+    {
+      "post_id": "2008122797860753727",
+      "created_at": "2026-01-05",
+      "text": "OIL: not doing much, -0.1% so far on WTI which remains Bearish TREND @Hedgeye = #Quad1",
+      "cashtags": [],
+      "expect": {
+        "tickers": [
+          "WTI"
+        ],
+        "side": "short",
+        "own": null,
+        "retrospective": false
+      },
+      "why": "on WTI which remains Bearish TREND"
+    },
+    {
+      "post_id": "2008123661417623592",
+      "created_at": "2026-01-05",
+      "text": "GOLD: resumes its raging #Quad1 Bull Market run after another Buying Opportunity last week",
+      "cashtags": [],
+      "expect": {
+        "tickers": [
+          "GLD"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "GOLD: resumes its raging #Quad1 Bull Market run -- the asset, and Gold is GLD"
+    },
+    {
+      "post_id": "2008151472567881746",
+      "created_at": "2026-01-05",
+      "text": "In today's Early Look: \"#Quad1 Signals Continue\"\n\nWhen I go to work in the morning, I never see a soul either. And I like it that way.\n\nWhile Macro Touristsfill X with hot takes on Venezuela, my Global Macro Signaling Processflagged it as largely inconsequential.\n\nCross Asset Class Volatility is actually signaling lower-cycle-highs—the opposite of what the narrative crowd is selling",
+      "cashtags": [],
+      "expect": {
+        "tickers": [],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "macro prose; SOUL is a mis-read of 'a soul'"
+    },
+    {
+      "post_id": "2008488518696530337",
+      "created_at": "2026-01-06",
+      "text": "By my man Sam at HAM! @SamofAmerica @HedgeyeAM\n\nMusings of a Market Practitioner | Lessons Learned Part 2 https://t.co/5HNGhRZ9mX via @hedgeye",
+      "cashtags": [],
+      "expect": {
+        "tickers": [],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "'By my man Sam at HAM!' -- SAM is a person"
+    },
+    {
+      "post_id": "2008636032166543790",
+      "created_at": "2026-01-06",
+      "text": "Not being short a #Quad1 Short Squeeze(that's what happens in #Quad1) wasn' t luck",
+      "cashtags": [],
+      "expect": {
+        "tickers": [],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "LUCK is a mis-read of 'wasn't luck'"
+    },
+    {
+      "post_id": "2008688730618687803",
+      "created_at": "2026-01-06",
+      "text": "The Call All Macro Pros Don't Want To Miss\n\nThis Thursday, eh!\n\nEXCLUSIVE EVENT: Q1 2026 MACRO THEMES  https://t.co/2GuOkhZAwy via @hedgeye",
+      "cashtags": [],
+      "expect": {
+        "tickers": [],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "EH is a mis-read of 'eh!'"
+    },
+    {
+      "post_id": "2008848826032067039",
+      "created_at": "2026-01-07",
+      "text": "Our Inflation Nowcast is way below the Old Wall's for 1H 2026 @SecScottBessent\n\nWe'll review that tomorrow\n\nEXCLUSIVE EVENT: Q1 2026 MACRO THEMES  https://t.co/2GuOkhZAwy via @hedgeye",
+      "cashtags": [],
+      "expect": {
+        "tickers": [],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "H is a mis-read of '1H'"
+    },
+    {
+      "post_id": "2009239862030029266",
+      "created_at": "2026-01-08",
+      "text": "Gold Risk Management\n\nSold SOME Gold on green (Monday) → Day 3 of a Yellow Flag\n\nChop Bucket = fast corrections.\n\nRisk Range™ matters:\nBuying red ≠ chasing green\nProcess > golf-course opinions",
+      "cashtags": [],
+      "expect": {
+        "tickers": [
+          "GLD"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": true
+      },
+      "why": "Gold Risk Management Sold SOME Gold -- the asset, and Gold is GLD"
+    },
+    {
+      "post_id": "2009569256711889235",
+      "created_at": "2026-01-09",
+      "text": "The FLOWS: we're expecting this to be a big bullish contributor\n\n\"we could see as much as $20B in buying requirements hit the tape over the next several days, providing a non-discretionary tailwind for the equity market\"\n@t1alpha",
+      "cashtags": [],
+      "expect": {
+        "tickers": [],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "The FLOWS -- no instrument named"
+    },
+    {
+      "post_id": "2009611099428233353",
+      "created_at": "2026-01-09",
+      "text": "USD is Bullish TRADE and TREND in our Risk Range product, Bruno Bud",
+      "cashtags": [],
+      "expect": {
+        "tickers": [],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "USD is Bullish -- USD has no alias (UUP vs DXY is a guess); BUD is a mis-read of 'Bruno Bud'"
+    },
+    {
+      "post_id": "2010083183149363223",
+      "created_at": "2026-01-10",
+      "text": "Buying red ≠ chasing green\nProcess > golf-course opinions",
+      "cashtags": [],
+      "expect": {
+        "tickers": [],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "golf-course opinions"
+    },
+    {
+      "post_id": "2010659562748285012",
+      "created_at": "2026-01-12",
+      "text": "Israeli and Turkish Stocks (we're long both) don't care about USA's political market media either - both up this morning",
+      "cashtags": [],
+      "expect": {
+        "tickers": [],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "Israeli and Turkish Stocks -- CARE is a mis-read of 'don't care'"
+    },
+    {
+      "post_id": "2010661161231114298",
+      "created_at": "2026-01-12",
+      "text": "If you took advantage of the recent #Quad1 Buying Opportunty in Gold, professionally done\n\nGold printing all-time highs",
+      "cashtags": [],
+      "expect": {
+        "tickers": [
+          "GLD"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "Buying Opportunty in Gold"
+    },
+    {
+      "post_id": "2012138919123358089",
+      "created_at": "2026-01-16",
+      "text": "In today's Early Look: \"Global #Quad1 Smoking #Bag7\"\n\nIf almost HALF of your Retirement Account is in these 13 Core Asset Allocations, neither your performance nor anxieties resemble anything remotely close to a loaded #Bag7and/or 60/40 portfolio...\n\nYou know what one of the biggest reasons why Consensus Positioning hasn’t been nearly Bullish Enough as we’ve blasted to new all-time highs for many of my Core Asset Allocations including the Russell 2000 (IWM), Micro Caps (EWC), etc.?\n\nMost consensus US Equity Long Only and US Equity Hedge Fund Long/Short performance peaked in OCTOBER!",
+      "cashtags": [],
+      "expect": {
+        "tickers": [
+          "IWM",
+          "EWC"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the Russell 2000 (IWM), Micro Caps (EWC)"
+    },
+    {
+      "post_id": "2013221421741142319",
+      "created_at": "2026-01-19",
+      "text": "Great to hear buying physical Gold, Silver, etc. through them worked out for you!",
+      "cashtags": [],
+      "expect": {
+        "tickers": [
+          "GLD",
+          "SLV"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "buying physical Gold, Silver"
+    },
+    {
+      "post_id": "2013295155348906197",
+      "created_at": "2026-01-19",
+      "text": "What were you buying during political \"news\" panic-attacks for the last 24 plus days?\n\nThis is our longer-term LONGS Investing Ideas product #timestamped",
+      "cashtags": [],
+      "expect": {
+        "tickers": [],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "PLUS is a mis-read of '24 plus days'"
+    },
+    {
+      "post_id": "2016957094235185435",
+      "created_at": "2026-01-29",
+      "text": "Love it! Great job, Dr. Drake #Bitcoin",
+      "cashtags": [],
+      "expect": {
+        "tickers": [],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "JOB is a mis-read of 'Great job'"
+    },
+    {
+      "post_id": "2018343897605214581",
+      "created_at": "2026-02-02",
+      "text": "Great job buying the damn dip in the Russell on red Friday",
+      "cashtags": [],
+      "expect": {
+        "tickers": [
+          "IWM"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the Russell -- the author writes (IWM) for it elsewhere"
+    },
+    {
+      "post_id": "2019495459375436073",
+      "created_at": "2026-02-05",
+      "text": "LIVE shot of the accurate @Hedgeye Bitcoin TREND Signal\n\n(when its green we're long, red we're out or short)",
+      "cashtags": [],
+      "expect": {
+        "tickers": [],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "SHOT is a mis-read of 'LIVE shot'; Bitcoin has no alias"
+    },
+    {
+      "post_id": "2019538151916597446",
+      "created_at": "2026-02-05",
+      "text": "For now! Few things Macro die. We have a long history of buying it back well.",
+      "cashtags": [],
+      "expect": {
+        "tickers": [],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "WELL is a mis-read of 'well'"
+    },
+    {
+      "post_id": "2019720285155656106",
+      "created_at": "2026-02-06",
+      "text": "BREAKING: Gold holds @Hedgeye TRADE Signal Support after a good test on the downside",
+      "cashtags": [],
+      "expect": {
+        "tickers": [
+          "GLD"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "Gold holds @Hedgeye TRADE Signal Support"
+    },
+    {
+      "post_id": "2019838221153341863",
+      "created_at": "2026-02-06",
+      "text": "Oil / Energy / #quad1\n\nWhile Tourists panic over crowded bubble stocks, we’re buying Energy on red\n\nOil breaking out on TRADE + TREND as #Quad1 global demand accelerates. Latest adds: XOP, OIH, KSA. Panic is a CNBC feature, not a bug",
+      "cashtags": [],
+      "expect": {
+        "tickers": [
+          "XOP",
+          "OIH",
+          "KSA"
+        ],
+        "side": "long",
+        "own": true,
+        "retrospective": false
+      },
+      "why": "Latest adds: XOP, OIH, KSA"
+    },
+    {
+      "post_id": "2019838484941533681",
+      "created_at": "2026-02-06",
+      "text": "Gold / Signal Discipline\n\nYesterday was Day 1 buying-SOME Gold after cutting to MIN size during the >40 GVZ storm.\n\nWhy? Signal. Gold vol down 12 points, $4,755 TRADE support held, USD stopped going up, and 2Y yields got smoked. Math decides—not emotion.",
+      "cashtags": [],
+      "expect": {
+        "tickers": [
+          "GLD"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": true
+      },
+      "why": "Yesterday was Day 1 buying-SOME Gold -- the asset, and it grades a past day"
+    },
+    {
+      "post_id": "2020222690850676897",
+      "created_at": "2026-02-07",
+      "text": "There is no risk mgt. There is just pump on the way up (which is fine with me because that's when I'm long it) and bagholding on the way down",
+      "cashtags": [],
+      "expect": {
+        "tickers": [],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "PUMP is a mis-read of 'pump'"
+    },
+    {
+      "post_id": "2021532375302488456",
+      "created_at": "2026-02-11",
+      "text": "SILVER: ripping another +5% move to the upside with he critical $85 Level we've focussed you on in play",
+      "cashtags": [],
+      "expect": {
+        "tickers": [
+          "SLV"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "SILVER: ripping another +5% move"
+    },
+    {
+      "post_id": "2022253002074255510",
+      "created_at": "2026-02-13",
+      "text": "On The Macro Show I'll review the math behind The Flows that flipped bearish @t1alpha",
+      "cashtags": [],
+      "expect": {
+        "tickers": [],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "MATH is a mis-read of 'the math'"
+    },
+    {
+      "post_id": "2022256276109955422",
+      "created_at": "2026-02-13",
+      "text": "OIL: ticks back into the green and remains Bullish TREND @Hedgeye\n\nYesterday was the 1st day where we could start buying some Energy Exposure on red",
+      "cashtags": [],
+      "expect": {
+        "tickers": [],
+        "side": null,
+        "own": null,
+        "retrospective": true
+      },
+      "why": "OIL: ticks back into the green -- ST is a mis-read of '1st'; Oil has no alias"
+    },
+    {
+      "post_id": "2022259181005255159",
+      "created_at": "2026-02-13",
+      "text": "The most bullish development this week (for Gold in particular) is the breakdown in Bond Yields",
+      "cashtags": [],
+      "expect": {
+        "tickers": [
+          "GLD"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the most bullish development (for Gold in particular)"
+    },
+    {
+      "post_id": "2022394364862054458",
+      "created_at": "2026-02-13",
+      "text": "Post Hedgeye's Nowcast nailing another decel in CPI\n\nGrowth decelerates → yields fall → correlations re-assert\n\nThat’s the whole #Quad3 playbook\n✔️ Duration bullish\n ✔️ Utilities work\n ✔️ Gold works\n ❌ Financials don’t",
+      "cashtags": [],
+      "expect": {
+        "tickers": [
+          "GLD"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "Post Hedgeye's Nowcast ... Gold works -- the asset, and Gold is GLD"
+    },
+    {
+      "post_id": "2024431109673500849",
+      "created_at": "2026-02-19",
+      "text": "Daniel @dlacalle , you're going to love this!\n\n> Spain the first country to publicly signal intent in race to succeed ECB President Lagarde after sources said Wednesday she will leave role early to allow succession process to conclude before French presidential election in April 2027 (FT).",
+      "cashtags": [],
+      "expect": {
+        "tickers": [],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "RACE is a mis-read of 'race'"
+    },
+    {
+      "post_id": "2024440471548793342",
+      "created_at": "2026-02-19",
+      "text": "While the Macro Unaware on TV never discuss the #1 Factor driving daily moves in the US Stock Market (i.e. The FLOWS)...\n\nOne of the biggest factors for the intraday ramp was \"As expected, one-month realized volatility fell by over two points yesterday, creating over $25 billion in buying requirements for vol control funds\" @t1alpha",
+      "cashtags": [],
+      "expect": {
+        "tickers": [],
+        "side": null,
+        "own": null,
+        "retrospective": true
+      },
+      "why": "intraday ramp -- RAMP is a mis-read of 'ramp'"
+    },
+    {
+      "post_id": "2027471956270813624",
+      "created_at": "2026-02-27",
+      "text": "Just sent my The Fam's updated Long Only Account to my team\n\nIf you pay for it, you'll get that Portfolio Solutions update on what I'm buying/selling today",
+      "cashtags": [],
+      "expect": {
+        "tickers": [],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "If you pay for it -- PAY is a mis-read"
+    },
+    {
+      "post_id": "2028780115954487375",
+      "created_at": "2026-03-03",
+      "text": "OIL: ramps another +6.1% with immediate-term upside in the @Hedgeye Risk Range™ Signal towards $77.14 WTI",
+      "cashtags": [],
+      "expect": {
+        "tickers": [
+          "WTI"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "towards $77.14 WTI -- OIL: ramps another +6.1%; the post describes the move, it does not state a side"
+    },
+    {
+      "post_id": "2028783228522303997",
+      "created_at": "2026-03-03",
+      "text": "Massive move on the Short-End of  The Curve (alongside our USD Signal going Bullish TREND)\n\nWill review on The Macro Show",
+      "cashtags": [],
+      "expect": {
+        "tickers": [],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "Massive move on the Short-End -- MOVE is a mis-read"
+    },
+    {
+      "post_id": "2029510096754028556",
+      "created_at": "2026-03-05",
+      "text": "Monster move in The MOVE yesterday that just made buying more long-term Bonds the play",
+      "cashtags": [],
+      "expect": {
+        "tickers": [],
+        "side": null,
+        "own": null,
+        "retrospective": true
+      },
+      "why": "Monster move in The MOVE yesterday -- the MOVE INDEX, not a ticker"
+    },
+    {
+      "post_id": "2029515356323148094",
+      "created_at": "2026-03-05",
+      "text": "Did Micro Marko nail last night's +9.6% ramp in Dr. KOSPI after it held Bullish @Hedgeye TREND?",
+      "cashtags": [],
+      "expect": {
+        "tickers": [],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "ramp in Dr. KOSPI -- RAMP is a mis-read"
+    },
+    {
+      "post_id": "2031036561366655266",
+      "created_at": "2026-03-09",
+      "text": "I know CNBC is all over this today on $MSFT... but in case you care (my Bearish TREND Signal does) @HedgeyeTech",
+      "cashtags": [],
+      "expect": {
+        "tickers": [
+          "MSFT"
+        ],
+        "side": "short",
+        "own": null,
+        "retrospective": false
+      },
+      "why": "all over this today on $MSFT ... my Bearish TREND Signal"
+    },
+    {
+      "post_id": "2031131211481899138",
+      "created_at": "2026-03-09",
+      "text": "Our Process Called Oil, Gold, and the Tech Breakdown—Now Our Best Deals Are Back https://t.co/9AlClJZqsa via @hedgeye",
+      "cashtags": [],
+      "expect": {
+        "tickers": [
+          "GLD",
+          "XLK"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "Our Process Called Oil, Gold, and the Tech Breakdown -- Oil has no alias"
+    },
+    {
+      "post_id": "2032027776472023269",
+      "created_at": "2026-03-12",
+      "text": "Both Gold and Silver Vol continue to breakdown = Bullish TRADE and TREND for both",
+      "cashtags": [],
+      "expect": {
+        "tickers": [
+          "GLD",
+          "SLV"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "Both Gold and Silver Vol"
+    },
+    {
+      "post_id": "2032171778982793686",
+      "created_at": "2026-03-12",
+      "text": "Think the process says to buy some of that Gold back into the close?",
+      "cashtags": [],
+      "expect": {
+        "tickers": [
+          "GLD"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "buy some of that Gold back"
+    },
+    {
+      "post_id": "2032514202858840308",
+      "created_at": "2026-03-13",
+      "text": "Nice job shorting this one #HedgeyNation",
+      "cashtags": [],
+      "expect": {
+        "tickers": [],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "Nice job shorting this one -- JOB is a mis-read"
+    },
+    {
+      "post_id": "2032536755740508623",
+      "created_at": "2026-03-13",
+      "text": "Tired of missing the big moves that matter?\n\nOur Process Called Oil, Gold, and the Tech Breakdown—Now Our Best Deals Are Back https://t.co/9AlClJZqsa via @hedgeye",
+      "cashtags": [],
+      "expect": {
+        "tickers": [
+          "GLD",
+          "XLK"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "Tired of missing the big moves -- the same announcement"
+    },
+    {
+      "post_id": "2033473267609059647",
+      "created_at": "2026-03-16",
+      "text": "NORWAY: stocks in Oslo ramp another +1.1% higher after a +2.5% week (we're long)",
+      "cashtags": [],
+      "expect": {
+        "tickers": [],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "stocks in Oslo ramp another +1.1% (we're long) -- RAMP is a mis-read; no instrument"
+    },
+    {
+      "post_id": "2034560824782553418",
+      "created_at": "2026-03-19",
+      "text": "JAPAN: nice job getting out of Japanese Stocks before A) they got smoked again and B) broke bad to Bearish @Hedgeye TREND",
+      "cashtags": [],
+      "expect": {
+        "tickers": [],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "JAPAN: nice job getting out -- JOB is a mis-read"
+    },
+    {
+      "post_id": "2034753850368807178",
+      "created_at": "2026-03-19",
+      "text": "I've been long Gold a long time. When did you buy it? We're you looking for a hot tip, or looking to invest in it?",
+      "cashtags": [],
+      "expect": {
+        "tickers": [
+          "GLD"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "I've been long Gold a long time"
+    },
+    {
+      "post_id": "2128825105598050788",
+      "created_at": "2026-12-04",
+      "text": "BITCOIN: this is a textbook #Quad4 Crash post a #Quad2 Bullish TREND\n\n(we started making the #Quad4 Call in October after being bullish on BTC, $QQQ , etc. prior)",
+      "cashtags": [
+        "QQQ"
+      ],
+      "expect": {
+        "tickers": [
+          "QQQ",
+          "BTC"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "after being bullish on BTC, $QQQ , etc."
+    },
+    {
+      "post_id": "2125560543901839537",
+      "created_at": "2026-11-25",
+      "text": "That chart has no fractal calcs in it - shows you nothing. Does this mean you're not Long $TLT and still Long Gold?",
+      "cashtags": [
+        "TLT"
+      ],
+      "expect": {
+        "tickers": [
+          "TLT",
+          "GLD"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "Does this mean you're not Long $TLT and still Long Gold?"
+    },
+    {
+      "post_id": "2122994589426442707",
+      "created_at": "2026-11-18",
+      "text": "POSITIONING: sentiment went from complacent on NOV 11th (implied vol discounts on $SPY and $QQQ) to panic-put buying again yesterday\n\nPlay the fade",
+      "cashtags": [
+        "SPY",
+        "QQQ"
+      ],
+      "expect": {
+        "tickers": [
+          "SPY",
+          "QQQ"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "implied vol discounts on $SPY and $QQQ -- NOV 11th is a DATE"
+    },
+    {
+      "post_id": "2131131464767152601",
+      "created_at": "2026-12-10",
+      "text": "Haven't heard any chirping about why I'm still not long Gold $GLD",
+      "cashtags": [
+        "GLD"
+      ],
+      "expect": {
+        "tickers": [
+          "GLD"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "Haven't heard any chirping about why I'm still not long Gold $GLD -- the side is NOT stated unambiguously"
+    },
+    {
+      "post_id": "2130400159343288536",
+      "created_at": "2026-12-08",
+      "text": "Sam @Hedgeye_HGRO you're on a good run after adding back some Longs like $PLTR which is signaling Bullish TREND",
+      "cashtags": [
+        "PLTR"
+      ],
+      "expect": {
+        "tickers": [
+          "PLTR"
+        ],
+        "side": "long",
+        "own": true,
+        "retrospective": false
+      },
+      "why": "adding back some Longs like $PLTR which is signaling Bullish TREND"
+    },
+    {
+      "post_id": "2130398572562853912",
+      "created_at": "2026-12-08",
+      "text": "$CRWD remains Bullish TREND @Hedgeye (Signal Strength Stocks  on the Long Side)",
+      "cashtags": [
+        "CRWD"
+      ],
+      "expect": {
+        "tickers": [
+          "CRWD"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2130398202390303213",
+      "created_at": "2026-12-08",
+      "text": "$JPM  remains Bearish TREND @Hedgeye (see Signal Strength Stocks for entire list)",
+      "cashtags": [
+        "JPM"
+      ],
+      "expect": {
+        "tickers": [
+          "JPM"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2130274422397206719",
+      "created_at": "2026-12-08",
+      "text": "Reiterating our SELL on Morgan Stanley $MS btw\n\nIf they put their honey pot (Wealth Management Business) in the #Quad4 oven here with \"most bullish ever\" calls, there will be blood",
+      "cashtags": [
+        "MS"
+      ],
+      "expect": {
+        "tickers": [
+          "MS"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2130243974875255282",
+      "created_at": "2026-12-08",
+      "text": "High Yield $HYG remains Bearish TREND @Hedgeye as the ROC of Corporate Profits will slow in 1H of 2027",
+      "cashtags": [
+        "HYG"
+      ],
+      "expect": {
+        "tickers": [
+          "HYG"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2130040240521802226",
+      "created_at": "2026-12-07",
+      "text": "$INTC crash continues and remains Bearish TREND @Hedgeye",
+      "cashtags": [
+        "INTC"
+      ],
+      "expect": {
+        "tickers": [
+          "INTC"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2129950275041382635",
+      "created_at": "2026-12-07",
+      "text": "CNBC people reluctantly laughing at SNL on $NVDA which remains Bearish TREND @Hedgeye",
+      "cashtags": [
+        "NVDA"
+      ],
+      "expect": {
+        "tickers": [
+          "NVDA"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2128876180472492472",
+      "created_at": "2026-12-04",
+      "text": "$NVDA remains Bearish TREND @Hedgeye",
+      "cashtags": [
+        "NVDA"
+      ],
+      "expect": {
+        "tickers": [
+          "NVDA"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2128054052273713199",
+      "created_at": "2026-12-02",
+      "text": "If their US Stock Market Idol is so smart, how could he \"not know\"?\n\nTrump might need to, but the market doesn't believe Jensen. $NVDA remains Bearish TREND @Hedgeye with immediate-term downside towards $126",
+      "cashtags": [
+        "NVDA"
+      ],
+      "expect": {
+        "tickers": [
+          "NVDA"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2127899589541871810",
+      "created_at": "2026-12-01",
+      "text": "If I think my Signal & my analyst have edge on the quarter AND its in the right spot to short it like that, I will $MDB (in Real-Time Alerts) @HedgeyeComm",
+      "cashtags": [
+        "MDB"
+      ],
+      "expect": {
+        "tickers": [
+          "MDB"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2126279450446950704",
+      "created_at": "2026-11-27",
+      "text": "I'm not short $SPY yet, so what I really want for Black Friday is a steep DISCOUNT on implied vol",
+      "cashtags": [
+        "SPY"
+      ],
+      "expect": {
+        "tickers": [
+          "SPY"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2125328674622677503",
+      "created_at": "2026-11-24",
+      "text": "$NVDA reiterated Bearish TREND @Hedgeye again this morning",
+      "cashtags": [
+        "NVDA"
+      ],
+      "expect": {
+        "tickers": [
+          "NVDA"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2124950058676207725",
+      "created_at": "2026-11-23",
+      "text": "Guarantee: the guys who begged Trump to do this are selling some of the $NVDA they would have higher (into \"Retail\") #ExitLiquidity",
+      "cashtags": [
+        "NVDA"
+      ],
+      "expect": {
+        "tickers": [
+          "NVDA"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2123713674430890157",
+      "created_at": "2026-11-20",
+      "text": "BONDS\n\nGood news: if you re-allocated your hard-earned capital out of $QQQ and into $TLT you made the right #Quad4 move\n\nBond Markt Vol continues to break down = Bullish for Bonds",
+      "cashtags": [
+        "QQQ",
+        "TLT"
+      ],
+      "expect": {
+        "tickers": [
+          "QQQ",
+          "TLT"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2123518033322791399",
+      "created_at": "2026-11-19",
+      "text": "$NBIS remains a raging AI Bubble Bearish TREND Signal @Hedgeye",
+      "cashtags": [
+        "NBIS"
+      ],
+      "expect": {
+        "tickers": [
+          "NBIS"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2123517612852498809",
+      "created_at": "2026-11-19",
+      "text": "$SPCX remains Bearish TREND in our daily Risk Range™ Signal product",
+      "cashtags": [
+        "SPCX"
+      ],
+      "expect": {
+        "tickers": [
+          "SPCX"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2123510340449448070",
+      "created_at": "2026-11-19",
+      "text": "When their beloved $SPY Monkey is Bearish TRADE and TREND and down for 6 straight days, they eventually sell Low Beta Winners",
+      "cashtags": [
+        "SPY"
+      ],
+      "expect": {
+        "tickers": [
+          "SPY"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2123507643629125891",
+      "created_at": "2026-11-19",
+      "text": "Longs: They were chasing Beta this morning and we were buying Anti-Beta $BTAL = Us vs. them",
+      "cashtags": [
+        "BTAL"
+      ],
+      "expect": {
+        "tickers": [
+          "BTAL"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2123356887764894168",
+      "created_at": "2026-11-19",
+      "text": "SECTORS: finally a big Buying Opportunity in Healthcare Stocks AFTER Day 5 of $SPY down",
+      "cashtags": [
+        "SPY"
+      ],
+      "expect": {
+        "tickers": [
+          "SPY"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2123148535252333015",
+      "created_at": "2026-11-18",
+      "text": "$INTC remains a widely-bag-held Bearish TREND @Hedgeye",
+      "cashtags": [
+        "INTC"
+      ],
+      "expect": {
+        "tickers": [
+          "INTC"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2123148429496869046",
+      "created_at": "2026-11-18",
+      "text": "$SNDK  remains Bearish TREND @Hedgeye",
+      "cashtags": [
+        "SNDK"
+      ],
+      "expect": {
+        "tickers": [
+          "SNDK"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2122779211643715622",
+      "created_at": "2026-11-17",
+      "text": "Almost everyone is still trying to play for the upside $NVDA",
+      "cashtags": [
+        "NVDA"
+      ],
+      "expect": {
+        "tickers": [
+          "NVDA"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2122425572747804979",
+      "created_at": "2026-11-16",
+      "text": "$NVDA  remains Bearish TREND @Hedgeye and still signaling lower lows",
+      "cashtags": [
+        "NVDA"
+      ],
+      "expect": {
+        "tickers": [
+          "NVDA"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2122424971913744527",
+      "created_at": "2026-11-16",
+      "text": "$PLTR remains Bearish TREND @Hedgeye",
+      "cashtags": [
+        "PLTR"
+      ],
+      "expect": {
+        "tickers": [
+          "PLTR"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2122424872861061395",
+      "created_at": "2026-11-16",
+      "text": "$MU remains Bearish TREND @Hedgeye",
+      "cashtags": [
+        "MU"
+      ],
+      "expect": {
+        "tickers": [
+          "MU"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2122424795597803716",
+      "created_at": "2026-11-16",
+      "text": "$SNDK  remains Bearish TREND @Hedgeye",
+      "cashtags": [
+        "SNDK"
+      ],
+      "expect": {
+        "tickers": [
+          "SNDK"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2121346172791234864",
+      "created_at": "2026-11-13",
+      "text": "It's also why I'm not short $SPY - so easy for them to manipulate both it and the messaging",
+      "cashtags": [
+        "SPY"
+      ],
+      "expect": {
+        "tickers": [
+          "SPY"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2121344890646810873",
+      "created_at": "2026-11-13",
+      "text": "$CSCO remains a nasty Bearish TREND @Hedgeye",
+      "cashtags": [
+        "CSCO"
+      ],
+      "expect": {
+        "tickers": [
+          "CSCO"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2121344520692642030",
+      "created_at": "2026-11-13",
+      "text": "Add $AVGO back to the Bearish @Hedgeye TREND list in our \"Big Themes\" AI Bubble product",
+      "cashtags": [
+        "AVGO"
+      ],
+      "expect": {
+        "tickers": [
+          "AVGO"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "the author named the instrument as a cashtag"
+    },
+    {
+      "post_id": "2130752932664713332",
+      "created_at": "2026-12-09",
+      "text": "Our long-time Short Palladium $PALL continues to #Quad4 Crash",
+      "cashtags": [
+        "PALL"
+      ],
+      "expect": {
+        "tickers": [
+          "PALL"
+        ],
+        "side": "short",
+        "own": true,
+        "retrospective": false
+      },
+      "why": "Our long-time Short Palladium $PALL continues to #Quad4 Crash -- \"long-time\" is NOT a long verb"
+    },
+    {
+      "post_id": "2131130347006140577",
+      "created_at": "2026-12-10",
+      "text": "Could be worse, some of them are long $BIRK because they wear them",
+      "cashtags": [
+        "BIRK"
+      ],
+      "expect": {
+        "tickers": [
+          "BIRK"
+        ],
+        "side": null,
+        "own": false,
+        "retrospective": false
+      },
+      "why": "some of them are long $BIRK because they wear them -- THIRD PERSON, and a joke"
+    },
+    {
+      "post_id": "2131129842574017018",
+      "created_at": "2026-12-10",
+      "text": "They're still long $INTC post Pump - terrible",
+      "cashtags": [
+        "INTC"
+      ],
+      "expect": {
+        "tickers": [
+          "INTC"
+        ],
+        "side": null,
+        "own": false,
+        "retrospective": false
+      },
+      "why": "They're still long $INTC post Pump - terrible -- THIRD PERSON"
+    },
+    {
+      "post_id": "2131120982459056308",
+      "created_at": "2026-12-10",
+      "text": "Long $SPY Down? $SPDN yep",
+      "cashtags": [
+        "SPY",
+        "SPDN"
+      ],
+      "expect": {
+        "tickers": [
+          "SPY",
+          "SPDN"
+        ],
+        "side": null,
+        "own": null,
+        "retrospective": false
+      },
+      "why": "Long $SPY Down? $SPDN yep -- a reply; no side stated"
+    }
+  ]
+}

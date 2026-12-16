@@ -4,6 +4,11 @@
 positions and trades across sources. Complements (does not replace) the
 call-consensus ledger and per-source dashboards.*
 
+*Updated 2026-12-15: the payload contract of §3.4 and the tabs of §4.2
+are now shipped. `coverage` and `macro` exist, the Overview and Coverage
+tabs exist, and the conflicts carry one row per person. See
+"What changed on 2026-12-15" at the end of this document.*
+
 ---
 
 ## 1. Why this is not the consensus dashboard
@@ -269,3 +274,40 @@ node -e "/* open catalog+derived; count rows in discord_episodes, x_positions, x
 ```
 
 Run after Keith crawls land; paste counts into an appendix here.
+
+---
+
+## 9. What changed on 2026-12-15
+
+The plan's payload contract (§3.4) and its two missing tabs (§4.2) are
+now shipped, and the desk says what it knows instead of implying it
+knows everything.
+
+| what | where | why |
+| --- | --- | --- |
+| `coverage` in the payload | `src/desk/coverage.js` | §4.4 says "Missing is not zero (coverage status: complete \| partial \| unknown \| blocked)". A row that says "mccullough long GLD, size unknown" is a MENTION, not a holding of a known size, and without a status the two read the same. |
+| `macro` in the payload | `src/desk/macro.js` | §4.2's "Macro context" strip, and the plan's own line: "Keith McCullough: Quad / growth-inflation regime tags when extracted". The regimes are read out of the EVIDENCE the desk already holds, with the evidence attached. A regime is CONTEXT, never a holding. |
+| the Overview tab | `src/report/unifiedDeskReport.js` | §4.2's Overview: the heatmap's simpler cousin -- the tickers held long by two or more FAMILIES, and the macro context. |
+| the Coverage tab | `src/report/unifiedDeskReport.js` | the coverage table, and the status on every rail entry. |
+| one row per person in a conflict | `tools/buildUnifiedDeskReport.js` | a person with three mentions of the same ticker on the same side is ONE side. The old code listed them three times, which read as three voices where there is one. |
+| a contradiction inside one desk | `tools/buildUnifiedDeskReport.js` | a person long and short the same ticker is not a conflict with the world; it is a contradiction inside one desk, and it is reported as such. |
+| the basis is chosen PER SOURCE | `src/desk/adapters.js` | the "one basis per source" filter was applied to the WHOLE TABLE: because Drendel's is the only source with a snapshot reading, it answered "yes" and then read only Drendel's rows. Ariel, HariSeldon and Plechac vanished from the desk: **11 people became 4**. |
+| the evidence and the freshness | `src/desk/adapters.js` | an episode knows the posts it came from but not their words. The desk's evidence drawer said only "GLD long open 2026-12-10", and the macro context had nothing to read a regime tag from. The X reading now carries the post's words and its URL. |
+| the as-of date is the LAST MENTION | `src/desk/adapters.js` | a holding dated by its first mention cannot say that the author stopped mentioning it. Keith has 332 open rows and only **42 mentioned in the last 30 days**; that is the scale of his book, and the date now shows it. |
+| tests | `test/unifiedDesk.test.js` | the coverage contract, the conflict arithmetic, the regime extraction, and the payload keys. |
+
+**The desk's numbers were also stale.** The `desk_holdings` /
+`desk_trades` rows in `data/derived/` and in `data/unified_desk.html`
+were written on 2026-12-13 by the PRE-`7078c9a` adapter, which read all
+three X tables and so published the same opening three times. Proof in
+the data: the holdings carried `ref_table='x_positions'` and the trades
+mixed `x_episodes` with `x_trade_actions`. The current adapter reads the
+episodes and nothing else, and `npm run desk` from `main` is what
+replaces them.
+
+**And the other X accounts needed their episodes built.** The adapter
+reads `x_episodes`, and only Keith's had been built: the other four
+accounts had `x_positions` rows from the image reader and no episodes,
+so their verified image books never reached the desk. Running
+`node tools/runXPipeline.js positions --handle <h>` for each of them is
+what puts their books back.

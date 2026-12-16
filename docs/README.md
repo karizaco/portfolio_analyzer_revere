@@ -76,6 +76,7 @@ when a tracked doc is missing from this page.
 | `docs/sources/kryptospace.md` | KryptoSpace |
 | `docs/kryptospace-source.md` | the KryptoSpace plan and status |
 | `docs/sources/x.md` | X (x.com) |
+| `docs/sources/x-instruments.md` | the X instrument and side rules, and their measurement |
 | `docs/x-source-plan.md` | the X plan, the backfill and its lessons |
 | `docs/hedgeye-mccullough-source.md` | Keith McCullough and the Hedgeye podcasts |
 | `docs/sources/discord.md` | the Discord traders drendel and ariel |

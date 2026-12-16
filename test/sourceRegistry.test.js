@@ -72,6 +72,23 @@ test('Keith McCullough X and Hedgeye podcast are ONE family', () => {
   assert.equal(familyOf('x:keithmccullough'), 'mccullough');
 });
 
+test('the Hedgeye YouTube channel is the SAME family as its podcast and its X', () => {
+  // The channel carries the SAME EPISODES as the podcast -- "Protect the
+  // Pile Episode 34" is Buzzsprout 20225243 AND YouTube 4AjbrpS-rXM --
+  // so the three media are one voice. Counting them as three would
+  // manufacture consensus out of one man's morning.
+  assert.equal(familyOf('transcript:hedgeye'), familyOf('podcast:hedgeye'));
+  assert.equal(familyOf('transcript:hedgeye'), familyOf('x:keithmccullough'));
+  assert.equal(familyOf('transcript:hedgeye'), 'mccullough');
+  // And the channel's own facts are in its own module, not in the
+  // registry's note.
+  const hedgeye = require('../src/hedgeye/channel');
+  assert.equal(hedgeye.HEDGEYE_PERSON_KEY, 'mccullough');
+  assert.equal(hedgeye.HEDGEYE_HANDLE, '@hedgeye');
+  assert.equal(hedgeye.HEDGEYE_CHANNEL, 'hedgeye');
+  assert.ok(hedgeye.HEDGEYE_SOURCE_URL.includes('@hedgeye'));
+});
+
 test('the same PERSON is one family, whatever the platform', () => {
   // Plechac is on Discord and on Telegram, and his podcast is registered
   // against the same family. Counting him twice is the mistake the

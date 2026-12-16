@@ -160,6 +160,37 @@ function requireAccount(catalogDb, args) {
   return account;
 }
 
+/**
+ * The accounts a whole-corpus run covers.
+ *
+ * `npm run x:claims` has no handle to pass, and a script that always
+ * fails is a script nobody runs. With no --handle the run covers every
+ * ENABLED account, which is what the script means.
+ *
+ * @param {import('node:sqlite').DatabaseSync} catalogDb
+ * @returns {object[]}
+ */
+function enabledAccounts(catalogDb) {
+  return registry.listAccounts(catalogDb).filter((account) => Number(account.enabled) === 1 && account.user_id);
+}
+
+/**
+ * A hit, as the table stores it.
+ *
+ * The scoring engine answers with a BOOLEAN and the column is an
+ * INTEGER, and node:sqlite refuses to bind a boolean: "Provided value
+ * cannot be bound to SQLite parameter 10".
+ *
+ * @param {unknown} value
+ * @returns {number|null}
+ */
+function hitToInt(value) {
+  if (value === null || value === undefined) return null;
+  if (value === true || value === 1) return 1;
+  if (value === false || value === 0) return 0;
+  return null;
+}
+
 function relative(file) {
   return path.relative(ROOT, file).replace(/\\/g, '/');
 }
@@ -571,41 +602,58 @@ async function main() {
 
 
     if (command === 'claims') {
-      const account = requireAccount(catalogDb, args);
       // eslint-disable-next-line global-require
       const { extractClaimsFromPost, PARSER_VERSION } = require('../src/x/textClaims');
       // eslint-disable-next-line global-require
       const { loadSevcikLexicon } = require('../src/sevcik/lexicon');
       // eslint-disable-next-line global-require
-      const { ENGLISH_SYMBOL_STOPLIST, findEnglishCompanyNames } = require('../src/t3live/englishNames');
+      const { ENGLISH_SYMBOL_STOPLIST } = require('../src/t3live/englishNames');
+      // eslint-disable-next-line global-require
+      const { xAllowList } = require('../src/x/tickers');
       // eslint-disable-next-line global-require
       const { attachDerived, ensureDerivedSchema, derivedPathFor } = require('../src/db/derivedStore');
       attachDerived(catalogDb);
       ensureDerivedSchema(derivedPathFor(catalogDb));
 
-      const indexDb = openIndex();
-      let posts = [];
-      try {
-        if (!account.user_id) fail(`@${account.handle} has no user_id yet. Run lookup first.`);
-        const limit = args.limit ? Math.max(1, Number(args.limit)) : 0;
-        const sql = `SELECT post_id AS id, post_id, created_at, text, handle
-                     FROM x_posts WHERE user_id = ? ORDER BY created_at DESC`
-          + (limit ? ` LIMIT ${limit}` : '');
-        posts = indexDb.prepare(sql).all(account.user_id);
-      } finally {
-        indexDb.close();
-      }
+      // WITH NO --handle, EVERY ENABLED ACCOUNT. The npm script has no
+      // handle to pass, and a script that always fails is a script
+      // nobody runs.
+      const accounts = args.handle
+        ? [requireAccount(catalogDb, args)]
+        : enabledAccounts(catalogDb);
+      if (!accounts.length) fail('no enabled account has a user_id. Run lookup first.');
 
       const lexicon = loadSevcikLexicon();
-      const claims = [];
-      for (const post of posts) {
-        claims.push(...extractClaimsFromPost(post, {
-          lexicon,
-          handle: account.handle,
-          symbolStoplist: ENGLISH_SYMBOL_STOPLIST,
-          nameFinderFn: findEnglishCompanyNames,
-        }));
-      }
+      const allow = xAllowList({ lexicon });
+      const dry = args['dry-run'] || args.dryRun;
+      const totals = [];
+
+      for (const account of accounts) {
+        const indexDb = openIndex();
+        let posts = [];
+        try {
+          if (!account.user_id) fail(`@${account.handle} has no user_id yet. Run lookup first.`);
+          const limit = args.limit ? Math.max(1, Number(args.limit)) : 0;
+          // cashtags_json is the platform's OWN record of the cashtags in
+          // the post. It is the instrument the author named, and without
+          // it the extractor had to guess one out of the prose.
+          const sql = `SELECT post_id AS id, post_id, created_at, text, handle, cashtags_json
+                       FROM x_posts WHERE user_id = ? ORDER BY created_at DESC`
+            + (limit ? ` LIMIT ${limit}` : '');
+          posts = indexDb.prepare(sql).all(account.user_id);
+        } finally {
+          indexDb.close();
+        }
+
+          const claims = [];
+          for (const post of posts) {
+            claims.push(...extractClaimsFromPost(post, {
+              lexicon,
+              allow,
+              handle: account.handle,
+              symbolStoplist: ENGLISH_SYMBOL_STOPLIST,
+            }));
+          }
 
       if (!args['dry-run'] && !args.dryRun && claims.length) {
         const stmt = catalogDb.prepare(`
@@ -622,8 +670,18 @@ async function main() {
             action = excluded.action
         `);
         runImmediate(catalogDb, () => {
-          // Full-handle replace for this parser so dropped false positives leave.
+          // A FULL-HANDLE REPLACE, and it is not scoped to the parser
+          // version: a run with the new rules must not leave the old
+          // rules' rows behind. The old rules published 204 tickers the
+          // author never wrote, and a row that survives a re-run is a
+          // row the corpus can still be asked about.
+          //
+          // A LIMITED run touches only the posts it read, and only its
+          // own parser version.
           if (!(Number(args.limit) > 0)) {
+            catalogDb.prepare('DELETE FROM derived.x_signals WHERE handle = ?')
+              .run(account.handle);
+          } else {
             catalogDb.prepare('DELETE FROM derived.x_signals WHERE handle = ? AND parser_version = ?')
               .run(account.handle, PARSER_VERSION);
           }
@@ -650,11 +708,19 @@ async function main() {
       if (args.json) console.log(JSON.stringify({ handle: account.handle, posts: posts.length, claims }, null, 2));
       else {
         console.log(`@${account.handle}: ${claims.length} claim(s) from ${posts.length} post(s) [${PARSER_VERSION}]`
-          + `${args['dry-run'] || args.dryRun ? ' (dry-run)' : ''}`);
+          + `${dry ? ' (dry-run)' : ''}`);
         for (const row of claims.slice(0, 20)) {
           console.log(`  ${row.as_of_date || '?'}  ${row.ticker.padEnd(6)}  ${String(row.bias).padEnd(8)}  ${(row.evidence_text || '').slice(0, 80)}`);
         }
         if (claims.length > 20) console.log(`  ... and ${claims.length - 20} more`);
+      }
+        totals.push({ handle: account.handle, posts: posts.length, claims: claims.length });
+      }
+
+      if (args.json) {
+        console.log(JSON.stringify({ totals }, null, 2));
+      } else if (totals.length > 1) {
+        console.log(`total: ${totals.reduce((n, t) => n + t.claims, 0)} claim(s) from ${totals.length} account(s)`);
       }
       return;
     }
@@ -770,7 +836,7 @@ async function main() {
     if (command === 'outcomes') {
       const account = requireAccount(catalogDb, args);
       // eslint-disable-next-line global-require
-      const { attachDerived } = require('../src/db/derivedStore');
+      const { attachDerived, tableHome } = require('../src/db/derivedStore');
       // eslint-disable-next-line global-require
       const { scoreClaims, aggregateByHandle } = require('../src/x/outcomes');
       // eslint-disable-next-line global-require
@@ -778,8 +844,14 @@ async function main() {
       attachDerived(catalogDb);
       catalogDb.exec(require('node:fs').readFileSync(require('node:path').join(ROOT, 'data/db/schema_derived.sql'), 'utf8'));
       const outcomeLimit = Number(args.limit) > 0 ? ` LIMIT ${Math.floor(Number(args.limit))}` : '';
+      // THE TABLE IS NAMED WITH ITS HOME. `x_signals` lives in the
+      // DERIVED file, and the CATALOG still carries an empty shadow of it
+      // from before the tables moved. An unqualified name resolves to the
+      // shadow, so this read found no claims at all and wrote no
+      // outcomes -- which is why x_outcomes was empty.
+      const xHome = tableHome(catalogDb, 'x_signals') || 'main';
       const claims = catalogDb.prepare(
-        `SELECT * FROM x_signals WHERE handle = ? ORDER BY as_of_date DESC${outcomeLimit}`
+        `SELECT * FROM ${xHome}.x_signals WHERE handle = ? ORDER BY as_of_date DESC${outcomeLimit}`
       ).all(account.handle);
       let priceAt = () => null;
       try {
@@ -800,8 +872,9 @@ async function main() {
       const byHandle = aggregateByHandle(outcomes);
       if (!args['dry-run'] && !args.dryRun) {
         const { PARSER_VERSION: X_OUTCOMES_PARSER_VERSION } = require('../src/x/outcomes');
+        const oHome = tableHome(catalogDb, 'x_outcomes') || 'main';
         const stmt = catalogDb.prepare(`
-          INSERT INTO x_outcomes (
+          INSERT INTO ${oHome}.x_outcomes (
             parser_version, handle, post_id, as_of_date, ticker, bias, claim_kind,
             return_1w, return_1m, hit_1w, hit_1m, spy_return_1w, spy_return_1m,
             excess_return_1w, excess_return_1m, live_vs_backfill, evidence_text
@@ -817,8 +890,8 @@ async function main() {
             hit_1m = excluded.hit_1m
         `);
         const hasLimit = Number(args.limit) > 0;
-        const deleteAccount = catalogDb.prepare('DELETE FROM x_outcomes WHERE handle = ?');
-        const deletePost = catalogDb.prepare('DELETE FROM x_outcomes WHERE handle = ? AND post_id = ?');
+        const deleteAccount = catalogDb.prepare(`DELETE FROM ${oHome}.x_outcomes WHERE handle = ?`);
+        const deletePost = catalogDb.prepare(`DELETE FROM ${oHome}.x_outcomes WHERE handle = ? AND post_id = ?`);
         runImmediate(catalogDb, () => {
           if (!hasLimit) {
             // Outcomes are derived and fully reproducible from x_signals.
@@ -840,8 +913,11 @@ async function main() {
               claim_kind: row.claim_kind || 'forward',
               return_1w: row.return_1w,
               return_1m: row.return_1m,
-              hit_1w: row.hit_1w,
-              hit_1m: row.hit_1m,
+              // A hit is a BOOLEAN in the engine and an INTEGER in the
+              // table, and node:sqlite refuses to bind a boolean at all:
+              // "Provided value cannot be bound to SQLite parameter 10".
+              hit_1w: hitToInt(row.hit_1w),
+              hit_1m: hitToInt(row.hit_1m),
               spy_return_1w: row.spy_return_1w,
               spy_return_1m: row.spy_return_1m,
               excess_return_1w: row.excess_return_1w,
@@ -865,7 +941,7 @@ async function main() {
 
     if (command === 'report') {
       // eslint-disable-next-line global-require
-      const { attachDerived } = require('../src/db/derivedStore');
+      const { attachDerived, tableHome } = require('../src/db/derivedStore');
       // eslint-disable-next-line global-require
       const { buildXReportPayload, renderXReportHtml } = require('../src/report/xReport');
       attachDerived(catalogDb);
@@ -873,9 +949,13 @@ async function main() {
       const handle = args.handle ? String(args.handle).replace(/^@/, '') : '';
       const where = handle ? 'WHERE handle = ?' : '';
       const params = handle ? [handle] : [];
+      // THE TABLE IS NAMED WITH ITS HOME, for the same reason as the
+      // outcomes run: the CATALOG carries an empty shadow of x_signals,
+      // and an unqualified name reads the shadow.
       const q = (table) => {
         try {
-          return catalogDb.prepare(`SELECT * FROM ${table} ${where} ORDER BY 1 DESC LIMIT 5000`).all(...params);
+          const home = tableHome(catalogDb, table) || 'main';
+          return catalogDb.prepare(`SELECT * FROM ${home}.${table} ${where} ORDER BY 1 DESC LIMIT 5000`).all(...params);
         } catch (_) { return []; }
       };
       const payload = buildXReportPayload({
@@ -892,8 +972,15 @@ async function main() {
         const file = String(args.html);
         require('node:fs').writeFileSync(file, renderXReportHtml(payload));
         console.log(`wrote ${file}`);
+      } else if (args.json) {
+        console.log(JSON.stringify(payload, null, 2));
+      } else {
+        // A REPORT THAT WRITES NO FILE IS NOT A REPORT. `npm run
+        // x:report` has no --html to pass, so it writes the default.
+        const file = path.join(ROOT, 'data', 'x_report.html');
+        require('node:fs').writeFileSync(file, renderXReportHtml(payload));
+        console.log(`wrote ${relative(file)}`);
       }
-      if (args.json || !args.html) console.log(args.json ? JSON.stringify(payload, null, 2) : renderXReportHtml(payload).slice(0, 500) + '...\n(use --json or --html FILE)');
       return;
     }
 

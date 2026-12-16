@@ -85,8 +85,31 @@ function readDiscord(db) {
   // CVNA, DASH -- are in it, and none of them is in his messages) and
   // the weights. The events reading is what the LEDGER wants, because a
   // call is something he said.
-  const snapshots = rows.filter((row) => String(row.basis || '') === 'snapshots');
-  const used = snapshots.length ? snapshots : rows;
+  //
+  // PER SOURCE, NOT PER TABLE. The first version of this filter was
+  // global -- it asked "does ANY row have basis='snapshots'" -- and
+  // because Drendel's is the only source with a snapshot reading, it
+  // answered YES and then read ONLY Drendel's rows. Ariel, HariSeldon
+  // and Plechac have no snapshot reading at all, so they disappeared
+  // from the desk entirely: 11 people became 4.
+  //
+  // So the question is asked OF EACH SOURCE: a source with a snapshot
+  // reading is read from it, a source with only events is read from
+  // them, and a source with neither is read from what it has.
+  const bySource = new Map();
+  for (const row of rows) {
+    const name = String(row.source_name || '');
+    if (!bySource.has(name)) bySource.set(name, []);
+    bySource.get(name).push(row);
+  }
+  const used = [];
+  for (const list of bySource.values()) {
+    const snapshots = list.filter((row) => String(row.basis || '') === 'snapshots');
+    const actions = list.filter((row) => String(row.basis || '') === 'actions');
+    if (snapshots.length) used.push(...snapshots);
+    else if (actions.length) used.push(...actions);
+    else used.push(...list);
+  }
   for (const row of used) {
     const meta = mapDiscordSource(row.source_name);
     // The episode's DIRECTION, not its side. `direction` is the number the
@@ -166,14 +189,64 @@ function readX(db) {
   if (!tableExists(db, 'x_episodes')) return { holdings, trades };
   const rows = db.prepare(`
     SELECT id, handle, ticker, side, entry_date, exit_date, entry_weight, exit_weight,
-           entry_price, exit_price
+           entry_price, exit_price, source, evidence_json
     FROM derived.x_episodes
     ORDER BY id
   `).all();
+
+  // THE EVIDENCE, AND WHEN IT WAS LAST SAID.
+  //
+  // An episode knows the posts it came from (`evidence_json`), but not
+  // their words: `x_positions` carries the evidence text and the date of
+  // each mention. Without them the desk's evidence drawer said only
+  // "GLD long open 2026-12-10", and the macro context had nothing to
+  // read a regime tag from.
+  //
+  // This is NOT reading x_positions as a source of holdings. It is
+  // reading it for the words, the way the ledger's `ref_table`/`ref_id`
+  // pointer works: the desk still publishes ONE holding per episode.
+  const mentions = new Map();
+  try {
+    const rows2 = db.prepare(`
+      SELECT snapshot_post_id AS post_id, as_of_date, evidence_text
+      FROM derived.x_positions
+    `).all();
+    for (const row of rows2) {
+      const postId = String(row.post_id || '');
+      if (!postId) continue;
+      const entry = mentions.get(postId) || { date: '', evidence: '' };
+      if (!entry.evidence && row.evidence_text) entry.evidence = row.evidence_text;
+      if (row.as_of_date && row.as_of_date > entry.date) entry.date = row.as_of_date;
+      mentions.set(postId, entry);
+    }
+  } catch (_) {
+    // No mentions: the desk still works, without the words.
+  }
+
   for (const row of rows) {
     const handle = String(row.handle || '').toLowerCase();
     const meta = xIds(handle, personForXHandle(db, handle));
     const side = String(row.side || 'long').toLowerCase();
+    // The posts this episode is made of, and what they said.
+    let postIds = [];
+    try {
+      const parsed = JSON.parse(String(row.evidence_json || '[]'));
+      if (Array.isArray(parsed)) postIds = parsed.map((id) => String(id || '')).filter(Boolean);
+    } catch (_) {
+      postIds = [];
+    }
+    let evidence = '';
+    let lastMention = '';
+    for (const postId of postIds) {
+      const mention = mentions.get(postId);
+      if (!mention) continue;
+      if (!evidence && mention.evidence) evidence = mention.evidence;
+      if (mention.date > lastMention) lastMention = mention.date;
+    }
+    const url = postIds.length
+      ? `https://x.com/${handle}/status/${postIds[0]}`
+      : '';
+
     trades.push(tradeRow({
       ...meta,
       ticker: row.ticker,
@@ -183,9 +256,10 @@ function readX(db) {
       price: row.entry_price,
       weight_delta: row.entry_weight,
       still_open: row.exit_date ? 0 : 1,
-      evidence_text: `${row.ticker} ${side} open ${row.entry_date}`,
+      evidence_text: evidence || `${row.ticker} ${side} open ${row.entry_date}`,
       ref_table: 'x_episodes',
       ref_id: row.id,
+      url,
     }));
     if (row.exit_date) {
       trades.push(tradeRow({
@@ -197,26 +271,34 @@ function readX(db) {
         price: row.exit_price,
         weight_delta: row.exit_weight,
         still_open: 0,
-        evidence_text: `${row.ticker} ${side} close ${row.exit_date}`,
+        evidence_text: evidence || `${row.ticker} ${side} close ${row.exit_date}`,
         ref_table: 'x_episodes',
         ref_id: row.id,
+        url,
       }));
     } else {
       // A holding is a position that is STILL OPEN. A closed episode is a
       // trade, not a holding.
+      //
+      // The AS-OF DATE IS THE LAST MENTION, not the first. An episode
+      // that was opened in January and never mentioned again is not a
+      // position today, and a book view that dates every holding by its
+      // first mention cannot say so. The entry date stays on the TRADE,
+      // which is where the lifecycle belongs.
       holdings.push(holdingRow({
         ...meta,
         ticker: row.ticker,
         side,
         qty_basis: row.entry_weight == null ? 'unknown' : 'weight_pct',
         qty_value: row.entry_weight,
-        as_of_date: row.entry_date,
-        as_of_basis: 'entry_date',
+        as_of_date: lastMention || row.entry_date,
+        as_of_basis: lastMention ? 'last_mention' : 'entry_date',
         still_open: 1,
         claim_kind: 'holding',
-        evidence_text: `${row.ticker} ${side} still open from ${row.entry_date}`,
+        evidence_text: evidence || `${row.ticker} ${side} still open from ${row.entry_date}`,
         ref_table: 'x_episodes',
         ref_id: row.id,
+        url,
       }));
     }
   }

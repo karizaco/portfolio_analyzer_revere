@@ -1,15 +1,24 @@
 ﻿# Keith McCullough / Hedgeye — status snapshot
 
-*Updated after crawl pause + final save (2026-12-13). See also `data/keith_mccullough_status.json`.*
+*Updated 2026-12-15, after the crawl pause, the instrument fix and the
+YouTube channel registration. See also `data/keith_mccullough_status.json`
+and `docs/sources/x-instruments.md`.*
 
 ## Identity
 
 | | |
 |---|---|
 | person_key | `mccullough` |
-| independence family | `mccullough` (one vote) |
+| independence family | `mccullough` (one vote, THREE media) |
 | X | `@KeithMcCullough` → `x:keithmccullough` (user id `18378349`) |
 | podcast | Hedgeye Podcasts → `podcast:hedgeye` (Apple id `1216703941`) |
+| YouTube | Hedgeye → `transcript:hedgeye` (`@hedgeye`, channel `UCkDxvN-bcxsKkvJ3yyiGSVQ`) |
+
+**One person, three media, ONE vote.** The X account and the podcast he
+hosts are the same voice, and the YouTube channel carries the same
+episodes as the podcast, so all three sit in the `mccullough` family.
+Counting them as three would manufacture consensus out of one man's
+morning. The reason is stated in `src/sources/registry.js`.
 
 ## X crawl
 
@@ -17,15 +26,109 @@
 - Originals since 2019-01-01 (API count estimate): **~81,650** → full API backfill ≈ **$408**
 - API path: partial (~$15 / 2.6k posts), then **payment_required**
 - Browser path: `--human` detached launcher; oldest-first + skip-if-covered for the 2026 H1 gap
-- Local index after pause: see `data/keith_mccullough_status.json` (thousands of 2026 posts; H1 gap filled substantially through ~May)
-- Claims / positions / episodes / desk: exported via `npm run derived:export`
+- Local index after the pause: **7,602 posts**, 2026-01-04 → 2026-12-11
+  (`data/keith_mccullough_status.json`)
 
 ## Podcast
 
 - Feed: `https://rss.buzzsprout.com/88009.rss`
 - Catalogued: **623 audio episodes**, **2010-05-22 → 2026-12-08**
-- Transcripts: blocked while Deepgram has no credit (HTTP 402)
-- Claims table `podcast_claims`: empty until transcripts exist
+- Transcripts: **0** — `podcast_claims` is empty
+- The podcast needs speech-to-text and a paid key (`docs/infra/speech-to-text.md`)
+
+## YouTube (new, 2026-12-15)
+
+Measured read-only with yt-dlp (`visionos` client):
+
+| | |
+|---|---|
+| handle / channel id | `@hedgeye` / `UCkDxvN-bcxsKkvJ3yyiGSVQ` |
+| `/videos` | **4,059 videos**, **2013-07-23 → 2026-12-12** |
+| `/streams` | **73 livestreams**, oldest 2014-10-17 ("Morning Macro Call") |
+| `/podcasts` | 2 |
+| captions | **`en` and `en-orig` on 7 of 7 sampled videos**, 2013-07-23 → 2026-12-12. No manual subtitles. |
+
+**Why it is worth having.** It is not more of the same: the podcast and
+the YouTube channel carry the **same episodes** ("Protect the Pile
+Episode 34" is Buzzsprout 20225243 AND YouTube 4AjbrpS-rXM). What
+YouTube adds is
+
+- **HISTORY.** The podcast feed holds 623 episodes; the channel holds
+  4,059 and starts 2013-07-23. The 2013-2019 Quad 1 / Quad 2 regime
+  calls exist **only** on YouTube.
+- **FREE TRANSCRIPTS.** The captions are there for the whole span; the
+  podcast needs a paid speech-to-text key.
+- **VIDEO.** A chart can be read, which audio cannot.
+
+**What it costs.** 4,059 videos is a cataloguing job, not a crawl: the
+`/videos` tab is one yt-dlp listing and the transcripts are per video.
+
+**Registered, not yet mined.** `src/hedgeye/channel.js` holds the
+identity; `src/sources/channels.js` holds the listing and
+`npm run channels:export` writes it into `config/channels.json`;
+`src/sources/registry.js` holds `transcript:hedgeye` in the `mccullough`
+family. The transcript adapter reads `trade_signals` joined to `videos`
+on `channel='hedgeye'`, so the source starts producing calls the moment
+the channel is catalogued and transcribed.
+
+## The instrument fix (2026-12-15)
+
+The X extractor used to read a capitalised word as a company name, and
+published **204 of 390 tickers the author never wrote** — every one of
+them a real ticker, so nothing downstream could tell. The rules now live
+in `src/x/tickers.js` (the instruments) and `src/x/sides.js` (the side),
+and they are measured against a hand-labelled sample of 82 posts:
+
+| | before | after |
+|---|---|---|
+| ticker precision | 38.4 % | **100 %** |
+| ticker recall | 40.6 % | **100 %** |
+| side accuracy | 0 of 5 | **5 of 5** |
+
+Full method and the rules: `docs/sources/x-instruments.md`.
+
+**What changed in the corpus.** The old rules threw away the ETFs he
+actually trades (the shared lexicon has no ETFs) and never read his side
+right, so a short was published as a long.
+
+| | before | after |
+|---|---|---|
+| claims (`x_signals`) | 390 | **399** |
+| positions (`x_positions`, text) | 130 | **523** |
+| episodes (`x_episodes`) | 206 | **379** |
+| **scored claims (`x_outcomes`)** | **0** | **399** |
+| calls in the ledger | 151 | **399** |
+| consensus clusters he takes part in | **0** | **60** |
+
+**He is in the consensus now.** He was not: `source_calls` had 151 of his
+calls (a stale build) and the consensus was built before any of them.
+
+## The measured accuracy (2026-12-15)
+
+Scored by the project's own engine (`x-outcomes-2`), 399 claims, and the
+same call on SPY on the same rows:
+
+| | n scored | hit rate | SPY, same rows | mean excess | verdict |
+|---|---|---|---|---|---|
+| one week | 262 of 399 | **55.0 %** (CI 48.9–60.9) | 55.7 % | **−0.74 pp** | `no_clear_edge` |
+| one month | 196 of 399 | **52.6 %** (CI 45.6–59.4) | 51.5 % | **−1.21 pp** | `no_clear_edge` |
+
+Bullish half 52.3 % (132), bearish half 57.7 % (130). The same reading
+every other source in this corpus gets: a plausible hit rate and **no
+edge over the index**.
+
+Only 262 of the 399 claims can be scored at one week, because the price
+cache ends 2026-11-25 and does not carry the off-corpus ETFs he names.
+
+## The desk
+
+Keith is on the unified desk (`data/unified_desk.html`): **332 open rows
+and 426 trades**, of which **42 open rows were mentioned in the last 30
+days**. The coverage status says `unknown` — no size on any of the 332
+rows, so they are MENTIONS of a direction, not a book.
+
+His macro regime tags are read out of the desk's own evidence: `#Quad1`,
+`#Quad2`, `#Quad3` and `#Quad4`, each with the post it came from.
 
 ## Local data (authoritative on disk)
 
@@ -39,7 +142,20 @@
 ```bash
 node tools/runXPipeline.js claims --handle KeithMcCullough
 node tools/runXPipeline.js positions --handle KeithMcCullough
+node tools/runXPipeline.js outcomes --handle KeithMcCullough
 npm run desk
 powershell -NoProfile -File tools/startXBrowserCrawl.ps1 -Handle KeithMcCullough -Human -OldestFirst `
   -Since 2026-05-11 -Until 2026-07-01 -Unit week -MaxWindows 8
 ```
+
+## Still open
+
+- The podcast has **0 transcripts** and `podcast_claims` is empty.
+- The YouTube channel is **registered but not catalogued**: no rows in
+  `videos`, so no claims from it.
+- The price cache ends **2026-11-25** and holds 1,563 tickers; Keith
+  names instruments it does not have (`HYG`, `GRNY`, `BTAL`, `CLOX`,
+  `QAT`, `PFIX`, `EWY`, `KRE`, `ZROZ`, `SPDN`), so those calls cannot be
+  scored yet.
+- His X archive is not committed yet (the crawl was still writing it on
+  2026-12-12).

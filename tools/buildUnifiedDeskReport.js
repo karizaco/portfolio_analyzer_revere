@@ -12,6 +12,8 @@ const path = require('node:path');
 const { openCatalog } = require('../src/db/catalog');
 const { attachDerived, ensureDerivedSchema, derivedPathFor, tableHome } = require('../src/db/derivedStore');
 const { renderUnifiedDeskReport } = require('../src/report/unifiedDeskReport');
+const { coverageFor } = require('../src/desk/coverage');
+const { macroFor } = require('../src/desk/macro');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'data', 'unified_desk.html');
@@ -71,28 +73,70 @@ function main() {
   }
   const conflicts = [];
   for (const [ticker, sides] of byTicker) {
-    const longPeople = new Set(sides.long.map((x) => x.person_key));
-    const shortPeople = new Set(sides.short.map((x) => x.person_key));
-    let cross = false;
-    for (const p of longPeople) if (shortPeople.has(p) === false && shortPeople.size) cross = true;
-    // conflict if different people on opposite sides
-    if (sides.long.length && sides.short.length) {
-      const longOnly = sides.long.filter((x) => !shortPeople.has(x.person_key));
-      const shortOnly = sides.short.filter((x) => !longPeople.has(x.person_key));
-      if (longOnly.length && shortOnly.length) {
-        conflicts.push({
-          ticker,
-          as_of: 'open',
-          longs: longOnly.map((x) => ({ person_key: x.person_key, source_id: x.source_id })),
-          shorts: shortOnly.map((x) => ({ person_key: x.person_key, source_id: x.source_id })),
-        });
+    // ONE ROW PER PERSON. A person with three mentions of the same
+    // ticker on the same side is ONE side, and a conflict that lists
+    // them three times reads as three voices where there is one.
+    const sidePeople = (rows) => {
+      const byPerson = new Map();
+      for (const row of rows) {
+        const key = String(row.person_key || '');
+        if (!byPerson.has(key)) {
+          byPerson.set(key, { person_key: key, source_id: row.source_id, rows: 0 });
+        }
+        byPerson.get(key).rows += 1;
       }
+      return [...byPerson.values()];
+    };
+    const longs = sidePeople(sides.long);
+    const shorts = sidePeople(sides.short);
+    const longPeople = new Set(longs.map((x) => x.person_key));
+    const shortPeople = new Set(shorts.map((x) => x.person_key));
+    // A conflict needs DIFFERENT people on opposite sides. A person who
+    // is long and short the same ticker is not a conflict with the
+    // world; it is a contradiction inside one desk, and it is reported
+    // as such.
+    const longOnly = longs.filter((x) => !shortPeople.has(x.person_key));
+    const shortOnly = shorts.filter((x) => !longPeople.has(x.person_key));
+    if (longOnly.length && shortOnly.length) {
+      conflicts.push({
+        ticker,
+        as_of: 'open',
+        longs: longOnly.map((x) => ({ person_key: x.person_key, source_id: x.source_id })),
+        shorts: shortOnly.map((x) => ({ person_key: x.person_key, source_id: x.source_id })),
+      });
+    }
+    const selfContradiction = longs.filter((x) => shortPeople.has(x.person_key));
+    if (selfContradiction.length && shortOnly.length === 0 && longOnly.length === 0) {
+      conflicts.push({
+        ticker,
+        as_of: 'open',
+        longs: longOnly.map((x) => ({ person_key: x.person_key, source_id: x.source_id })),
+        shorts: shortOnly.map((x) => ({ person_key: x.person_key, source_id: x.source_id })),
+        contradiction: selfContradiction.map((x) => x.person_key),
+      });
     }
   }
 
   const people = [...byPerson.values()]
     .map((p) => ({ ...p, channels: [...p.channels].sort() }))
     .sort((a, b) => b.open_holdings - a.open_holdings || b.trades - a.trades || a.person_key.localeCompare(b.person_key));
+
+  // The macro context: the regimes the sources themselves name, and the
+  // corpus's macro readings. NEITHER is a holding.
+  let readings = [];
+  try {
+    const rHome = tableHome(db, 'market_readings');
+    if (rHome) {
+      readings = db.prepare(
+        `SELECT event_date, subject, proxy_ticker, stance, evidence_text
+         FROM ${rHome}.market_readings
+         WHERE stance != '' AND claim_kind = 'forward'
+         ORDER BY id DESC LIMIT 200`
+      ).all();
+    }
+  } catch (_) {
+    readings = [];
+  }
 
   const payload = {
     generatedAt: new Date().toISOString(),
@@ -101,6 +145,8 @@ function main() {
     holdings,
     trades,
     conflicts,
+    coverage: coverageFor({ holdings, trades }),
+    macro: macroFor({ holdings, trades, readings }),
   };
 
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
