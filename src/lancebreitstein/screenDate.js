@@ -17,10 +17,15 @@
  * example, never the session. File mtimes are download dates and are not read.
  */
 
-const READER_VERSION = 'lanceb-screen-date-v1';
+const READER_VERSION = 'lanceb-screen-date-v2';
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const MONTH_RE = '(Jan|Feb|Mar|Apr|May|Jun|Iun|lun|Jul|Aug|Sep|Sept|Oct|Oc|Nov|Dec)[a-z]*';
+
+// One wrong glyph in the month name, which is what the title-bar clock gives
+// at 1080p: "Apr" reads "ApS" or "Aer". The day that follows still has to be
+// a real day, and a match that is already a month name wins.
+const MONTH_FUZZY_RE = '[A-Za-z]{2,4}';
 
 // The live chart's last bar trails the clock by a weekend or a holiday.
 const MAX_BAR_LAG_DAYS = 4;
@@ -29,6 +34,21 @@ function monthIndex(name) {
   if (String(name).toLowerCase() === 'oc') return 10;
   if (['iun', 'lun'].includes(String(name).toLowerCase())) return 6;
   return MONTHS.indexOf(String(name).slice(0, 3).toLowerCase()) + 1;
+}
+
+/** The month a garbled title-bar word means, or 0. One edit at most. */
+function fuzzyMonth(word) {
+  const exact = monthIndex(word);
+  if (exact > 0) return exact;
+  const head = String(word).slice(0, 3).toLowerCase();
+  if (head.length < 2) return 0;
+  const hits = MONTHS.filter((month) => {
+    if (head.length < 3) return month.startsWith(head) && month.length === head.length + 1;
+    let edits = 0;
+    for (let i = 0; i < 3; i += 1) if (head[i] !== month[i]) edits += 1;
+    return edits <= 1;
+  });
+  return hits.length === 1 ? MONTHS.indexOf(hits[0]) + 1 : 0;
 }
 
 function isValidDate(year, month, day) {
@@ -48,12 +68,18 @@ function dayNumber(year, month, day) {
 
 /** The top-bar clock: "Oct 5, 14:45:15"; OCR may lose the time or the t. */
 function parseClock(text) {
-  const re = new RegExp(`\\b${MONTH_RE}[,.]?\\s*,?\\s*(\\d{1,2})\\b(?:[,.]?\\s+\\d{1,2}:\\d{2}(?::\\d{2})?)?`, 'i');
-  const m = re.exec(String(text || ''));
-  if (!m) return null;
-  const month = monthIndex(m[1]);
-  const day = Number(m[2]);
-  return isValidDate(null, month, day) ? { day, month, raw: m[0], role: 'clock' } : null;
+  const source = String(text || '');
+  const re = new RegExp(`\\b(${MONTH_FUZZY_RE}),?\\s*,?\\s*(\\d{1,2})\\b`, 'ig');
+  let match = null;
+  for (let m = re.exec(source); m; m = re.exec(source)) {
+    if (fuzzyMonth(m[1])) match = m;
+  }
+  if (!match) return null;
+  const month = fuzzyMonth(match[1]);
+  const day = Number(match[2]);
+  if (!isValidDate(null, month, day)) return null;
+  const time = /^\s*[,.]?\s*\d{1,2}[:\-.]\d{2}(?:[:\-.]\d{2})?/.exec(source.slice(match.index + match[0].length));
+  return { day, month, raw: match[0] + (time ? time[0] : ''), role: 'clock' };
 }
 
 /** The chart header's bar date: "D: 10/5/26"; Tesseract reads the D as 0 or O. */

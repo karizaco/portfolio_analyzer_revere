@@ -372,6 +372,33 @@ complete: 55 lessons have no disposition, and 9 of 12 day-dated trade
 reviews still have no recording date. ACB is one explained miss: the chart bars
 were read, the clock was not.
 
+**2026-12-16: the clock crop.** The thinkorswim title bar is a fixed ~18px
+chrome, so 2.5% of a 720p frame (17px) clips the clock glyphs, and 20% of
+the content width ends before the clock on 1080p. The clock sits about
+270px from the window's left edge, so the crop is now anchored to the
+frame, not the content rectangle (the black-border trim moves that),
+starts left of the month, and is scaled with nearest-neighbour: the
+smoothed crop reads "Apr, 11" as "Apc 1". One wrong glyph in the month
+name is still a month ("Apc" is April; two wrong glyphs is not). When the
+title-bar crop finds nothing, the full-frame pass keeps a clock that sits
+on one line. Reader version `lanceb-screen-date-v2`.
+
+Re-read, the 12 day-dated trade reviews now stand at **10 verified, all
+agreeing with the filename, and 2 unresolved**. HUBS 7/10/24
+(`lanceb_vid_trade_review_hubs-7-10-24-m-a-move-dissected-mkv`) shows
+`Jul, 15` on the clock and `D: 7/10/24` on the chart bar, so the filename
+and the screen disagree and it stays `ambiguous`. Its other copy
+(`71524`) still reads no date.
+
+**2026-12-16: every video has a disposition.** The remaining 55 lessons
+were sampled (one timed at 30 s, then batches of 20). All 39 course
+lessons and 15 of the 17 lessons read no date and are `evergreen`. Two
+lessons are not: "Case Studies" shows the Windows taskbar `12/1/2023` on
+two frames, so it is `verified` with the year from the OS clock, and
+"Case Study 1: The CNBC Heuristic" reads a clock of May 2 against a chart
+bar of `D: 8/30/23`, so it stays `partial`. That is 115 of 115 videos with
+a disposition. The held-out acceptance check in 3.4 has not been run.
+
 The tool detects black borders, crops `top_bar`, `chart_header`,
 `taskbar`, and `ondemand` regions relative to the detected screen size,
 then samples a full frame for dates in Top Opps cards or when the other

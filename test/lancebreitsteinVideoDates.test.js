@@ -28,6 +28,7 @@ test('the four regions parse the observed strings and refuse invalid or yearless
   assert.equal(parseClock('Feb 30, 10:00:00'), null);
   assert.equal(parseClock('Oct, 5').month, 10, 'the top-bar crop can lose the time');
   assert.equal(parseClock('Oc, 5').month, 10, 'Tesseract can lose the t in Oct');
+  assert.equal(parseClock('Xyz 5 07:37:31'), null, 'two wrong glyphs is not a month');
   const header = 'TLT1Y 10 [NASDAQ] | 0: 10/5/26 | O: 77.16 |H: 77.26';
   assert.deepEqual(parseBarDate(header), { day: 5, month: 10, raw: '0: 10/5/26', role: 'bar', year: 2026 });
   assert.equal(parseBarDate('C: 76.88 | R: 0.58'), null);

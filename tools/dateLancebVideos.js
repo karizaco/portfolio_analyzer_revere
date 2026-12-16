@@ -170,26 +170,36 @@ function findContentRect(raw, info) {
   return { left, top, width: right - left + 1, height: bottom - top + 1, right, bottom };
 }
 
-function normalizedCrop(rect, spec) {
-  const left = Math.max(0, Math.min(rect.width - 1, Math.floor(spec.x * rect.width)));
-  const top = Math.max(0, Math.min(rect.height - 1, Math.floor(spec.y * rect.height)));
-  const width = Math.max(1, Math.min(rect.width - left, Math.floor(spec.width * rect.width)));
-  const height = Math.max(1, Math.min(rect.height - top, Math.floor(spec.height * rect.height)));
-  return { left: rect.left + left, top: rect.top + top, width, height };
+function normalizedCrop(rect, spec, frame) {
+  const originLeft = spec.fromFrame ? 0 : rect.left;
+  const originTop = spec.fromFrame ? 0 : rect.top;
+  const spanWidth = spec.fromFrame ? frame.width : rect.width;
+  const spanHeight = spec.fromFrame ? frame.height : rect.height;
+  const left = Math.max(0, Math.min(spanWidth - 1, Math.floor(spec.x * spanWidth)));
+  const top = Math.max(0, Math.min(spanHeight - 1, Math.floor(spec.y * spanHeight)));
+  const width = Math.min(spanWidth - left, Math.max(Math.floor(spec.width * spanWidth), spec.minWidth || 1));
+  let height = Math.max(1, Math.min(spanHeight - top, Math.floor(spec.height * spanHeight)));
+  // Title-bar chrome is ~18px, so 2.5% of 720p (17px) clips the clock glyphs.
+  if (spec.minHeight) height = Math.min(spanHeight - top, Math.max(height, spec.minHeight));
+  return { left: originLeft + left, top: originTop + top, width, height };
 }
 
 const OCR_REGIONS = Object.freeze({
-  top_bar: { x: 0, y: 0, width: 0.2, height: 0.025, psm: 7, scale: 5 },
+  // The clock sits just right of the "Connected | Realtime data" status, about
+  // 270px from the window's left edge. Measured from the content rectangle it
+  // moves with the black-border trim and lands past the month. Start left of
+  // the month so a one-glyph trim cannot eat it.
+  top_bar: { x: 0.1, y: 0, width: 0.16, minWidth: 320, height: 0.025, minHeight: 22, fromFrame: true, psm: 7, scale: 6, kernel: 'nearest' },
   chart_header: { x: 0.12, y: 0.075, width: 0.62, height: 0.115, psm: 11 },
   taskbar: { x: 0.76, y: 0.92, width: 0.24, height: 0.08, psm: 11 },
   ondemand: { x: 0.83, y: 0.035, width: 0.17, height: 0.11, psm: 11 },
 });
 
-async function prepareCrop(framePath, crop, scale = 3) {
+async function prepareCrop(framePath, crop, scale = 3, kernel = 'lanczos3') {
   const targetWidth = Math.max(180, Math.round(crop.width * scale));
   return sharp(framePath)
     .extract(crop)
-    .resize({ width: targetWidth, withoutEnlargement: false })
+    .resize({ width: targetWidth, kernel, withoutEnlargement: false })
     .greyscale()
     .normalize()
     .png()
@@ -228,8 +238,8 @@ async function readFrame(worker, ffmpeg, videoPath, video, second, tempDir, repl
   const rect = findContentRect(data, info);
   const reads = [];
   for (const [region, spec] of Object.entries(OCR_REGIONS)) {
-    const crop = normalizedCrop(rect, spec);
-    const buffer = await prepareCrop(framePath, crop, spec.scale);
+    const crop = normalizedCrop(rect, spec, info);
+    const buffer = await prepareCrop(framePath, crop, spec.scale, spec.kernel);
     const ocr = await recognize(worker, buffer, spec.psm);
     const candidates = region === 'top_bar'
       ? readRegion(region, ocr.text, { ondemand: replay })
@@ -253,7 +263,13 @@ async function readFrame(worker, ffmpeg, videoPath, video, second, tempDir, repl
     const full = await recognize(worker, await sharp(framePath)
       .resize({ width: Math.min(1600, info.width), withoutEnlargement: true })
       .greyscale().normalize().png().toBuffer(), 11);
-    const candidates = readRegion('post', full.text);
+    const candidates = [
+      ...readRegion('post', full.text),
+      // The title-bar crop misses the clock when the window is shifted; the
+      // full frame still has it. Only a clock on ONE line counts: across a
+      // line break the month and the day belong to different widgets.
+      ...(gotDate ? [] : full.text.split(/\n+/).flatMap((line) => readRegion('top_bar', line))),
+    ];
     reads.push({
       candidates,
       crop_json: JSON.stringify({ confidence: full.confidence, full_frame: true, content_rect: rect }),
