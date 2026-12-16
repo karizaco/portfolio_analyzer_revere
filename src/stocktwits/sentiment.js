@@ -125,8 +125,35 @@ function isNegated(text, index) {
  */
 function readSentiment(text) {
   const source = String(text || '');
-  const bullish = bestMatch(source, BULLISH_PATTERNS);
-  const bearish = bestMatch(source, BEARISH_PATTERNS);
+
+  // A negated first occurrence must not hide a later explicit direction.
+  // For example, "Not selling. Selling tomorrow." contains a bearish
+  // direction both times, but only the first occurrence is negated.
+  const bestDirectionalMatch = (patterns) => {
+    let best = null;
+    for (const entry of patterns) {
+      const pattern = new RegExp(entry.pattern.source, entry.pattern.flags);
+      let found = pattern.exec(source);
+      while (found) {
+        const candidate = {
+          index: found.index,
+          match: found[0],
+          negated: isNegated(source, found.index),
+          weight: entry.weight,
+        };
+        if (!best
+          || candidate.weight > best.weight
+          || (candidate.weight === best.weight && best.negated && !candidate.negated)) {
+          best = candidate;
+        }
+        found = pattern.exec(source);
+      }
+    }
+    return best;
+  };
+
+  const bullish = bestDirectionalMatch(BULLISH_PATTERNS);
+  const bearish = bestDirectionalMatch(BEARISH_PATTERNS);
 
   // A NEGATED direction phrase is the other direction. "Not selling till its
   // $300+" is a bullish statement about a stock the writer is holding.
