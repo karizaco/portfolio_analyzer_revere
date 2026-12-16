@@ -12,7 +12,7 @@ const path = require('node:path');
 const { openCatalog } = require('../src/db/catalog');
 const { attachDerived, ensureDerivedSchema, derivedPathFor, tableHome } = require('../src/db/derivedStore');
 const { renderUnifiedDeskReport } = require('../src/report/unifiedDeskReport');
-const { coverageFor } = require('../src/desk/coverage');
+const { coverageFor, FRESHNESS_DAYS } = require('../src/desk/coverage');
 const { macroFor } = require('../src/desk/macro');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -146,6 +146,9 @@ function main() {
     trades,
     conflicts,
     coverage: coverageFor({ holdings, trades }),
+    // The window the "fresh" count was computed with, so a reader can
+    // see it instead of guessing it.
+    freshnessDays: FRESHNESS_DAYS,
     macro: macroFor({ holdings, trades, readings }),
   };
 

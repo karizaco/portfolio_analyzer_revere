@@ -28,8 +28,9 @@ function readXCalls(db, entry) {
   let rows;
   try {
     rows = db.prepare(`
-      SELECT s.id, s.handle, s.ticker, s.bias, s.action, s.confidence, s.claim_kind,
-             s.as_of_date, s.evidence_text, COALESCE(a.person_key, '') AS person_key
+      SELECT s.id, s.handle, s.ticker, s.bias, s.action, s.confidence, s.confidence_score,
+             s.claim_kind, s.as_of_date, s.evidence_text,
+             COALESCE(a.person_key, '') AS person_key
       FROM derived.x_signals s
       LEFT JOIN x_accounts a ON lower(a.handle) = lower(s.handle)
       ORDER BY s.id
@@ -37,8 +38,8 @@ function readXCalls(db, entry) {
   } catch (_) {
     // Derived-only scratch DBs may lack x_accounts on the main connection.
     rows = db.prepare(`
-      SELECT id, handle, ticker, bias, action, confidence, claim_kind, as_of_date,
-             evidence_text, '' AS person_key
+      SELECT id, handle, ticker, bias, action, confidence, confidence_score,
+             claim_kind, as_of_date, evidence_text, '' AS person_key
       FROM derived.x_signals
       ORDER BY id
     `).all();
@@ -95,7 +96,11 @@ function readXCalls(db, entry) {
         direction: row.bias,
         action: row.action,
         call_date: row.as_of_date,
-        confidence: row.confidence,
+        // The engine's SCORE, not its label. `confidence` holds the
+        // label (low/medium/high) and the ledger wants a number; the
+        // label was read as a number once, became NaN, and every X call
+        // landed in the ledger with no confidence at all.
+        confidence: row.confidence_score != null ? row.confidence_score : row.confidence,
         claim_kind: row.claim_kind,
         claimKinds: entry.claimKinds,
         evidence_text: row.evidence_text,

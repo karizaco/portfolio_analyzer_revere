@@ -12,6 +12,40 @@ const assert = require('node:assert/strict');
 
 const { buildConsensus, callKey, withinWindow } = require('../src/sources/consensus');
 const { callRow, normaliseTicker, toClaimKind, toIsoDate } = require('../src/sources/callRow');
+const { readXCalls } = require('../src/sources/adapters/x');
+
+test('the X adapter gives the ledger a NUMBER, not the label', () => {
+  // The X rows carry the engine's LABEL in `confidence` and its SCORE in
+  // `confidence_score`. The ledger wants a number: the label was read as
+  // one once, became NaN, and every X call landed in the ledger with no
+  // confidence at all -- the only source in the corpus with none.
+  const row = {
+    id: 1,
+    handle: 'keithmccullough',
+    ticker: 'NVDA',
+    bias: 'bullish',
+    action: 'buy',
+    confidence: 'medium',
+    confidence_score: 0.55,
+    claim_kind: 'forward',
+    as_of_date: '2026-01-05',
+    evidence_text: 'long $NVDA',
+    person_key: 'mccullough',
+  };
+  const db = {
+    prepare: (sql) => ({
+      all: () => (sql.includes('FROM derived.x_signals') ? [row] : []),
+    }),
+  };
+  const rows = readXCalls(db, {
+    source_id: 'x:keithmccullough',
+    handle: 'keithmccullough',
+    source_family: 'mccullough',
+  });
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].confidence, 0.55, 'the SCORE, not the label');
+  assert.equal(typeof rows[0].confidence, 'number');
+});
 
 /**
  * A call, in the ledger's shape.

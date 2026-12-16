@@ -611,7 +611,7 @@ async function main() {
       // eslint-disable-next-line global-require
       const { xAllowList } = require('../src/x/tickers');
       // eslint-disable-next-line global-require
-      const { attachDerived, ensureDerivedSchema, derivedPathFor } = require('../src/db/derivedStore');
+      const { attachDerived, ensureDerivedSchema, derivedPathFor, tableHome } = require('../src/db/derivedStore');
       attachDerived(catalogDb);
       ensureDerivedSchema(derivedPathFor(catalogDb));
 
@@ -656,17 +656,27 @@ async function main() {
           }
 
       if (!args['dry-run'] && !args.dryRun && claims.length) {
+        // The confidence SCORE, added at runtime if the table was created
+        // before it -- the same pattern as `src/sources/store.js`. Without
+        // it the ledger read the LABEL as a number, got NaN, and every X
+        // call sat in the ledger with no confidence at all.
+        const sHome = tableHome(catalogDb, 'x_signals') || 'main';
+        const haveSignalCols = new Set(catalogDb.prepare(`PRAGMA ${sHome}.table_info(x_signals)`).all().map((c) => c.name));
+        if (!haveSignalCols.has('confidence_score')) {
+          catalogDb.exec(`ALTER TABLE ${sHome}.x_signals ADD COLUMN confidence_score REAL`);
+        }
         const stmt = catalogDb.prepare(`
           INSERT INTO derived.x_signals (
             account_id, handle, post_id, posted_at, as_of_date, ticker, bias, action,
-            confidence, claim_kind, evidence_text, evidence_index, parser_version
+            confidence, confidence_score, claim_kind, evidence_text, evidence_index, parser_version
           ) VALUES (
             @account_id, @handle, @post_id, @posted_at, @as_of_date, @ticker, @bias, @action,
-            @confidence, @claim_kind, @evidence_text, @evidence_index, @parser_version
+            @confidence, @confidence_score, @claim_kind, @evidence_text, @evidence_index, @parser_version
           )
           ON CONFLICT(post_id, ticker, bias, claim_kind, evidence_index, parser_version) DO UPDATE SET
             evidence_text = excluded.evidence_text,
             confidence = excluded.confidence,
+            confidence_score = excluded.confidence_score,
             action = excluded.action
         `);
         runImmediate(catalogDb, () => {
@@ -696,6 +706,7 @@ async function main() {
               bias: row.bias || '',
               action: row.action || '',
               confidence: String(row.confidence ?? ''),
+              confidence_score: row.confidence_score ?? null,
               claim_kind: row.claim_kind || 'forward',
               evidence_text: row.evidence_text || '',
               evidence_index: row.evidence_index || 0,

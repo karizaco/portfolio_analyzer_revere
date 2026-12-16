@@ -41,6 +41,17 @@ const COVERAGE_STATUS = {
 };
 
 /**
+ * How recent a mention has to be to count as part of the CURRENT book.
+ *
+ * It is a window, not a rule: an open episode that has not been
+ * mentioned for this long is not a position the source is describing
+ * today. It is named here, and it travels in the payload, so a reader
+ * can see the window the number was computed with instead of having to
+ * guess it.
+ */
+const FRESHNESS_DAYS = 30;
+
+/**
  * The coverage of one person, from their rows.
  *
  * @param {object} input
@@ -53,7 +64,7 @@ const COVERAGE_STATUS = {
 function coverageFor(input = {}) {
   const holdings = input.holdings || [];
   const trades = input.trades || [];
-  const freshnessDays = Number(input.freshnessDays) > 0 ? Number(input.freshnessDays) : 30;
+  const freshnessDays = Number(input.freshnessDays) > 0 ? Number(input.freshnessDays) : FRESHNESS_DAYS;
   const people = new Map();
 
   const touch = (personKey) => {
@@ -174,4 +185,4 @@ function shiftDays(iso, days) {
   return d.toISOString().slice(0, 10);
 }
 
-module.exports = { COVERAGE_STATUS, coverageFor };
+module.exports = { COVERAGE_STATUS, FRESHNESS_DAYS, coverageFor };

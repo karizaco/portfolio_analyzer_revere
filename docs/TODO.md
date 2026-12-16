@@ -1,5 +1,54 @@
 # TODO
 
+## Open follow-ups (2026-12-16, from the Keith McCullough work)
+
+Ordered by what each one is worth.
+
+- **A REVERSAL IS NOT REPRESENTABLE IN THE X EPISODES.** A flip is a
+  CLOSE and an OPEN, and a mention never becomes an exit, so the desk
+  shows 45 tickers that Keith holds both ways at once — short $AAPL on
+  2026-01-16 and long $AAPL on 2026-09-30 are two open episodes, not
+  one. The fix is an implied close in `episodesFromPartialSnapshots`
+  (`src/x/positions.js`): when a post states the opposite side for a
+  ticker that is open, close the open episode on that date and open the
+  new one on it. The guardrails are in the answer I gave on 2026-12-15:
+  only when the side is stated for the SAME ticker, never for somebody
+  else, never from a question or a past-tense aside, and the inferred
+  close carries its evidence. This is the difference between "326
+  mentions" and a book.
+- **THE X OUTCOMES SHOULD USE THE SHARED PRICE PROVIDER.** They use the
+  local cache only (`loadCachedCloses`), so a ticker the cache does not
+  hold can never be scored: 273 of Keith's 399 claims are scoreable at
+  one week, and the missing ones are the off-corpus ETFs he names
+  ($HYG, $GRNY, $BTAL, $CLOX, $QAT, $PFIX, $EWY, $KRE, $ZROZ, $SPDN,
+  $MEME, $IAK). The shared provider (`src/analysis/priceProvider.js`)
+  FETCHES what it needs and caches it, and it is the price basis every
+  other source is scored on. The X module is synchronous, so the CLI has
+  to fetch first and then hand the module a lookup.
+- **THE HORIZON SWEEP IS ONLY DONE FOR X.** `tools/measureXHorizons.js`
+  scores one handle's claims at every horizon. The METHOD is the
+  corpus's, and the other sources have the same question: the
+  head-to-head table in `docs/analysis/entry-rule-and-head-to-head.md`
+  is fixed at one week and one month, and the horizon moves the answer
+  more than the source does (measured for Keith: +0.86 pp at 7 days,
+  +2.24 pp at 30). Generalising the tool over `trade_signals` (which
+  carries `bias`, `claim_kind` and, through `videos.upload_date`, a
+  date) is the measurement the whole corpus is missing.
+- **ONLY KEITH HAS A LABELLED SAMPLE.** The rules in `src/x/tickers.js`
+  and `src/x/sides.js` are measured against 82 hand-labelled posts of
+  his. The other four X accounts (`boujeefinances`, `chickengenius`,
+  `reddogt3`, `stocksavvyshay`) run the same rules and nobody has
+  labelled their posts — and `npm run x:claims` now covers EVERY enabled
+  account, so their claims are about to enter the corpus unmeasured.
+  Label ~40 posts each before running it, or run it and check the
+  precision by hand.
+- **THE PODCAST AND THE YOUTUBE CHANNEL ARE BOTH REGISTERED AND BOTH
+  EMPTY.** `podcast:hedgeye` has 623 catalogued episodes and 0
+  transcripts (Deepgram has no credit; the other providers can be used
+  — `docs/infra/speech-to-text.md` — and the cheapest is Cloudflare at
+  $0.03/hour). `transcript:hedgeye` has 4,059 videos with free
+  auto-captions and 0 catalogued rows. Both are one command away.
+
 ## Open follow-ups (2026-12-12)
 
 Noted so a later session can pick them up. The docs restructure, the STATUS.md

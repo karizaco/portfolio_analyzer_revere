@@ -36,9 +36,13 @@
 const { extractSignals } = require('../sevcik/signalExtractor');
 const { resolveTickers } = require('./tickers');
 
-// 3 (2026-12-15): the instruments come from src/x/tickers.js, and the
-// shared engine runs against a lexicon restricted to them.
-const PARSER_VERSION = 'x-claims-3';
+// 4 (2026-12-16): the confidence is the engine's NUMBER, not a
+// hardcoded label. The engine has no `confidence` field, so the row was
+// written with the literal 'medium' -- in a TEXT column, while the
+// transcript family writes a REAL score. The ledger then read it as a
+// number, got NaN, and stored NULL: **every X call in the ledger had no
+// confidence, and it was the only source in the corpus with none.**
+const PARSER_VERSION = 'x-claims-4';
 
 /**
  * @param {object} post
@@ -118,7 +122,11 @@ function extractClaimsFromPost(post, options = {}) {
       ticker: signal.ticker || signal.symbol || '',
       bias: signal.bias || '',
       action: signal.action || '',
-      confidence: signal.confidence != null ? signal.confidence : 'medium',
+      // The engine's LABEL (low/medium/high) and its SCORE (0..1). The
+      // score is what the ledger reads, and it is the same shape the
+      // transcript family writes.
+      confidence: signal.confidence_label || '',
+      confidence_score: signal.confidence_score != null ? signal.confidence_score : null,
       claim_kind: signal.claim_kind || 'forward',
       evidence_text: signal.evidence_text || text.slice(0, 280),
       evidence_index: index,

@@ -45,6 +45,8 @@ details.evidence summary { cursor:pointer; color:var(--muted); font:.72rem ui-mo
 details.evidence pre { white-space:pre-wrap; background:#f0ede5; padding:.55rem; max-height:10rem; overflow:auto; font:.75rem/1.4 ui-monospace,Consolas,monospace; }
 .empty { padding:2rem 1rem; border:1px dashed var(--rule); color:var(--muted); text-align:center; }
 .conflict { border-left:3px solid var(--gold); padding-left:.6rem; margin:.6rem 0; }
+.conflict-self { color:var(--short); font-weight:700; margin-top:.2rem; }
+.note-inline { color:var(--muted); font:.72rem ui-monospace,Consolas,monospace; }
 .cov { display:inline-block; padding:.1rem .4rem; border-radius:999px; font:700 .62rem ui-monospace,Consolas,monospace; text-transform:uppercase; letter-spacing:.05em; }
 .cov-complete { background:#d9e8df; color:var(--long); }
 .cov-partial { background:#f0e6cc; color:#7a5c12; }
@@ -124,9 +126,11 @@ details.evidence pre { white-space:pre-wrap; background:#f0ede5; padding:.55rem;
     '    const rows = (payload.coverage||[]).filter(c => !state.person || c.person_key===state.person);',
     "    if (!rows.length) return '<div class=\"empty\">No coverage rows.</div>';",
     "    let html = '<table><thead><tr><th>Person</th><th>Coverage</th><th>Holdings</th><th>Sized</th><th>Trades</th><th>Last event</th><th>What is known</th></tr></thead><tbody>';",
+    "    html += '<tr><td colspan=\"7\" style=\"border:0;padding-bottom:.4rem\">'+window+'</td></tr>';",
     '    html += rows.map(c => {',
     "      const st = String(c.status||'unknown');",
     "      const fresh = (c.fresh_holdings==null) ? '' : ('<div class=\"chip\">'+Number(c.fresh_holdings||0)+' fresh</div>');",
+    "      const window = (payload.freshnessDays) ? ('<span class=\"note-inline\">fresh = mentioned in the last '+Number(payload.freshnessDays)+' days</span>') : '';",
     "      return '<tr><td><strong>'+escape(c.person_key)+'</strong><div class=\"chip\">'+escape((c.channels||[]).join(', '))+'</div></td>'",
     "+ '<td><span class=\"cov cov-'+st+'\">'+escape(st)+'</span></td>'",
     "+ '<td class=\"num\">'+Number(c.holdings||0)+' ('+Number(c.open_holdings||0)+' open)'+fresh+'</td>'",
@@ -225,7 +229,10 @@ details.evidence pre { white-space:pre-wrap; background:#f0ede5; padding:.55rem;
     '    return rows.map(c => {',
     "      const longs = (c.longs||[]).map(x=>escape(x.person_key)).join(', ') || '—';",
     "      const shorts = (c.shorts||[]).map(x=>escape(x.person_key)).join(', ') || '—';",
-    "      return '<div class=\"conflict\"><strong>'+escape(c.ticker)+'</strong> · as-of '+escape(c.as_of||'mixed')+'<div>long: '+longs+'</div><div>short: '+shorts+'</div></div>';",
+    "      const self = (c.contradiction||[]).length",
+    "        ? '<div class=\"conflict-self\">one desk holds it both ways: '+escape((c.contradiction||[]).join(', '))+'</div>'",
+    "        : '';",
+    "      return '<div class=\"conflict\"><strong>'+escape(c.ticker)+'</strong> · as-of '+escape(c.as_of||'mixed')+'<div>long: '+longs+'</div><div>short: '+shorts+'</div>'+self+'</div>';",
     "    }).join('');",
     '  }',
     '  function renderTimeline(){',

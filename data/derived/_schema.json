@@ -447,7 +447,7 @@
   "type": "table",
   "name": "x_signals",
   "tbl_name": "x_signals",
-  "sql": "CREATE TABLE x_signals (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    account_id TEXT NOT NULL DEFAULT '',\r\n    handle TEXT NOT NULL DEFAULT '',\r\n    post_id TEXT NOT NULL,\r\n    posted_at TEXT NOT NULL DEFAULT '',\r\n    as_of_date TEXT NOT NULL DEFAULT '',\r\n    ticker TEXT NOT NULL,\r\n    bias TEXT NOT NULL DEFAULT '',\r\n    action TEXT NOT NULL DEFAULT '',\r\n    confidence TEXT NOT NULL DEFAULT '',\r\n    claim_kind TEXT NOT NULL DEFAULT 'forward',\r\n    evidence_text TEXT NOT NULL DEFAULT '',\r\n    evidence_index INTEGER NOT NULL DEFAULT 0,\r\n    parser_version TEXT NOT NULL,\r\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\r\n    UNIQUE(post_id, ticker, bias, claim_kind, evidence_index, parser_version)\r\n)"
+  "sql": "CREATE TABLE x_signals (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    account_id TEXT NOT NULL DEFAULT '',\r\n    handle TEXT NOT NULL DEFAULT '',\r\n    post_id TEXT NOT NULL,\r\n    posted_at TEXT NOT NULL DEFAULT '',\r\n    as_of_date TEXT NOT NULL DEFAULT '',\r\n    ticker TEXT NOT NULL,\r\n    bias TEXT NOT NULL DEFAULT '',\r\n    action TEXT NOT NULL DEFAULT '',\r\n    confidence TEXT NOT NULL DEFAULT '',\r\n    claim_kind TEXT NOT NULL DEFAULT 'forward',\r\n    evidence_text TEXT NOT NULL DEFAULT '',\r\n    evidence_index INTEGER NOT NULL DEFAULT 0,\r\n    parser_version TEXT NOT NULL,\r\n    created_at TEXT NOT NULL DEFAULT (datetime('now')), confidence_score REAL,\r\n    UNIQUE(post_id, ticker, bias, claim_kind, evidence_index, parser_version)\r\n)"
  },
  {
   "type": "table",

@@ -1572,7 +1572,11 @@ CREATE TABLE IF NOT EXISTS x_signals (
     ticker TEXT NOT NULL,
     bias TEXT NOT NULL DEFAULT '',
     action TEXT NOT NULL DEFAULT '',
+    -- low | medium | high, from the shared engine
     confidence TEXT NOT NULL DEFAULT '',
+    -- the shared engine's score, 0..1. This is what the ledger reads,
+    -- and the transcript family writes the same shape.
+    confidence_score REAL,
     claim_kind TEXT NOT NULL DEFAULT 'forward',
     evidence_text TEXT NOT NULL DEFAULT '',
     evidence_index INTEGER NOT NULL DEFAULT 0,
