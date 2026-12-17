@@ -20,6 +20,7 @@
  */
 
 const { callRow } = require('../callRow');
+const { READING, rowsForReading } = require('../readings');
 
 /**
  * The calls of one Discord source, from its episodes.
@@ -36,7 +37,7 @@ function readDiscordCalls(db, entry) {
     ORDER BY id
   `).all(entry.episode_source || entry.source_id.replace(/^discord:/, ''));
 
-  // ONE BASIS PER SOURCE.
+  // ONE BASIS PER SOURCE, AND THE ONE THAT ANSWERS THIS QUESTION.
   //
   // Drendel's book is read TWICE: a daily "Portfolio" post (a state) and
   // his trade messages (events). They are kept apart by `basis` ON
@@ -44,9 +45,11 @@ function readDiscordCalls(db, entry) {
   // episodes for 435 positions, and ~174 duplicate holdings in the
   // ledger's vote.
   //
-  // The EVENTS are the reading a call comes from, so that is the one.
-  const actions = rows.filter((row) => String(row.basis || '') === 'actions');
-  const used = actions.length ? actions : rows;
+  // The EVENTS are the reading a CALL comes from, so that is the one --
+  // and the policy that says so lives in `src/sources/readings.js`, with
+  // the desk's opposite choice (the STATE reading, for the book) in the
+  // same place, so the two cannot drift apart.
+  const used = rowsForReading(rows, READING.CALL);
 
   return used.map((row) => callRow({
     source_id: entry.source_id,

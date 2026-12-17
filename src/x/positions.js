@@ -217,6 +217,41 @@ function episodesFromPartialSnapshots(snapshots, actions = []) {
         const ticker = String(position.ticker || '');
         if (!ticker) continue;
         const key = `${account}|${subAccount}|${side}|${ticker}`;
+
+        // A STATEMENT OF THE OPPOSITE SIDE CLOSES THE POSITION THAT WAS
+        // OPEN.
+        //
+        // A mention is not an exit -- a trader does not say "I sold" every
+        // time he stops mentioning a name -- but a REVERSAL is: he was
+        // long and now he says he is short, so the long ended. Without
+        // this the desk shows him holding both sides of the same name at
+        // once, which is how 45 tickers ended up on both sides
+        // (measured 2026-12-16): short $AAPL on 2026-01-16 and long
+        // $AAPL on 2026-09-30 are two episodes with no link between
+        // them, and the desk cannot tell that from a position that is
+        // genuinely open on both sides.
+        const oppositeSide = side === 'long' ? 'short' : 'long';
+        const oppositeKey = `${account}|${subAccount}|${oppositeSide}|${ticker}`;
+        const opposite = open.get(oppositeKey);
+        // ONLY IF THE OPPOSITE SIDE IS OLDER. A post that states BOTH
+        // sides on the same day is a contradiction, and the rule for a
+        // contradiction is the one that already exists: close NOTHING
+        // (`test/xEpisodeRules.test.js`, "an exit with no side and TWO
+        // open sides closes nothing"). A wrong close is worse than a
+        // missing one.
+        if (opposite && opposite.entry_date < event.snapshot.as_of_date) {
+          opposite.exit_date = event.snapshot.as_of_date;
+          opposite.exit_weight = 0;
+          opposite.left_censored = false;
+          opposite.close_action = {
+            kind: 'reversed',
+            date: event.snapshot.as_of_date,
+            side,
+            evidence_text: 'the author stated the opposite side',
+          };
+          open.delete(oppositeKey);
+        }
+
         if (!open.has(key)) {
           const episode = {
             account,

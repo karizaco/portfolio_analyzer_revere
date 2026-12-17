@@ -4,18 +4,15 @@
 
 Ordered by what each one is worth.
 
-- **A REVERSAL IS NOT REPRESENTABLE IN THE X EPISODES.** A flip is a
-  CLOSE and an OPEN, and a mention never becomes an exit, so the desk
-  shows 45 tickers that Keith holds both ways at once — short $AAPL on
-  2026-01-16 and long $AAPL on 2026-09-30 are two open episodes, not
-  one. The fix is an implied close in `episodesFromPartialSnapshots`
-  (`src/x/positions.js`): when a post states the opposite side for a
-  ticker that is open, close the open episode on that date and open the
-  new one on it. The guardrails are in the answer I gave on 2026-12-15:
-  only when the side is stated for the SAME ticker, never for somebody
-  else, never from a question or a past-tense aside, and the inferred
-  close carries its evidence. This is the difference between "326
-  mentions" and a book.
+- **THE DISCORD SOURCES' MEASURED NUMBERS NEED RE-MEASURING.** The
+  shared episode builder folded a re-opening into the position that was
+  already live, so a name that was sold and bought again looked like one
+  long hold. Fixed 2026-12-16: the Discord episodes went **1,885 ->
+  2,394** and the average hold fell from 82.1 to 25.2 days (ariel-long),
+  65.9 to 15.2 (drendel) and 20.1 to 7.9 (hariseldon). **Every Discord
+  hit rate in the docs was measured over the merged episodes** -- drendel
+  58.9 % CI 51.5-65.9, the 57.4 %/54.5 % week/month figures, the
+  account curves. Run `npm run discord:analyze` and re-measure them.
 - **THE X OUTCOMES SHOULD USE THE SHARED PRICE PROVIDER.** They use the
   local cache only (`loadCachedCloses`), so a ticker the cache does not
   hold can never be scored: 273 of Keith's 399 claims are scoreable at

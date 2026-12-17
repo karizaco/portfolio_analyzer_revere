@@ -242,14 +242,18 @@ the list of instruments this corpus can actually be measured on.
 - **A mention is not a position.** 326 open rows for Keith, of which
   **56 were mentioned in the last 30 days**. The desk says so in its
   coverage row; the corpus does not pretend the other 270 are positions.
-- **A reversal is not representable.** The desk finds **45 tickers**
-  Keith holds both ways with both sides still open, and the evidence
-  shows most of them are real reversals -- short $AAPL on 2026-01-16 and
-  long $AAPL on 2026-09-30, long $GLD on 2026-11-10 and short $GLD on
-  2026-12-04. A flip is a CLOSE and an OPEN, and a mention never
-  becomes an exit, so the episode model cannot express it. That is the
-  next piece of work, and it is the difference between "326 mentions"
-  and a book.
+- **A reversal is now representable.** A statement of the opposite side
+  closes the position that was open, so the desk no longer shows Keith
+  holding both sides of a name at once. His both-sides tickers went
+  **45 → 35 → 0** (2026-12-16): the flip rule closed them, and the
+  remaining ones were one side from a mention and the other from a
+  trade -- a trade is not a holding, and the desk now reads the two
+  readings for what they are. The rules and the shared builder's
+  re-entry rule are in `docs/unified-positions-dashboard-plan.md` §9.
+- **The open rows are a book now, not a pile of mentions**: 160 open
+  rows, of which **36 were mentioned in the last 30 days**. The
+  coverage row says `unknown` and the freshness count says how far
+  apart they are.
 
 ---
 

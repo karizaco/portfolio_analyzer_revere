@@ -133,11 +133,30 @@ function main() {
     String(a.posted_at || a.as_of_date || a.session_date || '').localeCompare(String(b.posted_at || b.as_of_date || b.session_date || ''))
       || String(a.post_id || '').localeCompare(String(b.post_id || ''))
   ));
-  const actionEpisodes = episodesFromActions(chronologicalActions.map((a) => ({
-    ...a,
-    session_date: a.session_date || a.as_of_date,
-    account: account.handle,
-  })), { account: account.handle });
+  // THE CHAIN IS PER (TICKER, SIDE): a long and a short of one name are
+  // two positions, not one.
+  //
+  // It used to be per ticker alone, and the shared builder takes ONE
+  // side for a group -- so every action episode for a ticker took the
+  // side of its FIRST row, and a flip was lost. Measured on the corpus
+  // (2026-12-16): Keith McCullough's AAPL had a long mention open from
+  // 2026-02-05 and a short ACTION episode open from 2026-09-30, and the
+  // desk showed him holding both.
+  const actionGroups = new Map();
+  for (const action of chronologicalActions) {
+    if (!action.ticker) continue;
+    const key = `${action.ticker}|${action.side || 'long'}`;
+    if (!actionGroups.has(key)) actionGroups.set(key, []);
+    actionGroups.get(key).push(action);
+  }
+  const actionEpisodes = [];
+  for (const group of actionGroups.values()) {
+    actionEpisodes.push(...episodesFromActions(group.map((a) => ({
+      ...a,
+      session_date: a.session_date || a.as_of_date,
+      account: account.handle,
+    })), { account: account.handle, side: group[0].side || 'long' }));
+  }
   const partialEpisodes = episodesFromPartialSnapshots(partialSnapshots, chronologicalActions);
   const snapshotEpisodes = [...snapEpisodes, ...partialEpisodes];
   const actionOnlyEpisodes = actionEpisodes.filter((actionEpisode) => (

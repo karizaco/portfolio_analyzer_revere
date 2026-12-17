@@ -291,19 +291,23 @@ knows everything.
 | the Coverage tab | `src/report/unifiedDeskReport.js` | the coverage table, and the status on every rail entry. |
 | one row per person in a conflict | `tools/buildUnifiedDeskReport.js` | a person with three mentions of the same ticker on the same side is ONE side. The old code listed them three times, which read as three voices where there is one. |
 | a contradiction inside one desk | `tools/buildUnifiedDeskReport.js` | a person long and short the same ticker is not a conflict with the world; it is a contradiction inside one desk, and it is reported as such. |
-| the basis is chosen PER SOURCE | `src/desk/adapters.js` | the "one basis per source" filter was applied to the WHOLE TABLE: because Drendel's is the only source with a snapshot reading, it answered "yes" and then read only Drendel's rows. Ariel, HariSeldon and Plechac vanished from the desk: **11 people became 4**. |
+| the basis is chosen PER SOURCE | `src/sources/readings.js` | the "one basis per source" rule was applied to the WHOLE TABLE: because Drendel's is the only source with a snapshot reading, it answered "yes" and then read only Drendel's rows. Ariel, HariSeldon and Plechac vanished from the desk: **11 people became 4**. The policy itself now lives in ONE module, `src/sources/readings.js`, with the ledger's opposite choice (the events reading, for a CALL) beside the desk's (the state reading, for the BOOK), so the two cannot drift apart. |
+| a NEW OPENING while a position is live is a NEW TRADE | `src/positions/episodes.js` | the shared builder folded it into the live episode, so the position kept its FIRST entry date and its LAST exit: a name that was sold and bought again looked like one long hold. Measured 2026-12-16: hariseldon had **168 openings of TSLA** and 105 episodes, drendel 20 openings of NBIS and 11 episodes, and the merged ones averaged **65.9 days**. After the fix the Discord episodes went **1,885 → 2,394** and the average hold fell to 25.2 days (ariel-long), 15.2 (drendel) and 7.9 (hariseldon). |
+| `exit_date` means CLOSED | `src/positions/episodes.js` | it was filled with the MARK date for a position that was still open, so "exit_date is set" and "the position is closed" were two questions with the same answer. The Discord report counts `exit_date <> ''` as CLOSED episodes, so its hit rate was measured over positions that were still open. The mark price lives in `exit_price_at`, where it was always meant to be. |
+| a statement of the OPPOSITE side closes the position that was open | `src/x/positions.js` | a mention is not an exit, but a reversal is: he was long and now he says he is short. Without it the desk showed Keith McCullough holding **both sides of 45 tickers at once**. |
+| a trade is not a holding | `src/desk/adapters.js` | the X account publishes its positions twice -- the mentions and the trade verbs -- and reading both as holdings is how one side of a ticker came from a mention and the other from a trade. The action episodes are TRADES; the mention episodes are the HOLDINGS. |
+| ONE position, ONE row | `src/desk/adapters.js` | a person can publish the same position in two media. The desk is a book view, so the same position must not appear twice; the richer reading wins. |
+| the evidence and the freshness | `src/desk/adapters.js` | an episode knows the posts it came from but not their words. The X reading now carries the post's own words and its URL, and a holding is dated by its LAST MENTION, because an episode opened in January and never mentioned again is not a position today. |
 | the evidence and the freshness | `src/desk/adapters.js` | an episode knows the posts it came from but not their words. The desk's evidence drawer said only "GLD long open 2026-12-10", and the macro context had nothing to read a regime tag from. The X reading now carries the post's words and its URL. |
 | the as-of date is the LAST MENTION | `src/desk/adapters.js` | a holding dated by its first mention cannot say that the author stopped mentioning it. Keith has 332 open rows and only **42 mentioned in the last 30 days**; that is the scale of his book, and the date now shows it. |
 | tests | `test/unifiedDesk.test.js` | the coverage contract, the conflict arithmetic, the regime extraction, and the payload keys. |
 
-**The desk's numbers were also stale.** The `desk_holdings` /
-`desk_trades` rows in `data/derived/` and in `data/unified_desk.html`
-were written on 2026-12-13 by the PRE-`7078c9a` adapter, which read all
-three X tables and so published the same opening three times. Proof in
-the data: the holdings carried `ref_table='x_positions'` and the trades
-mixed `x_episodes` with `x_trade_actions`. The current adapter reads the
-episodes and nothing else, and `npm run desk` from `main` is what
-replaces them.
+**The desk after the fixes (2026-12-16):** 394 holdings over 11 people
+(one row per POSITION, not per mention), 4,653 trades, **22 conflicts of
+which 1 is a contradiction** -- down from 56 conflicts and 45
+contradictions before. Keith McCullough's both-sides tickers went
+**45 → 35 → 0**: the flip rule closed them, and the remaining ones were
+one side from a mention and the other from a trade.
 
 **And the other X accounts needed their episodes built.** The adapter
 reads `x_episodes`, and only Keith's had been built: the other four

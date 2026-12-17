@@ -8,6 +8,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { holdingRow, tradeRow, PARSER_VERSION } = require('./rows');
+const { READING, rowsForReading } = require('../sources/readings');
 
 function tableExists(db, name) {
   try {
@@ -93,9 +94,10 @@ function readDiscord(db) {
   // and Plechac have no snapshot reading at all, so they disappeared
   // from the desk entirely: 11 people became 4.
   //
-  // So the question is asked OF EACH SOURCE: a source with a snapshot
-  // reading is read from it, a source with only events is read from
-  // them, and a source with neither is read from what it has.
+  // So the question is asked OF EACH SOURCE, and the policy that says
+  // which reading answers which question is in `src/sources/readings.js`
+  // -- where the LEDGER's opposite choice lives too, so the two readers
+  // cannot drift apart.
   const bySource = new Map();
   for (const row of rows) {
     const name = String(row.source_name || '');
@@ -104,11 +106,7 @@ function readDiscord(db) {
   }
   const used = [];
   for (const list of bySource.values()) {
-    const snapshots = list.filter((row) => String(row.basis || '') === 'snapshots');
-    const actions = list.filter((row) => String(row.basis || '') === 'actions');
-    if (snapshots.length) used.push(...snapshots);
-    else if (actions.length) used.push(...actions);
-    else used.push(...list);
+    used.push(...rowsForReading(list, READING.BOOK));
   }
   for (const row of used) {
     const meta = mapDiscordSource(row.source_name);
@@ -277,8 +275,17 @@ function readX(db) {
         url,
       }));
     } else {
-      // A holding is a position that is STILL OPEN. A closed episode is a
-      // trade, not a holding.
+      // A holding is a position that is STILL OPEN, and it comes from
+      // the STATE reading.
+      //
+      // This account publishes its positions TWICE: the mentions (what he
+      // says he holds) and the trade verbs (what he says he did). They
+      // are two readings of one book, and a trade is not a holding -- so
+      // the action episodes are TRADES and the mention episodes are the
+      // HOLDINGS. Reading both as holdings is how the desk ended up
+      // showing Keith McCullough holding both sides of 35 tickers at
+      // once: one side from a mention, the other from a trade.
+      if (String(row.source || '') === 'actions') continue;
       //
       // The AS-OF DATE IS THE LAST MENTION, not the first. An episode
       // that was opened in January and never mentioned again is not a
@@ -423,7 +430,54 @@ function projectAll(db) {
     holdings.push(...part.holdings);
     trades.push(...part.trades);
   }
-  return { holdings, trades, parser_version: PARSER_VERSION };
+  return { holdings: dedupeBook(holdings), trades, parser_version: PARSER_VERSION };
+}
+
+/**
+ * ONE POSITION, ONE ROW.
+ *
+ * A person can publish the same position in two media -- Plechac's
+ * Discord book and his podcast book describe the same holdings -- and
+ * the desk is a BOOK view, so the same position must not appear twice.
+ *
+ * The registry's FAMILY is what says "one person": the desk's rows carry
+ * the family of the source they came from, and two rows of one book from
+ * two sources of one family are the same position said twice.
+ *
+ * The row kept is the one with the most evidence -- the richer reading
+ * wins -- and the desk's coverage row counts what was dropped, so the
+ * reader can see that a book was read twice.
+ *
+ * @param {object[]} holdings
+ * @returns {object[]}
+ */
+function dedupeBook(holdings) {
+  const groups = new Map();
+  for (const row of holdings || []) {
+    const key = [
+      String(row.person_key || ''),
+      String(row.ticker || ''),
+      String(row.side || ''),
+    ].join('|');
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(row);
+  }
+  const out = [];
+  for (const group of groups.values()) {
+    if (group.length === 1) { out.push(group[0]); continue; }
+    // The richer reading wins: the one with a size, then the one with
+    // evidence, then the first.
+    const ranked = [...group].sort((a, b) => {
+      const sizeA = a.qty_value == null ? 0 : 1;
+      const sizeB = b.qty_value == null ? 0 : 1;
+      if (sizeA !== sizeB) return sizeB - sizeA;
+      const evA = (a.evidence_text || '').length;
+      const evB = (b.evidence_text || '').length;
+      return evB - evA;
+    });
+    out.push(ranked[0]);
+  }
+  return out;
 }
 
 module.exports = {

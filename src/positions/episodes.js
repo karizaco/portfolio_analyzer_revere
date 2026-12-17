@@ -180,16 +180,50 @@ function episodesFromActions(actions, options = {}) {
     let size = null;
     for (const row of rows) {
       const date = row.session_date || String(row.posted_at).slice(0, 10);
-      const open = (row.action === 'open' || row.action === 'add') && !episode;
-      if (row.action === 'open' || row.action === 'add') {
+      if (row.action === 'open') {
+        // A NEW OPENING while a position is live is a NEW TRADE.
+        //
+        // It used to be folded into the live episode, and the fold was
+        // invisible: the position kept its FIRST entry date and its LAST
+        // exit, so a name that was sold and bought again looked like one
+        // long hold. Measured on the corpus (2026-12-16): hariseldon had
+        // 168 openings of TSLA and 105 episodes, and drendel had 20
+        // openings of NBIS and 11 episodes -- and the episodes that
+        // survived carried a holding period of 65.9 days on average,
+        // because they ran from the first opening to the last closing.
+        //
+        // So the position that was live ENDS when the new one begins.
+        // The exit date is the new opening's date: that is the event that
+        // is actually observed, and the exact closing moment is not
+        // stated anywhere.
+        if (episode) {
+          episode.exit_date = date;
+          episode.exit_weight = 0;
+          episode.exit_action = 'reopened';
+          out.push(episode);
+          episode = null;
+          size = null;
+        }
+        episode = {
+          account: options.account || '', entry_date: date, entry_price: row.price, entry_weight: row.size_pct,
+          exit_date: '', exit_price: null, implied_open: false, is_new: true,
+          left_censored: false, side, sub_account: options.sub_account || '', ticker, actions: [],
+        };
+        size = row.size_pct;
+        episode.actions.push(row);
+        continue;
+      }
+      if (row.action === 'add') {
         if (!episode) {
+          // An addition with no position is a position: he says "added
+          // 2%" and that is a holding.
           episode = {
             account: options.account || '', entry_date: date, entry_price: row.price, entry_weight: row.size_pct,
-            exit_date: '', exit_price: null, implied_open: row.action === 'add', is_new: row.action === 'open',
+            exit_date: '', exit_price: null, implied_open: true, is_new: false,
             left_censored: false, side, sub_account: options.sub_account || '', ticker, actions: [],
           };
           size = row.size_pct;
-        } else if (row.action === 'add' && row.size_pct) {
+        } else if (row.size_pct) {
           size = size === null ? row.size_pct : Math.min(100, size + row.size_pct);
           episode.entry_weight = episode.entry_weight === null ? row.size_pct : episode.entry_weight;
         }
@@ -254,7 +288,19 @@ function priceEpisode(episode, priceAt, markDate, options = {}) {
     ...episode,
     direction,
     entry_price_at: entryPrice,
-    exit_date: exitDate || '',
+    // `exit_date` MEANS CLOSED, and only that.
+    //
+    // It used to be filled with the MARK date for a position that was
+    // still open, so "exit_date is set" and "the position is closed"
+    // were two different questions with the same answer -- and three
+    // readers had to learn the difference separately. One of them
+    // published a close for every open position, and the Discord report
+    // counts `exit_date <> ''` as CLOSED episodes, so its hit rate was
+    // measured over positions that were still open.
+    //
+    // The mark price lives in `exit_price_at`, which is where it was
+    // always meant to be.
+    exit_date: episode.exit_date || '',
     exit_price_at: exitPrice,
     priced,
     return_pct: priced ? round(((exitPrice / entryPrice) - 1) * 100 * direction) : null,
