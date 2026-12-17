@@ -76,6 +76,16 @@ async function transcribeVideo(video, options, sttState) {
     }
 
     const covered = result.segments.reduce((max, segment) => Math.max(max, Number(segment.end_sec) || 0), 0);
+    const duration = Number(video.duration_sec || 0);
+    // A transcript that covers a sliver of the video is a failed request,
+    // not a result: Speechmatics returned 5 seconds of a 3-hour stream.
+    if (duration > 0 && covered < duration * 0.9) {
+      return {
+        error: `${result.provider} covered ${Math.round(covered)}s of ${Math.round(duration)}s`,
+        ok: false,
+        video_id: video.video_id,
+      };
+    }
     const record = {
       channel: 'lancebreitstein',
       checksum: transcriptChecksum(result.segments),
