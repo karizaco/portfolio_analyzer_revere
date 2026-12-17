@@ -86,6 +86,21 @@ async function transcribeVideo(video, options, sttState) {
         video_id: video.video_id,
       };
     }
+    // Coverage is the TIME SPAN, so ten words spread over ten minutes would
+    // pass it. Density is the second check: the lowest rate in the corpus is
+    // 113 words a minute, and speech under 60 a minute is a failed request.
+    const words = result.segments.reduce(
+      (count, segment) => count + String(segment.text || '').split(/\s+/).filter(Boolean).length,
+      0,
+    );
+    const wordsPerMinute = duration > 0 ? words / (duration / 60) : 0;
+    if (duration > 0 && wordsPerMinute < 60) {
+      return {
+        error: `${result.provider} returned ${words} words for ${Math.round(duration / 60)} minutes`,
+        ok: false,
+        video_id: video.video_id,
+      };
+    }
     const record = {
       channel: 'lancebreitstein',
       checksum: transcriptChecksum(result.segments),
@@ -100,6 +115,7 @@ async function transcribeVideo(video, options, sttState) {
       segments: result.segments,
       title: video.title || '',
       video_id: video.video_id,
+      word_count: words,
     };
     fs.mkdirSync(TRANSCRIPTS_DIR, { recursive: true });
     fs.writeFileSync(path.join(TRANSCRIPTS_DIR, `${video.video_id}.json`), `${JSON.stringify(record, null, 2)}\n`, 'utf8');

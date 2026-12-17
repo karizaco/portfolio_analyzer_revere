@@ -544,8 +544,9 @@ the fallback is Speechmatics, which still has its free credit.
 `tools/fetchLancebTranscripts.js` transcribes through `src/transcript/stt`
 and writes the transcripts to `data/video_pipeline/transcripts/`, tracked,
 the same place as Komar's. The decision (2026-12-16): the transcripts are
-committed. Komar's 116 transcripts measure 137.7 KB per hour in this
-format, so 33.9 hours is about 4.6 MB, under the 5 MB bound set for it. Two videos, 11.4 minutes, about $0.03:
+committed. The corpus measured 3.9 MB for 106 of 108 videos, and the
+decision (2026-12-17) is that its size is not a bound: the only limits are
+GitHub's, a 50 MB warning and a 100 MB refusal per file. Two videos, 11.4 minutes, about $0.03:
 
 | video | result |
 |---|---|
