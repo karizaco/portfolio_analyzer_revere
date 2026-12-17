@@ -1,0 +1,111 @@
+{
+  "route": "browser",
+  "handle": "keithmccullough",
+  "status": "ok",
+  "stop_reason": "",
+  "message": "2 window(s) left for the next session (cap 8 per session)",
+  "retry_at": null,
+  "windows": [
+    {
+      "id": 520,
+      "start": "2026-04-06",
+      "end": "2026-04-13",
+      "kind": "originals",
+      "status": "complete",
+      "posts": 275,
+      "scrolls": 96,
+      "end_reason": "passed_start",
+      "fidelity": "full"
+    },
+    {
+      "id": 519,
+      "start": "2026-04-13",
+      "end": "2026-04-20",
+      "kind": "originals",
+      "status": "complete",
+      "posts": 114,
+      "scrolls": 42,
+      "end_reason": "passed_start",
+      "fidelity": "full"
+    },
+    {
+      "id": 518,
+      "start": "2026-04-20",
+      "end": "2026-04-27",
+      "kind": "originals",
+      "status": "partial",
+      "posts": 160,
+      "scrolls": 80,
+      "end_reason": "exhausted",
+      "fidelity": "full"
+    },
+    {
+      "id": 517,
+      "start": "2026-04-27",
+      "end": "2026-05-01",
+      "kind": "originals",
+      "status": "complete",
+      "posts": 171,
+      "scrolls": 70,
+      "end_reason": "passed_start",
+      "fidelity": "full"
+    },
+    {
+      "id": 516,
+      "start": "2026-05-01",
+      "end": "2026-05-04",
+      "kind": "originals",
+      "status": "complete",
+      "posts": 140,
+      "scrolls": 44,
+      "end_reason": "passed_start",
+      "fidelity": "full"
+    },
+    {
+      "id": 515,
+      "start": "2026-05-04",
+      "end": "2026-05-11",
+      "kind": "originals",
+      "status": "complete",
+      "posts": 300,
+      "scrolls": 115,
+      "end_reason": "passed_start",
+      "fidelity": "full"
+    },
+    {
+      "id": 514,
+      "start": "2026-05-11",
+      "end": "2026-05-18",
+      "kind": "originals",
+      "status": "complete",
+      "posts": 276,
+      "scrolls": 110,
+      "end_reason": "passed_start",
+      "fidelity": "full"
+    },
+    {
+      "id": 513,
+      "start": "2026-05-18",
+      "end": "2026-05-25",
+      "kind": "originals",
+      "status": "partial",
+      "posts": 80,
+      "scrolls": 40,
+      "end_reason": "exhausted",
+      "fidelity": "full"
+    }
+  ],
+  "posts_seen": 1516,
+  "posts_new": 940,
+  "posts_filtered": 190,
+  "posts_other_user": 0,
+  "run_id": 161,
+  "concurrency": 1,
+  "allowance": {
+    "limit": 50,
+    "remaining": 49,
+    "reset_at": "2026-12-13T20:05:40.000Z",
+    "lowest_remaining": 33,
+    "responses_with_allowance": 79
+  }
+}

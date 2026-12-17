@@ -128,6 +128,7 @@ when a tracked doc is missing from this page.
 | `docs/history/agents-md-only-sections-2026-12-12.md` | what only the old AGENTS.md had (partly superseded) |
 | `docs/CODEX_MIGRATION.md` | the Codex migration notes (historical: AGENTS.md is now the shared core) |
 | `docs/codex-migrated-memory/` | an agent's memory notes as of 2026-11-12 (historical) |
+| `docs/handoff-2026-11-17.md` | a session handoff from 2026-11-17 (historical: the state of the tree and the scratch files that were left alone) |
 
 ## Where new material goes
 

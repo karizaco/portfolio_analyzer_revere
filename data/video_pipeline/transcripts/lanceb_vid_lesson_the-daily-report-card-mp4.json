@@ -1,0 +1,874 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "19ba2b610509786adfc5e2445c5637a6",
+  "covered_sec": 797,
+  "duration_sec": 803.05,
+  "fetched_at": "2026-12-16T17:23:56.606Z",
+  "kind": "lesson",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 143,
+  "segments": [
+    {
+      "start_sec": 8.1,
+      "end_sec": 14.35,
+      "text": "What I find so often with struggling traders is their frustration of not having any clear direction.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 14.66,
+      "end_sec": 20.95,
+      "text": "They don't know what their main focus should be, and they have no thoughts as to where the value of their time is best spent.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 20.95,
+      "end_sec": 25.48,
+      "text": "They find themselves making the same mistake month after month.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 25.58,
+      "end_sec": 28.76,
+      "text": "Unsure whether they've even made any real progress.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 29.9,
+      "end_sec": 30.76,
+      "text": "Sound familiar?",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 31.4,
+      "end_sec": 42.52,
+      "text": "The real error they're making is they haven't taken the time to reflect on what the most important specific area is that they need to work on, and they have no method of knowing whether they're achieving it.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 43.14,
+      "end_sec": 49.497,
+      "text": "One of the essential parts of meta-learning is having a clear direction for whatever goal you have your sights set on.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 49.497,
+      "end_sec": 59.04,
+      "text": "Implementing a daily report card was the best practice that helped take me from being a top 10 trader to then take the #1 spot at Trillium.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 59.04,
+      "end_sec": 61.56,
+      "text": "So what is a Daily Report Card?",
+      "confidence": 0.877
+    },
+    {
+      "start_sec": 62.24,
+      "end_sec": 68.2,
+      "text": "The Daily Report Card is a daily review process done with the goal of efficiently improving one's trading.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 68.73,
+      "end_sec": 79.64,
+      "text": "This structured review pushes the trader to identify the most important aspect of their trading, and it forces them to reflect and work consciously towards their progress each day.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 80.67,
+      "end_sec": 84,
+      "text": "One foundational piece of meta-learning is deliberate practice.",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 84.93,
+      "end_sec": 89.58,
+      "text": "You need to have an intention and purpose every single trading session.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 90.24,
+      "end_sec": 96.03,
+      "text": "Tiger Woods is famously known for never swinging the golf club without reflecting on the shot taken.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 96.47,
+      "end_sec": 99.18,
+      "text": "He was never mindlessly hitting balls at the range.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 99.73,
+      "end_sec": 103.82,
+      "text": "Similarly, each trading session needs purpose and a direction.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 104.55,
+      "end_sec": 109.5,
+      "text": "A lot of traders in 2022 struggled to adjust their trading to the new market regime.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 109.94,
+      "end_sec": 116.07,
+      "text": "The breakouts and momentum plays to the long side that were so effective in the prior years were no longer working.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 116.7,
+      "end_sec": 123.3,
+      "text": "Those that were following the process of daily review and reflection were so much quicker to adapt and change their trading.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 124.41,
+      "end_sec": 132.31,
+      "text": "Most importantly, the daily report card helps you track your accomplishments and visually see and feel the progress you're making.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 133.05,
+      "end_sec": 140.39,
+      "text": "Provided free as part of this course is the template that I have used for many years for you to use or alter as needed.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 141.19,
+      "end_sec": 143.12,
+      "text": "Let's dive into the logic behind it.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 143.68,
+      "end_sec": 148.36,
+      "text": "First off, I'm starting with the date and a simple grade of A through F.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 149.35,
+      "end_sec": 152.16,
+      "text": "Feel free to do whatever system makes sense to you.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 152.61,
+      "end_sec": 154.96,
+      "text": "Let's circle back to what I was discussing earlier.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 155.44,
+      "end_sec": 159.6,
+      "text": "It's crucial to identify one goal you want to focus your sights on.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 159.97,
+      "end_sec": 164.32,
+      "text": "I have so many people ask me if they can focus on multiple goals at once.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 165.16,
+      "end_sec": 171.4,
+      "text": "I strongly urge from my own experience and the many people that I've trained to establish just one at a time.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 171.87,
+      "end_sec": 175.94,
+      "text": "Keep in mind, this goal should not be P&L or outcome-focused.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 176.61,
+      "end_sec": 179.96,
+      "text": "Think about what you are trying to improve in your trading process.",
+      "confidence": 0.959
+    },
+    {
+      "start_sec": 180.2,
+      "end_sec": 181.32,
+      "text": "Am I overtrading?",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 181.63,
+      "end_sec": 184.2,
+      "text": "Do I want to be more deliberate with my sizing?",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 184.59,
+      "end_sec": 187.16,
+      "text": "Am I not involved enough in certain setups?",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 187.46,
+      "end_sec": 189.88,
+      "text": "Am I missing important clues on the Level 2?",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 190.33,
+      "end_sec": 193.64,
+      "text": "Figure out your goal and then break it down with solutions.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 193.95,
+      "end_sec": 200.5,
+      "text": "If, for example, overtrading is your issue, you can create a goal that only allows you 5 trades each day.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 201.13,
+      "end_sec": 211.46,
+      "text": "When you're going in and reviewing your daily report card at the end of the day, you grade yourself solely based on if you accomplished that one chosen goal for the day, not your P&L.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 212.3,
+      "end_sec": 217.94,
+      "text": "The grade isn't based on whether you were green or red, made a lot of money or made none.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 218.82,
+      "end_sec": 223.06,
+      "text": "It is solely based on did I make progress today at my goal.",
+      "confidence": 0.953
+    },
+    {
+      "start_sec": 224.11,
+      "end_sec": 226.57,
+      "text": "That covers the goal aspect of the daily report card.",
+      "confidence": 0.951
+    },
+    {
+      "start_sec": 227.3,
+      "end_sec": 232.17,
+      "text": "Below, I have a small section of reminders or any aphorisms you want to make to yourself.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 232.68,
+      "end_sec": 237.29,
+      "text": "These were things that I just felt were always good to read over pre-market and refresh my mind on.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 238.24,
+      "end_sec": 245.13,
+      "text": "This can be anything, like listening to the intraday chart or the Level 2, game planning various situations, or etc.",
+      "confidence": 0.934
+    },
+    {
+      "start_sec": 245.93,
+      "end_sec": 249.85,
+      "text": "Whatever is most applicable as a reminder to you and your trading.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 250.21,
+      "end_sec": 255.45,
+      "text": "The following section is equally as important as the goal: a breakdown of the day.",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 256.38,
+      "end_sec": 266.96,
+      "text": "I would grade myself based on each block of time starting from 9:30 to 11 AM, 11 AM to noon, noon to 2, and finally 2 to 4 PM.",
+      "confidence": 0.956
+    },
+    {
+      "start_sec": 267.99,
+      "end_sec": 275.7,
+      "text": "The beauty of this is that it allows you to catch snowballing bad habits before they spiral into larger, more drastic negative outcomes.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 275.96,
+      "end_sec": 285.06,
+      "text": "The true beauty of the day being broken down into so many segments is that even if you fail in one, you can still win the day by doing much better in the subsequent blocks.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 285.68,
+      "end_sec": 288.88,
+      "text": "When I refer to temp, that relates to my morning temperature.",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 289.23,
+      "end_sec": 293.19,
+      "text": "This isn't the literal sense of my temperature being 97.1 degrees.",
+      "confidence": 0.964
+    },
+    {
+      "start_sec": 293.45,
+      "end_sec": 296.74,
+      "text": "It's based on how am I feeling mentally that morning.",
+      "confidence": 0.963
+    },
+    {
+      "start_sec": 297.69,
+      "end_sec": 298.57,
+      "text": "Am I focused?",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 299.01,
+      "end_sec": 299.94,
+      "text": "Did I sleep well?",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 300.43,
+      "end_sec": 301.38,
+      "text": "Do I feel good?",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 301.65,
+      "end_sec": 303.63,
+      "text": "And am I ready to attack the day?",
+      "confidence": 0.921
+    },
+    {
+      "start_sec": 304.43,
+      "end_sec": 308.29,
+      "text": "With sleep, I would track how well I slept using the Oura Ring.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 308.52,
+      "end_sec": 315.41,
+      "text": "And so between all these factors, I would grade myself and how much I wanted to risk each day based on what we just discussed.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 315.99,
+      "end_sec": 320.61,
+      "text": "Sleep is an entirely separate topic I'll be drilling down into in a separate video.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 321.27,
+      "end_sec": 332.66,
+      "text": "If I was tired, sick, stressed out, or even hungover, in no way would I want to risk the same amount as if I was very well rested feeling great and on a positive streak.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 333.09,
+      "end_sec": 339.37,
+      "text": "At 11 AM, I would reflect on what happened between 9:30 to 11 to catch any potential snowballs.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 339.83,
+      "end_sec": 341.348,
+      "text": "What is my grade this morning?",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 341.39,
+      "end_sec": 343.26,
+      "text": "Was I sticking to the play of the day?",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 343.49,
+      "end_sec": 344.94,
+      "text": "Was I sizing properly?",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 345.33,
+      "end_sec": 349.34,
+      "text": "Was I focusing on the trades that were going in my favor?",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 349.49,
+      "end_sec": 355.26,
+      "text": "I'd add any relevant comments or notes I might have and do the same for the remaining segments throughout the day.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 356.02,
+      "end_sec": 360.31,
+      "text": "At day's end, I would take the time to reflect on what I learned or improved upon.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 361.06,
+      "end_sec": 367.27,
+      "text": "Again, the beauty of this structure is that this makes sure that every single day I was learning something.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 367.87,
+      "end_sec": 372.15,
+      "text": "It doesn't matter how frustrated I was or how slow the day might have been.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 373.23,
+      "end_sec": 381.93,
+      "text": "Even if there were zero opportunities, I would make sure to fill this portion out because there is always something to learn if you take the time to do it.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 382.63,
+      "end_sec": 384.25,
+      "text": "Changes I need to make from today.",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 384.66,
+      "end_sec": 390.73,
+      "text": "This aspect of the daily report card is a narrower view into what you did today that you can change tomorrow.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 391.34,
+      "end_sec": 392.97,
+      "text": "Maybe I've started to overtrade.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 393.48,
+      "end_sec": 396.4,
+      "text": "Maybe I'm being over-aggressive because I've been on a hot streak.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 397.09,
+      "end_sec": 407.05,
+      "text": "This is essentially where I would write down changes I needed to be cognizant of that I would want to correct for the next trading session, along with some solutions and an overview for the day.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 408.43,
+      "end_sec": 416.09,
+      "text": "Overview was really my miscellaneous section that could cover anything from what had distracted me, what are some of the market trends I'm seeing, or more.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 417.3,
+      "end_sec": 418.58,
+      "text": "Easiest 50K.",
+      "confidence": 0.936
+    },
+    {
+      "start_sec": 419.24,
+      "end_sec": 428.66,
+      "text": "So 50K might not be the right number for you, but for me, I really wanted to identify what was the one trade that day that I would have really made a nice mark on.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 429.9,
+      "end_sec": 433.14,
+      "text": "To clarify, I'm not saying the biggest trade of that day.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 433.47,
+      "end_sec": 441.72,
+      "text": "Sure, there might be huge opportunities, but this section was really focused on the easiest money for me and directly linked to my playbook.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 442.47,
+      "end_sec": 448.66,
+      "text": "So often people get seduced by where the biggest money was, but that oftentimes is a mistake.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 449.35,
+      "end_sec": 457.96,
+      "text": "Many fail to think about the concept that return on investment might be way more favorable in the really easy layup trades, which often get overlooked.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 459.12,
+      "end_sec": 462.17,
+      "text": "The last section was where I would list the tickers I traded.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 462.65,
+      "end_sec": 465.53,
+      "text": "This is where I'd write up any important trade of the day.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 465.92,
+      "end_sec": 469.77,
+      "text": "The level of detail would be determined by how important and large the play was.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 470.27,
+      "end_sec": 475.37,
+      "text": "Of course, if it was a slower day, I would exclude this section to save myself time.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 475.76,
+      "end_sec": 484.49,
+      "text": "I followed this template for many years throughout my trading career, and it only helped accelerate my development, consistency, and adaptability.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 485.11,
+      "end_sec": 490.46,
+      "text": "When completing the daily report card, it's important to always keep these big picture questions in mind.",
+      "confidence": 0.944
+    },
+    {
+      "start_sec": 490.46,
+      "end_sec": 495.45,
+      "text": "Based on the whole trading day, what is the most important thing for you to carry forward?",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 495.98,
+      "end_sec": 497.92,
+      "text": "Is there some critical lesson you learned?",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 498.65,
+      "end_sec": 501.46,
+      "text": "Or is there some critical lesson you need to avoid?",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 502.18,
+      "end_sec": 506.82,
+      "text": "Whatever it might be, what can you take away from today and carry into tomorrow?",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 507.13,
+      "end_sec": 510.1,
+      "text": "Now let me share with you some advanced tactics for these.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 510.87,
+      "end_sec": 522.2,
+      "text": "I cannot recommend enough to developing traders, experienced traders, and everyone in between to find a trading pod to share your daily report cards with each day and vice versa.",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 522.75,
+      "end_sec": 526.26,
+      "text": "This small idea multiplies learning for all parties involved.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 526.67,
+      "end_sec": 531.4,
+      "text": "I think that one of the biggest things that helped me get to the top was using this practice.",
+      "confidence": 1
+    },
+    {
+      "start_sec": 531.79,
+      "end_sec": 538.12,
+      "text": "I was constantly sharing my daily report card with two other top traders every single day for years.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 538.91,
+      "end_sec": 542.2,
+      "text": "Not only would I send them mine, but then I'd be able to read theirs.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 542.83,
+      "end_sec": 550.04,
+      "text": "Immediately, I am able to get into the brains of two other top guys and see things like: What were their best trades?",
+      "confidence": 0.94
+    },
+    {
+      "start_sec": 550.54,
+      "end_sec": 551.42,
+      "text": "What are they learning?",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 552.08,
+      "end_sec": 553.32,
+      "text": "What are they improving on?",
+      "confidence": 1
+    },
+    {
+      "start_sec": 553.82,
+      "end_sec": 555.64,
+      "text": "What trends are they spotting?",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 555.83,
+      "end_sec": 557.48,
+      "text": "What habits are they implementing?",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 557.63,
+      "end_sec": 560.28,
+      "text": "And what solutions did they come up with?",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 560.67,
+      "end_sec": 563.67,
+      "text": "Then I can take that and apply it to my own trading.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 564.35,
+      "end_sec": 569.57,
+      "text": "For the same effort, you're getting 3 times the benefit and learning 3 times as fast.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 570.02,
+      "end_sec": 575.09,
+      "text": "If you discover an issue within your trading, always include solution-based reflections.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 575.6,
+      "end_sec": 586.05,
+      "text": "If you come to the conclusion that you're overtrading and you simply identify this problem but don't propose any solutions, you've done an important step, but you're missing half the battle.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 586.73,
+      "end_sec": 591.79,
+      "text": "You need to figure out what you're going to do to fix this problem or over the next few trading days.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 592.33,
+      "end_sec": 597.26,
+      "text": "As silly as it may sound, I highly recommend using your daily report card to celebrate your wins.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 597.51,
+      "end_sec": 603.5,
+      "text": "Regarding habits, BJ Fogg of Stanford says that the most important thing to cement them is to celebrate them.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 603.95,
+      "end_sec": 609.42,
+      "text": "Whether it's a dumb little hurrah or a pat on the back, schedule this into your routine and make it a win.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 609.96,
+      "end_sec": 618.17,
+      "text": "Back in his writing days, Jerry Seinfeld used to say, \"Don't break the chain.\" Consistency is everything in this practice.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 618.74,
+      "end_sec": 625.07,
+      "text": "So many traders find success when doing this, but abandon all common practices once they find that success.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 625.66,
+      "end_sec": 629.47,
+      "text": "Don't abandon what got you here in the first place and make it your own.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 630.29,
+      "end_sec": 633.55,
+      "text": "This is what worked for me, but that doesn't mean it's going to work for everyone.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 634,
+      "end_sec": 639.07,
+      "text": "Figure out what tweaks you can make, share it with someone, and let's all help each other get better.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 639.67,
+      "end_sec": 645.07,
+      "text": "One of the frequently asked questions I get regarding the daily report card is, when do you change the goals?",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 645.46,
+      "end_sec": 647.76,
+      "text": "Do you move on once you've mastered that goal?",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 648.68,
+      "end_sec": 650.96,
+      "text": "This is a really great question because it's quite valid.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 651.75,
+      "end_sec": 658.72,
+      "text": "I would say that I change my daily report card goal when it is no longer the highest return on investment goal for me.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 659.53,
+      "end_sec": 670.23,
+      "text": "For example, if my issue is overtrading and that is currently my highest focus, that doesn't mean that if I ever have an extra trade or lose willpower that I shouldn't move on, right?",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 670.72,
+      "end_sec": 682.2,
+      "text": "If I've reduced my overtrading to an amount where it no longer is the most beneficial thing towards my trading progress and I should pivot to sizing or something else, then that's what I need to do.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 682.6,
+      "end_sec": 687.16,
+      "text": "Make the call and recognize that perfection is the enemy of a lot of progress.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 687.36,
+      "end_sec": 692.84,
+      "text": "And I've gone far enough with this goal that it's not worth my highest level of attention anymore.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 693.47,
+      "end_sec": 699.56,
+      "text": "Circling back to another frequently asked question: Are you sure I shouldn't have multiple goals at once?",
+      "confidence": 0.958
+    },
+    {
+      "start_sec": 700.51,
+      "end_sec": 705.2,
+      "text": "Many people try this, and explaining the psychology behind this is way beyond my intelligence.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 705.82,
+      "end_sec": 711.2,
+      "text": "But the research backs up the fact that people do much better with one goal at a time.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 712.01,
+      "end_sec": 718,
+      "text": "If you do one goal at a time, maybe each goal takes you between 3 and 4 weeks before you move on.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 718.7,
+      "end_sec": 725.84,
+      "text": "If I were to try and do 3 goals at once, 4 or 5 months later, you've done none of them to the point that you would have otherwise.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 726.56,
+      "end_sec": 731.04,
+      "text": "Keep in mind, some goals can be incredibly difficult to reprogram.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 731.32,
+      "end_sec": 736.02,
+      "text": "Especially under the pressure of real-time trading, which can be very fast-paced.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 736.92,
+      "end_sec": 743.25,
+      "text": "Some goals might take a lot more reps and a lot more time than others, anywhere from weeks to many months.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 743.97,
+      "end_sec": 746.69,
+      "text": "I've had some goals for 3 or 4 months at a time.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 746.95,
+      "end_sec": 748.37,
+      "text": "That's just what it is.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 749.24,
+      "end_sec": 751.11,
+      "text": "What if it's slow and you've barely traded?",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 751.24,
+      "end_sec": 753.49,
+      "text": "Do you still fill out your daily report card?",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 754.2,
+      "end_sec": 755.81,
+      "text": "Big resounding yes.",
+      "confidence": 0.919
+    },
+    {
+      "start_sec": 756.44,
+      "end_sec": 764.51,
+      "text": "I would argue these are actually the most important days because these tend to be when most people slip by and don't make any progress.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 765.27,
+      "end_sec": 771.07,
+      "text": "If you are productive and find something new to improve upon, that is considered a win for a slow day.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 771.92,
+      "end_sec": 781.87,
+      "text": "It is not an exaggeration when I say I completed my daily report card for years, yet so many up-and-coming traders I see can't sustain the habit.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 782.5,
+      "end_sec": 785.23,
+      "text": "I refused to leave the office until mine was done.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 785.67,
+      "end_sec": 792.13,
+      "text": "That doesn't mean every day was a great one, but I kept the habit alive and it led to massive growth in my trading.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 792.64,
+      "end_sec": 796.54,
+      "text": "Remember, every single day, do not break the chain.",
+      "confidence": 0.974
+    }
+  ],
+  "title": "The Daily Report Card",
+  "video_id": "lanceb_vid_lesson_the-daily-report-card-mp4"
+}

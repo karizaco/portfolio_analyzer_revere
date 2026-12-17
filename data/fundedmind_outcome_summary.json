@@ -1,0 +1,450 @@
+{
+  "parser_version": "fundedmind-10",
+  "filters": {
+    "days": null,
+    "min_session_date": null,
+    "max_session_date": "20261117",
+    "ticker": null,
+    "host": null
+  },
+  "setup_count_total": 1205,
+  "setup_count_directional": 395,
+  "baseline": {
+    "symbol": "SPY",
+    "scored_1w": 196,
+    "scored_1m": 189,
+    "hit_rate_1w": 0.577,
+    "hit_rate_1m": 0.63,
+    "avg_return_1w": 0.0032,
+    "avg_return_1m": 0.006,
+    "method": "long_only_spy_on_claim_event_dates"
+  },
+  "overall": {
+    "signal_count": 395,
+    "claim_count": 395,
+    "scored_1w": 393,
+    "scored_1m": 383,
+    "hit_rate_1w": 0.552,
+    "hit_rate_1m": 0.504,
+    "hit_rate_1w_ci": {
+      "low": 0.5027,
+      "high": 0.6006
+    },
+    "hit_rate_1m_ci": {
+      "low": 0.4541,
+      "high": 0.5537
+    },
+    "avg_return_1w": 0.0038,
+    "avg_return_1m": 0.0082,
+    "avg_aligned_return_1w": 0.0022,
+    "avg_aligned_return_1m": -0.002,
+    "missing_prices": 0,
+    "baseline_symbol": "SPY",
+    "baseline_hit_rate_1w": 0.577,
+    "baseline_hit_rate_1m": 0.63,
+    "baseline_avg_return_1w": 0.0032,
+    "baseline_avg_return_1m": 0.006,
+    "edge_vs_baseline_1w": -0.025,
+    "edge_vs_baseline_1m": -0.126,
+    "assessment_1w": "no_clear_edge",
+    "assessment_1m": "possible_negative_edge",
+    "min_n_for_edge": 30,
+    "note": "Sample large enough for a rough read; still not a live trading mandate.",
+    "by_source": {},
+    "tickers": [
+      {
+        "ticker": "XAUUSD",
+        "signals": 130,
+        "hit_rate_1w": 0.574,
+        "hit_rate_1m": 0.512,
+        "avg_return_1w": 0.0022,
+        "avg_return_1m": 0.0096,
+        "avg_aligned_return_1w": 0.0038,
+        "scored_1w": 129,
+        "scored_1m": 123
+      },
+      {
+        "ticker": "NAS100",
+        "signals": 86,
+        "hit_rate_1w": 0.535,
+        "hit_rate_1m": 0.488,
+        "avg_return_1w": 0.0037,
+        "avg_return_1m": 0.0116,
+        "avg_aligned_return_1w": -0.0004,
+        "scored_1w": 86,
+        "scored_1m": 86
+      },
+      {
+        "ticker": "EURUSD",
+        "signals": 65,
+        "hit_rate_1w": 0.462,
+        "hit_rate_1m": 0.462,
+        "avg_return_1w": -0.0004,
+        "avg_return_1m": 0.0027,
+        "avg_aligned_return_1w": -0.0002,
+        "scored_1w": 65,
+        "scored_1m": 65
+      },
+      {
+        "ticker": "BTC",
+        "signals": 58,
+        "hit_rate_1w": 0.655,
+        "hit_rate_1m": 0.534,
+        "avg_return_1w": 0.0181,
+        "avg_return_1m": 0.0148,
+        "avg_aligned_return_1w": 0.0114,
+        "scored_1w": 58,
+        "scored_1m": 58
+      },
+      {
+        "ticker": "ES",
+        "signals": 17,
+        "hit_rate_1w": 0.588,
+        "hit_rate_1m": 0.667,
+        "avg_return_1w": 0.0001,
+        "avg_return_1m": 0.0092,
+        "avg_aligned_return_1w": 0.0006,
+        "scored_1w": 17,
+        "scored_1m": 15
+      },
+      {
+        "ticker": "USDJPY",
+        "signals": 17,
+        "hit_rate_1w": 0.471,
+        "hit_rate_1m": 0.353,
+        "avg_return_1w": -0.0077,
+        "avg_return_1m": -0.0009,
+        "avg_aligned_return_1w": -0.0022,
+        "scored_1w": 17,
+        "scored_1m": 17
+      },
+      {
+        "ticker": "US30",
+        "signals": 7,
+        "hit_rate_1w": 0.571,
+        "hit_rate_1m": 1,
+        "avg_return_1w": 0.0054,
+        "avg_return_1m": 0.0123,
+        "avg_aligned_return_1w": -0.0032,
+        "scored_1w": 7,
+        "scored_1m": 5
+      },
+      {
+        "ticker": "DXY",
+        "signals": 6,
+        "hit_rate_1w": 0.6,
+        "hit_rate_1m": 0.6,
+        "avg_return_1w": -0.0073,
+        "avg_return_1m": 0.0002,
+        "avg_aligned_return_1w": 0.0021,
+        "scored_1w": 5,
+        "scored_1m": 5
+      },
+      {
+        "ticker": "ETH",
+        "signals": 5,
+        "hit_rate_1w": 0.4,
+        "hit_rate_1m": 0.4,
+        "avg_return_1w": -0.0545,
+        "avg_return_1m": -0.068,
+        "avg_aligned_return_1w": -0.0545,
+        "scored_1w": 5,
+        "scored_1m": 5
+      },
+      {
+        "ticker": "USOIL",
+        "signals": 4,
+        "hit_rate_1w": 0.5,
+        "hit_rate_1m": 0.25,
+        "avg_return_1w": 0.0676,
+        "avg_return_1m": 0.0423,
+        "avg_aligned_return_1w": 0.0246,
+        "scored_1w": 4,
+        "scored_1m": 4
+      }
+    ]
+  },
+  "by_host": [
+    {
+      "key": "Michal Veselovský",
+      "setups": 116,
+      "scored_1w": 116,
+      "hit_rate_1w": 0.578,
+      "avg_aligned_return_1w": 0.0047,
+      "scored_1m": 116,
+      "hit_rate_1m": 0.552,
+      "avg_aligned_return_1m": 0.0021
+    },
+    {
+      "key": "Sunita Hakimi",
+      "setups": 95,
+      "scored_1w": 95,
+      "hit_rate_1w": 0.568,
+      "avg_aligned_return_1w": 0.0034,
+      "scored_1m": 92,
+      "hit_rate_1m": 0.489,
+      "avg_aligned_return_1m": 0.0003
+    },
+    {
+      "key": "Petr Můčka",
+      "setups": 84,
+      "scored_1w": 83,
+      "hit_rate_1w": 0.482,
+      "avg_aligned_return_1w": -0.0038,
+      "scored_1m": 82,
+      "hit_rate_1m": 0.488,
+      "avg_aligned_return_1m": -0.0093
+    },
+    {
+      "key": "Petr Mka & Daniel Hvzda",
+      "setups": 39,
+      "scored_1w": 38,
+      "hit_rate_1w": 0.632,
+      "avg_aligned_return_1w": 0.0015,
+      "scored_1m": 38,
+      "hit_rate_1m": 0.447,
+      "avg_aligned_return_1m": -0.0156
+    },
+    {
+      "key": "Daniel Valchář",
+      "setups": 26,
+      "scored_1w": 26,
+      "hit_rate_1w": 0.577,
+      "avg_aligned_return_1w": 0.0059,
+      "scored_1m": 26,
+      "hit_rate_1m": 0.385,
+      "avg_aligned_return_1m": 0.0013
+    },
+    {
+      "key": "Oliver Pátek",
+      "setups": 15,
+      "scored_1w": 15,
+      "hit_rate_1w": 0.6,
+      "avg_aligned_return_1w": 0.0132,
+      "scored_1m": 13,
+      "hit_rate_1m": 0.615,
+      "avg_aligned_return_1m": 0.0304
+    },
+    {
+      "key": "Petr Mka a Daniel Hvzda",
+      "setups": 10,
+      "scored_1w": 10,
+      "hit_rate_1w": 0.5,
+      "avg_aligned_return_1w": 0.0018,
+      "scored_1m": 10,
+      "hit_rate_1m": 0.6,
+      "avg_aligned_return_1m": -0.0138
+    },
+    {
+      "key": "Daniel Hvzda",
+      "setups": 5,
+      "scored_1w": 5,
+      "hit_rate_1w": 0.4,
+      "avg_aligned_return_1w": -0.0069,
+      "scored_1m": 5,
+      "hit_rate_1m": 0.4,
+      "avg_aligned_return_1m": -0.0142
+    },
+    {
+      "key": "Petr Šumný",
+      "setups": 4,
+      "scored_1w": 4,
+      "hit_rate_1w": 0.25,
+      "avg_aligned_return_1w": -0.0075,
+      "scored_1m": 0,
+      "hit_rate_1m": null,
+      "avg_aligned_return_1m": 0
+    },
+    {
+      "key": "Petr Mka, Daniel Hvzda a Daniel Valchá",
+      "setups": 1,
+      "scored_1w": 1,
+      "hit_rate_1w": 0,
+      "avg_aligned_return_1w": -0.0284,
+      "scored_1m": 1,
+      "hit_rate_1m": 1,
+      "avg_aligned_return_1m": 0.0422
+    }
+  ],
+  "by_ticker": [
+    {
+      "key": "XAUUSD",
+      "setups": 130,
+      "scored_1w": 129,
+      "hit_rate_1w": 0.574,
+      "avg_aligned_return_1w": 0.0037,
+      "scored_1m": 123,
+      "hit_rate_1m": 0.512,
+      "avg_aligned_return_1m": 0.0051
+    },
+    {
+      "key": "NAS100",
+      "setups": 86,
+      "scored_1w": 86,
+      "hit_rate_1w": 0.535,
+      "avg_aligned_return_1w": -0.0004,
+      "scored_1m": 86,
+      "hit_rate_1m": 0.488,
+      "avg_aligned_return_1m": -0.0013
+    },
+    {
+      "key": "EURUSD",
+      "setups": 65,
+      "scored_1w": 65,
+      "hit_rate_1w": 0.462,
+      "avg_aligned_return_1w": -0.0002,
+      "scored_1m": 65,
+      "hit_rate_1m": 0.462,
+      "avg_aligned_return_1m": 0.0015
+    },
+    {
+      "key": "BTC",
+      "setups": 58,
+      "scored_1w": 58,
+      "hit_rate_1w": 0.655,
+      "avg_aligned_return_1w": 0.0114,
+      "scored_1m": 58,
+      "hit_rate_1m": 0.534,
+      "avg_aligned_return_1m": -0.0152
+    },
+    {
+      "key": "ES",
+      "setups": 17,
+      "scored_1w": 17,
+      "hit_rate_1w": 0.588,
+      "avg_aligned_return_1w": 0.0006,
+      "scored_1m": 15,
+      "hit_rate_1m": 0.667,
+      "avg_aligned_return_1m": 0.0048
+    },
+    {
+      "key": "USDJPY",
+      "setups": 17,
+      "scored_1w": 17,
+      "hit_rate_1w": 0.471,
+      "avg_aligned_return_1w": -0.0022,
+      "scored_1m": 17,
+      "hit_rate_1m": 0.353,
+      "avg_aligned_return_1m": -0.0037
+    },
+    {
+      "key": "US30",
+      "setups": 7,
+      "scored_1w": 7,
+      "hit_rate_1w": 0.571,
+      "avg_aligned_return_1w": -0.0032,
+      "scored_1m": 5,
+      "hit_rate_1m": 1,
+      "avg_aligned_return_1m": 0.0088
+    },
+    {
+      "key": "DXY",
+      "setups": 6,
+      "scored_1w": 5,
+      "hit_rate_1w": 0.6,
+      "avg_aligned_return_1w": 0.0017,
+      "scored_1m": 5,
+      "hit_rate_1m": 0.6,
+      "avg_aligned_return_1m": 0.0034
+    },
+    {
+      "key": "ETH",
+      "setups": 5,
+      "scored_1w": 5,
+      "hit_rate_1w": 0.4,
+      "avg_aligned_return_1w": -0.0545,
+      "scored_1m": 5,
+      "hit_rate_1m": 0.4,
+      "avg_aligned_return_1m": -0.068
+    },
+    {
+      "key": "USOIL",
+      "setups": 4,
+      "scored_1w": 4,
+      "hit_rate_1w": 0.5,
+      "avg_aligned_return_1w": 0.0246,
+      "scored_1m": 4,
+      "hit_rate_1m": 0.25,
+      "avg_aligned_return_1m": -0.0789
+    }
+  ],
+  "by_score": [
+    {
+      "key": "4+",
+      "setups": 24,
+      "scored_1w": 23,
+      "hit_rate_1w": 0.435,
+      "avg_aligned_return_1w": -0.0033,
+      "scored_1m": 21,
+      "hit_rate_1m": 0.381,
+      "avg_aligned_return_1m": -0.0082
+    },
+    {
+      "key": "3",
+      "setups": 263,
+      "scored_1w": 262,
+      "hit_rate_1w": 0.561,
+      "avg_aligned_return_1w": 0.0031,
+      "scored_1m": 256,
+      "hit_rate_1m": 0.516,
+      "avg_aligned_return_1m": -0.0026
+    },
+    {
+      "key": "2",
+      "setups": 77,
+      "scored_1w": 77,
+      "hit_rate_1w": 0.571,
+      "avg_aligned_return_1w": 0.0013,
+      "scored_1m": 75,
+      "hit_rate_1m": 0.52,
+      "avg_aligned_return_1m": 0.0048
+    },
+    {
+      "key": "1",
+      "setups": 31,
+      "scored_1w": 31,
+      "hit_rate_1w": 0.516,
+      "avg_aligned_return_1w": 0.0018,
+      "scored_1m": 31,
+      "hit_rate_1m": 0.452,
+      "avg_aligned_return_1m": -0.009
+    }
+  ],
+  "by_recap_verdict": [
+    {
+      "key": "(none)",
+      "setups": 389,
+      "scored_1w": 387,
+      "hit_rate_1w": 0.55,
+      "avg_aligned_return_1w": 0.0021,
+      "scored_1m": 377,
+      "hit_rate_1m": 0.507,
+      "avg_aligned_return_1m": -0.0024
+    },
+    {
+      "key": "confirm",
+      "setups": 5,
+      "scored_1w": 5,
+      "hit_rate_1w": 0.6,
+      "avg_aligned_return_1w": 0.0075,
+      "scored_1m": 5,
+      "hit_rate_1m": 0.4,
+      "avg_aligned_return_1m": 0.0291
+    },
+    {
+      "key": "light",
+      "setups": 1,
+      "scored_1w": 1,
+      "hit_rate_1w": 1,
+      "avg_aligned_return_1w": 0.024,
+      "scored_1m": 1,
+      "hit_rate_1m": 0,
+      "avg_aligned_return_1m": -0.0123
+    }
+  ],
+  "generated_at": "2026-11-20T02:16:40.900Z",
+  "horizons": {
+    "1w_days": 7,
+    "1m_days": 30
+  }
+}

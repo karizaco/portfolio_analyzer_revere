@@ -1,0 +1,278 @@
+{
+  "parser_version": "fundedmind-10",
+  "session_window": {
+    "min_session_date": null,
+    "max_session_date": "20261117",
+    "days_requested": null
+  },
+  "setups": {
+    "total": 1205,
+    "videos": 326,
+    "days": 297,
+    "actionable": 863,
+    "actionable_pct": 71.6,
+    "recap_applied": 24,
+    "recap_applied_pct": 2,
+    "side_tagged_pct": 32.8,
+    "ticker_from_tagged_pct": 100,
+    "has_stop_pct": 0.3,
+    "has_entry_pct": 7.3,
+    "closed_or_stopped_pct": 25.1
+  },
+  "signals": {
+    "total": 1395,
+    "videos": 346,
+    "by_claim_kind": [
+      {
+        "claim_kind": "forward",
+        "c": 1223
+      },
+      {
+        "claim_kind": "plan",
+        "c": 139
+      },
+      {
+        "claim_kind": "retrospective",
+        "c": 33
+      }
+    ],
+    "retrospective_videos": 18
+  },
+  "by_status": [
+    {
+      "status": "still_open",
+      "c": 433
+    },
+    {
+      "status": "replaced",
+      "c": 357
+    },
+    {
+      "status": "closed",
+      "c": 178
+    },
+    {
+      "status": "stopped",
+      "c": 125
+    },
+    {
+      "status": "partial",
+      "c": 83
+    },
+    {
+      "status": "flipped",
+      "c": 29
+    }
+  ],
+  "by_recap_verdict": [
+    {
+      "recap_verdict": "(none)",
+      "c": 1181
+    },
+    {
+      "recap_verdict": "confirm",
+      "c": 20
+    },
+    {
+      "recap_verdict": "no_trade",
+      "c": 2
+    },
+    {
+      "recap_verdict": "light",
+      "c": 2
+    }
+  ],
+  "hosts": [
+    {
+      "host": "Michal Veselovský",
+      "setups": 431,
+      "actionable": 249,
+      "recap_applied": 8,
+      "actionable_pct": 57.8,
+      "recap_applied_pct": 1.9
+    },
+    {
+      "host": "Petr Můčka",
+      "setups": 292,
+      "actionable": 257,
+      "recap_applied": 15,
+      "actionable_pct": 88,
+      "recap_applied_pct": 5.1
+    },
+    {
+      "host": "Sunita Hakimi",
+      "setups": 239,
+      "actionable": 144,
+      "recap_applied": 0,
+      "actionable_pct": 60.3,
+      "recap_applied_pct": 0
+    },
+    {
+      "host": "Petr Mka & Daniel Hvzda",
+      "setups": 98,
+      "actionable": 84,
+      "recap_applied": 0,
+      "actionable_pct": 85.7,
+      "recap_applied_pct": 0
+    },
+    {
+      "host": "Daniel Valchář",
+      "setups": 75,
+      "actionable": 64,
+      "recap_applied": 0,
+      "actionable_pct": 85.3,
+      "recap_applied_pct": 0
+    },
+    {
+      "host": "Oliver Pátek",
+      "setups": 32,
+      "actionable": 29,
+      "recap_applied": 0,
+      "actionable_pct": 90.6,
+      "recap_applied_pct": 0
+    },
+    {
+      "host": "Petr Mka a Daniel Hvzda",
+      "setups": 23,
+      "actionable": 22,
+      "recap_applied": 0,
+      "actionable_pct": 95.7,
+      "recap_applied_pct": 0
+    },
+    {
+      "host": "Daniel Hvzda",
+      "setups": 6,
+      "actionable": 5,
+      "recap_applied": 0,
+      "actionable_pct": 83.3,
+      "recap_applied_pct": 0
+    },
+    {
+      "host": "Petr Šumný",
+      "setups": 5,
+      "actionable": 5,
+      "recap_applied": 0,
+      "actionable_pct": 100,
+      "recap_applied_pct": 0
+    },
+    {
+      "host": "Honza",
+      "setups": 3,
+      "actionable": 3,
+      "recap_applied": 1,
+      "actionable_pct": 100,
+      "recap_applied_pct": 33.3
+    },
+    {
+      "host": "Petr Mka, Daniel Hvzda a Daniel Valchá",
+      "setups": 1,
+      "actionable": 1,
+      "recap_applied": 0,
+      "actionable_pct": 100,
+      "recap_applied_pct": 0
+    }
+  ],
+  "tickers": [
+    {
+      "ticker": "XAUUSD",
+      "setups": 360,
+      "actionable": 260,
+      "recap_applied": 6,
+      "closed_or_stopped": 123,
+      "actionable_pct": 72.2,
+      "recap_applied_pct": 1.7,
+      "closed_or_stopped_pct": 34.2
+    },
+    {
+      "ticker": "NAS100",
+      "setups": 318,
+      "actionable": 140,
+      "recap_applied": 1,
+      "closed_or_stopped": 55,
+      "actionable_pct": 44,
+      "recap_applied_pct": 0.3,
+      "closed_or_stopped_pct": 17.3
+    },
+    {
+      "ticker": "EURUSD",
+      "setups": 203,
+      "actionable": 188,
+      "recap_applied": 11,
+      "closed_or_stopped": 59,
+      "actionable_pct": 92.6,
+      "recap_applied_pct": 5.4,
+      "closed_or_stopped_pct": 29.1
+    },
+    {
+      "ticker": "BTC",
+      "setups": 173,
+      "actionable": 140,
+      "recap_applied": 6,
+      "closed_or_stopped": 33,
+      "actionable_pct": 80.9,
+      "recap_applied_pct": 3.5,
+      "closed_or_stopped_pct": 19.1
+    },
+    {
+      "ticker": "ES",
+      "setups": 53,
+      "actionable": 49,
+      "recap_applied": 0,
+      "closed_or_stopped": 13,
+      "actionable_pct": 92.5,
+      "recap_applied_pct": 0,
+      "closed_or_stopped_pct": 24.5
+    },
+    {
+      "ticker": "USDJPY",
+      "setups": 42,
+      "actionable": 39,
+      "recap_applied": 0,
+      "closed_or_stopped": 9,
+      "actionable_pct": 92.9,
+      "recap_applied_pct": 0,
+      "closed_or_stopped_pct": 21.4
+    },
+    {
+      "ticker": "DXY",
+      "setups": 27,
+      "actionable": 18,
+      "recap_applied": 0,
+      "closed_or_stopped": 6,
+      "actionable_pct": 66.7,
+      "recap_applied_pct": 0,
+      "closed_or_stopped_pct": 22.2
+    },
+    {
+      "ticker": "USOIL",
+      "setups": 13,
+      "actionable": 13,
+      "recap_applied": 0,
+      "closed_or_stopped": 5,
+      "actionable_pct": 100,
+      "recap_applied_pct": 0,
+      "closed_or_stopped_pct": 38.5
+    },
+    {
+      "ticker": "US30",
+      "setups": 11,
+      "actionable": 11,
+      "recap_applied": 0,
+      "closed_or_stopped": 0,
+      "actionable_pct": 100,
+      "recap_applied_pct": 0,
+      "closed_or_stopped_pct": 0
+    },
+    {
+      "ticker": "ETH",
+      "setups": 5,
+      "actionable": 5,
+      "recap_applied": 0,
+      "closed_or_stopped": 0,
+      "actionable_pct": 100,
+      "recap_applied_pct": 0,
+      "closed_or_stopped_pct": 0
+    }
+  ],
+  "generated_at": "2026-12-02T13:43:26.026Z"
+}

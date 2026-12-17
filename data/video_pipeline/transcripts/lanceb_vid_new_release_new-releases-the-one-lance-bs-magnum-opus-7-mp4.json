@@ -1,0 +1,934 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "fddf5a139ae7887303c119403b9d98a2",
+  "covered_sec": 735,
+  "duration_sec": 737.75,
+  "fetched_at": "2026-12-16T17:20:38.822Z",
+  "kind": "new_release",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 153,
+  "segments": [
+    {
+      "start_sec": 6.1,
+      "end_sec": 17.003,
+      "text": "The best swing trade of my career made me over $10 million in P&L, and the majority of my swing trading is just two strategies, the same two strategies that helped me make over $100 million on Wall Street.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 17.003,
+      "end_sec": 23.464,
+      "text": "For most of my career, I was an active intraday trader, but the intensity of it destroyed my health and forced me to slow down.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 23.464,
+      "end_sec": 31.22,
+      "text": "Now I mainly swing trade because it lets me take the best opportunities while actually having a life and time to teach aspiring traders like you.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 31.22,
+      "end_sec": 36.22,
+      "text": "So here's exactly what swing trading is and the strategies I use to land some of my biggest trades.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 36.22,
+      "end_sec": 38.22,
+      "text": "I'm not retired, just more relaxed.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 38.53,
+      "end_sec": 40.77,
+      "text": "So first, what exactly is swing trading?",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 41.08,
+      "end_sec": 44.5,
+      "text": "Swing trading simply means holding positions longer than one trading session.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 44.66,
+      "end_sec": 49.58,
+      "text": "That can mean a few days, a few weeks, or sometimes even a few months depending on the setup.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 49.77,
+      "end_sec": 56.58,
+      "text": "Instead of trying to capture every little intraday wiggle, you're trying to capture a larger directional move on a higher time frame chart.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 56.62,
+      "end_sec": 64.42,
+      "text": "Generally speaking, most swing traders are making decisions primarily off the daily chart rather than the 2-minute or 5-minute intraday chart.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 64.59,
+      "end_sec": 68.17,
+      "text": "Right away, one of the biggest benefits of swing trading becomes obvious.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 68.33,
+      "end_sec": 71.723,
+      "text": "You do not need to be glued to the screen all day long.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 71.723,
+      "end_sec": 75.94,
+      "text": "As a day trader, and especially as a scalper, you can't get distracted for a second.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 75.98,
+      "end_sec": 81.55,
+      "text": "Every candle matters, every headline matters, and your nervous system is just permanently cranked to a 10.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 81.69,
+      "end_sec": 82.75,
+      "text": "I was tired of that.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 82.86,
+      "end_sec": 86.11,
+      "text": "For the majority of my career, I was absolutely glued to my screens.",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 86.41,
+      "end_sec": 90.64,
+      "text": "Constantly trading in and out of positions, scalping, or waiting for that next big headline.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 90.84,
+      "end_sec": 93.38,
+      "text": "Swing trading allows for a much healthier pace.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 93.68,
+      "end_sec": 102.5,
+      "text": "You can spend more time game planning, you can think more strategically, and you can build your watch lists, identify your levels, define your risk, and then simply let the trade work.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 102.81,
+      "end_sec": 107.988,
+      "text": "Instead of making 50 decisions per hour, maybe you only need to make 1 or 2 important decisions per day.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 107.988,
+      "end_sec": 110.97,
+      "text": "Another huge benefit of swing trading is scalability.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 111.07,
+      "end_sec": 115.526,
+      "text": "One of the limitations of aggressive intraday trading is liquidity and execution.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 115.526,
+      "end_sec": 122.59,
+      "text": "A lot of strategies become liquidity constrained over time, where your expected value decreases as you size up due to slippage.",
+      "confidence": 0.956
+    },
+    {
+      "start_sec": 122.71,
+      "end_sec": 128.63,
+      "text": "Swing trading solves a lot of that because you're trying to capture much larger moves over longer periods of time.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 128.81,
+      "end_sec": 132.72,
+      "text": "The pennies of your entry and exit mean less when you're trying to make dollars on the move.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 132.88,
+      "end_sec": 137.87,
+      "text": "In many ways, swing trading has almost infinite scalability compared to hyper short-term trading.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 138.08,
+      "end_sec": 139.63,
+      "text": "The emotional side is different too.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 139.78,
+      "end_sec": 142.35,
+      "text": "Intraday trading requires rapid-fire decision-making.",
+      "confidence": 0.923
+    },
+    {
+      "start_sec": 142.6,
+      "end_sec": 144.03,
+      "text": "There's almost no time to think.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 144.4,
+      "end_sec": 147.427,
+      "text": "You're reacting in real time while your heart tries to keep up.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 147.69,
+      "end_sec": 149.84,
+      "text": "Swing trading allows for more deliberate thinking.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 150.2,
+      "end_sec": 154.27,
+      "text": "Your entries are planned, your exits are planned, and even your risk is all pre-planned.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 154.44,
+      "end_sec": 156.83,
+      "text": "The process becomes calmer and more systematic.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 156.9,
+      "end_sec": 163.39,
+      "text": "Now, with that said, swing trading sounds like a no-brainer versus intraday trading, but it absolutely comes with downsides too.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 163.62,
+      "end_sec": 166.47,
+      "text": "And honestly, some of these downsides are very significant.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 166.61,
+      "end_sec": 172.19,
+      "text": "In my opinion, there is generally less absolute edge in swing trading compared to intraday trading.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 172.35,
+      "end_sec": 178.225,
+      "text": "Intraday trading still has more inefficiencies because emotions, liquidity imbalances, and panic happen so quickly.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 178.225,
+      "end_sec": 188.35,
+      "text": "There are moments in intraday trading where price just totally disconnects from reality for brief periods of time, or moments when you can get incredible asymmetric reward for a given level of risk.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 188.54,
+      "end_sec": 191.23,
+      "text": "That creates big opportunities if you know what you're doing.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 191.46,
+      "end_sec": 195.13,
+      "text": "Swing trading, at the expense of scalability, is often more efficient.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 195.16,
+      "end_sec": 200.3,
+      "text": "As a result, your edge can feel thinner and variance can feel much higher depending on the strategy.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 200.41,
+      "end_sec": 202.02,
+      "text": "You also have overnight risk.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 202.25,
+      "end_sec": 206.861,
+      "text": "As a day trader, if something catastrophic happens after the close, you're generally flat.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 206.861,
+      "end_sec": 210.21,
+      "text": "You sleep peacefully well at night, relatively peacefully at least.",
+      "confidence": 0.923
+    },
+    {
+      "start_sec": 210.48,
+      "end_sec": 223.06,
+      "text": "And as a swing trader, you can wake up and your stock is down 20% because the CEO got arrested, earnings missed, China invaded somebody, or because of some absolutely crazy tweet from the leader of the free world.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 223.08,
+      "end_sec": 224.57,
+      "text": "That overnight risk is real.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 224.9,
+      "end_sec": 229.14,
+      "text": "You have increased headline exposure, increased gap risk, and increased uncertainty.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 229.16,
+      "end_sec": 239.78,
+      "text": "And oddly enough, despite swing trading being less intense intraday, I actually find it harder sometimes to mentally unplug because when you have overnight exposure, you're carrying positions in your head constantly.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 239.92,
+      "end_sec": 244.16,
+      "text": "You're checking quotes around the clock and living in fear that something bad happens to your position.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 244.33,
+      "end_sec": 250.067,
+      "text": "Is Jerome Powell about to casually erase 3 weeks of gains with one sentence because someone burnt his toast that morning?",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 250.17,
+      "end_sec": 251.06,
+      "text": "Just kidding, Jerome.",
+      "confidence": 0.929
+    },
+    {
+      "start_sec": 251.31,
+      "end_sec": 255.744,
+      "text": "All the true finance homies know that you're a real one and won't miss your FOMC meetings.",
+      "confidence": 0.935
+    },
+    {
+      "start_sec": 255.744,
+      "end_sec": 257.39,
+      "text": "Thank you very much, everyone.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 259.94,
+      "end_sec": 261.71,
+      "text": "I won't see you next time.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 262.98,
+      "end_sec": 264.07,
+      "text": "So it's a trade-off.",
+      "confidence": 0.954
+    },
+    {
+      "start_sec": 264.46,
+      "end_sec": 267.13,
+      "text": "You reduce some stress while introducing different stress.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 267.39,
+      "end_sec": 269.47,
+      "text": "Based on that, who is swing trading right for?",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 269.66,
+      "end_sec": 271.02,
+      "text": "I'd say there's 3 main categories.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 271.36,
+      "end_sec": 275.31,
+      "text": "The first category that's often a perfect fit for swing trading is the part-time trader.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 275.89,
+      "end_sec": 281.29,
+      "text": "Maybe you have a demanding career kids, or simply can't stare at screens all day trying to scalp intraday moves.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 281.66,
+      "end_sec": 290.14,
+      "text": "Swing trading lets you participate in markets using higher time frame decisions based on trends, structure, and broader context instead of reacting to every tiny fluctuation.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 290.46,
+      "end_sec": 296.1,
+      "text": "For many traders, that slower pace is actually an advantage because it reduces emotional overtrading and impulsive mistakes.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 296.42,
+      "end_sec": 302.9,
+      "text": "The second category of trader is a trader who's burnt out from day trading and wants a better quality of life, like me initially.",
+      "confidence": 0.955
+    },
+    {
+      "start_sec": 303.14,
+      "end_sec": 308.523,
+      "text": "Constantly reacting to every candle and checking quotes 24/7 wears on your nervous system over time.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 308.65,
+      "end_sec": 310.43,
+      "text": "Swing trading creates more breathing room.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 310.87,
+      "end_sec": 316.89,
+      "text": "You can step away from the screen, think more clearly, sleep better, and avoid living in the constant fight-or-flight mode.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 317.2,
+      "end_sec": 321.51,
+      "text": "Ironically, many traders perform better once they stop micromanaging every tick.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 321.75,
+      "end_sec": 324.875,
+      "text": "The third category is the trader looking for greater scalability.",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 324.875,
+      "end_sec": 331.22,
+      "text": "Very short-term trading becomes harder to scale as liquidity, slippage, and execution speed start mattering more with size.",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 331.45,
+      "end_sec": 336.808,
+      "text": "Swing trading generally scales far better because you're targeting larger moves over longer periods of time.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 336.808,
+      "end_sec": 345.371,
+      "text": "You're less dependent on perfect entries and exits and can participate in major trends, breakouts, and macro moves without fighting over every intraday fluctuation.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 345.39,
+      "end_sec": 351.31,
+      "text": "Because of that scalability, that's what enabled me to have one of my best trading years ever in 2024.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 351.42,
+      "end_sec": 356.35,
+      "text": "Now let's get into strategy, because this is where I think a lot of traders overcomplicate things unnecessarily.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 356.5,
+      "end_sec": 357.98,
+      "text": "Markets are like fractals.",
+      "confidence": 0.943
+    },
+    {
+      "start_sec": 358.2,
+      "end_sec": 369.04,
+      "text": "What I mean by this is that the same concepts tend to apply regardless of timeframe, meaning the same exact intraday patterns I looked for during my career at Trillium as an intraday trader also exist as daily patterns.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 369.52,
+      "end_sec": 374.44,
+      "text": "That's one of the reasons that transitioning into swing trading was easier for me than most people would assume.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 374.67,
+      "end_sec": 376.04,
+      "text": "I didn't reinvent the wheel.",
+      "confidence": 0.951
+    },
+    {
+      "start_sec": 376.22,
+      "end_sec": 383.57,
+      "text": "I simply adapted the same core principles and strategies I already understood extremely well and applied them on higher timeframes.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 383.72,
+      "end_sec": 387.52,
+      "text": "Most importantly, I'm still overwhelmingly focused on in-play stocks.",
+      "confidence": 0.954
+    },
+    {
+      "start_sec": 387.61,
+      "end_sec": 391.62,
+      "text": "I'm generally looking at daily chart setups instead of primarily intraday setups.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 392.01,
+      "end_sec": 398.775,
+      "text": "One of the biggest mistakes I made early when transitioning into swing trading is that my entries and exits were still too intraday-focused.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 398.775,
+      "end_sec": 399.81,
+      "text": "I was too myopic.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 400.15,
+      "end_sec": 407.8,
+      "text": "I'd enter a daily chart setup but then use some tiny intraday stop that made absolutely no sense relative to the higher time frame structure.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 408.02,
+      "end_sec": 415.3,
+      "text": "For example, let's say a stock has a beautiful weekly breakout setup with a logical stop 8% lower based on the daily chart.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 415.3,
+      "end_sec": 423.31,
+      "text": "Old intraday Lance would enter the trade and then stop himself out because the stock dipped 1.5% intraday and the 2-minute candles looked ugly.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 423.46,
+      "end_sec": 428.01,
+      "text": "That completely violated my system because I wasn't giving it the proper daily stop.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 428.11,
+      "end_sec": 432.29,
+      "text": "If you're trading based on the daily chart, your risk management needs to align with the daily chart.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 432.54,
+      "end_sec": 438.41,
+      "text": "Your entries, exits, sizing, and expectations all need to match the timeframe you're actually trading.",
+      "confidence": 0.964
+    },
+    {
+      "start_sec": 438.44,
+      "end_sec": 444,
+      "text": "And honestly, Sizing was probably the biggest issue for me when I transitioned to this time frame.",
+      "confidence": 0.95
+    },
+    {
+      "start_sec": 444.16,
+      "end_sec": 447.6,
+      "text": "As an intraday trader, I was accustomed to very tight stops.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 447.97,
+      "end_sec": 456.522,
+      "text": "Sometimes my stop might only be $0.50 or $1 away, but swing trading naturally requires wider stops because higher time frame structure is wider.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 456.57,
+      "end_sec": 461.78,
+      "text": "My problem was I initially kept sizing way too aggressively relative to those wider stops.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 462.21,
+      "end_sec": 471.6,
+      "text": "So instead of adapting my size downward appropriately, I would stay oversized, and because I was oversized, I emotionally couldn't tolerate normal fluctuations within the setup.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 471.72,
+      "end_sec": 478.49,
+      "text": "That would then force me to use improper stops, micromanage my trades, and basically sabotage my own trading system.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 478.56,
+      "end_sec": 481.82,
+      "text": "This is something I see newer swing traders do constantly.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 481.96,
+      "end_sec": 486.4,
+      "text": "If your stop is 3 times wider, your size probably needs to be 3 times smaller.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 486.55,
+      "end_sec": 488.27,
+      "text": "Pretty simple concept intellectually.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 488.68,
+      "end_sec": 493.29,
+      "text": "Emotionally though, traders hate doing this because smaller size feels less exciting.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 493.67,
+      "end_sec": 496.19,
+      "text": "Unfortunately, tuition is usually expensive in this business.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 496.39,
+      "end_sec": 498.03,
+      "text": "They broadly fall into two categories.",
+      "confidence": 0.934
+    },
+    {
+      "start_sec": 498.26,
+      "end_sec": 499.63,
+      "text": "The first is mean reversion.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 499.75,
+      "end_sec": 507.27,
+      "text": "Mean reversion is when a stock becomes so overextended, either to the upside or downside, that you're betting on a reversal back toward equilibrium.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 507.38,
+      "end_sec": 509.95,
+      "text": "This has been one of my biggest edges my entire career.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 510.27,
+      "end_sec": 515.96,
+      "text": "It's the same core philosophy behind my best trade ever during the Nikkei panic in August 2024.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 516.15,
+      "end_sec": 519.05,
+      "text": "What makes these setups powerful is emotional exhaustion.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 519.2,
+      "end_sec": 522.14,
+      "text": "At extremes, market participants stop behaving rationally.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 522.32,
+      "end_sec": 524.98,
+      "text": "Fear and greed accelerate price too far in one direction.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 525.16,
+      "end_sec": 533.48,
+      "text": "Sellers panic, buyers capitulate, positioning becomes one-sided, and eventually you reach a point where there simply aren't enough marginal sellers left.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 533.54,
+      "end_sec": 536.73,
+      "text": "Those moments can create incredible swing long opportunities.",
+      "confidence": 0.954
+    },
+    {
+      "start_sec": 536.93,
+      "end_sec": 538.42,
+      "text": "Now, timing is everything here.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 538.55,
+      "end_sec": 541.86,
+      "text": "A stock becoming oversold does not automatically mean buy.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 541.99,
+      "end_sec": 544.01,
+      "text": "Shout out to the AMC bag holders, though.",
+      "confidence": 0.928
+    },
+    {
+      "start_sec": 544.08,
+      "end_sec": 546.43,
+      "text": "I'm usually looking for capitulatory characteristics.",
+      "confidence": 0.954
+    },
+    {
+      "start_sec": 546.7,
+      "end_sec": 551.39,
+      "text": "Massive volume after a sharp extended move that is accelerated at an unsustainable rate of change.",
+      "confidence": 0.921
+    },
+    {
+      "start_sec": 551.73,
+      "end_sec": 554.23,
+      "text": "These are all signs that the panic is exhausting itself.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 554.47,
+      "end_sec": 561.27,
+      "text": "One thing I learned from years of intraday trading is that reversals usually happen when the emotional intensity reaches maximum levels.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 561.52,
+      "end_sec": 565.99,
+      "text": "The daily chart simply gives you a larger lens to identify those same emotional extremes.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 566.06,
+      "end_sec": 570.07,
+      "text": "What I'm looking to do in these situations is identify when the trend has exhausted itself.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 570.24,
+      "end_sec": 573.15,
+      "text": "Then I buy what I call the right side of the V when the trend breaks.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 573.42,
+      "end_sec": 579.91,
+      "text": "And from there, I'm often trailing based on an initial stop at lows, then a trailing stop of prior daily bar lows.",
+      "confidence": 0.963
+    },
+    {
+      "start_sec": 579.95,
+      "end_sec": 585.132,
+      "text": "It's a simple system, but when applied to the right situations, it can be incredibly effective.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 585.132,
+      "end_sec": 588.31,
+      "text": "The second major category for me is continuation plays.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 588.39,
+      "end_sec": 595.05,
+      "text": "This style was heavily popularized by traders like Christian Qualemaggi and many others who focus on momentum and trend continuation.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 595.2,
+      "end_sec": 599.85,
+      "text": "Instead of betting against an extended move, you're betting that a powerful trend continues higher.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 600.08,
+      "end_sec": 603.49,
+      "text": "Specifically for me, I'm usually looking for major multi-month breakouts.",
+      "confidence": 0.953
+    },
+    {
+      "start_sec": 603.79,
+      "end_sec": 605.25,
+      "text": "Ideally with a catalyst attached.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 605.46,
+      "end_sec": 608.181,
+      "text": "I want a stock that institutions suddenly care about.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 608.28,
+      "end_sec": 617.21,
+      "text": "Maybe it's earnings, maybe it's AI exposure, but most of all, I want a chart of an in-play stock that is part of a hot theme, and that chart is screaming to me that it's ready to move.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 617.27,
+      "end_sec": 623.16,
+      "text": "Last year, there were some incredible swing opportunities in names like IonQ and many AI-related stocks.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 623.21,
+      "end_sec": 627.83,
+      "text": "This year, semiconductors provided huge continuation setups at various points.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 627.88,
+      "end_sec": 631.63,
+      "text": "When institutions need exposure to a theme, they don't buy for 20 minutes.",
+      "confidence": 0.943
+    },
+    {
+      "start_sec": 631.99,
+      "end_sec": 633.94,
+      "text": "They buy for weeks and sometimes months.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 634.2,
+      "end_sec": 639.03,
+      "text": "That institutional demand can create sustained trends that become incredible swing opportunities.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 639.33,
+      "end_sec": 648.959,
+      "text": "For these opportunities, I'm usually buying the breakout level using stock or short-term call options, and then using an initial stop as a break below that resistance level.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 649.01,
+      "end_sec": 651.33,
+      "text": "Or if I want to be looser, I use the lows of the day.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 651.52,
+      "end_sec": 658.93,
+      "text": "Then as a trailing stop, I'm either using prior daily bar lows or a looser moving average like the 20-period moving average on the daily chart.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 658.99,
+      "end_sec": 665.844,
+      "text": "One thing I love about continuation plays is that they align with how large money actually moves markets, and you're with the trend capturing it.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 665.93,
+      "end_sec": 673.23,
+      "text": "Trust me, despite being known for capitulation trading, trading with the trend is often far less stressful and often more asymmetric.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 673.47,
+      "end_sec": 676.8,
+      "text": "Now, of course, continuation trading has its own challenges too.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 676.91,
+      "end_sec": 680.7,
+      "text": "The hardest part psychologically is buying stocks that already feel too high.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 680.72,
+      "end_sec": 690.44,
+      "text": "Christian Kualmaggie always jokingly talks about how he is looking for the garbage stocks making the biggest moves higher so that when they set up, he can get long and bet that they keep going.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 690.5,
+      "end_sec": 697.221,
+      "text": "The reality of markets is often the strongest stocks continue getting stronger while the steadily weak stocks continue getting weaker.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 697.24,
+      "end_sec": 701.58,
+      "text": "One final point I want to emphasize is that swing trading still requires process and structure.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 701.69,
+      "end_sec": 708.21,
+      "text": "A lot of people hear swing trading and assume it means casually throwing darts at charts while checking positions from the beach with the mojito in hand.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 708.46,
+      "end_sec": 710.66,
+      "text": "That fantasy, yeah, it usually doesn't end well.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 710.86,
+      "end_sec": 713.74,
+      "text": "For me, swing trading has been a way to recapture my life back.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 713.98,
+      "end_sec": 717.3,
+      "text": "I already did the years of sitting glued to screens 12 hours a day.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 717.54,
+      "end_sec": 719.41,
+      "text": "I already traded my health for wealth.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 719.5,
+      "end_sec": 723.1,
+      "text": "I already lived with my nervous system permanently in fight or flight mode.",
+      "confidence": 0.964
+    },
+    {
+      "start_sec": 723.14,
+      "end_sec": 725.468,
+      "text": "Now I care more about sustainability.",
+      "confidence": 0.947
+    },
+    {
+      "start_sec": 725.49,
+      "end_sec": 731.2,
+      "text": "I care more about freedom, and I care more about building a life where trading serves me instead of completely consuming me.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 731.25,
+      "end_sec": 732.85,
+      "text": "I don't think one is better than the other.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 732.85,
+      "end_sec": 735.41,
+      "text": "It's just about finding what time frame is right for you.",
+      "confidence": 0.953
+    }
+  ],
+  "title": "New Releases The One Lance Bs Magnum Opus",
+  "video_id": "lanceb_vid_new_release_new-releases-the-one-lance-bs-magnum-opus-7-mp4"
+}

@@ -1,0 +1,220 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "a342bc60baf8d0c3833529671b0aeb23",
+  "covered_sec": 243,
+  "duration_sec": 249.98,
+  "fetched_at": "2026-12-16T15:05:46.238Z",
+  "kind": "course_lesson",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 34,
+  "segments": [
+    {
+      "start_sec": 7.78,
+      "end_sec": 15.403,
+      "text": "Despite being most recognized as a capitulation trader, a huge proportion of my trading was in breaking news.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 15.403,
+      "end_sec": 25.07,
+      "text": "As you can imagine, this is a subject I'll be covering a ton, but for now, we're going to start simple with one of my favorite heuristics for trading breaking news headlines.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 25.24,
+      "end_sec": 33.07,
+      "text": "My favorite hack to tell just how big of a deal a headline's impact might be It's what I call the CNBC Heuristic.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 33.86,
+      "end_sec": 38.8,
+      "text": "The CNBC Heuristic is a question I ask myself during a big breaking news headline.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 39.11,
+      "end_sec": 45.71,
+      "text": "The question is, is this news such a big deal that it'll become a feedback loop of importance?",
+      "confidence": 0.957
+    },
+    {
+      "start_sec": 46.3,
+      "end_sec": 51.95,
+      "text": "And the news will be disseminated on CNBC and all sorts of other news sources throughout the day?",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 53.78,
+      "end_sec": 63.67,
+      "text": "Essentially, can I see this headline as being big enough of a deal that CNBC producers are yelling at each other debating how best they're gonna cut to this huge breaking news.",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 63.98,
+      "end_sec": 75.67,
+      "text": "If you take the average breaking news headline on Bloomberg, you of course have some day traders like me who are sitting in our seats watching these news sources, and those people will be fastest to the headline.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 76.3,
+      "end_sec": 81.51,
+      "text": "But you also might have people with their Bloomberg alerts that are hedge fund managers, but they're not glued to their seats.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 82.02,
+      "end_sec": 84.31,
+      "text": "So they're gonna get that headline a little bit late.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 85.16,
+      "end_sec": 90.65,
+      "text": "If the headline is big enough of a deal and market-moving, it is going to start to gain circulation.",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 91.02,
+      "end_sec": 92.87,
+      "text": "It's going to reach the squawk boxes.",
+      "confidence": 0.941
+    },
+    {
+      "start_sec": 92.87,
+      "end_sec": 94.61,
+      "text": "It's going to reach CNBC.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 95.08,
+      "end_sec": 99.05,
+      "text": "It's gonna be taken on by Reuters, and it's going to hit the Wall Street Journal.",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 100.8,
+      "end_sec": 111.05,
+      "text": "As these different segments become aware of it at different points in time, it becomes even more reflective where the further the stock moves, the more important the news is inferred to be.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 111.4,
+      "end_sec": 118.77,
+      "text": "The more broadly accepted it becomes that the news is a big deal, which then inspires others to buy, and on the feedback loop goes.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 119.4,
+      "end_sec": 128.29,
+      "text": "Sometimes these feedback loops might even span over 24 hours, and eventually you reach widespread mainstream adoption and interest.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 129.26,
+      "end_sec": 135.65,
+      "text": "For me, this simple heuristic is a good indicator that a specific headline is a really, really big deal.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 136.44,
+      "end_sec": 142.04,
+      "text": "But it is also much more than that because it directly affects how I will trade a ticker.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 142.55,
+      "end_sec": 147.32,
+      "text": "Because of this dynamic, the percent chance of the trade working, I would argue, increases.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 148.04,
+      "end_sec": 157.4,
+      "text": "But the most important part I've found is that in these really big headlines that meet this heuristic, I find that the potential reward very meaningfully increases.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 158.03,
+      "end_sec": 165.08,
+      "text": "For those following along at home, those two factors mean the expected value is increasing, and you know what that means.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 165.52,
+      "end_sec": 177.52,
+      "text": "First, it If I'm quick to think about this heuristic, process the headline, and the answer is yes, it meets the heuristic, then I might want to get far more size initially on the headline, given the potential importance of it.",
+      "confidence": 0.963
+    },
+    {
+      "start_sec": 177.98,
+      "end_sec": 183.52,
+      "text": "I also might want to be a little bit looser with my stop, but of course I still always have one.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 183.99,
+      "end_sec": 187.28,
+      "text": "I might want to hold a core position bigger picture.",
+      "confidence": 0.951
+    },
+    {
+      "start_sec": 187.58,
+      "end_sec": 191.6,
+      "text": "I might try to hold more size longer, and I might be more eager.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 191.98,
+      "end_sec": 199.45,
+      "text": "To re-enter or get back in if stopped out, or even to potentially take overnight risk on these trades.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 200.88,
+      "end_sec": 207.85,
+      "text": "In other words, when this heuristic is met, I tend to get more aggressive and have more faith in the move having legs.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 208.6,
+      "end_sec": 219.54,
+      "text": "With enough experience over time, you develop this feeling in your gut of, \"Oh wow, this headline could really become something.\" How can you accelerate that intuition?",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 219.88,
+      "end_sec": 225.79,
+      "text": "Every one of those headlines you see that meets this criteria, start studying and databasing them.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 225.95,
+      "end_sec": 233.49,
+      "text": "Even go back in time and think about what headlines meet these criteria in past years, write them up, then get studying.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 233.88,
+      "end_sec": 236.21,
+      "text": "I hope you find this little rule of thumb useful.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 236.44,
+      "end_sec": 239.49,
+      "text": "I hope you make it your own based on your own trading rules.",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 239.8,
+      "end_sec": 243.17,
+      "text": "And I hope you see how this can influence your trading for the better.",
+      "confidence": 0.999
+    }
+  ],
+  "title": "50 The CNBC Heuristic",
+  "video_id": "lanceb_vid_course_lesson_magnum_opus-50-the-cnbc-heuristic-mp4"
+}

@@ -1,0 +1,196 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "7e4d788b2e2a36f79e9b070c98c9721b",
+  "covered_sec": 264,
+  "duration_sec": 270.29,
+  "fetched_at": "2026-12-16T15:21:15.629Z",
+  "kind": "course_lesson",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 30,
+  "segments": [
+    {
+      "start_sec": 7.86,
+      "end_sec": 21.79,
+      "text": "Having explained to you all how expected value is always changing and that it's our job as traders to constantly be handicapping our trading decisions, we can now get into the topic of trading around a core position.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 22.1,
+      "end_sec": 25.54,
+      "text": "This is something that always comes up when discussing size.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 26.05,
+      "end_sec": 28.79,
+      "text": "Do I always hold my whole position to the true stop?",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 29.13,
+      "end_sec": 31.14,
+      "text": "Do I ever scalp around a position?",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 31.83,
+      "end_sec": 34.15,
+      "text": "When might I add or take off part of the position?",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 34.95,
+      "end_sec": 44.05,
+      "text": "If you're starting to internalize how important expected value is, then you recognize that expected value is what drives the answer to all of those decisions.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 44.65,
+      "end_sec": 54.42,
+      "text": "One advantage of trading over poker is that you are able to adjust your exposure in real time at any moment by closing part of or adding to your position.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 55.17,
+      "end_sec": 59.69,
+      "text": "Poker players can't just take some of their chips out of the pot if they don't like the river card.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 60.54,
+      "end_sec": 63.7,
+      "text": "Think about how huge of an advantage that is when it comes to trading.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 64.52,
+      "end_sec": 71.46,
+      "text": "Ultimately, expected value is the driver of every one of my trading decisions, not any concept or rule.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 72.49,
+      "end_sec": 94.39,
+      "text": "As a consequence of that, it is important to understand that even if my intention is to hold, or my rule says I should hold to a stop of, say, prior bar lows, if the pattern unfolds in a way where I estimate my expected value has gone negative or is meaningfully decreased, I will reduce or close all my exposure.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 95.66,
+      "end_sec": 112.65,
+      "text": "Take this simple example: if I am long and a stock capitulates higher in an unsustainable fashion, rather than giving to prior bar lows, I might be selling some or all of it intrabar, especially if I'm highly confident the stock will pull back and retrace from there.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 113.94,
+      "end_sec": 121.13,
+      "text": "On the other end, if the pattern has set up in a way that expected value is increased, then I'll be open to adding exposure.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 121.82,
+      "end_sec": 126.47,
+      "text": "This could be anything from a large buyer showing up to a news catalyst occurring mid-trade.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 127.54,
+      "end_sec": 136.11,
+      "text": "Remember, there are tons of variables that can change expected value and therefore should be affecting your position sizing in real time.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 136.26,
+      "end_sec": 140.11,
+      "text": "Here's another chart example where I might be adding more exposure.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 140.34,
+      "end_sec": 142.82,
+      "text": "A stock is weak, holding a downtrend.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 142.94,
+      "end_sec": 146.75,
+      "text": "We capitulate and then buy the break of prior bar highs.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 147.69,
+      "end_sec": 156.03,
+      "text": "I also might then add size when the downtrend is broken, assuming the reward still seems sufficient and other variables are aligning.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 157.3,
+      "end_sec": 159.9,
+      "text": "This is also where we can tie in the pendulum concept.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 160.83,
+      "end_sec": 172.27,
+      "text": "There are times where we might not be fully capitulating to the upside or downside, but the pendulum is stretching beyond an equilibrium where a retracement is becoming increasingly likely.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 172.58,
+      "end_sec": 181.22,
+      "text": "As we stretch and fall towards a bearish extreme, I might be buying more if establishing a long, or covering some if I was short into the move.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 182.02,
+      "end_sec": 192.42,
+      "text": "On the opposite end of the spectrum, if we push into a more bullish extreme, I might be selling more of my long position or begin adding more to my short position.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 193.75,
+      "end_sec": 200.82,
+      "text": "While the subject of a different video, that right there actually explains the basic concept of how to trade a stock trading in a channel.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 202.49,
+      "end_sec": 212.9,
+      "text": "As another subset of situations regarding mean reversion strategies, there tend to be times where a stock nearly fully retraces in a sharp manner over a short period of time.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 213.61,
+      "end_sec": 226.84,
+      "text": "If, for example, a stock has retraced 80% or 90% of a move, I often don't feel the need to stick my neck out for that final 10% or 20% because the expected value often isn't as good anymore.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 228.67,
+      "end_sec": 236.92,
+      "text": "As you seek to apply these concepts to your own trading, it is so important that you always view everything through the lens of expected value.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 237.47,
+      "end_sec": 244.6,
+      "text": "Not a single concept I ever teach supersedes expected value, as mentioned in the first video I did.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 245.08,
+      "end_sec": 254.69,
+      "text": "In order of importance, risk management comes first to protect yourself, but then every decision seeks to maximize expected value over time.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 255.37,
+      "end_sec": 263.65,
+      "text": "Trading truly does come down to prudently allocating capital to the places with the best expected value over the long run.",
+      "confidence": 0.999
+    }
+  ],
+  "title": "65 Trading Around a Core Position",
+  "video_id": "lanceb_vid_course_lesson_magnum_opus-65-trading-around-a-core-position-mp4"
+}

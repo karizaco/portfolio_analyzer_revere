@@ -1,0 +1,2038 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "3a2993cb773abebffbe2ada15914fd4a",
+  "covered_sec": 1616,
+  "duration_sec": 1621.63,
+  "fetched_at": "2026-12-17T02:47:00.615Z",
+  "kind": "trade_review",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 337,
+  "segments": [
+    {
+      "start_sec": 7.3,
+      "end_sec": 8.594,
+      "text": "What is up everybody?",
+      "confidence": 0.924
+    },
+    {
+      "start_sec": 8.594,
+      "end_sec": 15.964,
+      "text": "Uh, so like I promised, I'm gonna make a pretty quick video discussing DXYZ and a lot of these daily charts in general.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 15.964,
+      "end_sec": 22.124,
+      "text": "Uh, it has been a very, very long day and long week, so I am not going to go too crazy with this video.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 22.124,
+      "end_sec": 28.55,
+      "text": "I need to travel tomorrow and I am very tired and want to go to bed, so Um, let's see.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 28.55,
+      "end_sec": 34.81,
+      "text": "I mean, obviously everybody probably has been following along enough and knows the whole deal.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 35.2,
+      "end_sec": 38.97,
+      "text": "Uh, Trump election kicks off this whole big move in stocks.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 39.16,
+      "end_sec": 43.05,
+      "text": "Um, starts off innocuous enough, right?",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 43.18,
+      "end_sec": 54.61,
+      "text": "Uh, Tesla really only gapped up $25— or sorry, excuse me, $35— and even that move seemed a little bit ridiculous just because the options were not pricing anything like that in.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 54.94,
+      "end_sec": 56.552,
+      "text": "Again, why do I say that?",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 56.552,
+      "end_sec": 66.43,
+      "text": "Because Trump and, and Kamala were, were essentially 50/50, you know, 55/45, 60/40, who gives a shit, it's rounding error, right?",
+      "confidence": 0.914
+    },
+    {
+      "start_sec": 66.43,
+      "end_sec": 78.521,
+      "text": "And so in theory, if there's a 50% chance that Trump wins, the implied volatility should be priced so that essentially you make, you know, double your money, right?",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 78.521,
+      "end_sec": 87.99,
+      "text": "If there's, if there's half a chance that you're going to lose 100% and half a chance that, you know, Trump wins and you're gonna double your, your option.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 88.42,
+      "end_sec": 98.31,
+      "text": "Um, in theory, if it's a perfectly efficient market, that should be how the options market would, would price that, uh, that move based on the election odds.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 98.9,
+      "end_sec": 101.43,
+      "text": "Obviously, that is not what happened at all.",
+      "confidence": 0.962
+    },
+    {
+      "start_sec": 101.43,
+      "end_sec": 111.54,
+      "text": "And from the very first day, clearly volatility was underpriced as this held up and kept going, which says nothing for how epic this move was.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 111.67,
+      "end_sec": 124.233,
+      "text": "Um, I've not pulled up the options, but I would imagine, you know, a 300 call, uh, on 2 weeks or whatever, say, say the 15th, you know, expiring this, this Friday, November 15th.",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 124.97,
+      "end_sec": 127.17,
+      "text": "I don't know what this, this call would have been worth.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 127.32,
+      "end_sec": 132.13,
+      "text": "I'd imagine like a couple bucks, and this ended up going to 350.",
+      "confidence": 0.956
+    },
+    {
+      "start_sec": 132.44,
+      "end_sec": 135.361,
+      "text": "So you'd get potentially 25x, you know.",
+      "confidence": 0.932
+    },
+    {
+      "start_sec": 135.361,
+      "end_sec": 139.27,
+      "text": "Again, I've not fact-checked that, but anywho, these moves ended up exploding, right?",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 139.31,
+      "end_sec": 150.81,
+      "text": "And so I think some of the most popular tickers were Tesla, um, Palantir, we had COIN of course going with with with Bitcoin, we had DXYZ, which is is what I'm gonna get into quite a bit.",
+      "confidence": 0.938
+    },
+    {
+      "start_sec": 151.51,
+      "end_sec": 163.99,
+      "text": "And so really, when I look at this, Tesla made a 35-point gap and kind of had this this tight range where we reclaimed and closed, not not strong but not weak either.",
+      "confidence": 0.941
+    },
+    {
+      "start_sec": 163.99,
+      "end_sec": 165.07,
+      "text": "It it held up pretty well.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 165.55,
+      "end_sec": 168.51,
+      "text": "Next day, uh fairly innocuous, 10-point up bar.",
+      "confidence": 0.932
+    },
+    {
+      "start_sec": 168.67,
+      "end_sec": 173.31,
+      "text": "We then break 300 off this day's open, which first of all, that was a mega long.",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 173.45,
+      "end_sec": 175.48,
+      "text": "Like the intraday was beautiful on that thing.",
+      "confidence": 0.925
+    },
+    {
+      "start_sec": 175.63,
+      "end_sec": 178.84,
+      "text": "We break out off the- it was towards the open, I believe, and just explode.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 179.82,
+      "end_sec": 184.26,
+      "text": "Um, so that was one really cool, uh, zero DTE opportunity.",
+      "confidence": 0.95
+    },
+    {
+      "start_sec": 184.38,
+      "end_sec": 186.304,
+      "text": "And then we closed super, super strong.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 186.304,
+      "end_sec": 187.984,
+      "text": "Like, this did not let up that day.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 187.984,
+      "end_sec": 190.733,
+      "text": "We even had, you know, actually, I'm just gonna pull this up.",
+      "confidence": 0.949
+    },
+    {
+      "start_sec": 191.39,
+      "end_sec": 193.16,
+      "text": "Beautiful, beautiful consolidation.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 194.14,
+      "end_sec": 197.593,
+      "text": "Um, yeah, here's the 300 breakout as I discussed.",
+      "confidence": 0.954
+    },
+    {
+      "start_sec": 197.593,
+      "end_sec": 199.145,
+      "text": "Boop, boop, boop, boop, boop, boop, boop.",
+      "confidence": 0.904
+    },
+    {
+      "start_sec": 199.145,
+      "end_sec": 200.36,
+      "text": "300 breakout, beauty.",
+      "confidence": 0.91
+    },
+    {
+      "start_sec": 200.62,
+      "end_sec": 202.96,
+      "text": "The other beauty of, of course, is this setup here.",
+      "confidence": 0.945
+    },
+    {
+      "start_sec": 202.96,
+      "end_sec": 207.78,
+      "text": "Like, that is, that is as perfect as a consolidation as you can really get.",
+      "confidence": 0.95
+    },
+    {
+      "start_sec": 208.2,
+      "end_sec": 213.78,
+      "text": "Um, but that's not really what I want to talk about overall.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 213.81,
+      "end_sec": 224.18,
+      "text": "So what was happening, especially starting on this day, 11/8- and I do think a lot of these moves are driven by option flow, number one.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 224.52,
+      "end_sec": 233.79,
+      "text": "The other thing is, I think with the advent of overnight trading, I do think you get a lot of international capital flows pushing into these US markets.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 233.79,
+      "end_sec": 247.889,
+      "text": "Now, I do think overnight trading really, really started to link global markets together, where people can trade the US market, which of course is some of the most liquid, um, and also just awesome markets in the world.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 247.889,
+      "end_sec": 255.064,
+      "text": "I think it's the most awesome, you know, because I think everybody wants to be trading Apple, Tesla, GME, AMC, and all the other crap.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 255.064,
+      "end_sec": 266.049,
+      "text": "And so you would get this dynamic where on this day um, after hours and overnight, this started to really, really ramp.",
+      "confidence": 0.963
+    },
+    {
+      "start_sec": 266.509,
+      "end_sec": 271.281,
+      "text": "And even though after hours we trickle up, we then just explode into that overnight.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 271.281,
+      "end_sec": 276.379,
+      "text": "Like, I think we were exploding into the high 330s, which already seemed like a what-the-hell move.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 276.949,
+      "end_sec": 280.859,
+      "text": "Um, then on- we then open up even higher.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 281.279,
+      "end_sec": 287.259,
+      "text": "We do kind of have that fail, um, you know, we have the drive, we kind of fail, but then we reclaim.",
+      "confidence": 0.959
+    },
+    {
+      "start_sec": 287.429,
+      "end_sec": 289.819,
+      "text": "And then what happens after hours is we push again.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 290.8,
+      "end_sec": 294.31,
+      "text": "So that's a lot of Tesla, and there's a reason why I'm discussing so much on Tesla.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 294.61,
+      "end_sec": 300.08,
+      "text": "But now let's sidestep this and talk about Palantir or even APP.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 300.32,
+      "end_sec": 302.45,
+      "text": "So APP, this is an earnings move.",
+      "confidence": 0.94
+    },
+    {
+      "start_sec": 302.45,
+      "end_sec": 312.71,
+      "text": "So some people are talking about this, but the reality is, is like, like, it's really hard for me to deduce how much of this move is due to earnings and how much is due to the just the current market euphoria.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 313,
+      "end_sec": 318.25,
+      "text": "Um, without a doubt, some is due to the market euphoria, but nevertheless, look how well this held up today.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 318.37,
+      "end_sec": 320.199,
+      "text": "Like, I do not want to start messing with this.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 320.199,
+      "end_sec": 323.11,
+      "text": "The other thing is, look how well this reclaimed on the prior day.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 323.36,
+      "end_sec": 324.95,
+      "text": "So APP wasn't on my list.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 325.26,
+      "end_sec": 340.66,
+      "text": "So Palantir- Palantir is another case, uh, and I, I, if I'm not mistaken, I mean, this I haven't been following as closely, but I believe this was, um, yeah, this was earnings on the 5th, then we just kept going with, with everything else.",
+      "confidence": 0.963
+    },
+    {
+      "start_sec": 340.99,
+      "end_sec": 348.47,
+      "text": "So here's what I would say: Palantir is one of the most absurdly valued stocks in the market.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 348.93,
+      "end_sec": 349.28,
+      "text": "Right?",
+      "confidence": 0.676
+    },
+    {
+      "start_sec": 349.31,
+      "end_sec": 351.595,
+      "text": "But I'm a trader, not an investor.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 351.64,
+      "end_sec": 355.89,
+      "text": "But I don't understand who owns this dog shit because it is so insanely overpriced.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 356.24,
+      "end_sec": 362.475,
+      "text": "Palantir fundamentally will not be able to grow into its valuation, probably- again, I have no idea what I'm talking about- but probably over the next 10 years.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 362.68,
+      "end_sec": 367.259,
+      "text": "So do I think this stock is a total joke, um, from an investing standpoint?",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 367.259,
+      "end_sec": 367.61,
+      "text": "Yes.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 367.64,
+      "end_sec": 373.32,
+      "text": "But nevertheless, on the daily chart, these bars weren't expanding like we saw in Tesla.",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 373.56,
+      "end_sec": 379.516,
+      "text": "This is just a very consolidatory- that's not a word, but whatever- bar, and then we start to go.",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 379.516,
+      "end_sec": 382.499,
+      "text": "But then we have this bar, which, you know, the ranges aren't expanding.",
+      "confidence": 0.962
+    },
+    {
+      "start_sec": 382.499,
+      "end_sec": 385.5,
+      "text": "And look what the volume's doing- it's going down, down, down, down, down.",
+      "confidence": 0.958
+    },
+    {
+      "start_sec": 385.56,
+      "end_sec": 390.5,
+      "text": "So that is extremely, uh, from a trading perspective, disinteresting to me.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 390.98,
+      "end_sec": 392.34,
+      "text": "Then we've got stuff like COIN.",
+      "confidence": 0.952
+    },
+    {
+      "start_sec": 392.66,
+      "end_sec": 393.94,
+      "text": "So here's the issue with COIN.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 394.51,
+      "end_sec": 399.46,
+      "text": "Like, if I take Bitcoin, you know, let me- yeah, if I take- oops.",
+      "confidence": 0.945
+    },
+    {
+      "start_sec": 400.85,
+      "end_sec": 405.64,
+      "text": "If I take Bitcoin, let me go back over 2 years.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 406.57,
+      "end_sec": 414.213,
+      "text": "So my issue with COIN is Bitcoin from those lows 2 years ago has gone up roughly 5x.",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 414.213,
+      "end_sec": 416.827,
+      "text": "Then we had the mother of all breakouts, mega breakout.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 416.827,
+      "end_sec": 419.8,
+      "text": "Like, no one should ever be short Bitcoin into this.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 419.8,
+      "end_sec": 422.12,
+      "text": "Like, obviously you- this is just a massive long.",
+      "confidence": 0.929
+    },
+    {
+      "start_sec": 422.79,
+      "end_sec": 428.331,
+      "text": "Um, one of the best- this is probably one of the best market setups.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 428.35,
+      "end_sec": 431.8,
+      "text": "I know it's not a market, but like, I mean, it's not really a stock either, obviously.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 432.14,
+      "end_sec": 436.15,
+      "text": "But, but this is one of the best setups I've seen in a really, really long time.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 436.15,
+      "end_sec": 439.766,
+      "text": "This may- might have been one of the best daily charts of 2024.",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 439.82,
+      "end_sec": 440.96,
+      "text": "Oops, 2024.",
+      "confidence": 0.944
+    },
+    {
+      "start_sec": 441.34,
+      "end_sec": 450.95,
+      "text": "But to my point, if we take this Coinbase, this Coinbase, uh, moves obviously very, very well with, with Bitcoin, of course.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 450.97,
+      "end_sec": 455.42,
+      "text": "And so Bitcoin's doing the mega breakout, right?",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 455.78,
+      "end_sec": 458.859,
+      "text": "And this had kind of been lagging into that, right?",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 458.859,
+      "end_sec": 463.313,
+      "text": "So Bitcoin is breaking out to highs and this is starting from all the way down there.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 463.37,
+      "end_sec": 473.26,
+      "text": "So to some degree, I worried that this could be some level of, of catch-up, um, and, you know, so like, then we really gap with this move.",
+      "confidence": 0.945
+    },
+    {
+      "start_sec": 473.26,
+      "end_sec": 477.49,
+      "text": "But again, like, at this point, 280 is a massive breakout.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 477.88,
+      "end_sec": 480.91,
+      "text": "So like, I almost view this somewhat day one-esque.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 481.09,
+      "end_sec": 497.9,
+      "text": "And again, it's just moving so correlated to Bitcoin that it's just like, it's just probably like- not that it won't collapse or can't collapse independently, But if I'm bullish Bitcoin, like, why am I gonna short the thing that's pretty much just moving as a levered move with Bitcoin?",
+      "confidence": 0.951
+    },
+    {
+      "start_sec": 498.05,
+      "end_sec": 500.37,
+      "text": "And that's kind of the same logic with MSTR.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 500.68,
+      "end_sec": 506.7,
+      "text": "Um, and these, these- I mean, MSTR was even way relatively strong to Bitcoin.",
+      "confidence": 0.935
+    },
+    {
+      "start_sec": 506.77,
+      "end_sec": 510.74,
+      "text": "So like, all the shorts in this are just getting taken to the cleaners.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 511.14,
+      "end_sec": 512.052,
+      "text": "Absolutely wrecked.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 512.052,
+      "end_sec": 517.88,
+      "text": "And again, why would I short something that's moving levered to Bitcoin when Bitcoin was the most bullish setup of this year.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 518.17,
+      "end_sec": 519.75,
+      "text": "So none of that really made sense to me.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 519.79,
+      "end_sec": 522.84,
+      "text": "And now the one ticker I haven't talked about so much is DXYZ.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 523.29,
+      "end_sec": 530.464,
+      "text": "Okay, so like all the nuances matter, which is why I pose these questions to people on Twitter.",
+      "confidence": 0.94
+    },
+    {
+      "start_sec": 530.464,
+      "end_sec": 539.32,
+      "text": "And people on Twitter will literally, you know, we get an answer like, oh, you know, I just study the range, or I study this one nuance, or I study this one thing.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 539.55,
+      "end_sec": 545.989,
+      "text": "And it's like, the reason why most people are struggling is because they're literally looking with the most simplistic lens ever.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 545.989,
+      "end_sec": 560.01,
+      "text": "And it's just This is not an activity where you can just put in the base amount of effort and the base amount of analysis and the base- like, to have edge versus the market, your analysis needs to be better than the market.",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 560.32,
+      "end_sec": 563.597,
+      "text": "If you're just like, oh, this has a big range, well, guess what?",
+      "confidence": 0.917
+    },
+    {
+      "start_sec": 563.597,
+      "end_sec": 566.285,
+      "text": "That's how you end up shorting COIN and making no money.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 566.285,
+      "end_sec": 569.14,
+      "text": "That's how you end up shorting MSTR and getting hosed.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 569.18,
+      "end_sec": 572.24,
+      "text": "That's how you end up shorting PLTR and making no money.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 572.55,
+      "end_sec": 580,
+      "text": "You know, like, there's such a massive difference in performance if, if you just short DXYZ versus the tickers I just named.",
+      "confidence": 0.953
+    },
+    {
+      "start_sec": 580.44,
+      "end_sec": 587.05,
+      "text": "And the reason for shorting and being bearish on DXYZ versus these other ones- there's many of them, it's so many things, right?",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 587.27,
+      "end_sec": 588.4,
+      "text": "So let's talk about this.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 588.74,
+      "end_sec": 589.638,
+      "text": "What is DXYZ?",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 589.638,
+      "end_sec": 591.68,
+      "text": "Okay, first of all, it's not an ETF.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 591.86,
+      "end_sec": 593.96,
+      "text": "An ETF is not the same as a closed-end fund.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 594.23,
+      "end_sec": 605.05,
+      "text": "An ETF generally is trading in line with its net asset value and it has very effective corrective measures to be arbed out and trade and issue new shares against it.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 605.3,
+      "end_sec": 607.28,
+      "text": "A closed-end fund does not.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 607.61,
+      "end_sec": 618.76,
+      "text": "The reason why this is diverging from its um net asset value is because it's a closed-end fund, and these often can diverge, and the mechanism to converge is much, much harder.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 619.17,
+      "end_sec": 621.88,
+      "text": "Um, not that I fully understand all these things.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 622.19,
+      "end_sec": 630.4,
+      "text": "Um, so one of the points I'll get to is like- and this isn't that huge of a factor for me, but it's definitely a factor- In theory, um, DXYZ has a shelf out there.",
+      "confidence": 0.954
+    },
+    {
+      "start_sec": 630.4,
+      "end_sec": 634.13,
+      "text": "Again, I've I've been too busy to really super dig into the filings and stuff.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 634.18,
+      "end_sec": 639.84,
+      "text": "Supposedly DXYZ is has a shelf out there that's just waiting to get an SEC approval based on stuff.",
+      "confidence": 0.948
+    },
+    {
+      "start_sec": 640.1,
+      "end_sec": 641.669,
+      "text": "I don't know why it's taking so long.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 641.669,
+      "end_sec": 642.8,
+      "text": "I don't know what the constraint is.",
+      "confidence": 0.958
+    },
+    {
+      "start_sec": 643.43,
+      "end_sec": 644.96,
+      "text": "Above my pay grade right now.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 645.1,
+      "end_sec": 655.027,
+      "text": "Um, but if DXYZ starts issuing more shares, this NAV, like the share price versus NAV, it's gonna totally converge.",
+      "confidence": 0.952
+    },
+    {
+      "start_sec": 655.027,
+      "end_sec": 660.69,
+      "text": "Like if If that becomes effective and they can issue shares, like, boom, this is just collapsed down.",
+      "confidence": 0.908
+    },
+    {
+      "start_sec": 660.88,
+      "end_sec": 664.346,
+      "text": "You know, I think, I think the NAV is what, $6 or something now?",
+      "confidence": 0.941
+    },
+    {
+      "start_sec": 664.346,
+      "end_sec": 665.85,
+      "text": "So why is this going up?",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 666.6,
+      "end_sec": 670.003,
+      "text": "First, we did squeeze initially, and look how hard this got crushed.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 670.003,
+      "end_sec": 674.41,
+      "text": "Like, yes, we squeezed, um, which was- the whole thing's ridiculous and stupid.",
+      "confidence": 0.952
+    },
+    {
+      "start_sec": 674.41,
+      "end_sec": 681.89,
+      "text": "Like, yes, you can buy this as a trade, but if you're buying this to invest, you're a moron, which I'll get to on this point.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 682,
+      "end_sec": 685.93,
+      "text": "You know, essentially, there's no way this price will ever, ever be sustained over the long run.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 686.45,
+      "end_sec": 687.79,
+      "text": "Literally 0% chance.",
+      "confidence": 0.889
+    },
+    {
+      "start_sec": 688.2,
+      "end_sec": 691.774,
+      "text": "Um, and sure enough, you got smashed and you lost 80% plus of your money.",
+      "confidence": 0.95
+    },
+    {
+      "start_sec": 692.23,
+      "end_sec": 695.02,
+      "text": "So we were trading still at a premium.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 695.15,
+      "end_sec": 699.62,
+      "text": "And so the interesting part though is, again, this is a closed-end fund.",
+      "confidence": 0.954
+    },
+    {
+      "start_sec": 699.62,
+      "end_sec": 701.303,
+      "text": "It it issues its NAV.",
+      "confidence": 0.906
+    },
+    {
+      "start_sec": 701.303,
+      "end_sec": 705.5,
+      "text": "I don't think this updates more than quarterly, um, which is fine, right?",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 705.5,
+      "end_sec": 707.34,
+      "text": "It's not as if these holdings are going that crazy.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 707.67,
+      "end_sec": 709.58,
+      "text": "And so it does own SpaceX.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 709.8,
+      "end_sec": 716.38,
+      "text": "So essentially, DXYZ is a way for um investors to backdoor buy SpaceX, which is currently private.",
+      "confidence": 0.963
+    },
+    {
+      "start_sec": 716.73,
+      "end_sec": 722.524,
+      "text": "And unless you're an accredited investor and willing to kind of pay placement fees, uh you know, most people can't access it.",
+      "confidence": 0.926
+    },
+    {
+      "start_sec": 723.06,
+      "end_sec": 732.14,
+      "text": "So, of course, Tesla's exploding, of course people, uh you know, Elon Musk effect with the Trump win, okay, buy DXYZ because it has SpaceX.",
+      "confidence": 0.925
+    },
+    {
+      "start_sec": 732.25,
+      "end_sec": 739.6,
+      "text": "Now, because of this massive premium it's at, over 100%, I'm sure there are a shit ton of people short.",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 739.77,
+      "end_sec": 743.67,
+      "text": "At least at IB, this is, uh you can short as much as you can eat.",
+      "confidence": 0.959
+    },
+    {
+      "start_sec": 743.72,
+      "end_sec": 746.42,
+      "text": "This is um not hard to borrow, no locate issues.",
+      "confidence": 0.958
+    },
+    {
+      "start_sec": 746.78,
+      "end_sec": 747.35,
+      "text": "Et cetera.",
+      "confidence": 0.629
+    },
+    {
+      "start_sec": 747.97,
+      "end_sec": 750.37,
+      "text": "So what ends up happening is this starts to explode.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 750.93,
+      "end_sec": 757.81,
+      "text": "Um, now keep in mind, you can look up the holdings and you can see what SpaceX is doing and everything else.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 757.92,
+      "end_sec": 768.94,
+      "text": "Like, SpaceX, like, is only a port- yes, yes, it's a large portion of this closed-end fund because of how much it's gone up, but in no way is it going up anywhere amount to justify this.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 769.17,
+      "end_sec": 774.21,
+      "text": "Like, SpaceX would need to probably go up like 100 to justify a move like this.",
+      "confidence": 0.935
+    },
+    {
+      "start_sec": 774.48,
+      "end_sec": 776.37,
+      "text": "Or sorry, not 100%, like 1,000%.",
+      "confidence": 0.956
+    },
+    {
+      "start_sec": 776.72,
+      "end_sec": 779.09,
+      "text": "Obviously SpaceX is not going up 1,000%.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 779.48,
+      "end_sec": 780.85,
+      "text": "It is a very large company.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 781.74,
+      "end_sec": 790.18,
+      "text": "So, you know, the net asset value obviously is going up, but from $5, like, I don't know, maybe the net asset value is at 6, 6.50.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 790.18,
+      "end_sec": 791.186,
+      "text": "Again, I have no idea.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 791.186,
+      "end_sec": 795.33,
+      "text": "It's such a rounding error to this move that it's just- it's silly to even care or think about.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 795.77,
+      "end_sec": 797.62,
+      "text": "Like, in no way will this sustain.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 797.62,
+      "end_sec": 800.85,
+      "text": "And again, if they can then issue some of those shares, it's just game over.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 801.36,
+      "end_sec": 806,
+      "text": "But what you see on Twitter is retail is driving this up.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 806.02,
+      "end_sec": 808.48,
+      "text": "Oh my God, you can buy SpaceX, you can buy SpaceX.",
+      "confidence": 0.959
+    },
+    {
+      "start_sec": 808.83,
+      "end_sec": 816.249,
+      "text": "Um, retail does not understand that, of course, buying this is in the long term very, very dumb.",
+      "confidence": 0.959
+    },
+    {
+      "start_sec": 816.249,
+      "end_sec": 819.72,
+      "text": "Again, if you're trading this long, you know, whatever, you know what you're doing, you're getting out.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 819.72,
+      "end_sec": 827.453,
+      "text": "If you're holding this for the long term, oh, let me buy SpaceX, you're literally buying SpaceX at like 1,000x its current valuation, which is of course stupid.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 827.453,
+      "end_sec": 829.2,
+      "text": "You are guaranteed to lose money pretty much.",
+      "confidence": 0.919
+    },
+    {
+      "start_sec": 830.07,
+      "end_sec": 832.971,
+      "text": "That being said, price range really expands.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 832.99,
+      "end_sec": 834.48,
+      "text": "Now look at what the volume is doing.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 834.73,
+      "end_sec": 837.9,
+      "text": "The volume is not doing, um, what those other charts were doing.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 837.9,
+      "end_sec": 840.38,
+      "text": "The, the volume is expanding and growing.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 840.67,
+      "end_sec": 849.879,
+      "text": "So now the other thing is this also, in my opinion, is going to trade most similar to Tesla, just because Tesla is also trading on the Elon Musk effect.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 850.39,
+      "end_sec": 852.339,
+      "text": "Neither of these tickers are trading on earnings.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 852.339,
+      "end_sec": 855.72,
+      "text": "Neither of these tickers are trading, um, due to the rise in Bitcoin.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 855.75,
+      "end_sec": 856.674,
+      "text": "Yes, there's correlation.",
+      "confidence": 0.952
+    },
+    {
+      "start_sec": 856.674,
+      "end_sec": 858.61,
+      "text": "It's all the same big picture trade.",
+      "confidence": 0.931
+    },
+    {
+      "start_sec": 858.81,
+      "end_sec": 864.33,
+      "text": "So of course they're gonna be correlated, but nevertheless, um, DXYZ and Tesla should have the tightest linkage.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 864.63,
+      "end_sec": 866.85,
+      "text": "So now let's get more granular.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 867.17,
+      "end_sec": 869.33,
+      "text": "Um, yes, super euphoric day.",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 869.33,
+      "end_sec": 872.73,
+      "text": "And now a lot of people that are short, you're scared that it's gonna do this.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 872.73,
+      "end_sec": 874.89,
+      "text": "Oh my God, we're going to 100, we're going to 100.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 874.89,
+      "end_sec": 877.922,
+      "text": "So everyone's scared shitless, and that's why kind of this is popping.",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 877.922,
+      "end_sec": 882.85,
+      "text": "And that's why all the all-you-can-eat shorts are probably covering and, you know, getting taken to the cleaners.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 882.97,
+      "end_sec": 885.28,
+      "text": "You're trying to make $5 and boom, you're down 40.",
+      "confidence": 0.949
+    },
+    {
+      "start_sec": 885.56,
+      "end_sec": 886.56,
+      "text": "Uh, yeah, that hurts.",
+      "confidence": 0.947
+    },
+    {
+      "start_sec": 886.56,
+      "end_sec": 888.32,
+      "text": "That hurts really, really bad.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 889.19,
+      "end_sec": 893.28,
+      "text": "So this keeps on going, you know, this holds up, this huge volume.",
+      "confidence": 0.93
+    },
+    {
+      "start_sec": 894.02,
+      "end_sec": 896.24,
+      "text": "Then, then we gap, and Tesla's gapping.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 896.35,
+      "end_sec": 900.56,
+      "text": "So now let's start to get into the- oops, oh God, here we go, the nitty-gritty.",
+      "confidence": 0.943
+    },
+    {
+      "start_sec": 903.61,
+      "end_sec": 911.907,
+      "text": "Okay, so Tesla is running after hours, then into the overnight session.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 911.92,
+      "end_sec": 915.9,
+      "text": "Again, I have a theory that it's just international flows that wants to be part of the action.",
+      "confidence": 0.942
+    },
+    {
+      "start_sec": 915.93,
+      "end_sec": 921.52,
+      "text": "Oh my God, I can buy Tesla, teehee teehee, and it just drives us up higher this day.",
+      "confidence": 0.903
+    },
+    {
+      "start_sec": 922.98,
+      "end_sec": 925.68,
+      "text": "And this is, you know, for reference, 11/8.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 926.49,
+      "end_sec": 942.88,
+      "text": "Um, you know, we we make this- we break 350, and some of this, it's kind of hard to describe, but some of these moves, like especially the $300 break, a lot of these moves feel very driven by options and gamma to me.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 943.14,
+      "end_sec": 946.25,
+      "text": "Just something about like the steadiness and the the breaks, but whatever.",
+      "confidence": 0.859
+    },
+    {
+      "start_sec": 946.56,
+      "end_sec": 948.89,
+      "text": "And so this starts to go, then this cracks.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 950.56,
+      "end_sec": 960.57,
+      "text": "Now if we take like the last, like, I don't know, 3 days, like, you know, okay, Tesla goes up, it consolidates and holds up the whole day.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 960.81,
+      "end_sec": 962.69,
+      "text": "Tesla goes up, it consolidates, makes another leg.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 963.08,
+      "end_sec": 968.17,
+      "text": "Even this prior day, like Tesla had, you know, yeah, like, like we we fail, but then we reclaim.",
+      "confidence": 0.926
+    },
+    {
+      "start_sec": 968.17,
+      "end_sec": 970.8,
+      "text": "There hadn't been that much weakness for at least a couple days.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 971.18,
+      "end_sec": 976,
+      "text": "So it's kind of interesting that this does that drive and then it cracks super hard.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 976.15,
+      "end_sec": 986.56,
+      "text": "Like, even as, as this was cracking, when we couldn't bounce here, I was just like, oh my, that's- this is- this death candle and that inability to bounce is super interesting.",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 987.27,
+      "end_sec": 990.16,
+      "text": "I think this was actually what I would call the first tell on the weakness.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 990.54,
+      "end_sec": 996.96,
+      "text": "Um, so nevertheless, actually, let me jump to DXYZ.",
+      "confidence": 0.945
+    },
+    {
+      "start_sec": 997.59,
+      "end_sec": 1004.06,
+      "text": "Um, keep in mind this is 11/11 at about noon.",
+      "confidence": 0.934
+    },
+    {
+      "start_sec": 1005.06,
+      "end_sec": 1007.18,
+      "text": "DXYZ on 11/11.",
+      "confidence": 0.923
+    },
+    {
+      "start_sec": 1008.21,
+      "end_sec": 1014.3,
+      "text": "Okay, so now DXYZ did the opening drive and this cracked super, super, super hard.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 1014.86,
+      "end_sec": 1017.602,
+      "text": "Um, and this generally should be the death.",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 1017.602,
+      "end_sec": 1022.7,
+      "text": "Like, you know, when you go from 50 to 38, that is just pretty much in general game over.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 1023.04,
+      "end_sec": 1030.38,
+      "text": "So what happens here, we start to bounce, and then, you know, Tesla around- oh God, Tesla around this time is starting to really go.",
+      "confidence": 0.964
+    },
+    {
+      "start_sec": 1031.83,
+      "end_sec": 1035.54,
+      "text": "And what happened here was then we super mega bounce.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 1035.54,
+      "end_sec": 1046.94,
+      "text": "And the most interesting part of this- and again, this goes to all the people that don't believe in reading the tape- the most interesting part of this was that this move was extremely driven by the box.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 1046.954,
+      "end_sec": 1056.482,
+      "text": "Uh, there was a buyer at $45 just soaking on this thing, buying, buying, buying, buying, you know, then like 46, 47, buying, you know, somebody was buying the shit out of this.",
+      "confidence": 0.947
+    },
+    {
+      "start_sec": 1056.56,
+      "end_sec": 1060.78,
+      "text": "Again, if you know how to read the box, you can tell that it is a single buyer.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 1060.88,
+      "end_sec": 1063.02,
+      "text": "So many people are like, oh, how do you know it's a single buyer?",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 1063.31,
+      "end_sec": 1068.14,
+      "text": "Like, that's just a statement out of just total ignorance because you do not understand reading the box.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 1068.37,
+      "end_sec": 1071.51,
+      "text": "So please, you know, learn rather than be like, oh, there's no way to know.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 1071.83,
+      "end_sec": 1080.9,
+      "text": "Um, again, of course you can't be 100% certain, but like, hey, you know, if someone leaves the same graffiti sign all over the city, it's probably the same person.",
+      "confidence": 0.964
+    },
+    {
+      "start_sec": 1081.16,
+      "end_sec": 1088.037,
+      "text": "But anywho, um, so then Tesla's breaking out and this is unable to, to do that.",
+      "confidence": 0.954
+    },
+    {
+      "start_sec": 1088.037,
+      "end_sec": 1089.7,
+      "text": "Let me actually get an exact timestamp.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 1092.07,
+      "end_sec": 1094.58,
+      "text": "So at 11 is when Tesla breaks out.",
+      "confidence": 0.964
+    },
+    {
+      "start_sec": 1094.76,
+      "end_sec": 1096.51,
+      "text": "What is DXYZ doing?",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 1098.33,
+      "end_sec": 1100.74,
+      "text": "Um, it's, it's rolling over actually.",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 1100.74,
+      "end_sec": 1105.94,
+      "text": "And so what happened here is is this buyer, he finally collapses.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 1105.94,
+      "end_sec": 1107.72,
+      "text": "So the, you know, this was the death candle.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 1107.72,
+      "end_sec": 1118.713,
+      "text": "So I would view this whole move right here, like, from even, even 44 plus, this to me was just one buyer, uh, just driving, driving this higher.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 1118.79,
+      "end_sec": 1123.716,
+      "text": "But what's interesting is we cracked insanely hard and we're not participating with that Tesla breakout.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 1123.74,
+      "end_sec": 1125.113,
+      "text": "In fact, we're rolling over.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 1125.113,
+      "end_sec": 1129.59,
+      "text": "So that buyer collapsing, like and finally being done.",
+      "confidence": 0.963
+    },
+    {
+      "start_sec": 1129.82,
+      "end_sec": 1133.324,
+      "text": "This to me was like the, oh my God, was that why this was squeezing?",
+      "confidence": 0.951
+    },
+    {
+      "start_sec": 1133.324,
+      "end_sec": 1136.87,
+      "text": "Is whoever was getting squeezed or whatever, is that the last of him?",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 1137.23,
+      "end_sec": 1145.61,
+      "text": "And so that was the first tell in here when we're able to break through that buyer and exhaust him and get under 45 while Tesla is breaking out.",
+      "confidence": 0.956
+    },
+    {
+      "start_sec": 1145.92,
+      "end_sec": 1155.83,
+      "text": "So this to me is the first tell of like, oh my God, we couldn't break those highs, you know, death candle melt, lower high, and then the buyer's exhausted.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 1155.83,
+      "end_sec": 1160.236,
+      "text": "And that might have been the buyer you know, potentially contributing to this whole squeeze to begin with.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 1160.8,
+      "end_sec": 1163.66,
+      "text": "So that's a really, really big sign.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 1163.87,
+      "end_sec": 1172.78,
+      "text": "And so this is probably the real- you know, this is the first sign, then that buyer failing to bring this to highs, and this fail is probably, you know, the second and third, really.",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 1173.59,
+      "end_sec": 1176.2,
+      "text": "Then the other thing is this closes very, very weak.",
+      "confidence": 0.941
+    },
+    {
+      "start_sec": 1176.58,
+      "end_sec": 1179.26,
+      "text": "Uh, DX- or sorry, Tesla really reclaimed.",
+      "confidence": 0.914
+    },
+    {
+      "start_sec": 1179.49,
+      "end_sec": 1180.94,
+      "text": "This closed very weak.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 1181.73,
+      "end_sec": 1189.74,
+      "text": "Even more interesting is- excuse me- even more interesting is after hours Tesla starts ripping.",
+      "confidence": 0.93
+    },
+    {
+      "start_sec": 1190.1,
+      "end_sec": 1196.06,
+      "text": "Tesla's ripping into, into the, um, 8 PM overnight session while this can't go anywhere.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 1196.42,
+      "end_sec": 1199.9,
+      "text": "So that relative weakness is a huge, huge tell.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 1200.31,
+      "end_sec": 1201.58,
+      "text": "The volume was a huge tell.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 1201.58,
+      "end_sec": 1204.54,
+      "text": "That buyer being exhausted was a huge tell.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 1205.38,
+      "end_sec": 1208.06,
+      "text": "Now let me get to the biggest sign for me.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 1209.41,
+      "end_sec": 1210.06,
+      "text": "Excuse me.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 1211.17,
+      "end_sec": 1219.01,
+      "text": "So again, like I said, Tesla starts ripping into the after hours, and I'm just like, holy shit, I can't believe this is gonna do this again.",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 1219.35,
+      "end_sec": 1228.37,
+      "text": "Then if you check the overnight session, what ended up happening was we rip to highs, we go to, I think, 366, 367.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 1228.76,
+      "end_sec": 1235.81,
+      "text": "And so again, it's my theory that these are all international overnight, you know, Asian clients that are trying to get in on the action.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 1236.24,
+      "end_sec": 1243.63,
+      "text": "The last 2 days in a row- pattern recognition matters- the last 2 days in a row, it has been driven to insane heights in the overnight session.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 1244.02,
+      "end_sec": 1247.64,
+      "text": "Every single time the buyers in the overnight session are rewarded, we keep going higher.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 1248.23,
+      "end_sec": 1260.027,
+      "text": "And interestingly, like, my opinion- I even texted this to my- to, to a couple of my friends- was if this overnight session fails, that's probably game over for, for all this stock.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 1260.06,
+      "end_sec": 1265.72,
+      "text": "Like, if, if we, if we open up back in this, in this range, I felt it was gonna be game over.",
+      "confidence": 0.959
+    },
+    {
+      "start_sec": 1266.11,
+      "end_sec": 1271.24,
+      "text": "Sure enough, um, in the overnight session, we crack back to, you know, below 360.",
+      "confidence": 0.956
+    },
+    {
+      "start_sec": 1271.79,
+      "end_sec": 1273.24,
+      "text": "We can't really go anywhere.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 1273.4,
+      "end_sec": 1281.64,
+      "text": "We open around here, and then yes, Bitcoin kind of leads the way, but then this cracks insanely, insanely hard.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 1282.14,
+      "end_sec": 1288.59,
+      "text": "For us to go to 360 all the way down to 328, like, that is game over.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 1288.82,
+      "end_sec": 1293.26,
+      "text": "You know, like, like, that's- we technically break prior bar lows pre-market.",
+      "confidence": 0.937
+    },
+    {
+      "start_sec": 1293.46,
+      "end_sec": 1297.15,
+      "text": "This is the biggest difference of any of the price action we've seen for days.",
+      "confidence": 1
+    },
+    {
+      "start_sec": 1297.46,
+      "end_sec": 1299.95,
+      "text": "So, so Tesla was my number 2 choice.",
+      "confidence": 0.938
+    },
+    {
+      "start_sec": 1300.23,
+      "end_sec": 1302.83,
+      "text": "Um, DXYZ was, was my number 1.",
+      "confidence": 0.943
+    },
+    {
+      "start_sec": 1303.39,
+      "end_sec": 1305.31,
+      "text": "And so let's, let's discuss that for a second.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 1305.7,
+      "end_sec": 1310.03,
+      "text": "Why is DXYZ my, my number 1 choice and, and Tesla my second?",
+      "confidence": 0.956
+    },
+    {
+      "start_sec": 1310.74,
+      "end_sec": 1315.43,
+      "text": "Because Tesla, like, there is actually a fundamental reason for this to be up.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 1315.43,
+      "end_sec": 1319.64,
+      "text": "Like, many could argue Like, I don't know what the right price for Tesla is.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 1319.86,
+      "end_sec": 1323.67,
+      "text": "How much will Elon Musk and the Trump presidency help Tesla?",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 1323.82,
+      "end_sec": 1324.59,
+      "text": "Who the hell knows?",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 1324.62,
+      "end_sec": 1326.41,
+      "text": "But clearly it's probably positive.",
+      "confidence": 0.959
+    },
+    {
+      "start_sec": 1326.56,
+      "end_sec": 1328.504,
+      "text": "It's like, I can't really quantify that.",
+      "confidence": 0.959
+    },
+    {
+      "start_sec": 1328.53,
+      "end_sec": 1333.52,
+      "text": "Like, yes, I think the market agrees Tesla should be up some um meaningful amount.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 1334.15,
+      "end_sec": 1336.88,
+      "text": "DXYZ, though, it's just totally fugazi.",
+      "confidence": 0.94
+    },
+    {
+      "start_sec": 1337.17,
+      "end_sec": 1342.64,
+      "text": "Like, literally, with near certainty, in the long run, that ticker will be down 90%.",
+      "confidence": 0.952
+    },
+    {
+      "start_sec": 1343.1,
+      "end_sec": 1344.33,
+      "text": "Again, with near certainty.",
+      "confidence": 0.914
+    },
+    {
+      "start_sec": 1344.61,
+      "end_sec": 1352.77,
+      "text": "So the amount of like- one, Tesla's breaking out above 300, we're approaching all-time highs, people are getting super, super psyched about this.",
+      "confidence": 0.952
+    },
+    {
+      "start_sec": 1352.9,
+      "end_sec": 1356.92,
+      "text": "Like, there's very good rational reasons for why Tesla should be going up.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 1357.46,
+      "end_sec": 1359.29,
+      "text": "DXYZ is pure fugazi.",
+      "confidence": 0.943
+    },
+    {
+      "start_sec": 1359.58,
+      "end_sec": 1363.31,
+      "text": "So like, you have a lot of people that are hyper bullish, uber bullish on Tesla.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 1363.35,
+      "end_sec": 1368.07,
+      "text": "It's- there's real flow to it, like real buying legitimacy.",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 1368.55,
+      "end_sec": 1371.78,
+      "text": "DXYZ, it is just dumbass fugazi.",
+      "confidence": 0.917
+    },
+    {
+      "start_sec": 1372.25,
+      "end_sec": 1375.7,
+      "text": "Yes, again, if you're a trader just making a trade long, that's fine.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 1376.35,
+      "end_sec": 1380.92,
+      "text": "If you're an investor doing that, that is the dumbest shit on Earth.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 1380.94,
+      "end_sec": 1383.3,
+      "text": "You are nearly guaranteed to lose all your money.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 1383.6,
+      "end_sec": 1388.82,
+      "text": "You are buying something at a 500% premium to its net asset value.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 1389.09,
+      "end_sec": 1391.46,
+      "text": "You should not be in the market if you're doing that.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 1391.82,
+      "end_sec": 1397.199,
+      "text": "Any retail trader buying this as an investment, not a trade, Like, it's the dumbest thing on earth you can ever do.",
+      "confidence": 0.955
+    },
+    {
+      "start_sec": 1397.59,
+      "end_sec": 1402.976,
+      "text": "So the amount of gravity on DXYZ is insane.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 1402.976,
+      "end_sec": 1406.4,
+      "text": "Like, it's just a matter of when will that get absolutely crushed.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 1406.76,
+      "end_sec": 1409.03,
+      "text": "Tesla, it's like, I don't know, what's the right price?",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 1409.39,
+      "end_sec": 1410.44,
+      "text": "310, 320?",
+      "confidence": 0.787
+    },
+    {
+      "start_sec": 1410.75,
+      "end_sec": 1412.41,
+      "text": "Maybe the right price is 340.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 1413.07,
+      "end_sec": 1415.05,
+      "text": "I don't really know, but this should be up.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 1415.39,
+      "end_sec": 1416.76,
+      "text": "DXYZ, fugazi.",
+      "confidence": 0.863
+    },
+    {
+      "start_sec": 1417.41,
+      "end_sec": 1426.293,
+      "text": "And so what ends up happening is DXYZ pre-market is totally unable to, um, you know, it was, it was weak in the after hours.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 1426.293,
+      "end_sec": 1428.36,
+      "text": "We're opening down below these prior day lows.",
+      "confidence": 0.935
+    },
+    {
+      "start_sec": 1428.7,
+      "end_sec": 1429.952,
+      "text": "That for me is backside.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 1429.952,
+      "end_sec": 1436.52,
+      "text": "So whenever, like, if I have no position, which, which I, you know, I did, but if I had no position, I'm just shorting that.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 1437.27,
+      "end_sec": 1439.173,
+      "text": "I'm just shorting that break anyways, right?",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 1439.173,
+      "end_sec": 1440.65,
+      "text": "Like, that's, that's the entry.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 1440.97,
+      "end_sec": 1445.205,
+      "text": "And like, yeah, you can be scared, but like, again, on that pop, it was just one buyer driving that.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 1446.11,
+      "end_sec": 1448.45,
+      "text": "We really shouldn't have been going up there anyways.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 1449.27,
+      "end_sec": 1459.97,
+      "text": "And yes, if you're doing prior bar highs, yes, the risk is high, um, against those highs, but the probability of this working is just so high, so, so, so, so high once, once that cracks.",
+      "confidence": 0.964
+    },
+    {
+      "start_sec": 1460.36,
+      "end_sec": 1468.138,
+      "text": "Um, so that for me was just like why DXYZ, um, was so good and its backside.",
+      "confidence": 0.943
+    },
+    {
+      "start_sec": 1468.138,
+      "end_sec": 1474.21,
+      "text": "So it's just like, you know, any, any pop is just probably gonna be faded on this so ridiculously hard.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 1474.58,
+      "end_sec": 1478.12,
+      "text": "Um, this is like, again, it's just a matter of gravity.",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 1478.13,
+      "end_sec": 1480.44,
+      "text": "This, this had the forced covering.",
+      "confidence": 0.955
+    },
+    {
+      "start_sec": 1481.14,
+      "end_sec": 1482.175,
+      "text": "This is no reason to be up.",
+      "confidence": 0.95
+    },
+    {
+      "start_sec": 1482.18,
+      "end_sec": 1487.768,
+      "text": "It's up the most on a percentage basis, um, you know, versus the moving average.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 1487.768,
+      "end_sec": 1489.84,
+      "text": "It's up 200% higher.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 1489.84,
+      "end_sec": 1493.056,
+      "text": "Um, it's, it's, it's just all fugazi with insane gravity.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 1493.056,
+      "end_sec": 1498.057,
+      "text": "And again, some of the, you know, some of the dumbest longs on the planet are buying this.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 1498.057,
+      "end_sec": 1500.36,
+      "text": "It's retail that don't understand what they're doing.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 1500.53,
+      "end_sec": 1501.98,
+      "text": "You know, you can just go on Twitter.",
+      "confidence": 0.91
+    },
+    {
+      "start_sec": 1502.17,
+      "end_sec": 1506.327,
+      "text": "And again, I don't- I'm not talking shit about the traders that are just doing this to be in and out of the momentum.",
+      "confidence": 0.951
+    },
+    {
+      "start_sec": 1506.327,
+      "end_sec": 1507.085,
+      "text": "That's separate.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 1507.085,
+      "end_sec": 1515.09,
+      "text": "There are people genuinely buying this because they're trying to get exposure to SpaceX but don't recognize that they're literally guaranteeing a loss.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 1515.09,
+      "end_sec": 1517.5,
+      "text": "They should not be in the public markets doing that.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 1517.93,
+      "end_sec": 1521.7,
+      "text": "Um, so yeah, that's why DXYZ was my number 1.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 1521.93,
+      "end_sec": 1525.007,
+      "text": "You know, Tesla, like, for all the reasons mentioned, is number 2.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 1525.007,
+      "end_sec": 1534.491,
+      "text": "Um, and especially, I mean, really You know, this goes without saying, but that, that 336 or whatever break, that's prior bar lows, and it just set up beautifully, you know.",
+      "confidence": 0.958
+    },
+    {
+      "start_sec": 1534.491,
+      "end_sec": 1538.6,
+      "text": "And, and let me rephrase that- it's set up well, not, not amazing.",
+      "confidence": 0.956
+    },
+    {
+      "start_sec": 1538.82,
+      "end_sec": 1542.28,
+      "text": "Like, this was a kind of stronger bounce, but again, we didn't go to highs.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 1542.68,
+      "end_sec": 1544.76,
+      "text": "Um, but, but that's, that's the money shot.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 1545.05,
+      "end_sec": 1547.4,
+      "text": "Like, this is where it truly becomes backside.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 1547.87,
+      "end_sec": 1552.9,
+      "text": "Um, so yeah, that's probably a way longer video than I wanted to make.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 1552.92,
+      "end_sec": 1554.44,
+      "text": "I'm tired, I'm going to bed.",
+      "confidence": 0.951
+    },
+    {
+      "start_sec": 1554.77,
+      "end_sec": 1563.72,
+      "text": "Um, and like I even said, by the way, like it was my tweet this morning, like it was clear that these were gonna be high probability backside today.",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 1563.87,
+      "end_sec": 1565.728,
+      "text": "And that means that's when you want to attack.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 1565.728,
+      "end_sec": 1569.62,
+      "text": "Most people lose so much of their money fighting, fighting, fighting on the way up.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 1569.95,
+      "end_sec": 1573.8,
+      "text": "Then once it does crack, they give up, they wave the, the, the white flag.",
+      "confidence": 0.929
+    },
+    {
+      "start_sec": 1574.12,
+      "end_sec": 1583.53,
+      "text": "When you want to be cautious, cautious, cautious, cautious, we, you know, we then finally fail overnight, we fail pre- market, we break prior, this is the time to attack.",
+      "confidence": 0.949
+    },
+    {
+      "start_sec": 1583.61,
+      "end_sec": 1586.5,
+      "text": "I don't know what's gonna happen in the coming days, but this is the time to attack.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 1586.84,
+      "end_sec": 1589.5,
+      "text": "Not fight trend, fight trend, fight trend, fight trend, give up.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 1589.92,
+      "end_sec": 1593.18,
+      "text": "It's respect trend, respect trend, respect trend, respect trend, fight.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 1593.73,
+      "end_sec": 1595.46,
+      "text": "And most people do the opposite.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 1595.98,
+      "end_sec": 1598.264,
+      "text": "Um, no idea what will happen.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 1598.264,
+      "end_sec": 1599.52,
+      "text": "I will be traveling tomorrow.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 1599.52,
+      "end_sec": 1602.26,
+      "text": "I will try to get some sleep and not look at any of this.",
+      "confidence": 1
+    },
+    {
+      "start_sec": 1602.7,
+      "end_sec": 1604.458,
+      "text": "All right everyone, have a good one.",
+      "confidence": 0.958
+    },
+    {
+      "start_sec": 1604.458,
+      "end_sec": 1605.62,
+      "text": "The nuances matter.",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 1606.41,
+      "end_sec": 1608.46,
+      "text": "A lot of details to study, study, study.",
+      "confidence": 0.904
+    },
+    {
+      "start_sec": 1608.8,
+      "end_sec": 1613.1,
+      "text": "Uh, what a market and not conducive to me not looking at markets.",
+      "confidence": 0.93
+    },
+    {
+      "start_sec": 1613.21,
+      "end_sec": 1615.78,
+      "text": "So bedtime at last.",
+      "confidence": 0.959
+    }
+  ],
+  "title": "DXYZ Trump Euphoria Dissected 111224",
+  "video_id": "lanceb_vid_trade_review_magnum_opus-dxyz-trump-euphoria-dissected-111224-mp4"
+}

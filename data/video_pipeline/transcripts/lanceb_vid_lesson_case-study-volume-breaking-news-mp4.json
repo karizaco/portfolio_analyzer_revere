@@ -1,0 +1,226 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "123e30febc2dc5bf512bb2464a6528d1",
+  "covered_sec": 250,
+  "duration_sec": 256.81,
+  "fetched_at": "2026-12-16T15:14:45.016Z",
+  "kind": "lesson",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 35,
+  "segments": [
+    {
+      "start_sec": 7.7,
+      "end_sec": 12.75,
+      "text": "As discussed, volume is one of the biggest indicators in a breaking news headline.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 13.06,
+      "end_sec": 22.43,
+      "text": "The best headlines immediately have huge volume that sustains over the course of the day, sometimes even days or weeks later, as we will see in these examples.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 22.82,
+      "end_sec": 32.05,
+      "text": "When I am analyzing the volume, I try to compare the amount of volume going off compared to previous bars as well as compared to the average daily volume and the float.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 32.92,
+      "end_sec": 37.73,
+      "text": "All of these measures allow me to get a feel for just how big of a deal the headline might be.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 38.12,
+      "end_sec": 45.33,
+      "text": "Let's take this example in MSOS, a weed stock ETF, when news came out on August 30th, 2023.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 46.47,
+      "end_sec": 52.29,
+      "text": "What happened was the HHS recommended marijuana be reclassified as a lower schedule drug.",
+      "confidence": 0.959
+    },
+    {
+      "start_sec": 53.24,
+      "end_sec": 57.73,
+      "text": "The volume immediately was a huge percent of the average daily volume.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 58.55,
+      "end_sec": 67.75,
+      "text": "MSOS traded 565,000 shares versus a 9 million share average daily volume on the initial 2-minute bar.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 68.98,
+      "end_sec": 72.15,
+      "text": "That's a little more than 5% of its ADV.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 73.22,
+      "end_sec": 81.19,
+      "text": "That is a staggering amount, and sometimes you can even see percentages as high as 10% or 20% of the average daily volume.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 82.03,
+      "end_sec": 86.14,
+      "text": "Then that volume stayed ridiculously high for the rest of the day.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 86.86,
+      "end_sec": 92.37,
+      "text": "Despite the news coming out so late in the day, the ticker did some of the highest volume it has ever traded.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 93.44,
+      "end_sec": 97.65,
+      "text": "It isn't coincidental that this then trended so well thereafter.",
+      "confidence": 0.963
+    },
+    {
+      "start_sec": 98.36,
+      "end_sec": 105.33,
+      "text": "Especially given the strong consolidation the whole afternoon into the close, this made it a strong swing long candidate.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 105.88,
+      "end_sec": 110.53,
+      "text": "Even on a daily timeframe, the volume that sustained in this ticker was incredible.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 112.04,
+      "end_sec": 121.87,
+      "text": "As a second example, SMCI had its now infamous preliminary earnings guidance fueled by AI growth on January 19th, 2024.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 123.06,
+      "end_sec": 136.83,
+      "text": "What's incredible is this stock was already a large-cap stock with a huge market cap, but nevertheless, we still traded 23 million shares that day on a float of around 50 million.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 137.84,
+      "end_sec": 141.52,
+      "text": "So we traded half the company's float in one day.",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 142.2,
+      "end_sec": 145.47,
+      "text": "That almost never happens for a company that large.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 146.2,
+      "end_sec": 147.75,
+      "text": "Talk about a huge tell.",
+      "confidence": 0.963
+    },
+    {
+      "start_sec": 148.94,
+      "end_sec": 153.89,
+      "text": "That stock is doing something highly abnormal, and that needs to be grabbing your attention.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 154.57,
+      "end_sec": 161.41,
+      "text": "What is equally incredible is that over the course of the coming weeks, we continued to do huge percentages of the float each day.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 162.5,
+      "end_sec": 164.61,
+      "text": "I can't stress how abnormal that is.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 165.85,
+      "end_sec": 173.68,
+      "text": "If you were to study other guidance beats or earnings reports, you'll find that for a stock of that size to be doing that is quite rare.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 174.07,
+      "end_sec": 178.48,
+      "text": "I personally can't think of another example that did it to this extreme degree.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 179.19,
+      "end_sec": 183.2,
+      "text": "Let's now contrast that with a headline that didn't end up gathering momentum.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 184.36,
+      "end_sec": 188.56,
+      "text": "The ticker ENV spiked on a headline that the company was exploring a sale.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 189.59,
+      "end_sec": 196.74,
+      "text": "However, there was meaningful front-running of the headline as the ticker was bought up all day into the news.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 197.65,
+      "end_sec": 205.78,
+      "text": "Once we did spike, the volume immediately dissipated and didn't sustain itself as a meaningful percentage of the average daily volume.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 206.65,
+      "end_sec": 213.86,
+      "text": "Using these examples, you can start to see how we take a technical analysis concept and then apply it in practice.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 214.61,
+      "end_sec": 223.22,
+      "text": "Later on in this course, I present examples of a bunch of breaking news headlines that I've traded, and you'll see that this volume pattern tends to hold true throughout.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 223.81,
+      "end_sec": 231.34,
+      "text": "The consequence of this is that when trading tickers with fresh breaking news on them, gauging the amount of volume the ticker sustains is crucial.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 231.94,
+      "end_sec": 237.34,
+      "text": "You want to be analyzing how much volume is being traded and normalize it against the average daily volume.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 238.13,
+      "end_sec": 242.46,
+      "text": "The best headlines have huge volume and sustain it over multiple legs.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 243.24,
+      "end_sec": 250.04,
+      "text": "Documenting tickers with breaking news and focusing on the volume will allow you to better incorporate this concept into your trading.",
+      "confidence": 0.999
+    }
+  ],
+  "title": "Case Study Volume Breaking News",
+  "video_id": "lanceb_vid_lesson_case-study-volume-breaking-news-mp4"
+}

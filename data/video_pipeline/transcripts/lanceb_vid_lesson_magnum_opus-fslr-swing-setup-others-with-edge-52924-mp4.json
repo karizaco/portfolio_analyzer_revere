@@ -1,0 +1,1084 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "1510e51109781864d5a9113aabfe6e92",
+  "covered_sec": 997,
+  "duration_sec": 1003.09,
+  "fetched_at": "2026-12-16T17:48:24.215Z",
+  "kind": "lesson",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 178,
+  "segments": [
+    {
+      "start_sec": 7.06,
+      "end_sec": 8.51,
+      "text": "What is up everyone?",
+      "confidence": 0.938
+    },
+    {
+      "start_sec": 8.66,
+      "end_sec": 16.321,
+      "text": "After my video rant yesterday, we are now going to go over the first SOLR swing setup for real.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 16.321,
+      "end_sec": 30.89,
+      "text": "And so what I did was I tweeted a daily chart of for SOLR and I identified the 5/21 bar as being bar A, 5/22 as being B, 523C, and then 524 as D.",
+      "confidence": 0.937
+    },
+    {
+      "start_sec": 32.13,
+      "end_sec": 35.239,
+      "text": "And I asked, how would you set up this as a swing?",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 35.239,
+      "end_sec": 35.81,
+      "text": "Is it worth it?",
+      "confidence": 1
+    },
+    {
+      "start_sec": 35.81,
+      "end_sec": 36.907,
+      "text": "What are the pros and cons?",
+      "confidence": 1
+    },
+    {
+      "start_sec": 36.907,
+      "end_sec": 40.89,
+      "text": "And so let's start to go through all those because these nuances are important.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 41.28,
+      "end_sec": 46.97,
+      "text": "And so yes, on this day we did get an upgrade by, I think, UBS.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 47.28,
+      "end_sec": 53.22,
+      "text": "Then this was really the big high-volume day for, for solar and some of the rest of the sector.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 53.3,
+      "end_sec": 61.321,
+      "text": "Um, the news was admittedly a little bit more convoluted on this, but essentially like China had a meeting on some the tariffs, um, you know.",
+      "confidence": 0.949
+    },
+    {
+      "start_sec": 61.321,
+      "end_sec": 66.79,
+      "text": "And again, in some of the comments on on that other tweet, it's not so much about interpreting news.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 66.79,
+      "end_sec": 72.79,
+      "text": "Like, there's some news I will definitely try to interpret, particularly M&A, because that's a skill set I had developed.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 73.02,
+      "end_sec": 75.67,
+      "text": "But for a lot of news, it's mostly binary for me, right?",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 76.08,
+      "end_sec": 82.47,
+      "text": "If something has news, I generally want to be with the trend and trying to uh capture that new price discovery.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 82.8,
+      "end_sec": 86.47,
+      "text": "If something doesn't have news, I'm more interested in mean reversion.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 86.85,
+      "end_sec": 88.95,
+      "text": "And that difference is really, really big.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 89.28,
+      "end_sec": 93.72,
+      "text": "So a lot of people were interested interested in shorting First Solar on 5/22.",
+      "confidence": 0.954
+    },
+    {
+      "start_sec": 93.78,
+      "end_sec": 99.65,
+      "text": "I had no interest because of my system, which is, hey, this is kind of fresh news and huge volume.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 99.87,
+      "end_sec": 102.37,
+      "text": "And now let's look big picture.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 103.69,
+      "end_sec": 109.557,
+      "text": "So on a long-term chart, this is a 3-year weekly, we are breaking to very big picture highs.",
+      "confidence": 0.956
+    },
+    {
+      "start_sec": 109.557,
+      "end_sec": 112.64,
+      "text": "I think, um, I mean, this might even be- is this all-time highs?",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 112.65,
+      "end_sec": 114.3,
+      "text": "Let me see if I can quickly pull that up.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 115.64,
+      "end_sec": 118.36,
+      "text": "Um, yeah, this is this is all-time highs, it looks like.",
+      "confidence": 0.94
+    },
+    {
+      "start_sec": 118.527,
+      "end_sec": 123.008,
+      "text": "So that is a very, very big breakout on all time frames at this point.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 123.04,
+      "end_sec": 124.07,
+      "text": "This is new ground.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 124.19,
+      "end_sec": 137.24,
+      "text": "And so some of the variables we're talking about now is: one, we've got a news catalyst; two, we've got insane, insane, incredible volume.",
+      "confidence": 0.953
+    },
+    {
+      "start_sec": 137.55,
+      "end_sec": 147.12,
+      "text": "Um, like, let's see, let's look at on, on the daily chart for the last year, this is- this was the highest volume bar.",
+      "confidence": 0.962
+    },
+    {
+      "start_sec": 147.23,
+      "end_sec": 151.202,
+      "text": "So now essentially, right, there is various news catalysts out.",
+      "confidence": 0.93
+    },
+    {
+      "start_sec": 151.202,
+      "end_sec": 157.83,
+      "text": "Really, we are breaking out to all-time highs, and we are doing so on very, very, very, very high volume.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 158.12,
+      "end_sec": 165.35,
+      "text": "Not to mention that, like, this intraday setup- even, or sorry, this daily setup- even against 200, that's a pretty beautiful setup.",
+      "confidence": 0.947
+    },
+    {
+      "start_sec": 165.68,
+      "end_sec": 171.19,
+      "text": "Like, you could argue there's some people that that probably want to be long here, or even above those, those daily highs.",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 171.53,
+      "end_sec": 174.56,
+      "text": "And so there were multiple ways to potentially get long this.",
+      "confidence": 0.958
+    },
+    {
+      "start_sec": 174.74,
+      "end_sec": 181.17,
+      "text": "But what I really wanted to focus on is after it makes this move, because I personally was not watching this on the prior days.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 181.48,
+      "end_sec": 183.61,
+      "text": "And that doesn't mean the opportunity is lost.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 183.81,
+      "end_sec": 192.93,
+      "text": "Anytime something does a really epic move, you still want to keep an eye on that, because so often the epic in-play moves are the ones that set up and continue to go higher.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 193.05,
+      "end_sec": 200.69,
+      "text": "Think about some of the crazy legs, uh, AI or Carvana have had, or Zoom and mRNA back in the day.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 201.14,
+      "end_sec": 206.88,
+      "text": "So you really want to stay abreast of these charts as the- as they make these moves.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 207.3,
+      "end_sec": 212.3,
+      "text": "And the most important bar to me is this bar C on 5/23.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 214.24,
+      "end_sec": 223.115,
+      "text": "A lot of times I've talked about how you want to think about retracements as a percentage of the overall move, and 50% I just use as a base retracement.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 223.115,
+      "end_sec": 225.24,
+      "text": "I don't do any of that Fibonacci crap.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 225.359,
+      "end_sec": 233.32,
+      "text": "And so if we look at this bar this bar here had a low of about 213 and a high of 253, so we had a 40-point range.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 233.59,
+      "end_sec": 237.72,
+      "text": "So technically, the, the 50% retracement would be about 230.",
+      "confidence": 0.962
+    },
+    {
+      "start_sec": 238.2,
+      "end_sec": 240.2,
+      "text": "We did not go anywhere near there.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 240.5,
+      "end_sec": 246.12,
+      "text": "Pretty much this bar spent almost all of its time in the upper quartile of that move.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 246.61,
+      "end_sec": 249.917,
+      "text": "That is extremely, extremely bullish after such a big move.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 250.23,
+      "end_sec": 256.69,
+      "text": "This stock is up 25% in 2 days, and we can barely pull back 10 points.",
+      "confidence": 0.958
+    },
+    {
+      "start_sec": 257.13,
+      "end_sec": 261.57,
+      "text": "That is a really, really, really big sign, this little in- uh, inside bar there.",
+      "confidence": 0.931
+    },
+    {
+      "start_sec": 262.83,
+      "end_sec": 265.98,
+      "text": "I also like that the volume decreased on that.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 266.28,
+      "end_sec": 274.943,
+      "text": "Um, it just shows really a level of price acceptance where it's like, okay, this is, this is the, the, the new price.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 274.943,
+      "end_sec": 282.48,
+      "text": "Like, I, you know, nobody wants to sell 245, 240 uh, 235, 230, despite it being up so much in 2 days.",
+      "confidence": 0.94
+    },
+    {
+      "start_sec": 282.69,
+      "end_sec": 284.51,
+      "text": "So this bar is very, very telling.",
+      "confidence": 0.943
+    },
+    {
+      "start_sec": 285.39,
+      "end_sec": 288.81,
+      "text": "And then the next day we break above those highs.",
+      "confidence": 0.957
+    },
+    {
+      "start_sec": 288.97,
+      "end_sec": 290.43,
+      "text": "So there's a couple ways to play this.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 290.63,
+      "end_sec": 298.67,
+      "text": "So in general, because this is a daily pattern, as I often say, I want to match my trading to the time frame I'm trading.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 298.95,
+      "end_sec": 305.58,
+      "text": "If it's an intraday chart and an intraday trade that I'm making, I want to really make sure there's an intraday setup.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 305.8,
+      "end_sec": 309.63,
+      "text": "If it's a daily setup and it's a daily swing, I really want to trade that daily chart.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 309.96,
+      "end_sec": 317.59,
+      "text": "And so I think the safest place to probably enter is above uh these highs, which were around, yeah, 254 or so.",
+      "confidence": 0.959
+    },
+    {
+      "start_sec": 318.15,
+      "end_sec": 320.03,
+      "text": "And so that's one way to enter.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 320.25,
+      "end_sec": 327.862,
+      "text": "Then depending on how you structure it, if there's a decent intraday setup that day on 5/24, you can give it to the lows of that day.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 327.862,
+      "end_sec": 332.74,
+      "text": "So potentially give to, um, what is this, roughly 251.",
+      "confidence": 0.924
+    },
+    {
+      "start_sec": 332.94,
+      "end_sec": 337.87,
+      "text": "Or you can even, if you really like the setup, choose to give it to the lows of the prior day.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 338.17,
+      "end_sec": 340.73,
+      "text": "The true stop, I mean, it's it's tough.",
+      "confidence": 0.945
+    },
+    {
+      "start_sec": 340.73,
+      "end_sec": 352.15,
+      "text": "You can- I mean, and really there's even a third way, which is if this breaks 254, you can even give it the really, really tight stop of if it gets back below 254, you're going to hit out.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 353.09,
+      "end_sec": 358.91,
+      "text": "And when I'm doing that daily trade, I'm then generally going to give it to prior bar lows.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 359.24,
+      "end_sec": 361.51,
+      "text": "And so this actually hasn't stopped you out yet.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 361.51,
+      "end_sec": 366.72,
+      "text": "And so one thing I want to touch on is then also this intraday on 5/24.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 367.02,
+      "end_sec": 368.36,
+      "text": "So let me quickly jump to that.",
+      "confidence": 0.958
+    },
+    {
+      "start_sec": 374.42,
+      "end_sec": 375.96,
+      "text": "Let me see.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 378.3,
+      "end_sec": 384.15,
+      "text": "So the day we got above was this day here.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 385.69,
+      "end_sec": 389.97,
+      "text": "And so if we look at this, this was pretty much just like a pure clean break.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 390.43,
+      "end_sec": 395.83,
+      "text": "Um, I assume we did wick towards the beginning of this bar, but then we break 254.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 396.2,
+      "end_sec": 403.31,
+      "text": "Um, I wasn't watching this on the time, I was traveling for, um, Memorial Day, so it's- I actually don't know whether this was, was clean.",
+      "confidence": 0.934
+    },
+    {
+      "start_sec": 403.5,
+      "end_sec": 405.07,
+      "text": "But regardless, we break 254.",
+      "confidence": 0.945
+    },
+    {
+      "start_sec": 405.31,
+      "end_sec": 406.99,
+      "text": "You can then give to the lows of this bar.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 407.32,
+      "end_sec": 411.55,
+      "text": "Um, you can then, like I said, give to the prior, and we really go off to the races.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 411.99,
+      "end_sec": 419.71,
+      "text": "And so it's almost like with the SMCI, uh, or some of the semi breakouts, where it breaks that level and it's just gone.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 419.96,
+      "end_sec": 422.43,
+      "text": "And all of these pullbacks are so shallow.",
+      "confidence": 0.923
+    },
+    {
+      "start_sec": 422.68,
+      "end_sec": 427.2,
+      "text": "Like essentially we go another 5% and we can barely pull back 1%.",
+      "confidence": 0.931
+    },
+    {
+      "start_sec": 427.27,
+      "end_sec": 429.56,
+      "text": "And even this consolidation is really nice.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 429.79,
+      "end_sec": 434.48,
+      "text": "And the rest of that day we hold up very, very well.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 434.72,
+      "end_sec": 436.531,
+      "text": "Uh I don't have VWAP in this chart.",
+      "confidence": 0.921
+    },
+    {
+      "start_sec": 436.58,
+      "end_sec": 439.02,
+      "text": "I'd assume we're holding above VWAP pretty much the whole day.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 439.07,
+      "end_sec": 448.49,
+      "text": "And even on this pullback to 270, we find some real support there and we close in that upper quartile, maybe even like upper 10 percentile of that day.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 448.79,
+      "end_sec": 451.553,
+      "text": "That is from an intraday basis and a daily basis.",
+      "confidence": 0.949
+    },
+    {
+      "start_sec": 451.63,
+      "end_sec": 453.12,
+      "text": "Exactly what you want to see.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 453.49,
+      "end_sec": 459.477,
+      "text": "Uh, what I also love- and so I know some people will say hindsight, and to be fair, I actually did not trade this one.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 459.477,
+      "end_sec": 470.02,
+      "text": "Like I said, I was I was traveling, um, but I have discussed this concept before, and some people that follow my work closely, um, Nathan and Ozzy, they very rightly made a comparison to this APLS.",
+      "confidence": 0.958
+    },
+    {
+      "start_sec": 470.41,
+      "end_sec": 475.588,
+      "text": "And not that it's the same exact, um, thing, but the concepts are very similar.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 475.588,
+      "end_sec": 483.97,
+      "text": "And this APLS started to have issues with one of their drugs, so this down move was caused by um safety concerns for, for their drug.",
+      "confidence": 0.956
+    },
+    {
+      "start_sec": 484.36,
+      "end_sec": 486.94,
+      "text": "And huge volume, huge breakdown.",
+      "confidence": 0.95
+    },
+    {
+      "start_sec": 487.01,
+      "end_sec": 490.11,
+      "text": "And this inside bar is incredible, incredible, incredible.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 490.31,
+      "end_sec": 504.7,
+      "text": "And the beauty of this, a little bit even better than the first Solar chart, is you have, um, you have such a tight bar here where if you're giving to prior bar highs, like, it's, it's just such tight risk.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 504.754,
+      "end_sec": 511.342,
+      "text": "And so what I would say is, like, when this bar is that, that tight, I'm not gonna give it to this specific level on the breakdown.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 511.342,
+      "end_sec": 518.87,
+      "text": "I'm definitely gonna give it to prior bar highs, whereas with First Solar, I feel a little bit conflicted as far as which I would do.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 518.98,
+      "end_sec": 527.815,
+      "text": "And one other point I want to bring up is some people said, uh, they don't see this this long here because, uh, the stock is just so overextended.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 527.815,
+      "end_sec": 537.223,
+      "text": "And it's like, well, I don't know, maybe we need to change our definition of of overextended, because, uh, first of all, this did the move on a catalyst.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 537.223,
+      "end_sec": 538.33,
+      "text": "Same for APLS.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 538.53,
+      "end_sec": 553.62,
+      "text": "The other thing is, if we wanted to sell off, I think once you get a tight inside bar like this bar C there, it makes the likelihood of the bottom just falling out and and this thing just just getting wrecked after that break pretty damn low.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 553.71,
+      "end_sec": 556.09,
+      "text": "And again, like, this comes up so often.",
+      "confidence": 0.951
+    },
+    {
+      "start_sec": 556.32,
+      "end_sec": 567.21,
+      "text": "It's not about- like, I find so often traders overly focus on what they perceive to be the worst-case scenario as opposed to really what's the expected value.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 567.56,
+      "end_sec": 575.26,
+      "text": "Like, okay, yeah, maybe, maybe sometimes it then catches a downgrade and we're back to 230 or something, or 240.",
+      "confidence": 0.953
+    },
+    {
+      "start_sec": 575.61,
+      "end_sec": 578.317,
+      "text": "It's, it's not about the worst case.",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 578.317,
+      "end_sec": 580.7,
+      "text": "It's more so what happens in the aggregate.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 581.11,
+      "end_sec": 589.751,
+      "text": "And I would argue that when stocks are breaking out to all-time highs, when you have these positive news catalysts lining up, that leads to this feedback loop of more upgrades.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 589.751,
+      "end_sec": 593.66,
+      "text": "And news actually probably tends to be favored on your side for something like this.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 594.14,
+      "end_sec": 603.52,
+      "text": "Um, and again, this, this bar, when, when we can't pull back like that, I, I do think the, the negative skew is, is pretty cushioned on something like that.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 603.87,
+      "end_sec": 606.8,
+      "text": "So yeah, I'm not scared to buy stuff like this.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 607.23,
+      "end_sec": 611.44,
+      "text": "And so there's been a couple times I've discussed patterns like this.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 611.71,
+      "end_sec": 615.3,
+      "text": "And so let's, let's dissect the nuances in this specific situation.",
+      "confidence": 0.956
+    },
+    {
+      "start_sec": 615.3,
+      "end_sec": 619.2,
+      "text": "And APLS, really, I mean, whether it's to the upside or the downside, it's the same.",
+      "confidence": 0.957
+    },
+    {
+      "start_sec": 619.27,
+      "end_sec": 630.85,
+      "text": "But we've got a news catalyst, we've got a really, really big bar, we've got potentially big level breakouts or breakdowns, and then we've got a very, very tight inside bar.",
+      "confidence": 0.963
+    },
+    {
+      "start_sec": 631.1,
+      "end_sec": 632.73,
+      "text": "And you see this pattern quite a lot.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 632.95,
+      "end_sec": 644.38,
+      "text": "And so for those of you that are curious, like, how do how do I find edge, yada, yada, yada, um, you you observe stocks like this and then you build systems around them and you build hypotheses.",
+      "confidence": 0.94
+    },
+    {
+      "start_sec": 644.64,
+      "end_sec": 656.07,
+      "text": "So what what someone would really need to do is dis- is take some of the variables I discussed and then run with them and and backtest them and make them your own and figure out what is the best system to capture this.",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 656.38,
+      "end_sec": 657.91,
+      "text": "I used to do some of this.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 658.3,
+      "end_sec": 667.39,
+      "text": "My data isn't gonna be up to date because I don't do too much of this anymore, but it's it's kind of like the ball's in your court to then run with these concepts, you know.",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 667.39,
+      "end_sec": 672.542,
+      "text": "Like, one other thing I would touch on too is- let's, let's go to this.",
+      "confidence": 0.944
+    },
+    {
+      "start_sec": 672.542,
+      "end_sec": 678.73,
+      "text": "I think it was ACB, maybe it was CGC.",
+      "confidence": 0.95
+    },
+    {
+      "start_sec": 680.63,
+      "end_sec": 681.37,
+      "text": "Hmm.",
+      "confidence": 0.783
+    },
+    {
+      "start_sec": 682.71,
+      "end_sec": 683.78,
+      "text": "Ah, it was CGC.",
+      "confidence": 0.881
+    },
+    {
+      "start_sec": 684,
+      "end_sec": 700.44,
+      "text": "So one thing that was interesting is I work with a very talented trader, and a lot of times, like, I just don't have the interest in backtesting some of this stuff, nor nor am I necessarily going to be doing a ton of this um overall, 'cause I am trying to trade less, not more.",
+      "confidence": 0.95
+    },
+    {
+      "start_sec": 700.59,
+      "end_sec": 716.18,
+      "text": "And so I I brought to him my hypothesis that sometimes you get some really strong up moves that then have a counter trend and the counter trend will be very orderly and then that counter trend breaks and you can really get some nice legs.",
+      "confidence": 0.956
+    },
+    {
+      "start_sec": 716.47,
+      "end_sec": 724.98,
+      "text": "So without going into the variables, all that people figure out the variables on their own because this guy did the legwork and I don't want to ruin some of the work he's done.",
+      "confidence": 0.954
+    },
+    {
+      "start_sec": 725.21,
+      "end_sec": 730.34,
+      "text": "But essentially this strategy proved effective in his backtest and it's something he's since implemented.",
+      "confidence": 0.963
+    },
+    {
+      "start_sec": 730.46,
+      "end_sec": 733.22,
+      "text": "I don't remember what led us to do the backtest.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 733.56,
+      "end_sec": 738.99,
+      "text": "But he was able to do the backtest ahead of this trade and then essentially capture this turn and make like a nice leg.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 739.42,
+      "end_sec": 751.35,
+      "text": "And some similar examples- not that this is so, so similar, but like one, one chart I think is worth discussing is, is even this DJT, which is much more of a garbage stock than, than CGC.",
+      "confidence": 0.963
+    },
+    {
+      "start_sec": 751.64,
+      "end_sec": 763.23,
+      "text": "But this had so deep of a pullback holding prior bar highs just so many days in a row where I do think someone out there should be running with some of these variables and doing that backtest.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 763.6,
+      "end_sec": 765.99,
+      "text": "What happens if you buy this break and give to those lows?",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 766.22,
+      "end_sec": 769.56,
+      "text": "This is another case where it would have worked out pretty okay.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 769.56,
+      "end_sec": 772.64,
+      "text": "And so someone on someone on Twitter pinged me today.",
+      "confidence": 0.903
+    },
+    {
+      "start_sec": 772.64,
+      "end_sec": 774.6,
+      "text": "I think it was— what was it?",
+      "confidence": 0.902
+    },
+    {
+      "start_sec": 774.6,
+      "end_sec": 778.32,
+      "text": "Um, figure out what this ticker was, but it was it was a good one.",
+      "confidence": 0.947
+    },
+    {
+      "start_sec": 778.73,
+      "end_sec": 782.7,
+      "text": "Um, one second, because it's gonna be worth it.",
+      "confidence": 0.93
+    },
+    {
+      "start_sec": 782.87,
+      "end_sec": 786.33,
+      "text": "Oh yeah, it was Alpha Sierra Tango Sierra.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 786.482,
+      "end_sec": 792.03,
+      "text": "And it's so funny because someone asked me like, oh, should should would I consider this ticker a short?",
+      "confidence": 0.935
+    },
+    {
+      "start_sec": 792.03,
+      "end_sec": 806.43,
+      "text": "And sure enough, this ticker actually followed the same exact pattern that I had backtested with, with that buddy of mine, where we have this strong drive, we have this kind of, you know, pullback that then breaks prior highs.",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 806.48,
+      "end_sec": 820.37,
+      "text": "And a lot of times, especially in a strong market where things are really running, you can get this, this follow-through where it then breaks out from there, or at least depending on the size of the pullback, the reward even to test those highs ends up being pretty appealing.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 820.69,
+      "end_sec": 829.33,
+      "text": "And so then I did another tweet today about the parabolic count, uh, thanks to Moist Mango.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 829.48,
+      "end_sec": 831.29,
+      "text": "And so let's, let's look at this.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 831.29,
+      "end_sec": 834.314,
+      "text": "Like, this, this was pretty much one leg.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 834.314,
+      "end_sec": 836.45,
+      "text": "We do a shallow pullback, then we break out again.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 836.68,
+      "end_sec": 840.29,
+      "text": "And now if we look at this yearly chart, like, this is a pretty big breakout.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 840.65,
+      "end_sec": 848.13,
+      "text": "Not only is it a breakout on the recent intraday price action kind of above 5.75, but even on the yearly, it's a big breakout.",
+      "confidence": 0.955
+    },
+    {
+      "start_sec": 848.44,
+      "end_sec": 851.97,
+      "text": "Not only that, but the volume this day was enormous, enormous, enormous.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 852.28,
+      "end_sec": 861.33,
+      "text": "So I think the person that that posed this question to me took some losses shorting it, but this is the type of stock where I have I have no interest in in shorting it because I consider this day one.",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 861.67,
+      "end_sec": 865.523,
+      "text": "Um, right, it's it's day one as far as this intraday breakout.",
+      "confidence": 0.94
+    },
+    {
+      "start_sec": 865.523,
+      "end_sec": 869.01,
+      "text": "It's day one as far as the big picture daily.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 869.29,
+      "end_sec": 873.22,
+      "text": "Or sorry, I, I, this recent daily breakout, the big picture daily.",
+      "confidence": 0.892
+    },
+    {
+      "start_sec": 873.67,
+      "end_sec": 878.014,
+      "text": "And so all those things make me very not wanting to short it.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 878.014,
+      "end_sec": 878.913,
+      "text": "Never say never.",
+      "confidence": 0.901
+    },
+    {
+      "start_sec": 878.913,
+      "end_sec": 883.3,
+      "text": "Like, if this did something amazing intraday, I, I, you know, never say never.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 883.49,
+      "end_sec": 888.34,
+      "text": "But the reality is, even on an intraday basis, right, this is where we're really breaking out.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 888.57,
+      "end_sec": 890.34,
+      "text": "And then we just never capitulate.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 890.62,
+      "end_sec": 897.52,
+      "text": "And again, I want a mega capitulation if I'm going to if I'm going to short this and not think, think long.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 897.83,
+      "end_sec": 901.96,
+      "text": "If anything, I think what's really nice is this starts to fade off again.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 901.96,
+      "end_sec": 903.41,
+      "text": "I don't want any piece of this anyways.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 903.64,
+      "end_sec": 910.2,
+      "text": "We then reclaim, we then get really tight, and buying this break above- what is it, 850-ish or something?",
+      "confidence": 0.953
+    },
+    {
+      "start_sec": 910.63,
+      "end_sec": 912.4,
+      "text": "Um, 845 or so.",
+      "confidence": 0.923
+    },
+    {
+      "start_sec": 912.81,
+      "end_sec": 916.793,
+      "text": "And then like, that's like a really interesting, um, breakout.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 916.793,
+      "end_sec": 918.84,
+      "text": "And let's see, does it stop you out anywhere?",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 919.55,
+      "end_sec": 923.8,
+      "text": "So, you know, you do actually catch like a decent leg as far as prior bar highs goes.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 924.02,
+      "end_sec": 928.34,
+      "text": "And like, you could argue, oh no, you, you miss out on this this later move, but that's totally okay.",
+      "confidence": 0.938
+    },
+    {
+      "start_sec": 928.7,
+      "end_sec": 931.556,
+      "text": "But my goal was never to catch the whole move.",
+      "confidence": 0.954
+    },
+    {
+      "start_sec": 931.556,
+      "end_sec": 939.78,
+      "text": "It's it's just in the aggregate, am I catching enough of the leg to justify the the risk-reward and and give good expected value?",
+      "confidence": 0.959
+    },
+    {
+      "start_sec": 940.13,
+      "end_sec": 949.78,
+      "text": "So this ended up kind of being a a hodgepodge episode, largely derived from this for Solar Daily, but a lot of important concepts.",
+      "confidence": 0.945
+    },
+    {
+      "start_sec": 950.1,
+      "end_sec": 951.72,
+      "text": "Hope those all help.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 952.04,
+      "end_sec": 960.241,
+      "text": "Uh and then again, make make these concepts your own, like do the- do figure out the nuances, make this your own playbook trade, do the backtesting.",
+      "confidence": 0.943
+    },
+    {
+      "start_sec": 960.241,
+      "end_sec": 962.83,
+      "text": "And I think this is a daily setup- ah, shit.",
+      "confidence": 0.914
+    },
+    {
+      "start_sec": 963.3,
+      "end_sec": 969.676,
+      "text": "I think this is a daily setup that has a lot of potential and is something I used to do a lot more of.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 969.68,
+      "end_sec": 975.147,
+      "text": "I really, um- this is also, by the way, the type of thing that you can do Stock Fetcher scans for.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 975.147,
+      "end_sec": 980.75,
+      "text": "I've mentioned Stock Fetcher as that is a daily chart scanner that you can really customize, and it's fairly robust.",
+      "confidence": 0.956
+    },
+    {
+      "start_sec": 981.3,
+      "end_sec": 985.83,
+      "text": "And that was how I searched for a lot of daily chart setups.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 986.08,
+      "end_sec": 991.91,
+      "text": "And you can really easily customize program- or sorry, charts like this with their program.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 992.169,
+      "end_sec": 993.261,
+      "text": "Hope that all helps.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 993.36,
+      "end_sec": 994.104,
+      "text": "Best of luck.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 994.104,
+      "end_sec": 995.91,
+      "text": "Let me know of any questions.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 996.1,
+      "end_sec": 997.23,
+      "text": "Thank you all.",
+      "confidence": 0.991
+    }
+  ],
+  "title": "FSLR Swing Setup Others with Edge 52924",
+  "video_id": "lanceb_vid_lesson_magnum_opus-fslr-swing-setup-others-with-edge-52924-mp4"
+}

@@ -1,0 +1,1264 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "bc8d05b66e3d62f4520278b650220802",
+  "covered_sec": 1111,
+  "duration_sec": 1113.39,
+  "fetched_at": "2026-12-16T17:57:48.635Z",
+  "kind": "new_release",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 208,
+  "segments": [
+    {
+      "start_sec": 6.26,
+      "end_sec": 17.297,
+      "text": "In this video, I'm gonna be walking you through what my actual hotkeys are, why I use them, what the key combos are, and everything else you might want to know for the practical application of all this.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 17.297,
+      "end_sec": 30.864,
+      "text": "So as I mentioned in the broader video, I separated my hotkeys into the left hand being the buy keys, which are all up top here, and then the right hand being the sell keys that are all uh down here.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 30.9,
+      "end_sec": 36.574,
+      "text": "And I also am attaching this spreadsheet so that you can study this and uh make sense of it.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 36.574,
+      "end_sec": 40.15,
+      "text": "And also I recommend you ultimately just customizing and making your own.",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 40.44,
+      "end_sec": 42.15,
+      "text": "So, okay.",
+      "confidence": 0.799
+    },
+    {
+      "start_sec": 43.44,
+      "end_sec": 48.87,
+      "text": "The default kind of buy and sell key is just Shift+B and Shift+S.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 49.23,
+      "end_sec": 55.21,
+      "text": "So these are the only keys that don't follow on the keyboard like perfect symmetry just 'cause these were just kind of default.",
+      "confidence": 0.948
+    },
+    {
+      "start_sec": 55.26,
+      "end_sec": 61.47,
+      "text": "Okay, so Shift+B and Shift+S, these were both hot, meaning I did not need to press Enter.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 61.55,
+      "end_sec": 68.09,
+      "text": "The second I pressed Shift+B, it fired the order off, and this was my kind of quote-unquote default buy key.",
+      "confidence": 0.953
+    },
+    {
+      "start_sec": 68.41,
+      "end_sec": 72.41,
+      "text": "Limit order, 1 tier, 3 cents through the offer.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 73,
+      "end_sec": 78.347,
+      "text": "Okay, so for each um ticker, I kind of just have a default tier.",
+      "confidence": 0.947
+    },
+    {
+      "start_sec": 78.347,
+      "end_sec": 80.33,
+      "text": "The default tier tends to be 1,000 shares.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 80.44,
+      "end_sec": 92.76,
+      "text": "So if I press Shift+B, you're buying 1,000 shares 3 cents through the offer, meaning if the offer is at $12, it's going to do a limit order all the way to $12.03, meaning through the offer.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 93.24,
+      "end_sec": 103.32,
+      "text": "So Shift+S is the equivalent of that on the other side, default sell key, uh 1 tier, which would default to 1,000 shares, 0.03 cents through the bid.",
+      "confidence": 0.943
+    },
+    {
+      "start_sec": 103.46,
+      "end_sec": 109.56,
+      "text": "So if the bid was at $11, that would do a limit sell order to be 10.57.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 109.85,
+      "end_sec": 111.658,
+      "text": "Sorry, 10.97 is what I meant to say.",
+      "confidence": 0.954
+    },
+    {
+      "start_sec": 112.85,
+      "end_sec": 116.18,
+      "text": "Okay, Shift+F is again now with the left hand.",
+      "confidence": 0.942
+    },
+    {
+      "start_sec": 116.33,
+      "end_sec": 122.26,
+      "text": "This was not hot, meaning that I needed to press Enter and it would queue up in an order.",
+      "confidence": 0.948
+    },
+    {
+      "start_sec": 122.33,
+      "end_sec": 128.26,
+      "text": "And this was to chisel the bid, and so this would be a limit order 2 cents above the bid.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 128.87,
+      "end_sec": 142.33,
+      "text": "Okay, now something I also want to explain here that I think is super important, and I don't think I've said this publicly anywhere all of my orders for the most part would default to being hidden orders.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 142.43,
+      "end_sec": 144.01,
+      "text": "I would not show size.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 144.39,
+      "end_sec": 154.17,
+      "text": "So if you're trading smaller size, um whether it's odd lots or even a couple hundred shares, I don't think it matters that big of a deal too much whether you display size.",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 154.36,
+      "end_sec": 161.93,
+      "text": "But if you're trading 5,000, 10,000, 20,000 share orders, uh I pretty much almost always would default to hidden orders.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 162.21,
+      "end_sec": 165.77,
+      "text": "So that is in itself something you can custom code.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 166.23,
+      "end_sec": 167.38,
+      "text": "Um and default to.",
+      "confidence": 0.795
+    },
+    {
+      "start_sec": 167.55,
+      "end_sec": 171.38,
+      "text": "I would also default to the route that I always wanted to use.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 171.58,
+      "end_sec": 175.22,
+      "text": "So all of this is in an effort to minimize keystrokes.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 175.89,
+      "end_sec": 181.94,
+      "text": "Um, so what this would do is Shift+F would queue up the order, um, for 1 tier.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 182.41,
+      "end_sec": 184.18,
+      "text": "I'll even, I'll even add that there.",
+      "confidence": 0.95
+    },
+    {
+      "start_sec": 184.45,
+      "end_sec": 196.56,
+      "text": "So limit order, 1 tier, 2 cents above the bid, meaning if it's $10, uh, on the bid, it's going to queue up that order for 1,000 shares and place it $10.02 hidden order.",
+      "confidence": 0.95
+    },
+    {
+      "start_sec": 197.43,
+      "end_sec": 204.017,
+      "text": "Shift+J, which if if you look at your hands on a keyboard, this is- Shift+J is just the exact opposite of it, uh, using your right hand.",
+      "confidence": 0.946
+    },
+    {
+      "start_sec": 204.017,
+      "end_sec": 205.2,
+      "text": "And again, that's my sell key.",
+      "confidence": 0.951
+    },
+    {
+      "start_sec": 205.57,
+      "end_sec": 206.8,
+      "text": "That's the equivalent of it.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 207.12,
+      "end_sec": 211.76,
+      "text": "And so that's going to be 2 cents below the offer for, uh, 1 tier.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 213.56,
+      "end_sec": 216.4,
+      "text": "So all this I try to make as symmetrical as possible.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 216.71,
+      "end_sec": 219.52,
+      "text": "And now Shift+G that is also not hot.",
+      "confidence": 0.926
+    },
+    {
+      "start_sec": 219.74,
+      "end_sec": 224.4,
+      "text": "What that does is it takes the offer, so limit order 1 tier, 3 cents through the offer.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 224.95,
+      "end_sec": 228.72,
+      "text": "Um, so this is very similar to Shift B, except it was not hot.",
+      "confidence": 0.922
+    },
+    {
+      "start_sec": 229.31,
+      "end_sec": 237.44,
+      "text": "The equivalent of this on the right hand is of course down here, uh this this Shift H, not hot, and it hits the bid, 3 cents through the bid.",
+      "confidence": 0.94
+    },
+    {
+      "start_sec": 238.31,
+      "end_sec": 249.79,
+      "text": "So we're just kind of building, these all these orders seem somewhat similar, but they provide me flexibility in essentially where I want to be buying or placing my bid or selling.",
+      "confidence": 0.958
+    },
+    {
+      "start_sec": 250.36,
+      "end_sec": 258.11,
+      "text": "Um, the Shift+Z was also a really interesting key and I think a really smart one that I've not really seen too many people ever talk about.",
+      "confidence": 0.954
+    },
+    {
+      "start_sec": 258.6,
+      "end_sec": 262.6,
+      "text": "Um, and actually, so this one was hot, so let me fix that.",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 262.6,
+      "end_sec": 263.31,
+      "text": "Shift+Z.",
+      "confidence": 0.806
+    },
+    {
+      "start_sec": 265.52,
+      "end_sec": 277.3,
+      "text": "Um, then, okay, so what this Shift+Z did is, um, this would pyramid bids below the market.",
+      "confidence": 0.944
+    },
+    {
+      "start_sec": 277.76,
+      "end_sec": 287.089,
+      "text": "And so essentially, if a stock was starting to sell off, normally I could place a bid using something like Shift+F because it queued up an order and then I would toggle it.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 287.62,
+      "end_sec": 296.5,
+      "text": "But if I need to be really, really, really fast, like if if the market's moving, if there's a breaking news headline or something, or if stocks are panicking, that's when I would use Shift+Z.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 296.79,
+      "end_sec": 301.29,
+      "text": "And so that does a limit order for one tier 1% below the bid.",
+      "confidence": 0.935
+    },
+    {
+      "start_sec": 301.6,
+      "end_sec": 306.97,
+      "text": "It then does 3 tiers 2% below the bid and 6 tiers 3% below the bid.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 307.27,
+      "end_sec": 314.81,
+      "text": "So if my default tier size is 1,000 shares, it would be 1,000 shares, 3,000 shares, 6,000 shares for a total of 10,000 shares.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 315.19,
+      "end_sec": 325.13,
+      "text": "So if all of a sudden a stock panic, boom, and it just falls 3, uh 3% in a matter of seconds, um I would have then had 10,000 shares at those different prices.",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 325.59,
+      "end_sec": 331.98,
+      "text": "Um So this does lose uh some customizability just because I was operating for speed.",
+      "confidence": 0.911
+    },
+    {
+      "start_sec": 332.21,
+      "end_sec": 335.9,
+      "text": "So notice some of these I can customize and toggle, like the not hotkeys.",
+      "confidence": 0.962
+    },
+    {
+      "start_sec": 336.21,
+      "end_sec": 337.98,
+      "text": "This being a hotkey, it's pure speed.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 338.13,
+      "end_sec": 340.38,
+      "text": "I just want all those bids layered through the market.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 340.61,
+      "end_sec": 342.653,
+      "text": "Now obviously you can custom code whatever.",
+      "confidence": 0.901
+    },
+    {
+      "start_sec": 342.653,
+      "end_sec": 345.9,
+      "text": "You can have a key that does something 7% below the bid.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 346.19,
+      "end_sec": 349.08,
+      "text": "You could have it be 10 tiers, 10% below the bid.",
+      "confidence": 0.94
+    },
+    {
+      "start_sec": 349.08,
+      "end_sec": 352.46,
+      "text": "I mean, then you start to face uh the limit up, limit down band.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 352.78,
+      "end_sec": 360.31,
+      "text": "Uh constraints, but that's what I was doing to potentially, uh, just, just pyramid some orders out for really quick moves.",
+      "confidence": 0.93
+    },
+    {
+      "start_sec": 360.54,
+      "end_sec": 369.11,
+      "text": "The equivalent of that with then my right hand is a Shift forward slash, uh, pyramiding the offers above, uh, above the market.",
+      "confidence": 0.875
+    },
+    {
+      "start_sec": 369.48,
+      "end_sec": 374.07,
+      "text": "So similar limit order for 1 tier, 1%, 3 tiers, 2%, 6 tiers, 3%.",
+      "confidence": 0.939
+    },
+    {
+      "start_sec": 374.36,
+      "end_sec": 378.23,
+      "text": "So in other words, I'm just stacking larger and larger offers above the market.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 378.54,
+      "end_sec": 380.32,
+      "text": "And again, this one is also hot.",
+      "confidence": 0.93
+    },
+    {
+      "start_sec": 381.55,
+      "end_sec": 383.144,
+      "text": "Okay, Shift+V.",
+      "confidence": 0.852
+    },
+    {
+      "start_sec": 383.144,
+      "end_sec": 387.01,
+      "text": "This was one of my most commonly used keys when speed mattered.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 387.15,
+      "end_sec": 389.656,
+      "text": "This is my aggressive breaking news buy key.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 389.66,
+      "end_sec": 395.95,
+      "text": "It was hot and it was a limit order for 4 tiers, 3% through the offer.",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 396.15,
+      "end_sec": 413.53,
+      "text": "So meaning if this was, uh, if the stock's at $10, if the offer's at $10, it was going to pay the offer hot for for 4 tiers, meaning up to 4,000 shares if my default tier is 1,000, and 3% through the offer, meaning $10.30.",
+      "confidence": 0.929
+    },
+    {
+      "start_sec": 414.08,
+      "end_sec": 420.57,
+      "text": "So if there's a big headline, boom, I am just spamming that key to just aggressively pay 3% through the offer.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 421.09,
+      "end_sec": 423.45,
+      "text": "Um again, you lose some customizability.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 423.72,
+      "end_sec": 427.85,
+      "text": "For example, if it's a $1 stock, uh you're simply paying $1.03.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 428.24,
+      "end_sec": 432.206,
+      "text": "Um if it's a $100 stock, that's you you know, far more aggressive.",
+      "confidence": 0.911
+    },
+    {
+      "start_sec": 432.206,
+      "end_sec": 436.053,
+      "text": "Most stocks aren't moving, most $100 stocks are not moving like $1 stocks.",
+      "confidence": 0.949
+    },
+    {
+      "start_sec": 436.13,
+      "end_sec": 444.21,
+      "text": "But overall, like these default options, you're always gonna lose, um, there's always gonna be trade-offs, I guess.",
+      "confidence": 0.922
+    },
+    {
+      "start_sec": 444.22,
+      "end_sec": 446.2,
+      "text": "But this is what I found worked the best for me.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 446.39,
+      "end_sec": 452.04,
+      "text": "So Shift+N, this was a breaking news sell key, the equivalent, um, to that aggressive sell.",
+      "confidence": 0.93
+    },
+    {
+      "start_sec": 452.31,
+      "end_sec": 458.84,
+      "text": "And that would be limit order, 4 tiers, 3% through the bid, um, meaning I'm aggressively trying to hit the bid.",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 458.97,
+      "end_sec": 462.98,
+      "text": "So if the stock was at 100, I am willing to sell down to $97.",
+      "confidence": 0.962
+    },
+    {
+      "start_sec": 463.66,
+      "end_sec": 464.34,
+      "text": "For 4 tiers.",
+      "confidence": 0.721
+    },
+    {
+      "start_sec": 464.68,
+      "end_sec": 465.18,
+      "text": "Okay, great.",
+      "confidence": 0.955
+    },
+    {
+      "start_sec": 466.42,
+      "end_sec": 468.54,
+      "text": "Shift+Q, this was not uh hot.",
+      "confidence": 0.866
+    },
+    {
+      "start_sec": 468.78,
+      "end_sec": 473.725,
+      "text": "This was simply to queue up an order at at the uh at the bid, and this one would be visible.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 473.725,
+      "end_sec": 476.82,
+      "text": "Most of my orders defaulted to hidden, as I previously described.",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 476.93,
+      "end_sec": 481.86,
+      "text": "This one would be visible just in case I wanted to join the bid and actually be visible on the book.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 482.2,
+      "end_sec": 487.78,
+      "text": "Uh the equivalent, of course, uh to this is uh Shift+P.",
+      "confidence": 0.954
+    },
+    {
+      "start_sec": 488.62,
+      "end_sec": 490.57,
+      "text": "This should be place offer, sorry about that.",
+      "confidence": 0.863
+    },
+    {
+      "start_sec": 491.53,
+      "end_sec": 494.49,
+      "text": "Visible limit order for 1 tier at the offer.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 495.49,
+      "end_sec": 496.25,
+      "text": "Shift+D.",
+      "confidence": 0.785
+    },
+    {
+      "start_sec": 496.68,
+      "end_sec": 498.903,
+      "text": "Uh, so this, this key was interesting.",
+      "confidence": 0.927
+    },
+    {
+      "start_sec": 498.903,
+      "end_sec": 499.673,
+      "text": "This was not hot.",
+      "confidence": 0.952
+    },
+    {
+      "start_sec": 499.673,
+      "end_sec": 502.77,
+      "text": "This was a multi-venue, what I would call a boom chisel bid.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 503.06,
+      "end_sec": 511.51,
+      "text": "So if the bid is at $10, this would chisel the bid by 2 cents, meaning it would be 2 cents higher than the bid, and this would be visible on multiple venues.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 511.6,
+      "end_sec": 528.14,
+      "text": "So especially if a stock was moving faster, if a stock was uh really panicking and I wanted to um show size and also um just be visible across venues to get as much liquidity, like if there's a lot of liquidity and I just want to be absorbing it, that's where I used Shift+D.",
+      "confidence": 0.948
+    },
+    {
+      "start_sec": 528.58,
+      "end_sec": 542.46,
+      "text": "And so that equivalent is uh the Shift+K, uh which would do the same thing, you know, chisel the, chisel, um, 0.02 below the offer.",
+      "confidence": 0.912
+    },
+    {
+      "start_sec": 543.99,
+      "end_sec": 545.29,
+      "text": "Sorry about these edits.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 548.46,
+      "end_sec": 550.84,
+      "text": "Okay, so those were really great.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 550.84,
+      "end_sec": 555.48,
+      "text": "Now this, this Ctrl+Shift+D, this was called uh my suicide key.",
+      "confidence": 0.879
+    },
+    {
+      "start_sec": 555.82,
+      "end_sec": 558.32,
+      "text": "And so this was what I just called my mega boom.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 558.32,
+      "end_sec": 572.11,
+      "text": "So let's say, let's say there's some really huge headline or some, some stock is uh really moving and I just want stock as, as much as possible, as aggressively um, as possible at like a limit up or whatever else.",
+      "confidence": 0.946
+    },
+    {
+      "start_sec": 572.39,
+      "end_sec": 573.533,
+      "text": "So this was not hot.",
+      "confidence": 0.954
+    },
+    {
+      "start_sec": 573.533,
+      "end_sec": 591.15,
+      "text": "This would be my suicide key, and it would just be like just huge size, 20 tiers, so 20,000 shares at a default size across 5 different venues for buying massively bullish news at the, um, at the limit up volatility- limited, uh, up volatility band.",
+      "confidence": 0.954
+    },
+    {
+      "start_sec": 591.26,
+      "end_sec": 601.8,
+      "text": "And so then the equivalent of that was Ctrl+Shift+K Um, this was for the limit down volatility band, 20 tiers of visible offers dispersed across 5 venues for selling massively bearish news.",
+      "confidence": 0.957
+    },
+    {
+      "start_sec": 602.17,
+      "end_sec": 611.84,
+      "text": "So, oh my God, uh, this company is actually bankrupt, the stock's still at $5, it shoots to 4.80, I'm just doing that massive, uh, mega boom suicide key.",
+      "confidence": 0.921
+    },
+    {
+      "start_sec": 612.27,
+      "end_sec": 614.44,
+      "text": "Um, why do I consider it the suicide key?",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 614.67,
+      "end_sec": 618.84,
+      "text": "Because that size is just so jacked up, the 20 tiers, the 20x size.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 619.22,
+      "end_sec": 621.4,
+      "text": "Um, so I would be very cautious about this.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 621.74,
+      "end_sec": 625.11,
+      "text": "Because I'm so cautious about it is also why it is not a hotkey.",
+      "confidence": 0.937
+    },
+    {
+      "start_sec": 625.38,
+      "end_sec": 629.012,
+      "text": "And that is also why I now think about this, because again, you need to customize this for you.",
+      "confidence": 0.926
+    },
+    {
+      "start_sec": 629.012,
+      "end_sec": 630.31,
+      "text": "I need you to understand the logic.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 630.67,
+      "end_sec": 632.79,
+      "text": "That's why I'm using Ctrl+Shift+K.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 633.1,
+      "end_sec": 635.83,
+      "text": "Like, I'm not gonna accidentally hit Ctrl+Shift+K.",
+      "confidence": 0.947
+    },
+    {
+      "start_sec": 636.03,
+      "end_sec": 638.39,
+      "text": "I'm not gonna accidentally hit Ctrl+Shift+D.",
+      "confidence": 0.959
+    },
+    {
+      "start_sec": 638.74,
+      "end_sec": 642.95,
+      "text": "Even if I do, that is why it's not hot, because these are really big dangerous keys.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 643.66,
+      "end_sec": 653.32,
+      "text": "Okay, so now one thing that does not exist on the buy side, I also had this Shift+Semicolon So this was also not hot, and this was for SSRM, short sale restriction mode.",
+      "confidence": 0.909
+    },
+    {
+      "start_sec": 653.43,
+      "end_sec": 659.824,
+      "text": "So whenever you get those offers kind of just going lower, going lower, this would sell uh one tier at the midpoint.",
+      "confidence": 0.964
+    },
+    {
+      "start_sec": 659.824,
+      "end_sec": 669.291,
+      "text": "So sometimes you can get liquidity in between the spread, um especially because in SSRM you generally, to get short, uh you need to get taken on the offer.",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 669.291,
+      "end_sec": 671.72,
+      "text": "So that would try and get me liquidity at that midpoint.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 672.19,
+      "end_sec": 676.35,
+      "text": "Okay, so these were That's the main stack right there.",
+      "confidence": 0.952
+    },
+    {
+      "start_sec": 677.51,
+      "end_sec": 682.116,
+      "text": "The buy keys on the left hand, the sell keys on the right, and they're all largely equivalent.",
+      "confidence": 0.952
+    },
+    {
+      "start_sec": 682.13,
+      "end_sec": 683.55,
+      "text": "That just helps you learn faster.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 684.05,
+      "end_sec": 689.403,
+      "text": "So now the other thing, I then have this series of control keys.",
+      "confidence": 0.933
+    },
+    {
+      "start_sec": 689.43,
+      "end_sec": 691.71,
+      "text": "These prior ones were pretty much all with Shift.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 692.1,
+      "end_sec": 699.71,
+      "text": "The control keys, on the other hand, um, these control keys were pretty much default for the whole position.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 699.86,
+      "end_sec": 704.02,
+      "text": "So these tried to to replicate what the above key was doing, right?",
+      "confidence": 0.953
+    },
+    {
+      "start_sec": 704.04,
+      "end_sec": 711.18,
+      "text": "Ctrl+B maps to Shift+B, Ctrl+F maps to Shift+F, except the difference is the Ctrl key would be for the whole position.",
+      "confidence": 0.947
+    },
+    {
+      "start_sec": 711.68,
+      "end_sec": 720.54,
+      "text": "Um, so if I had, if I had a 32,000 share, 32,300 share position, that's not gonna be easy for me to toggle to.",
+      "confidence": 0.957
+    },
+    {
+      "start_sec": 720.94,
+      "end_sec": 728.54,
+      "text": "Um, so I need something that's gonna just get me immediately out of that position, and that's what I always defaulted to, Ctrl.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 728.89,
+      "end_sec": 732.46,
+      "text": "So if you look at Ctrl+B, this was hot, just like the, the equivalent above.",
+      "confidence": 0.959
+    },
+    {
+      "start_sec": 733.01,
+      "end_sec": 735.28,
+      "text": "Um, oh, this Ctrl+Z, I need to fix.",
+      "confidence": 0.862
+    },
+    {
+      "start_sec": 735.52,
+      "end_sec": 741.89,
+      "text": "So these were all equivalent pretty much, and it would just do the whole position.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 741.89,
+      "end_sec": 746.89,
+      "text": "So if you look at Ctrl+B, limit order, whole position, 0.03 cents through the offer.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 747.11,
+      "end_sec": 750.29,
+      "text": "So just like we were talking about above, it's gonna do that.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 750.48,
+      "end_sec": 753.69,
+      "text": "So all the controls, whole position, same for this side.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 753.97,
+      "end_sec": 764.97,
+      "text": "So for example, if I were to take this Ctrl+Semicolon, it mimics this Shift+Semicolon, uh and it's just taking my whole position and putting it at the midpoint to try and get me out at SSRM.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 765.56,
+      "end_sec": 767.33,
+      "text": "Um so all those are equivalent.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 767.33,
+      "end_sec": 771.09,
+      "text": "I'm not going to go through them all just because that's that's pretty much all it was.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 771.81,
+      "end_sec": 774.09,
+      "text": "So now there's some other points I want to make.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 774.34,
+      "end_sec": 779.37,
+      "text": "I also had other out hotkeys outside of traditional order stuff.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 780.08,
+      "end_sec": 782.81,
+      "text": "So there's really infinite you can think up.",
+      "confidence": 0.954
+    },
+    {
+      "start_sec": 783.41,
+      "end_sec": 786.41,
+      "text": "Even using just ChatGPT will will help you think up more.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 786.51,
+      "end_sec": 791.45,
+      "text": "So nowadays it's so obvious to just have a Windows hotkey to open up a ChatGPT.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 791.85,
+      "end_sec": 807.61,
+      "text": "Uh, if you need it to parse a statement, if you need to ask it a question- what percent of revenue, uh, does comes from US, what percent of revenue comes from China, uh, what was the latest, uh, earnings, or this or that- um, having a hotkey saves you speed.",
+      "confidence": 0.951
+    },
+    {
+      "start_sec": 808.02,
+      "end_sec": 811.01,
+      "text": "So I also had a hotkey to launch all my trading software.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 811.46,
+      "end_sec": 817.12,
+      "text": "So in the morning, if I needed to relaunch, um, the trading program or whatever else, I press the hotkey, it starts everything up.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 817.12,
+      "end_sec": 819.12,
+      "text": "If I restart my computer, it starts everything up.",
+      "confidence": 1
+    },
+    {
+      "start_sec": 819.62,
+      "end_sec": 823,
+      "text": "All of this is just to save you time and headache and streamline your daily process.",
+      "confidence": 1
+    },
+    {
+      "start_sec": 823.64,
+      "end_sec": 825.72,
+      "text": "Another thing you can make hotkeys.",
+      "confidence": 0.899
+    },
+    {
+      "start_sec": 826.11,
+      "end_sec": 827.72,
+      "text": "Um okay, this is a chart I want.",
+      "confidence": 0.957
+    },
+    {
+      "start_sec": 827.99,
+      "end_sec": 830.44,
+      "text": "You can program something where it's like, this is my hotkey.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 830.44,
+      "end_sec": 835.096,
+      "text": "It immediately takes um the print screen of exactly the size you want.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 835.096,
+      "end_sec": 838.44,
+      "text": "You can even have it then immediately go into something like Notion or Evernote.",
+      "confidence": 1
+    },
+    {
+      "start_sec": 839.07,
+      "end_sec": 842.36,
+      "text": "Another hotkey I would commonly use is to open x.com.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 842.55,
+      "end_sec": 846.413,
+      "text": "Say I need to follow, um and this could even be true for Truth Social.",
+      "confidence": 0.914
+    },
+    {
+      "start_sec": 846.413,
+      "end_sec": 852.56,
+      "text": "You want to check Truth Social, you want to check uh x.com, you want to search for a ticker, you want to search for an investor.",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 852.86,
+      "end_sec": 854.72,
+      "text": "That is a really good hotkey to have.",
+      "confidence": 1
+    },
+    {
+      "start_sec": 855.27,
+      "end_sec": 857.68,
+      "text": "Another one is opening Finviz.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 857.98,
+      "end_sec": 860.8,
+      "text": "Say you're looking for market cap data or this or that.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 861.1,
+      "end_sec": 867.32,
+      "text": "Um it doesn't really matter what website you're using, but I just want to propose the thought of all that.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 867.78,
+      "end_sec": 873.04,
+      "text": "So now some other tools that I think are super useful on the whole topic of hotkeys.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 873.31,
+      "end_sec": 875.72,
+      "text": "So I used a program called AutoHotkey.",
+      "confidence": 0.941
+    },
+    {
+      "start_sec": 876.08,
+      "end_sec": 880.68,
+      "text": "Um, AutoHotkey just simply helps you remap and reprogram your keyboard.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 881.15,
+      "end_sec": 891.16,
+      "text": "Um, I would do this for something like- I always tell the story of, uh, we had Canadian tickers and it would be like ATH.T.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 891.45,
+      "end_sec": 895.63,
+      "text": "Now, .T is super awkward to type, right?",
+      "confidence": 0.943
+    },
+    {
+      "start_sec": 895.63,
+      "end_sec": 901.96,
+      "text": ".T uh really requires you bending your right hand to get that, that dot and then T.",
+      "confidence": 0.955
+    },
+    {
+      "start_sec": 902.25,
+      "end_sec": 903.08,
+      "text": "And then press Enter.",
+      "confidence": 0.917
+    },
+    {
+      "start_sec": 903.47,
+      "end_sec": 907.559,
+      "text": "So what I ended up doing is I reprogrammed so I could do ATH.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 907.559,
+      "end_sec": 912.606,
+      "text": "I would hit semicolon, and semicolon would be mapped to .T Enter.",
+      "confidence": 0.923
+    },
+    {
+      "start_sec": 912.606,
+      "end_sec": 915.12,
+      "text": "So that would input the, the Canadian ticker for me.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 915.59,
+      "end_sec": 927.68,
+      "text": "So I think if you have stuff in your trading that you're doing again and again, again and again, it's useful to record your trading using Camtasia or OBS to see where are these inefficiencies.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 927.99,
+      "end_sec": 932.64,
+      "text": "What are you doing that could be uh just a hotkey or a default setting?",
+      "confidence": 0.956
+    },
+    {
+      "start_sec": 933.02,
+      "end_sec": 942.4,
+      "text": "Like, even with my order types, the reason why I defaulted to hidden orders is because it was like, wait a second, why am I queuing up an order, then pressing hidden every single time?",
+      "confidence": 0.957
+    },
+    {
+      "start_sec": 942.79,
+      "end_sec": 943.9,
+      "text": "Um, I just want it to be hidden.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 943.9,
+      "end_sec": 946.589,
+      "text": "If you use a lot of refresher iceberg orders, that's great.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 946.589,
+      "end_sec": 953.52,
+      "text": "If you use a certain route, you always just want to make sure it is defaulting to your most common base case.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 953.76,
+      "end_sec": 955.25,
+      "text": "Then work around the edge cases.",
+      "confidence": 0.955
+    },
+    {
+      "start_sec": 955.72,
+      "end_sec": 959.13,
+      "text": "So one other thing is then how are you toggling between prices?",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 959.53,
+      "end_sec": 970.49,
+      "text": "If, if the stock's at 9.20, uh, $9.20, is there an easy way for you to toggle to $9.23, 27 cents, 33 cents, 32, uh, $10.12?",
+      "confidence": 0.952
+    },
+    {
+      "start_sec": 970.9,
+      "end_sec": 973.37,
+      "text": "Um, how can you toggle prices as quick as possible?",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 973.68,
+      "end_sec": 976.01,
+      "text": "What combination of keys is going to get you there?",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 976.19,
+      "end_sec": 985.23,
+      "text": "Or is there a way that you can immediately input a specific price so that you type in Uh, okay, I want, I want this order to be at 95.23, boom, and it's there.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 985.68,
+      "end_sec": 988.75,
+      "text": "Um, all of that, you want to be thinking about that.",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 989.11,
+      "end_sec": 990.106,
+      "text": "AutoHotkey can help.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 990.106,
+      "end_sec": 993.55,
+      "text": "Another thing some people use, they use those Elgato Stream Decks.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 993.84,
+      "end_sec": 996.83,
+      "text": "That's essentially a thing where you can just program these different buttons.",
+      "confidence": 1
+    },
+    {
+      "start_sec": 997.41,
+      "end_sec": 998.836,
+      "text": "I mean, if you want to do that, great.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 998.836,
+      "end_sec": 1000.841,
+      "text": "Uh, you can of course just use that on your keyboard.",
+      "confidence": 0.951
+    },
+    {
+      "start_sec": 1000.841,
+      "end_sec": 1003.521,
+      "text": "It's less motion, but if if if you enjoy that, great.",
+      "confidence": 0.927
+    },
+    {
+      "start_sec": 1003.521,
+      "end_sec": 1004.19,
+      "text": "It does look cool.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 1004.6,
+      "end_sec": 1015.47,
+      "text": "Now, one other thing I've started to use more and more lately especially actually when I'm on my phone, but it still transfers to trading, is there's this program called Whisper and it's just voice transcription.",
+      "confidence": 0.944
+    },
+    {
+      "start_sec": 1015.74,
+      "end_sec": 1023.07,
+      "text": "I think all of you on your iPhones, you know that that you can press the little microphone and the voice transcription works, but it's kind of shitty.",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 1023.46,
+      "end_sec": 1027.528,
+      "text": "I have found Whisper voice transcription to be very amazing.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 1027.528,
+      "end_sec": 1029.71,
+      "text": "Um, yes, I think it is a paid product.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 1029.98,
+      "end_sec": 1031.016,
+      "text": "I think I paid like $40.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 1031.016,
+      "end_sec": 1031.981,
+      "text": "I don't I don't really know.",
+      "confidence": 0.963
+    },
+    {
+      "start_sec": 1031.981,
+      "end_sec": 1045.64,
+      "text": "It's some annual subscription, but but it is so useful to be able to type on one computer and then to be talking to ChatGPT or typing in, in another computer or on your phone.",
+      "confidence": 0.958
+    },
+    {
+      "start_sec": 1045.94,
+      "end_sec": 1058.96,
+      "text": "So like, one thing I could do right now is I could open my phone, I could be trading, do do do do do do do do, and then I can be querying ChatGPT using my voice because the Whisper voice trans- uh, transcription is just way more accurate and faster.",
+      "confidence": 0.932
+    },
+    {
+      "start_sec": 1059.53,
+      "end_sec": 1070.933,
+      "text": "So anything that's going to involve like a lot of typing and text, if I'm trying to figure out fast, um, I can speak super really fast and I can say, hey, what's this AI and blah, blah, blah, blah, blah, really way faster than I can type it.",
+      "confidence": 0.937
+    },
+    {
+      "start_sec": 1071.33,
+      "end_sec": 1073.22,
+      "text": "Um, so I think that's another useful idea.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 1073.52,
+      "end_sec": 1077.38,
+      "text": "Uh, so this is kind of the bulk of what I did hotkey-wise.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 1077.45,
+      "end_sec": 1080.02,
+      "text": "But again, it needs to be customized for you.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 1080.18,
+      "end_sec": 1083.78,
+      "text": "If you have any amazing ideas that you're using, I would love to hear it.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 1083.78,
+      "end_sec": 1085.78,
+      "text": "So please share it uh in the comments.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 1086.02,
+      "end_sec": 1089.68,
+      "text": "Ask me any questions and let's see what you come up for your optimizations.",
+      "confidence": 0.919
+    },
+    {
+      "start_sec": 1089.76,
+      "end_sec": 1094.131,
+      "text": "But this is what what was kind of tried and true for me and worked really, really well.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 1094.131,
+      "end_sec": 1097.169,
+      "text": "And again, most people have so much slippage in their trading.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 1097.169,
+      "end_sec": 1107.6,
+      "text": "It is just low-hanging fruit to really figure this stuff out and um you know get that extra couple pennies on every entrance to entry to a position and every exit.",
+      "confidence": 0.962
+    },
+    {
+      "start_sec": 1107.82,
+      "end_sec": 1108.813,
+      "text": "So hope this helped.",
+      "confidence": 0.956
+    },
+    {
+      "start_sec": 1108.84,
+      "end_sec": 1110.98,
+      "text": "Let me know if any questions, and thank you so much.",
+      "confidence": 0.951
+    }
+  ],
+  "title": "New Releases The One Lance Bs Magnum Opus",
+  "video_id": "lanceb_vid_new_release_new-releases-the-one-lance-bs-magnum-opus-8-mp4"
+}

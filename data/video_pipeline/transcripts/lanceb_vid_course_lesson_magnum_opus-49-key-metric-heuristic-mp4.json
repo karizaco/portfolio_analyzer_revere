@@ -1,0 +1,232 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "085277e5cf35a0a701b42a7c0b910db0",
+  "covered_sec": 205,
+  "duration_sec": 212.37,
+  "fetched_at": "2026-12-16T14:55:44.763Z",
+  "kind": "course_lesson",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 36,
+  "segments": [
+    {
+      "start_sec": 5.82,
+      "end_sec": 6.8,
+      "text": "Let's be realistic.",
+      "confidence": 0.904
+    },
+    {
+      "start_sec": 7.23,
+      "end_sec": 9.99,
+      "text": "At the end of the day, we are just dumb traders.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 10.5,
+      "end_sec": 15.39,
+      "text": "There is not a single stock that we are true experts in versus the hedge funds out there.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 16.11,
+      "end_sec": 20.56,
+      "text": "Oftentimes, we need to make the quickest, relatively accurate decision we can.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 20.74,
+      "end_sec": 26.65,
+      "text": "Never are we fooling around in an Excel model trying to calculate the precise fair value of a stock.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 27.84,
+      "end_sec": 36.41,
+      "text": "Speed is our advantage, so a lot of times we need to rely on heuristics so we can make the quickest, somewhat accurate decision possible.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 37.52,
+      "end_sec": 43.13,
+      "text": "Investors often seek a straightforward method to gauge the potential impact of a company's performance.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 43.97,
+      "end_sec": 47.58,
+      "text": "One such approach involves what I call the key metric heuristic.",
+      "confidence": 0.959
+    },
+    {
+      "start_sec": 48.72,
+      "end_sec": 51.11,
+      "text": "So, what is the key metric heuristic?",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 51.6,
+      "end_sec": 57.92,
+      "text": "Imagine you're eagerly waiting for a company's earnings report or a big piece of news that could shake up the game.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 58.73,
+      "end_sec": 65.76,
+      "text": "This report usually revolves around a crucial number, like revenue or subscriber numbers for a company like Netflix.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 66.15,
+      "end_sec": 72.8,
+      "text": "This key metric is whatever metric all the analysts are focusing on and what all the hedge funds have their news alerts filtered for.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 73.37,
+      "end_sec": 75.83,
+      "text": "Now, here's where the heuristic comes into play.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 76.43,
+      "end_sec": 84.97,
+      "text": "The idea is that if this key metric improves or takes a hit, the stock might move in a similar, proportional fashion.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 85.28,
+      "end_sec": 94.01,
+      "text": "In simple terms, if the key metric goes up by, say, 10%, the stock might follow suit and increase by approximately the same percentage.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 94.72,
+      "end_sec": 100.89,
+      "text": "Likewise, if the metric disappoints by 10%, we might expect the stock to drop by a similar percentage.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 101.68,
+      "end_sec": 105.85,
+      "text": "Obviously, this is a rule of thumb and in no way deterministic.",
+      "confidence": 0.952
+    },
+    {
+      "start_sec": 106.25,
+      "end_sec": 110.98,
+      "text": "It is just a simple hack for split-second estimation and improved decision-making.",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 111.55,
+      "end_sec": 118.34,
+      "text": "There are plenty of exceptions where this doesn't work, but surprisingly often, the initial reaction of a stock tends to follow this rule.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 119.25,
+      "end_sec": 126.34,
+      "text": "Say a company surprise announces earnings midday and the key metric, EPS, earnings per share, beats by 5%.",
+      "confidence": 0.922
+    },
+    {
+      "start_sec": 127.34,
+      "end_sec": 133.29,
+      "text": "As a basic rule, I might be willing to buy it up even a percent if I think it'll move to +5%.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 133.89,
+      "end_sec": 135.82,
+      "text": "It's a straightforward correlation.",
+      "confidence": 0.918
+    },
+    {
+      "start_sec": 136.09,
+      "end_sec": 139.5,
+      "text": "Good news for the key metric often means good news for the stock price.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 140.29,
+      "end_sec": 146.03,
+      "text": "On the flip side, consider a scenario where a company like Netflix falls short on subscribers by 10%.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 146.69,
+      "end_sec": 151.07,
+      "text": "As a basic rule, we might anticipate a 10% dip in the stock.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 151.8,
+      "end_sec": 153.74,
+      "text": "Again, it's just a simple connection.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 154.19,
+      "end_sec": 157.97,
+      "text": "If the company isn't meeting expectations, investors might pull back.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 158.61,
+      "end_sec": 165.81,
+      "text": "As silly as it sounds, Both humans and algorithms alike crave simplicity, and this basic rule can help cut through the noise.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 166.88,
+      "end_sec": 171.16,
+      "text": "To be clear, this doesn't mean we ignore other factors or ignore the price action.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 171.64,
+      "end_sec": 177.33,
+      "text": "We're not going to stubbornly stick to our guns if the technical signals are screaming a different story.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 178.25,
+      "end_sec": 180.69,
+      "text": "We are not blindly fighting the trend.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 181.04,
+      "end_sec": 187.02,
+      "text": "We are still going to follow our playbook and our technical system and risk management rules.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 187.96,
+      "end_sec": 192.04,
+      "text": "But this gives us a rough estimate of how far the stock might move.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 192.91,
+      "end_sec": 196.86,
+      "text": "This is simply a tool to use in conjunction with our normal trading system.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 197.6,
+      "end_sec": 202.42,
+      "text": "It's a way to make the quickest, surprisingly accurate decision possible in a complex world.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 202.77,
+      "end_sec": 205.41,
+      "text": "A basic rule of thumb in the stock market game.",
+      "confidence": 0.994
+    }
+  ],
+  "title": "49 Key Metric Heuristic",
+  "video_id": "lanceb_vid_course_lesson_magnum_opus-49-key-metric-heuristic-mp4"
+}

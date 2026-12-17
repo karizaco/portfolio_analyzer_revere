@@ -1,0 +1,412 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "61e65ce6befbc622a7f62d61a2e43467",
+  "covered_sec": 317,
+  "duration_sec": 319.45,
+  "fetched_at": "2026-12-16T15:44:24.293Z",
+  "kind": "market_prep",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 66,
+  "segments": [
+    {
+      "start_sec": 6.74,
+      "end_sec": 7.692,
+      "text": "What is up everybody?",
+      "confidence": 0.762
+    },
+    {
+      "start_sec": 7.692,
+      "end_sec": 9.239,
+      "text": "It is, uh, November 9th.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 9.239,
+      "end_sec": 12.47,
+      "text": "This is for the week of November 8th, 2026.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 12.47,
+      "end_sec": 15.696,
+      "text": "Uh, sorry I could not get a video out last night.",
+      "confidence": 0.958
+    },
+    {
+      "start_sec": 15.696,
+      "end_sec": 19.83,
+      "text": "I was still traveling back from the Impact competition in Chicago.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 19.83,
+      "end_sec": 23.598,
+      "text": "Um, obviously that would have been pretty useful, but I just could not pull it off.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 23.598,
+      "end_sec": 31.319,
+      "text": "Uh, okay, so that being said, Um, last week when I did that urgent market video, uh, I, I don't remember quite what I said.",
+      "confidence": 0.963
+    },
+    {
+      "start_sec": 31.319,
+      "end_sec": 36.28,
+      "text": "I think I said, what, 65% odds or something that the market bottom was in.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 36.59,
+      "end_sec": 40.28,
+      "text": "Uh, since then we've massively, massively rallied.",
+      "confidence": 0.946
+    },
+    {
+      "start_sec": 40.57,
+      "end_sec": 42.36,
+      "text": "So this did end up being the bottom day.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 42.7,
+      "end_sec": 45.353,
+      "text": "Um, and here's, here's my thoughts on what happened.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 45.353,
+      "end_sec": 48.48,
+      "text": "But essentially, like, obviously we got the shitty Nvidia news.",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 48.5,
+      "end_sec": 50.2,
+      "text": "Nvidia was gapping down big.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 50.54,
+      "end_sec": 59.19,
+      "text": "What's interesting though is, um, the rest of the market was down, uh, a little overnight, but then really paired into the open.",
+      "confidence": 0.942
+    },
+    {
+      "start_sec": 59.55,
+      "end_sec": 61.86,
+      "text": "Then off the open, it was just up, up and away.",
+      "confidence": 0.947
+    },
+    {
+      "start_sec": 62.27,
+      "end_sec": 65.88,
+      "text": "Uh, then a lot of stuff was breaking prior bar highs.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 66.14,
+      "end_sec": 70.5,
+      "text": "That break of prior highs, in my view, is just right side of the V break of trend.",
+      "confidence": 0.93
+    },
+    {
+      "start_sec": 71.21,
+      "end_sec": 73.4,
+      "text": "So there's a lot of different ways to have played that.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 73.65,
+      "end_sec": 79.553,
+      "text": "You know, some stuff that held up quite well on Friday, like LRCX, was in the upper end of its range.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 79.553,
+      "end_sec": 81.002,
+      "text": "That broke and was off to the races.",
+      "confidence": 0.948
+    },
+    {
+      "start_sec": 81.06,
+      "end_sec": 82.2,
+      "text": "AMAT is similar.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 82.308,
+      "end_sec": 88.57,
+      "text": "Uh, there's a lot of stuff that's been down a ton like, uh, this, this Marvell was one of the names I was watching a lot.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 89.73,
+      "end_sec": 92.75,
+      "text": "Intel was also one of those names that that finally broke.",
+      "confidence": 0.921
+    },
+    {
+      "start_sec": 92.79,
+      "end_sec": 95.6,
+      "text": "Uh, well, it broke even Friday, just a touch, I think.",
+      "confidence": 0.943
+    },
+    {
+      "start_sec": 96.17,
+      "end_sec": 98.4,
+      "text": "Um, so that was one way to play it.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 98.74,
+      "end_sec": 114.13,
+      "text": "Uh, one thing that I did end up doing, maybe this was the dumb way to do it, but, um, I end up selling, um, a bunch of calls on SOXS Um, maybe I should have just been short the equity.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 114.13,
+      "end_sec": 115.43,
+      "text": "I'm not really sure.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 116.09,
+      "end_sec": 117.346,
+      "text": "Uh, I mean, we'll see, we'll see.",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 117.346,
+      "end_sec": 123.93,
+      "text": "I'm not- I don't- I'm not super convinced that everything is going to go just totally back to normal, like mega bounce.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 124.48,
+      "end_sec": 132.24,
+      "text": "Um, I, I do think some of the stuff that was most overvalued is, is, is probably like those highs are gonna stick for a while.",
+      "confidence": 0.942
+    },
+    {
+      "start_sec": 132.44,
+      "end_sec": 135.479,
+      "text": "But now, while the trend is higher, I do just want to ride that trend.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 135.479,
+      "end_sec": 136.661,
+      "text": "So that's one of those things.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 136.661,
+      "end_sec": 138.64,
+      "text": "Again, not trading advice, not investment advice.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 138.66,
+      "end_sec": 141.6,
+      "text": "My thoughts are subject to change any given second or minute.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 141.7,
+      "end_sec": 142.72,
+      "text": "Please make your own decisions.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 143.07,
+      "end_sec": 149.92,
+      "text": "But this is the type of thing where you can just trail prior bar lows, and it's like, I don't really need to know how far it's going to bounce.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 150.21,
+      "end_sec": 159.36,
+      "text": "Now, something like NQ, which just pretty much retraced a massive amount- like, I'd already be selling, uh, parts of partials on something like NQ.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 159.8,
+      "end_sec": 166.89,
+      "text": "Um, I was already covering, uh, I mean, I was all- I probably already covered half of the SOXS calls.",
+      "confidence": 0.929
+    },
+    {
+      "start_sec": 167.81,
+      "end_sec": 174.54,
+      "text": "Um, so yeah, I mean, I guess in a gist, I think the stuff- curious actually, what did this do?",
+      "confidence": 0.956
+    },
+    {
+      "start_sec": 174.81,
+      "end_sec": 177.7,
+      "text": "Um, man, that's okay.",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 177.7,
+      "end_sec": 184.613,
+      "text": "Yeah, I mean, so some of these charts like the Reddit where it's just super bullshitty like this, I'm probably not playing like a Reddit or a Goog.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 184.613,
+      "end_sec": 189.85,
+      "text": "I want to- I want to do the stuff that was really more extended, like kind of the Marvell.",
+      "confidence": 0.949
+    },
+    {
+      "start_sec": 189.948,
+      "end_sec": 192.27,
+      "text": "Uh, I, I don't know where this is gonna bounce.",
+      "confidence": 0.944
+    },
+    {
+      "start_sec": 192.52,
+      "end_sec": 202.48,
+      "text": "This Cerebras, um, on a percentage- I mentioned this one I think in the last video Um, I, I didn't end up playing this just because I was so busy last week.",
+      "confidence": 0.964
+    },
+    {
+      "start_sec": 202.48,
+      "end_sec": 209.55,
+      "text": "So I mean, I massively, uh, undertook advantage of this, this sell-off just because the travel, the impact comp, it is what it is.",
+      "confidence": 0.957
+    },
+    {
+      "start_sec": 209.67,
+      "end_sec": 215.467,
+      "text": "Um, but on a percentage basis, I mean, this is already up 20% from the lows, and you could see this bouncing.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 215.467,
+      "end_sec": 224.23,
+      "text": "I mean, I don't think over the coming weeks or whatever, I don't think 120 is is so crazy given how beaten down- again, not trading advice, uh, this is gonna change.",
+      "confidence": 0.94
+    },
+    {
+      "start_sec": 224.59,
+      "end_sec": 230.2,
+      "text": "Um, but, but trailing that against prior bar lows, like on a percentage basis, this was just so beaten down.",
+      "confidence": 0.944
+    },
+    {
+      "start_sec": 230.328,
+      "end_sec": 232.76,
+      "text": "So I'm trying to look for those that are bouncing well.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 233.03,
+      "end_sec": 238.46,
+      "text": "Um, this Moderna, which I had mentioned, um, this already- oops, this already had kind of broke out.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 238.95,
+      "end_sec": 243.57,
+      "text": "Um, but for now I'm really focused on stuff sold off the most to see if this can retrace well.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 244.09,
+      "end_sec": 246.913,
+      "text": "Um, so we'll see what happens.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 246.913,
+      "end_sec": 248.94,
+      "text": "Obviously this stuff's news flow dependent.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 249.53,
+      "end_sec": 255.99,
+      "text": "Um, For what it's worth, I did sell, um, some puts again today in oil.",
+      "confidence": 0.927
+    },
+    {
+      "start_sec": 256.39,
+      "end_sec": 265.33,
+      "text": "Those had expired last week on Friday, uh, then I just used the down move today to, uh, sell some, some weeklies again.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 265.557,
+      "end_sec": 268.61,
+      "text": "So that's kind of, uh, what I am doing.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 268.95,
+      "end_sec": 273.704,
+      "text": "And yeah, I mean, overall I think this stuff was, was pretty tough.",
+      "confidence": 0.943
+    },
+    {
+      "start_sec": 273.72,
+      "end_sec": 282.29,
+      "text": "Um, the the play really was break of prior bar highs on this stuff, but like, man, that opening rally, like, we just absolutely just straight ripped.",
+      "confidence": 0.948
+    },
+    {
+      "start_sec": 283.04,
+      "end_sec": 293.84,
+      "text": "Um, man, but that, that, that trend, like, oof, man, that held prior bar, uh, lows on the 2-minute, like, just massive move.",
+      "confidence": 0.934
+    },
+    {
+      "start_sec": 294.01,
+      "end_sec": 300.103,
+      "text": "And then here's the thing though too, once you see this rally off the open, like, you just, you just gotta be thinking long on this stuff.",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 300.103,
+      "end_sec": 304.18,
+      "text": "Like, that, that breadth and the strength, um, was just so good.",
+      "confidence": 0.956
+    },
+    {
+      "start_sec": 304.333,
+      "end_sec": 308.93,
+      "text": "So, okay, let me know if any questions, but overall I'm thinking like, okay, that was indeed the bottom.",
+      "confidence": 0.951
+    },
+    {
+      "start_sec": 308.93,
+      "end_sec": 309.89,
+      "text": "The counter trend is in.",
+      "confidence": 0.903
+    },
+    {
+      "start_sec": 309.89,
+      "end_sec": 312.199,
+      "text": "We'll see how far it goes.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 312.199,
+      "end_sec": 316.436,
+      "text": "And, uh, you know, it's gonna be dependent on news flow and everything else, so we'll see.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 316.436,
+      "end_sec": 317.29,
+      "text": "I have no clue.",
+      "confidence": 0.995
+    }
+  ],
+  "title": "Timely Market Prep The One Lance Bs Magnum Opus",
+  "video_id": "lanceb_vid_market_prep_timely-market-prep-the-one-lance-bs-magnum-opus-15-mp4"
+}

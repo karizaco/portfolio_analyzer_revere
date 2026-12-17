@@ -1,0 +1,82 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "25ca35e1c6f84db860226981e5cf115a",
+  "covered_sec": 78,
+  "duration_sec": 84.5,
+  "fetched_at": "2026-12-16T14:25:36.197Z",
+  "kind": "course_lesson",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 11,
+  "segments": [
+    {
+      "start_sec": 7.22,
+      "end_sec": 14.43,
+      "text": "I always get asked the question, \"What broker should I use?\" First, let me say that there is no perfect answer for this.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 14.66,
+      "end_sec": 21.723,
+      "text": "A lot of brokers have various trade-offs, and you should carefully weigh all factors when making a decision about your brokerage provider.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 21.723,
+      "end_sec": 27.88,
+      "text": "That said, I am happy to share that I use ClearStreet, formerly CenterPoint Securities, as my broker.",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 28.59,
+      "end_sec": 36.28,
+      "text": "In my opinion, ClearStreet provides the tools, the routing options, the pricing, and the customer service to support the active trading community.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 36.82,
+      "end_sec": 43.06,
+      "text": "Long before ever having an account with ClearStreet, I first became familiar with them through our mutual involvement with Traders for a Cause.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 43.61,
+      "end_sec": 51.96,
+      "text": "From the outset, we started aligning on the mission of giving back to traders and the world at large and grew our partnership through a focus on trader education.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 52.19,
+      "end_sec": 58.76,
+      "text": "That is why ClearStreet helped me build my educational platform and offers its customers discounted rates to access my course.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 59.15,
+      "end_sec": 64.9,
+      "text": "If you open and fund a new ClearStreet account, you will be eligible for the discounted magnum opus rates as well.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 65.283,
+      "end_sec": 70.16,
+      "text": "So look, this is about as salesy as I get, and I only do this for companies I believe in.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 70.55,
+      "end_sec": 72.73,
+      "text": "If you're happy with your broker, great.",
+      "confidence": 0.939
+    },
+    {
+      "start_sec": 73.06,
+      "end_sec": 78.24,
+      "text": "But if you're curious to see what is out there, here is a link to more information about ClearStreet.",
+      "confidence": 0.984
+    }
+  ],
+  "title": "137 Finding a Broker",
+  "video_id": "lanceb_vid_course_lesson_magnum_opus-137-finding-a-broker-mp4"
+}

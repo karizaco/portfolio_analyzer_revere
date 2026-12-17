@@ -1,0 +1,190 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "99dc36332f251faef9c1b45b7bac2b33",
+  "covered_sec": 194,
+  "duration_sec": 200.38,
+  "fetched_at": "2026-12-16T14:48:57.796Z",
+  "kind": "lesson",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 29,
+  "segments": [
+    {
+      "start_sec": 7.86,
+      "end_sec": 14.35,
+      "text": "Before we dive into trading strategy specifics, it is important to think about what we seek to do as traders.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 14.47,
+      "end_sec": 22.11,
+      "text": "I don't think most traders have taken the time to pause and zoom out and reflect on what most of our strategies are accomplishing.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 22.5,
+      "end_sec": 31.08,
+      "text": "Unlike market makers or high-frequency trading algorithms, we are not simply seeking to make the spread while staying fairly agnostic to price direction.",
+      "confidence": 0.962
+    },
+    {
+      "start_sec": 32.05,
+      "end_sec": 34.6,
+      "text": "In fact, we are the total exact opposite.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 35.25,
+      "end_sec": 41.24,
+      "text": "Practically every trading strategy I do is making some type of very specific bet on price direction.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 42.03,
+      "end_sec": 46.28,
+      "text": "We inevitably are betting on whether a stock will go higher or lower.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 46.88,
+      "end_sec": 52.36,
+      "text": "Unless we are selling options, we can't make money if a stock is staying flat and not moving in either direction.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 53.46,
+      "end_sec": 62.62,
+      "text": "That being said, we can then put nearly all trading strategies into 2 categories: price expansion or price reversion.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 63.01,
+      "end_sec": 66.38,
+      "text": "Let's take a minute to define those 2 because it's so important.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 66.85,
+      "end_sec": 74.22,
+      "text": "Price expansion is when prices, for the time frame you're looking at, are moving into new territory and the trend is continuing.",
+      "confidence": 0.952
+    },
+    {
+      "start_sec": 75.33,
+      "end_sec": 82.11,
+      "text": "Examples of this are often found after periods of consolidation, price acceptance, and relative price stability.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 83.49,
+      "end_sec": 91.95,
+      "text": "Examples of price expansion type trades are breakouts or breakdowns, breaking news trades, and overnight momentum trades.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 92.42,
+      "end_sec": 103.47,
+      "text": "Price reversion or mean reversion trades are bets that a stock is going to revert back towards prior price ranges as opposed to further expanding into new price ranges.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 104.18,
+      "end_sec": 112.23,
+      "text": "Capitulation trades and waiting for the right side of the V and anything counter-trend are examples of betting on price reversion.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 113.34,
+      "end_sec": 119.99,
+      "text": "This framework is an important one because it allows us to more easily classify our trading and refine our strategies.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 120.94,
+      "end_sec": 124.47,
+      "text": "Do you identify with one of these two types more than one or the other?",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 125.36,
+      "end_sec": 127.5,
+      "text": "Does one type represent more of your P&L?",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 128.22,
+      "end_sec": 130.15,
+      "text": "It is normal for people to have biases.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 130.54,
+      "end_sec": 136.31,
+      "text": "If anything, I would classify myself as a much stronger capitulation trader than I am a breakout trader.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 137.03,
+      "end_sec": 142.43,
+      "text": "But in terms of optimal, we want to have a playbook that encompasses both types of trades.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 143.06,
+      "end_sec": 143.56,
+      "text": "Why?",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 143.94,
+      "end_sec": 149.47,
+      "text": "Because there are market environments that cycle through and favor one versus the other.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 150.02,
+      "end_sec": 153.95,
+      "text": "Steady bull or bear markets tend to favor continuation traders.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 154.98,
+      "end_sec": 157.95,
+      "text": "Strong IPO markets favor continuation traders.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 158.79,
+      "end_sec": 161.23,
+      "text": "While huge panics favor reversion traders.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 162.09,
+      "end_sec": 172.6,
+      "text": "Even within low float stocks, there are cycles where these stocks tend to revert exceptionally well and other markets where they will rip your face off if you're overly short biased.",
+      "confidence": 0.959
+    },
+    {
+      "start_sec": 173.71,
+      "end_sec": 181.88,
+      "text": "As we progress as traders, we ideally want to have a diverse playbook that enables us to crush whatever the best opportunities in the market are.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 182.64,
+      "end_sec": 187.64,
+      "text": "That allows us to maximize our income and diversify away our slow periods.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 188.53,
+      "end_sec": 193.7,
+      "text": "The first step towards doing that is simply understanding the two styles from a high level.",
+      "confidence": 0.977
+    }
+  ],
+  "title": "Types of Trading Strategies",
+  "video_id": "lanceb_vid_lesson_types-of-trading-strategies-mp4"
+}

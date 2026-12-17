@@ -316,6 +316,11 @@ data/x_*.csv
 data/x_*.json
 data/x_report.html
 data/retail_trader_dashboard.html
+# The unified desk's HTML is a ROLLUP of the tracked rows in data/derived/
+# (desk_holdings.jsonl, desk_trades.jsonl): `npm run desk:report` rebuilds
+# it, and it is 2.4 MB of generated markup. The data is tracked; the
+# rendering is not.
+data/unified_desk.html
 
 # Discord attachment media (re-downloadable via tools/clementBackfillAndDownload.py; ~90MB+ binary)
 data/discord_pipeline/media/

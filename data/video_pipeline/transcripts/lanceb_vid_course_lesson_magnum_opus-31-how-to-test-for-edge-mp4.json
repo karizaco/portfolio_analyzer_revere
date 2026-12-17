@@ -1,0 +1,604 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "cbdd80b4a55015fef965a022084c876f",
+  "covered_sec": 615,
+  "duration_sec": 621.23,
+  "fetched_at": "2026-12-16T17:09:01.768Z",
+  "kind": "course_lesson",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 98,
+  "segments": [
+    {
+      "start_sec": 6.5,
+      "end_sec": 10.646,
+      "text": "In today's video, I'm here to provide you with the tools for change.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 10.646,
+      "end_sec": 17.55,
+      "text": "We're going to cover how to identify if your current strategies have edge, as well as how to develop new strategies.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 18.1,
+      "end_sec": 26.72,
+      "text": "As a prerequisite, I recommend watching my previous video, How to Develop Trading Edge, which could be considered a 101 style class.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 27.34,
+      "end_sec": 35.21,
+      "text": "In that class, I dive deeper into the 4 basic methods of developing a new strategy, so if you're interested in that, definitely check it out.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 35.99,
+      "end_sec": 42.67,
+      "text": "Today's video is made to address the most common question I get: How do I know if my trading has edge?",
+      "confidence": 0.964
+    },
+    {
+      "start_sec": 43.65,
+      "end_sec": 49.47,
+      "text": "Maybe the most important question for any trader, the truth is there's actually no easy answer to this.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 49.906,
+      "end_sec": 54.91,
+      "text": "I wish I could look at what each one of you are doing and say, Oh, you have edge, you don't.",
+      "confidence": 0.947
+    },
+    {
+      "start_sec": 55.59,
+      "end_sec": 58.27,
+      "text": "But it is deceptively hard and complex to answer.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 58.74,
+      "end_sec": 66.99,
+      "text": "The reason why it is so hard is because much like in poker, you can do everything right and still lose, even with pocket aces.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 67.38,
+      "end_sec": 68.99,
+      "text": "Did I play the hand poorly?",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 68.99,
+      "end_sec": 71.23,
+      "text": "Should I have done anything different?",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 71.46,
+      "end_sec": 73.79,
+      "text": "Should I have folded as the cards developed?",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 74.27,
+      "end_sec": 82.08,
+      "text": "Markets are so hard because we practically never know whether we made the right decision or what our true edge was in retrospect.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 83.02,
+      "end_sec": 89.68,
+      "text": "We discuss probabilities, but we virtually never know the true probabilities of the various outcomes in our trading.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 90.16,
+      "end_sec": 91.97,
+      "text": "It's almost always an estimate.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 92.55,
+      "end_sec": 101.76,
+      "text": "To complicate things even further, the market is always adapting as we try to deduce what those actual probabilities are, and no trade is ever exactly the same.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 102.59,
+      "end_sec": 106.24,
+      "text": "It's incredibly frustrating over time and can make trading so hard.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 106.96,
+      "end_sec": 110.01,
+      "text": "Do you attribute underperformance to yourself or to the market?",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 110.82,
+      "end_sec": 112.77,
+      "text": "Should you adapt or stay the course?",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 113.08,
+      "end_sec": 114.12,
+      "text": "How are you supposed to know?",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 115,
+      "end_sec": 123.01,
+      "text": "Long-term performance is the only true determinant of success, but the following 4 methods will help you assess that.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 123.48,
+      "end_sec": 124.26,
+      "text": "Backtesting.",
+      "confidence": 0.903
+    },
+    {
+      "start_sec": 124.83,
+      "end_sec": 128.84,
+      "text": "The first method that is the most commonly known and employed is backtesting.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 129.53,
+      "end_sec": 137.54,
+      "text": "Backtesting is a method for seeing how well a strategy or model would have done ex post, meaning using past data after the fact.",
+      "confidence": 0.957
+    },
+    {
+      "start_sec": 138.21,
+      "end_sec": 141.9,
+      "text": "It assesses the viability of a trading strategy in the past.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 142.38,
+      "end_sec": 151.34,
+      "text": "Essentially, you are looking backwards to try to find every instance where your strategy would have applied and calculate the expected value across all those data points.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 152.77,
+      "end_sec": 155.74,
+      "text": "Of course, with anything, there are pros and cons.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 156.39,
+      "end_sec": 162.82,
+      "text": "One of the limitations of this method is you're only as good as your data, and the historical data that you're testing it on.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 163.61,
+      "end_sec": 167.78,
+      "text": "Backtesting is harder than it seems because you need to know if your data has biases.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 168.41,
+      "end_sec": 169.62,
+      "text": "Are you missing anything?",
+      "confidence": 0.946
+    },
+    {
+      "start_sec": 170.11,
+      "end_sec": 173.32,
+      "text": "Or are you testing it on data in the market that has already changed?",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 174.09,
+      "end_sec": 179.62,
+      "text": "It is crucial you are mindful of not cherry-picking the data and using points that only confirm your views.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 180.35,
+      "end_sec": 186.34,
+      "text": "The other important nuance is you really want to try to find a time period that's analogous to what you're trying to study.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 187.13,
+      "end_sec": 194.77,
+      "text": "If you're testing a bull market momentum strategy on bear market data, it's not going to give you what you're looking for, right?",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 195.2,
+      "end_sec": 207.16,
+      "text": "So in markets like late 2020 and 2021, when we were rallying and everything was bullish, you wouldn't want to test that data set against 2022 when we were in a clear bear market.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 207.76,
+      "end_sec": 214.92,
+      "text": "To give you a real-world example of backtesting that you yourself can crunch the numbers on and play quant for a day, is the Santa Claus rally.",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 215.71,
+      "end_sec": 216.68,
+      "text": "Many have heard of this.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 217.06,
+      "end_sec": 220.52,
+      "text": "The hypothesis is almost like a little gift from Santa.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 220.91,
+      "end_sec": 224.44,
+      "text": "Stocks tend to rally the last few weeks heading into the end of the year.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 224.92,
+      "end_sec": 231.48,
+      "text": "This trend mostly applies to the winners, and there are periods of stats where you can run the numbers on this and there seems to be an edge.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 231.9,
+      "end_sec": 247.34,
+      "text": "Almost the opposite of this is end-of-year tax loss selling, where portfolio managers end up taking the loss on all the unrealized losses of their beaten-down holdings which leads to the weakest stocks further underperforming the strongest stocks around year-end.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 248.25,
+      "end_sec": 249.22,
+      "text": "Take a look for yourself.",
+      "confidence": 0.939
+    },
+    {
+      "start_sec": 249.66,
+      "end_sec": 261.3,
+      "text": "Backtest the last 10, 15, 20, or even 25 years and see how the bottom decile of performing stocks do compared to the top decile during various periods of the market.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 262.89,
+      "end_sec": 264.34,
+      "text": "How do you backtest?",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 264.95,
+      "end_sec": 268.42,
+      "text": "There are tons of software out there that exist to do just that.",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 269.11,
+      "end_sec": 271.67,
+      "text": "If you're a programmer and can code, go crazy.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 272.03,
+      "end_sec": 275.48,
+      "text": "If you're an average Joe, Excel gets the job done too.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 276.13,
+      "end_sec": 278.64,
+      "text": "Hell, even pen and paper will do what you need.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 279.53,
+      "end_sec": 286.76,
+      "text": "For those of you interested in learning more about backtesting, there are tons of videos online with examples of how to backtest strategies.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 287.95,
+      "end_sec": 291,
+      "text": "On the flip side, the next method is forward testing.",
+      "confidence": 0.957
+    },
+    {
+      "start_sec": 291.56,
+      "end_sec": 296.35,
+      "text": "Running a strategy in real time as a means of collecting data from future occurrences.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 297.35,
+      "end_sec": 308.75,
+      "text": "This is most commonly used when there's no broad, accessible historical data, or when past occurrences are not representative of what is happening now, or if not enough instances have occurred.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 309.54,
+      "end_sec": 322.56,
+      "text": "In the markets for years prior, the CPI report wasn't that relevant of a print, and it didn't move markets how it did that year, so there was no data to look back to in 2018, 2019, and 2020.",
+      "confidence": 0.955
+    },
+    {
+      "start_sec": 322.92,
+      "end_sec": 324.64,
+      "text": "Because it wasn't relevant back then.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 325.29,
+      "end_sec": 333,
+      "text": "There was no analogous market environment or context to test this, so you had to collect the data going forward with each monthly CPI print.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 334.1,
+      "end_sec": 341.68,
+      "text": "It's important to create some type of hypothesis prior to collecting data in real time so you can continue to make adjustments going forward.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 342.34,
+      "end_sec": 350.64,
+      "text": "Maybe you think to yourself, okay, I believe the high-beta stocks that are most vulnerable to interest rate rises are going to be the best movers.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 351.45,
+      "end_sec": 358.03,
+      "text": "Maybe the high beta stocks will be slower to move versus the market indices, and I can have a split-second edge to react.",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 358.73,
+      "end_sec": 360.59,
+      "text": "Collect data, rinse and repeat.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 361.28,
+      "end_sec": 365.07,
+      "text": "As you gather more data, make sure to categorize these trades.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 365.62,
+      "end_sec": 377.15,
+      "text": "For example, consider grouping them by mean reversion, breaking news, imbalances, breakouts, or whatever just makes sense to you, and see what kind of edge you have as you progress within these.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 378.01,
+      "end_sec": 382.1,
+      "text": "Software available to retail traders, like TraderView, can help you do this.",
+      "confidence": 0.963
+    },
+    {
+      "start_sec": 382.86,
+      "end_sec": 386.62,
+      "text": "I encourage you all to constantly forward test strategies and track the data.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 387,
+      "end_sec": 396.02,
+      "text": "It's so useful to use in your weekly, monthly, and annual reviews, as doing so reveals so much more than what we would otherwise infer on our own.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 396.49,
+      "end_sec": 398.02,
+      "text": "Identifying variables.",
+      "confidence": 0.935
+    },
+    {
+      "start_sec": 398.78,
+      "end_sec": 406.42,
+      "text": "This might be surprising to a lot of you, but identifying variables with predictive power was by far my most utilized method.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 407.47,
+      "end_sec": 408.52,
+      "text": "What does that even mean?",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 409.3,
+      "end_sec": 414.3,
+      "text": "I developed a lens for how stocks move based on the assortment of variables.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 415.17,
+      "end_sec": 422.38,
+      "text": "The more in favor across multiple variables and timeframes, the assumption was the greater my edge was going to be.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 424.13,
+      "end_sec": 426.46,
+      "text": "Let's put it into a basketball analogy.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 426.6,
+      "end_sec": 432.38,
+      "text": "It's probably a pretty safe assumption that tall basketball players on average are better than short ones.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 433.05,
+      "end_sec": 436.51,
+      "text": "And dexterous basketball players are better than clumsy ones.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 437.17,
+      "end_sec": 440.55,
+      "text": "A higher vertical jump is better than not having a high jump.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 441.46,
+      "end_sec": 443.07,
+      "text": "Faster is better than slower.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 446.13,
+      "end_sec": 458.75,
+      "text": "So I don't need to get 100 data points to know that if there's some draft that I'm going into blind, I would way prefer the tall, dexterous, fast, high-jumping basketball player than the opposite.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 459.04,
+      "end_sec": 459.23,
+      "text": "Right?",
+      "confidence": 0.64
+    },
+    {
+      "start_sec": 460.32,
+      "end_sec": 466.31,
+      "text": "You want to draft that dude immediately because you know that all of these variables on their own have predictive value.",
+      "confidence": 0.962
+    },
+    {
+      "start_sec": 467.1,
+      "end_sec": 471.83,
+      "text": "If you combine these variables, generally it all works out even better in the aggregate.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 472.54,
+      "end_sec": 480.23,
+      "text": "Now, translating this back into the trading world, I know that stocks with fresh news on them tend to have more continuation than mean reversion.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 481.02,
+      "end_sec": 484.79,
+      "text": "Volatile stocks are more likely to trend than mean revert as well.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 485.87,
+      "end_sec": 489.64,
+      "text": "The more volume, the higher the probability of success a breakout has.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 490.36,
+      "end_sec": 495.33,
+      "text": "The more timeframes that align on a breakout, the higher chance and more volume and better follow-through.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 496.48,
+      "end_sec": 508.81,
+      "text": "Given that, if a stock has breaking news and a wonderful breakout with huge volume in a volatile name with a lot of timeframes aligning, I know that the odds are highly stacked in my favor.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 509.49,
+      "end_sec": 512.57,
+      "text": "That's what I mean by those variables with predictive power.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 513.42,
+      "end_sec": 523.55,
+      "text": "I might not have 1,000 data points on all the variables, but by using this framework, without backtesting or even forwardtesting, I can know when there is a good trade.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 524.1,
+      "end_sec": 532.87,
+      "text": "To give you a very simple but exaggerated example, let's say the market sells off 30% in 3 days with no meaningful news.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 533.59,
+      "end_sec": 536.99,
+      "text": "Any trader on earth would be looking for a bounce and buying.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 537.62,
+      "end_sec": 540.95,
+      "text": "An event like this doesn't really have too many prior data points.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 541.64,
+      "end_sec": 548.85,
+      "text": "Nevertheless, every experienced trader has an intuitive sense that those variables are going to lead to the likelihood of a bounce.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 549.47,
+      "end_sec": 555.17,
+      "text": "At no point do we know the true expected value because again, there are just not that many data points.",
+      "confidence": 0.958
+    },
+    {
+      "start_sec": 555.94,
+      "end_sec": 560.59,
+      "text": "So a lot of this can be grouped as experience, intuition, or pattern recognition.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 561.47,
+      "end_sec": 574.07,
+      "text": "We're using our experience and identifying these variables to build a system with predictive The final method is if you are utilizing a known edge or structural edge that you have.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 574.9,
+      "end_sec": 579.37,
+      "text": "These are the edges discussed in the previous video titled Types of Edge and Where They Come From.",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 580.32,
+      "end_sec": 591.28,
+      "text": "For example, you might be able to get an IPO allocation on an in-demand name during a hot market, or maybe you're able to arbitrage a market because of global access to various trading names.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 592.01,
+      "end_sec": 599.51,
+      "text": "Keep in mind that most traders utilize a combination of these factors, and it also varies between different strategies that they might trade.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 600.27,
+      "end_sec": 603.84,
+      "text": "Over time, you develop a feel for which ones work best for you.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 604.7,
+      "end_sec": 608.57,
+      "text": "I hope this serves as a good foundation for how I think about testing for edge.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 608.98,
+      "end_sec": 614.52,
+      "text": "As you can imagine, the subject is quite complex and we will be diving way deeper into these over time.",
+      "confidence": 0.97
+    }
+  ],
+  "title": "31 How to Test for Edge",
+  "video_id": "lanceb_vid_course_lesson_magnum_opus-31-how-to-test-for-edge-mp4"
+}

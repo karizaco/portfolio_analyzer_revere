@@ -1,0 +1,550 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "38a0a931e70ffa410f424fcda0709c05",
+  "covered_sec": 486,
+  "duration_sec": 491.95,
+  "fetched_at": "2026-12-16T16:46:13.483Z",
+  "kind": "course_lesson",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 89,
+  "segments": [
+    {
+      "start_sec": 6.74,
+      "end_sec": 10.31,
+      "text": "You gaze across a sea of neon flashing lights.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 10.31,
+      "end_sec": 20.043,
+      "text": "Your ears are drawn to the murmur and excitement of the crowds, the bells and whistles of the various slot machines, the crank of the levers being pulled constantly in the background.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 20.043,
+      "end_sec": 22.363,
+      "text": "You're enthralled with the scene in front of you.",
+      "confidence": 0.95
+    },
+    {
+      "start_sec": 22.363,
+      "end_sec": 27.55,
+      "text": "Clicks of the roulette wheel with the ball jumping from red to black in slow motion as the board spins.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 28.41,
+      "end_sec": 30.43,
+      "text": "The sound of the dealer's hands shuffling cards.",
+      "confidence": 0.911
+    },
+    {
+      "start_sec": 31.15,
+      "end_sec": 32.99,
+      "text": "Scanning the room, you see it all.",
+      "confidence": 0.951
+    },
+    {
+      "start_sec": 33.3,
+      "end_sec": 36.91,
+      "text": "The sight of golden statues, marvelous fountains, and marble floors.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 37.54,
+      "end_sec": 41.39,
+      "text": "High rollers with $1,000 suits gliding like sharks on the floor.",
+      "confidence": 0.941
+    },
+    {
+      "start_sec": 41.9,
+      "end_sec": 44.59,
+      "text": "Or the man sobbing in the corner because he's lost everything.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 45.67,
+      "end_sec": 48.35,
+      "text": "Amidst the chaos, you hear the rapturous applause.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 48.9,
+      "end_sec": 50.51,
+      "text": "Winner winner, chicken dinner!",
+      "confidence": 0.823
+    },
+    {
+      "start_sec": 51.54,
+      "end_sec": 53.23,
+      "text": "Welcome to Las Vegas.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 54.47,
+      "end_sec": 56.87,
+      "text": "Consider the above visual you have in your head.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 57.6,
+      "end_sec": 61.28,
+      "text": "You're walking into the casino with people throwing money at everything.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 62,
+      "end_sec": 70,
+      "text": "Games from wall to wall like blackjack, poker, roulette, slots, craps, baccarat, the list goes on.",
+      "confidence": 0.929
+    },
+    {
+      "start_sec": 70.69,
+      "end_sec": 73.52,
+      "text": "So how do you choose where to bet your money?",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 73.83,
+      "end_sec": 82.69,
+      "text": "That is a loaded question considering most of those games don't have any edge, and as we know, A casino is not a profitable trader's best friend.",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 83.24,
+      "end_sec": 88.13,
+      "text": "Everyone knows the saying, \"The house always wins,\" and there is a reason for that.",
+      "confidence": 0.946
+    },
+    {
+      "start_sec": 88.83,
+      "end_sec": 92.37,
+      "text": "The casino has the edge in the majority of the games on the floor.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 93.03,
+      "end_sec": 95.65,
+      "text": "So what about the stock market?",
+      "confidence": 0.923
+    },
+    {
+      "start_sec": 95.96,
+      "end_sec": 103.49,
+      "text": "In my opinion, the stock market is the world's greatest casino because there are 5,000+ tickers to trade.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 104.02,
+      "end_sec": 106.38,
+      "text": "All these games with no limits.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 107.04,
+      "end_sec": 117.42,
+      "text": "Despite this huge world of possibilities, for most traders, there are probably less than 25 stocks that offer positive expected value on a day-to-day basis.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 117.8,
+      "end_sec": 125.1,
+      "text": "And within that subset, there are even less than 5 stocks that offer significantly positive expected value.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 125.97,
+      "end_sec": 139.95,
+      "text": "Having worked with multiple top trading firms, I can tell you that the reality is only 5 to 10 stocks make up 90% or more of a trading firm's P&L on the average month.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 140.68,
+      "end_sec": 142,
+      "text": "I know what you're thinking.",
+      "confidence": 0.95
+    },
+    {
+      "start_sec": 142.43,
+      "end_sec": 146.74,
+      "text": "So, Lance, what are the implications for me as a developing trader?",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 147.22,
+      "end_sec": 154.83,
+      "text": "The implication is that one of the foundational skills to make money in the stock market is being involved in the right ticker.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 155.38,
+      "end_sec": 157.87,
+      "text": "It doesn't matter what your bet sizing is.",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 158.11,
+      "end_sec": 160.28,
+      "text": "It doesn't matter what your systems are.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 160.67,
+      "end_sec": 165.4,
+      "text": "Stock selection is the number one fundamental skill in trading.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 165.89,
+      "end_sec": 172.16,
+      "text": "If you're not in stocks with edge, you stand zero chance of winning in the long run.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 172.96,
+      "end_sec": 175,
+      "text": "I cannot stress that enough.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 175.55,
+      "end_sec": 186.82,
+      "text": "So many beginner traders give themselves zero shot because all their trading is noise, and they waste away their whole runway at this incredible job fooling around with bullshit stocks.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 187.42,
+      "end_sec": 197.14,
+      "text": "Even if you were to force some of the best traders in the world, like me, to trade the other 99% of stocks, I would not be able to make a single dime.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 197.65,
+      "end_sec": 203.22,
+      "text": "We would all inherently lose, just like everyone else, because there is no edge in them for us.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 203.69,
+      "end_sec": 209.06,
+      "text": "The greatest traders have a scent for the broken slot machine, much like a shark out for blood.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 209.78,
+      "end_sec": 213.04,
+      "text": "They are able to recognize where they have edge quicker than others.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 213.35,
+      "end_sec": 214.327,
+      "text": "They are drawn to it.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 214.39,
+      "end_sec": 215.7,
+      "text": "They live for it.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 216.34,
+      "end_sec": 226.58,
+      "text": "Whether you're a new trader or an established trader, if you're not directing your effort to be in stocks that have edge and offer opportunity, all your other efforts are going to be wasted.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 227.15,
+      "end_sec": 231.86,
+      "text": "So how do we find these broken slot machines within the whole stock market?",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 232.01,
+      "end_sec": 235.62,
+      "text": "At a minimum, we want to start with stocks that are in play.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 236.09,
+      "end_sec": 241.62,
+      "text": "In play, meaning you want to be trading tickers that everybody is talking about and that everybody is trading.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 242.1,
+      "end_sec": 246.14,
+      "text": "Think the top mentions on Reddit or StockTwits or FinTwit.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 246.74,
+      "end_sec": 258.1,
+      "text": "We want the stocks moving a ton versus normal, the most volume and tons of price discovery occurring as traders and investors try to figure out where the stock is going next.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 258.49,
+      "end_sec": 263.78,
+      "text": "Characteristics of this are typically large price ranges or extreme technical patterns.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 263.9,
+      "end_sec": 270.95,
+      "text": "Stocks that are opening the day with fresh news earnings, any type of elevated price action for a fundamental reason.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 271.38,
+      "end_sec": 274.95,
+      "text": "IPOs and uplistings that have this are great places to look as well.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 275.36,
+      "end_sec": 278.22,
+      "text": "Did this company just put out significant drug data?",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 278.3,
+      "end_sec": 280.71,
+      "text": "Did they receive a new contract or win a court ruling?",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 281.27,
+      "end_sec": 283.03,
+      "text": "The ball goes both ways.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 283.42,
+      "end_sec": 289.66,
+      "text": "Maybe this company just had awful earnings, or did they get an FDA hold on their only drug?",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 290.13,
+      "end_sec": 293.19,
+      "text": "Was their bottom line revenue impacted in a serious way?",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 293.71,
+      "end_sec": 300.93,
+      "text": "I want to be on the lookout for tickers that are up the absolute most, or tickers that are absolutely beaten down and into the ground.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 301.48,
+      "end_sec": 306.45,
+      "text": "There are various ways to find these types of moves, and the most common is to start with the price scanner.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 306.98,
+      "end_sec": 311.01,
+      "text": "If that isn't accessible to you, then go to the next best place, FinTwit.",
+      "confidence": 0.962
+    },
+    {
+      "start_sec": 311.4,
+      "end_sec": 316.93,
+      "text": "There are endless accounts and sources to follow that provide near real-time updates on news and price action.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 317.6,
+      "end_sec": 322.29,
+      "text": "But keep in mind, you have to be careful of the heavy bias towards small caps within FinTwit.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 323.13,
+      "end_sec": 329.21,
+      "text": "Once you're able to consistently recognize in-play stocks, the next step is to reverse engineer them.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 329.21,
+      "end_sec": 333.81,
+      "text": "What tickers made the cleanest, best moves on that day and why?",
+      "confidence": 0.959
+    },
+    {
+      "start_sec": 334.24,
+      "end_sec": 341.01,
+      "text": "How can you figure out where you should have been and what those characteristics are so you can proactively seek them out in future opportunities?",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 341.62,
+      "end_sec": 348.53,
+      "text": "Just because a ticker has a big range doesn't mean it's a broken slot machine, and that's a common misconception about this term.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 349.15,
+      "end_sec": 354.2,
+      "text": "A big range is necessary to have better expected value, but it's not quite sufficient alone.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 354.37,
+      "end_sec": 355.8,
+      "text": "You need more than that.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 356.03,
+      "end_sec": 369.32,
+      "text": "Similarly, people fall for the trap of thinking that just because a stock was good in the past and was profitable for them 5 years ago, 3 months ago, or even yesterday, that it still qualifies as a broken slot machine with edge.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 370.11,
+      "end_sec": 373.08,
+      "text": "In many cases, edge can be very fleeting.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 373.51,
+      "end_sec": 376.399,
+      "text": "It's in a very specific moment in time where we have it.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 377.15,
+      "end_sec": 386.76,
+      "text": "Just because GME or AMC might have been the best tickers of 2021 doesn't necessarily mean they're still going to be good for you in 2022 or 2023.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 387.34,
+      "end_sec": 389.32,
+      "text": "Yes, you need to have an edge in the long run.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 389.63,
+      "end_sec": 391.64,
+      "text": "Yes, you need to trade setups properly.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 391.93,
+      "end_sec": 396.92,
+      "text": "And yes, you need to factor in many variables to even stand a chance to make money.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 397.85,
+      "end_sec": 399.4,
+      "text": "That is what makes trading so hard.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 399.69,
+      "end_sec": 403.57,
+      "text": "You can do all of the right things and still lose, that's just the name of the game.",
+      "confidence": 0.95
+    },
+    {
+      "start_sec": 404.44,
+      "end_sec": 408.53,
+      "text": "One question I want you to ask yourself is, what type of trader am I?",
+      "confidence": 0.963
+    },
+    {
+      "start_sec": 409.31,
+      "end_sec": 412.37,
+      "text": "If you were to ask me that, my answer would be, it depends.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 413.39,
+      "end_sec": 415.25,
+      "text": "It depends on what type of market we're in.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 415.82,
+      "end_sec": 423.96,
+      "text": "So often traders will identify themselves into one niche, like, I'm a futures trader, or I'm a low float trader, or I'm a breakout trader.",
+      "confidence": 0.928
+    },
+    {
+      "start_sec": 425.04,
+      "end_sec": 425.65,
+      "text": "But guess what?",
+      "confidence": 0.958
+    },
+    {
+      "start_sec": 426.12,
+      "end_sec": 433.83,
+      "text": "What happens if we're in a market where Futures aren't offering opportunities, breakouts are failing, and low floats are nonexistent.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 434.85,
+      "end_sec": 438.39,
+      "text": "I strive to have no identity as one single type of trader.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 438.86,
+      "end_sec": 443.11,
+      "text": "I am the type of trader that goes to wherever the broken slot machine is.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 443.93,
+      "end_sec": 448.23,
+      "text": "I'm not going to sit down at the blackjack table if it's 51/49 to the house.",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 448.75,
+      "end_sec": 453.998,
+      "text": "I always want to be playing the games that offer the most edge, every trade, every day.",
+      "confidence": 0.963
+    },
+    {
+      "start_sec": 453.998,
+      "end_sec": 459.2,
+      "text": "As Wayne Gretzky would say, I skate to where the puck is going, not where it's been.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 459.91,
+      "end_sec": 465.84,
+      "text": "After talking through the broken slot machine concept, I hope this video encourages you to reflect on your own trading.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 466.23,
+      "end_sec": 468.96,
+      "text": "Where do you tend to make these biases or mistakes?",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 469.37,
+      "end_sec": 474.24,
+      "text": "Where do you have limiting beliefs that corner you into one type of trading style or stock?",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 474.86,
+      "end_sec": 485.92,
+      "text": "The more you can expand your mind and your playbook, the more you will be able to push yourself to where stocks are offering the most edge, increasing your chance of success in the long run.",
+      "confidence": 0.987
+    }
+  ],
+  "title": "28 The Broken Slot Machine",
+  "video_id": "lanceb_vid_course_lesson_magnum_opus-28-the-broken-slot-machine-mp4"
+}

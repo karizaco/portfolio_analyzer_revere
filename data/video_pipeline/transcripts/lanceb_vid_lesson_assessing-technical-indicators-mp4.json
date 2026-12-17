@@ -1,0 +1,298 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "4977de1ecd8457309faa800e4b4b27b2",
+  "covered_sec": 367,
+  "duration_sec": 373.27,
+  "fetched_at": "2026-12-16T16:02:06.536Z",
+  "kind": "lesson",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 47,
+  "segments": [
+    {
+      "start_sec": 7.3,
+      "end_sec": 12.43,
+      "text": "At the root of every decision I made was a system based upon technical analysis.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 12.66,
+      "end_sec": 18.67,
+      "text": "Even strategies like trading breaking news were still executed through a lens of technical analysis.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 19.38,
+      "end_sec": 28.82,
+      "text": "While some decisions were more art than science, nearly every single play in my playbook had entries, exits, and take profit rules based on the chart.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 29.57,
+      "end_sec": 36.09,
+      "text": "Foundational to any trader's decision-making when using technical analysis is the indicators one chooses to use.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 37.13,
+      "end_sec": 45.94,
+      "text": "It is essential to understand that every technical indicator is simply some derivative of the same 3 variables: price, volume, and time.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 46.71,
+      "end_sec": 48.9,
+      "text": "That is all the chart data that exists.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 49.98,
+      "end_sec": 55.75,
+      "text": "While many traders have charts littered with indicators, I found that for me, Simpler is better.",
+      "confidence": 0.947
+    },
+    {
+      "start_sec": 56.1,
+      "end_sec": 62.71,
+      "text": "My trading indicators, besides volume itself, were only moving averages, Bollinger Bands, and VWAP.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 63.8,
+      "end_sec": 82.26,
+      "text": "That doesn't mean that other indicators don't work or that other traders don't have edge with more complicated setups, but compared to the above indicators, I found any additional ones to be repetitive and not providing new actionable info for me beyond what could be derived from the ones I listed.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 83.14,
+      "end_sec": 90.51,
+      "text": "It is my opinion that any indicator is useless 99% of the time, as most price action is noise.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 91.27,
+      "end_sec": 107.23,
+      "text": "But in very specific situations and applied to in-play stocks, indicators provide that little bit of edge that doesn't ensure any outcome in a specific instance, but instead can push the expected value into our favor.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 108.42,
+      "end_sec": 109.43,
+      "text": "What do I mean by that?",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 110.76,
+      "end_sec": 114.273,
+      "text": "Most days are a coin flip whether a stock goes up or down.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 114.273,
+      "end_sec": 125.63,
+      "text": "But take a stock down 5 days in a row with increasingly large down days and accelerating volume, and I'd argue that the further the stock goes down, the higher the probability of a bounce.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 126.52,
+      "end_sec": 137.42,
+      "text": "Note that never is a bounce guaranteed or predetermined, but with certain technical setups comes a non-random distribution of outcomes that allow for edge if executed properly.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 137.75,
+      "end_sec": 142.01,
+      "text": "Indicators help us better visualize and quantify these specific setups.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 143.28,
+      "end_sec": 149.69,
+      "text": "In later videos, I will detail exactly why and how I use the indicators that I choose to use.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 150.22,
+      "end_sec": 155.85,
+      "text": "But when exploring which indicators are right for you, here are the steps you need to go through to search for efficacy.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 156.72,
+      "end_sec": 159.29,
+      "text": "Number 1: Understanding the indicator.",
+      "confidence": 0.846
+    },
+    {
+      "start_sec": 160.27,
+      "end_sec": 166.03,
+      "text": "Before diving into testing, it's crucial to understand what the indicator measures and how it's calculated.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 166.71,
+      "end_sec": 177.62,
+      "text": "Whether it's a trend indicator like moving averages or a momentum indicator like RSI , knowing the basics will help in interpreting the results correctly.",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 178.54,
+      "end_sec": 180.55,
+      "text": "How is the indicator being calculated?",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 181.11,
+      "end_sec": 183.35,
+      "text": "What are the default settings for it and why?",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 184.3,
+      "end_sec": 187.21,
+      "text": "Number 2: Logical reason for efficacy.",
+      "confidence": 0.838
+    },
+    {
+      "start_sec": 188.44,
+      "end_sec": 191.03,
+      "text": "Does it make sense why this indicator might work?",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 191.78,
+      "end_sec": 195.11,
+      "text": "If so, then in which situations should this become apparent?",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 195.65,
+      "end_sec": 211.24,
+      "text": "Let's say I hypothesize that VWAP is a common algo input, so therefore in certain situations large sellers might be aggressively selling into VWAP on any bounces in a weak stock, or accumulating into VWAP on any pullbacks in a strong stock.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 212.41,
+      "end_sec": 220.09,
+      "text": "Or in the case of moving averages, because it represents the average price, we might retrace around those levels during periods of mean reversion.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 221.26,
+      "end_sec": 223.69,
+      "text": "Number 3: Historical backtesting.",
+      "confidence": 0.771
+    },
+    {
+      "start_sec": 224.1,
+      "end_sec": 227.91,
+      "text": "The first step in assessing an indicator's effectiveness is backtesting.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 228.54,
+      "end_sec": 234.62,
+      "text": "This involves applying the indicator to historical market data to see how it would have performed in the past.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 235.26,
+      "end_sec": 255.24,
+      "text": "The key here though, and in my opinion, the reason why so many academic studies into technical analysis fail, is that you need to be backtesting any indicator on in-play stocks that provide the opportunity for edge, as opposed to most of the stocks in the market, which are total random noise on most days.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 255.87,
+      "end_sec": 258.03,
+      "text": "Number 4: Forward testing.",
+      "confidence": 0.712
+    },
+    {
+      "start_sec": 259.12,
+      "end_sec": 265.86,
+      "text": "After backtesting, forward testing, or paper trading the indicator in real time, is essential.",
+      "confidence": 0.927
+    },
+    {
+      "start_sec": 266.67,
+      "end_sec": 272.3,
+      "text": "This helps confirm its effectiveness in current market conditions without risking actual capital.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 273.25,
+      "end_sec": 286.6,
+      "text": "The other benefit of forward testing is that it helps make sure you haven't been cherry-picking the data points for the backtest, as well as ensures that the indicator can be utilized prospectively rather than just retrospectively.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 287.47,
+      "end_sec": 290.53,
+      "text": "Number 5: Integrating with other indicators.",
+      "confidence": 0.89
+    },
+    {
+      "start_sec": 291.23,
+      "end_sec": 299.47,
+      "text": "No indicator is foolproof, and combining your primary indicator with other tools can strengthen signals and reduce false positives.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 299.89,
+      "end_sec": 304.66,
+      "text": "The best way to equate this, as always, is with one of my trusted poker analogies.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 305.77,
+      "end_sec": 311.3,
+      "text": "Imagine if in poker, you tried to play the game without using all of your tools at once.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 312.19,
+      "end_sec": 316.16,
+      "text": "Sure, most important is playing your hand and knowing how good it is.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 317.15,
+      "end_sec": 325.95,
+      "text": "But part of a pro poker player's edge is also their ability to read the other players, to know how to play in various positions around the table, and more.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 327.06,
+      "end_sec": 330.69,
+      "text": "Each of those aspects gives the poker player more advantage.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 331.62,
+      "end_sec": 341.95,
+      "text": "Similarly, oftentimes I am using the Bollinger Bands to help me handicap a trade in conjunction with the volume, the big picture chart, VWAP, and the Level 2 box.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 342.82,
+      "end_sec": 352.66,
+      "text": "In conclusion, assessing a technical indicator's edge is a blend of art and science, requiring both quantitative analysis and qualitative judgment.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 353.25,
+      "end_sec": 361.24,
+      "text": "Remember, the goal is not to find a holy grail, but rather a reliable tool that complements your trading style and objectives.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 361.67,
+      "end_sec": 366.95,
+      "text": "Keep learning, testing, and adapting to find the indicators that work best for you.",
+      "confidence": 0.996
+    }
+  ],
+  "title": "Assessing Technical Indicators",
+  "video_id": "lanceb_vid_lesson_assessing-technical-indicators-mp4"
+}

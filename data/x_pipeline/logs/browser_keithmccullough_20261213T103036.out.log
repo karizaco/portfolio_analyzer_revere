@@ -1,0 +1,67 @@
+{
+  "route": "browser",
+  "handle": "keithmccullough",
+  "status": "blocked",
+  "stop_reason": "x_error_page",
+  "message": "X showed \"Something went wrong\". Pause, then resume.",
+  "retry_at": null,
+  "windows": [
+    {
+      "id": 523,
+      "start": "2026-03-23",
+      "end": "2026-03-30",
+      "kind": "originals",
+      "status": "partial",
+      "posts": 60,
+      "scrolls": 34,
+      "end_reason": "exhausted",
+      "fidelity": "full"
+    },
+    {
+      "id": 522,
+      "start": "2026-03-30",
+      "end": "2026-04-01",
+      "kind": "originals",
+      "status": "complete",
+      "posts": 246,
+      "scrolls": 94,
+      "end_reason": "passed_start",
+      "fidelity": "full"
+    },
+    {
+      "id": 521,
+      "start": "2026-04-01",
+      "end": "2026-04-06",
+      "kind": "originals",
+      "status": "complete",
+      "posts": 260,
+      "scrolls": 91,
+      "end_reason": "passed_start",
+      "fidelity": "full"
+    },
+    {
+      "id": 520,
+      "start": "2026-04-06",
+      "end": "2026-04-13",
+      "kind": "originals",
+      "status": "blocked",
+      "posts": 0,
+      "scrolls": 1,
+      "end_reason": "x_error_page",
+      "fidelity": "full"
+    }
+  ],
+  "posts_seen": 566,
+  "posts_new": 283,
+  "posts_filtered": 90,
+  "posts_other_user": 0,
+  "run_id": 160,
+  "concurrency": 1,
+  "allowance": {
+    "limit": 50,
+    "remaining": 44,
+    "reset_at": "2026-12-13T10:35:44.000Z",
+    "lowest_remaining": 38,
+    "responses_with_allowance": 31
+  }
+}

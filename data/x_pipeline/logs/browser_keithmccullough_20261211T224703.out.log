@@ -1,0 +1,111 @@
+{
+  "route": "browser",
+  "handle": "keithmccullough",
+  "status": "blocked",
+  "stop_reason": "x_error_page",
+  "message": "X showed \"Something went wrong\". Pause, then resume.",
+  "retry_at": null,
+  "windows": [
+    {
+      "id": 537,
+      "start": "2026-01-01",
+      "end": "2026-01-05",
+      "kind": "originals",
+      "status": "partial",
+      "posts": 40,
+      "scrolls": 22,
+      "end_reason": "exhausted",
+      "fidelity": "full"
+    },
+    {
+      "id": 536,
+      "start": "2026-01-05",
+      "end": "2026-01-12",
+      "kind": "originals",
+      "status": "complete",
+      "posts": 420,
+      "scrolls": 168,
+      "end_reason": "passed_start",
+      "fidelity": "full"
+    },
+    {
+      "id": 535,
+      "start": "2026-01-12",
+      "end": "2026-01-19",
+      "kind": "originals",
+      "status": "partial",
+      "posts": 200,
+      "scrolls": 91,
+      "end_reason": "exhausted",
+      "fidelity": "full"
+    },
+    {
+      "id": 534,
+      "start": "2026-01-19",
+      "end": "2026-01-26",
+      "kind": "originals",
+      "status": "partial",
+      "posts": 0,
+      "scrolls": 2,
+      "end_reason": "empty",
+      "fidelity": "full"
+    },
+    {
+      "id": 533,
+      "start": "2026-01-26",
+      "end": "2026-02-01",
+      "kind": "originals",
+      "status": "partial",
+      "posts": 80,
+      "scrolls": 37,
+      "end_reason": "exhausted",
+      "fidelity": "full"
+    },
+    {
+      "id": 532,
+      "start": "2026-02-01",
+      "end": "2026-02-02",
+      "kind": "originals",
+      "status": "complete",
+      "posts": 130,
+      "scrolls": 43,
+      "end_reason": "passed_start",
+      "fidelity": "full"
+    },
+    {
+      "id": 531,
+      "start": "2026-02-02",
+      "end": "2026-02-09",
+      "kind": "originals",
+      "status": "partial",
+      "posts": 0,
+      "scrolls": 2,
+      "end_reason": "empty",
+      "fidelity": "full"
+    },
+    {
+      "id": 530,
+      "start": "2026-02-09",
+      "end": "2026-02-16",
+      "kind": "originals",
+      "status": "blocked",
+      "posts": 0,
+      "scrolls": 1,
+      "end_reason": "x_error_page",
+      "fidelity": "full"
+    }
+  ],
+  "posts_seen": 870,
+  "posts_new": 608,
+  "posts_filtered": 157,
+  "posts_other_user": 0,
+  "run_id": 158,
+  "concurrency": 1,
+  "allowance": {
+    "limit": 50,
+    "remaining": 49,
+    "reset_at": "2026-12-12T13:35:38.000Z",
+    "lowest_remaining": 39,
+    "responses_with_allowance": 48
+  }
+}

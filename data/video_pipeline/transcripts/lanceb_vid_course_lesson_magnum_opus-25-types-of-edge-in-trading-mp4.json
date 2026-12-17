@@ -1,0 +1,472 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "b19b9d521434411dc9f114460d1909ef",
+  "covered_sec": 479,
+  "duration_sec": 485.31,
+  "fetched_at": "2026-12-16T16:39:26.477Z",
+  "kind": "course_lesson",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 76,
+  "segments": [
+    {
+      "start_sec": 5.7,
+      "end_sec": 9.6,
+      "text": "Do you ever wonder where the phrase \"the house always wins\" comes from?",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 9.927,
+      "end_sec": 13.053,
+      "text": "Or think about why the house always wins?",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 13.053,
+      "end_sec": 17.51,
+      "text": "It's because at casinos, over the long run, the odds are stacked in their favor.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 17.627,
+      "end_sec": 25.21,
+      "text": "Casinos have positive expectancy over the long run, and as a trader, having edge is crucial to consistent profitability.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 25.76,
+      "end_sec": 36.92,
+      "text": "Edge also has a related meaning when used in phrases like \"having an edge.\" In that case, an edge is a factor or advantage that increases the long-run expectancy of your bets to above zero.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 37.38,
+      "end_sec": 44.6,
+      "text": "There are several types of edge that a trader can exploit, and they exist due to various market dynamics and inefficiencies.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 45.16,
+      "end_sec": 48.52,
+      "text": "Here are some common types and the reasons behind their existence.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 49.23,
+      "end_sec": 50.28,
+      "text": "Information Edge.",
+      "confidence": 0.817
+    },
+    {
+      "start_sec": 51.22,
+      "end_sec": 59.97,
+      "text": "Traders can gain an information edge by having access to news, data, or analysis that is not widely available or understood by the broader market.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 60.76,
+      "end_sec": 72.05,
+      "text": "This could include access to proprietary research, the ability to process large amounts of data more efficiently, or even insider information, which is often illegal but an edge nonetheless.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 73.08,
+      "end_sec": 79.57,
+      "text": "Information edges exist due to the uneven distribution of knowledge and the inherent complexity of financial markets.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 80.15,
+      "end_sec": 85.03,
+      "text": "Keep in mind that while there are multiple types of edge, they are not exclusive of each other.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 85.49,
+      "end_sec": 91.67,
+      "text": "The best traders typically apply more than one to give them the best advantage of being successful in any given moment.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 92.25,
+      "end_sec": 98.55,
+      "text": "Circling back to having access to news, it is uncommon for the average retail trader to have access to a Bloomberg terminal.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 99.2,
+      "end_sec": 103.91,
+      "text": "Having Bloomberg already gives a trader more edge than 99% of traders out there.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 104.42,
+      "end_sec": 107.33,
+      "text": "But now you're competing in a world primarily against institutions.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 107.83,
+      "end_sec": 110.54,
+      "text": "So, how do you beat them if you have all the same information?",
+      "confidence": 0.959
+    },
+    {
+      "start_sec": 110.98,
+      "end_sec": 113.26,
+      "text": "This bridges us to the next type of edge.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 114.05,
+      "end_sec": 115.18,
+      "text": "Technological edge.",
+      "confidence": 0.826
+    },
+    {
+      "start_sec": 115.77,
+      "end_sec": 121.58,
+      "text": "In today's high-speed trading environment, having superior technology can provide a significant edge.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 122.2,
+      "end_sec": 130.53,
+      "text": "This includes low-latency trading platforms, co-located servers, and sophisticated algorithmic trading systems, even keyboard hotkeys.",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 131.16,
+      "end_sec": 138,
+      "text": "Technological edge exists because of the arms race amongst traders to execute trades faster and more efficiently than others.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 139.51,
+      "end_sec": 143.72,
+      "text": "Technological edge increases speed, and in this world, every microsecond counts.",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 144.32,
+      "end_sec": 148.68,
+      "text": "Don't be discouraged if you don't have access to trading technology that professional firms use.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 149.2,
+      "end_sec": 155.6,
+      "text": "There are many different ways I used to tinker with improving speed that had nothing to do with the trading technology I was using.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 156.23,
+      "end_sec": 172.88,
+      "text": "Receiving tweet notifications faster, trying to find a more direct livestream source for CNBC, or even finding the source where specific court cases are posted, programming custom web scrapers, and more are all examples of how traders can develop technological edges.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 172.88,
+      "end_sec": 176.08,
+      "text": "You just have to think outside the box of what you're limited to.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 176.79,
+      "end_sec": 177.84,
+      "text": "Analytical edge.",
+      "confidence": 0.776
+    },
+    {
+      "start_sec": 178.31,
+      "end_sec": 187.84,
+      "text": "Some traders have an analytical edge due to their ability to identify patterns, trends, news stories, or market inefficiencies in ways that others might miss.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 188.52,
+      "end_sec": 196.73,
+      "text": "This could involve developing proprietary trading strategies, advanced statistical analysis, or a deep understanding of market dynamics.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 197.2,
+      "end_sec": 204.97,
+      "text": "It's possible everyone has the same news, but you might be able to analyze it in a way that is more accurate than other people are able to assess.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 205.43,
+      "end_sec": 211.884,
+      "text": "For example, biotech analysts have edge interpreting drug data that many market participants might otherwise not have.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 212.48,
+      "end_sec": 218.36,
+      "text": "I know traders that are experts in biotech, They've put in the time to know about the FDA clinical trials.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 218.88,
+      "end_sec": 222.68,
+      "text": "They know when the data is being released and what the analysts are looking for.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 223.16,
+      "end_sec": 227.32,
+      "text": "Another way of viewing this type of edge is even from a technical analysis perspective.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 228.06,
+      "end_sec": 235.72,
+      "text": "Everyone has access to the same price data generally, but certain traders are able to analyze the charts in a way that beats the market over time.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 236.31,
+      "end_sec": 239.24,
+      "text": "They've found edge in their technical chart analysis.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 239.98,
+      "end_sec": 243.07,
+      "text": "Analytical edges exist because markets are complex.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 243.45,
+      "end_sec": 247.61,
+      "text": "And not all participants have the same level of skill or insight in interpreting data.",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 248.56,
+      "end_sec": 249.69,
+      "text": "Psychological edge.",
+      "confidence": 0.745
+    },
+    {
+      "start_sec": 250.16,
+      "end_sec": 256.65,
+      "text": "Successful traders often possess a psychological edge in terms of discipline, emotional control, and risk management.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 257.27,
+      "end_sec": 263.93,
+      "text": "They can execute trades without being influenced by fear, greed, or cognitive biases that may affect other traders.",
+      "confidence": 1
+    },
+    {
+      "start_sec": 264.52,
+      "end_sec": 272.42,
+      "text": "Psychological edge exists because trading is inherently stressful, and human emotions can easily derail even the most well-designed strategies.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 273.29,
+      "end_sec": 276.74,
+      "text": "Think about two traders who both take a large loss to start the day.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 277.55,
+      "end_sec": 285.14,
+      "text": "Trader 1 is highly discouraged and has almost given up on the day, while Trader 2 knows it's part of the job and looks for the next best trade.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 285.69,
+      "end_sec": 288.66,
+      "text": "The afternoon rolls around and there is a huge opportunity.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 289.19,
+      "end_sec": 296.34,
+      "text": "Trader 1 is still shaken up from the morning loss and doesn't size aggressively, or maybe doesn't trade it at all out of fear of losing more money.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 296.69,
+      "end_sec": 306.66,
+      "text": "Trader 2 recognizes this trade is a great opportunity, regardless of what happened in the morning, and sizes up and executes masterfully to put him back to being positive on the day.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 307.3,
+      "end_sec": 310.18,
+      "text": "That psychological edge is what kept Trader 2 in the game.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 310.41,
+      "end_sec": 314.78,
+      "text": "Many might infer that algorithmic trading is therefore better, but it isn't that straightforward.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 315.77,
+      "end_sec": 322.5,
+      "text": "Sometimes our emotions and intuition can be advantageous to us in ways that can't so easily be programmed into an algorithm.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 323.17,
+      "end_sec": 326.4,
+      "text": "For experienced traders, that feeling can be a huge advantage.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 327.21,
+      "end_sec": 328.1,
+      "text": "Liquidity Edge.",
+      "confidence": 0.793
+    },
+    {
+      "start_sec": 328.67,
+      "end_sec": 337.06,
+      "text": "Traders may have a liquidity edge if they can access deeper pools of liquidity or execute large orders with minimal market impact versus other participants.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 337.84,
+      "end_sec": 343.46,
+      "text": "For example, this can be achieved through direct access to dark pools or relationships with brokers.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 344.57,
+      "end_sec": 351.91,
+      "text": "Liquidity edges exist due to the fragmentation of markets and the varying levels of trading activity across different instruments or venues.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 352.59,
+      "end_sec": 357.32,
+      "text": "Additionally, most retail traders have the advantage of being far more nimble than larger players.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 357.76,
+      "end_sec": 362.76,
+      "text": "This allows them to make money that is meaningful to them, but might not move the needle for other players.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 363.39,
+      "end_sec": 364.64,
+      "text": "Structural edge.",
+      "confidence": 0.781
+    },
+    {
+      "start_sec": 364.64,
+      "end_sec": 373.88,
+      "text": "In some cases, traders may exploit structural edges that arise from market inefficiencies, short availability, regulatory loopholes, or arbitrage opportunities.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 374.48,
+      "end_sec": 383.59,
+      "text": "For example, discrepancies in pricing across different exchanges or asset classes can create temporary mispricings that skilled traders can capitalize on.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 384.29,
+      "end_sec": 388.55,
+      "text": "This list isn't exhaustive, and there are all types of small advantages.",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 389.42,
+      "end_sec": 395.75,
+      "text": "Some traders and firms might have enormous staying power due to their capital base when others aren't necessarily well capitalized.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 396.26,
+      "end_sec": 406.92,
+      "text": "This was huge during the Great Financial Crisis and even during COVID There were exchange-traded funds that were trading at huge discounts to net asset value during some of the COVID disconnects.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 407.31,
+      "end_sec": 410.91,
+      "text": "Other traders have expert networks and access to IPO allocations.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 411.37,
+      "end_sec": 420.27,
+      "text": "Structural edges exist because financial markets are not perfectly efficient, and there are often opportunities for those who can identify and exploit these inefficiencies.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 420.66,
+      "end_sec": 427.31,
+      "text": "The reality is that most traders don't have just one type of edge, and the above list isn't even exhaustive.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 428.1,
+      "end_sec": 436.03,
+      "text": "Most traders utilize a combination of the above to make a living and are always looking to strengthen and combine as many types of edge as possible.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 436.73,
+      "end_sec": 439.78,
+      "text": "That's what gives career traders such a huge competitive advantage.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 440.14,
+      "end_sec": 447.54,
+      "text": "It's important to note that edges can be temporary and may erode over time as other market participants become aware of and adapt to them.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 448.25,
+      "end_sec": 451.62,
+      "text": "The best traders always adapt to new edges as soon as possible.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 452.12,
+      "end_sec": 455.06,
+      "text": "If an edge is proven once, they are prepared for it to happen again.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 455.67,
+      "end_sec": 458.9,
+      "text": "That's what creates separation between the greats and the average Joes.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 459.49,
+      "end_sec": 467.12,
+      "text": "You must constantly seek new edges or refine existing ones to maintain your competitive advantage and profitability in the ever-evolving financial markets.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 467.56,
+      "end_sec": 474.63,
+      "text": "It's something I've done my entire career, and I can't stress enough how important of a role this plays in being successful long-term.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 474.72,
+      "end_sec": 478.69,
+      "text": "Throughout this course, I'll be helping you develop your own edges.",
+      "confidence": 0.996
+    }
+  ],
+  "title": "25 Types of Edge in Trading",
+  "video_id": "lanceb_vid_course_lesson_magnum_opus-25-types-of-edge-in-trading-mp4"
+}

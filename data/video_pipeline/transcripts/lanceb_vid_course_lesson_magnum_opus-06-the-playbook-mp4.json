@@ -1,0 +1,172 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "22304ad8241987b29ad481f6af66da85",
+  "covered_sec": 205,
+  "duration_sec": 212.8,
+  "fetched_at": "2026-12-16T14:57:46.755Z",
+  "kind": "course_lesson",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 26,
+  "segments": [
+    {
+      "start_sec": 7.14,
+      "end_sec": 13.21,
+      "text": "One of the most common questions I get is, how do you structure your playbooks and what do they actually look like?",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 13.38,
+      "end_sec": 18.88,
+      "text": "Here we're going to dissect everything that goes into creating a playbook and what that looks like to me.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 18.972,
+      "end_sec": 21.18,
+      "text": "But first, what is a playbook?",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 21.47,
+      "end_sec": 28.326,
+      "text": "The concept of a playbook for trading was popularized by Mike Bellafiore, and his book on the subject is well worth the read.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 28.326,
+      "end_sec": 38.65,
+      "text": "Essentially, A playbook is a document you create that specifically outlines and details what trades are within your repertoire to be allocating risk towards.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 38.77,
+      "end_sec": 46.89,
+      "text": "The same way a quarterback has their book of plays they know how to run effectively, it is a trader's book of setups that they can effectively trade.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 47.24,
+      "end_sec": 49.45,
+      "text": "Why is this playbook concept so important?",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 49.82,
+      "end_sec": 56.01,
+      "text": "Because most amateur traders have no real system and are totally undefined in how they trade.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 56.58,
+      "end_sec": 64.593,
+      "text": "As a result, it is impossible for them to judge whether they overtraded or whether they took plays that aligned with areas they have studied or not.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 64.92,
+      "end_sec": 80.17,
+      "text": "When you have an explicitly defined playbook, you are able to judge your day as a success, not based on P&L, but on whether you executed trades that are within your system and whether you stuck to the setups with the best variables for that specific trade.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 80.4,
+      "end_sec": 84.49,
+      "text": "Collecting all these examples also makes for easy referencing in the future.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 84.93,
+      "end_sec": 92.46,
+      "text": "It allows for studying differences of nuances across various setups, as well as backtesting the data from the examples you've aggregated.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 92.83,
+      "end_sec": 99.02,
+      "text": "In this video, we're going to explore how I made this idea my own and how I would teach it to my trainees.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 99.37,
+      "end_sec": 106.38,
+      "text": "For every category of a trade setup we had or were developing, I'd create a separate notebook in Evernote for that play.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 106.93,
+      "end_sec": 122.84,
+      "text": "Then within the notebook, I would have a master note for each type of setup with the following information: I would include a series of annotated charts that were typical of the play, anywhere from 5 to as many as 20 charts of all the ways the play commonly unfolds.",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 123.65,
+      "end_sec": 128.65,
+      "text": "This allows you to see how the patterns tend to repeat themselves all in one place.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 129.28,
+      "end_sec": 132.81,
+      "text": "That would be the foundation of my playbook for each category of trade.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 133.28,
+      "end_sec": 137.61,
+      "text": "Then what I would do is start to document all the setups I can into that notebook.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 138.12,
+      "end_sec": 145.57,
+      "text": "Any time I annotate a chart, write-up, or play that fits that category, I then tag it or copy it into the notebook.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 145.72,
+      "end_sec": 149.41,
+      "text": "We will be diving further into how I use Evernote in future videos.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 149.78,
+      "end_sec": 156.69,
+      "text": "As I build out these databases of examples, I would create a document that ranks all the charts within each category.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 157.1,
+      "end_sec": 164.93,
+      "text": "Doing this allows you to differentiate the nuances between the amazing setups within that category and the average ones or not so great ones.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 165.24,
+      "end_sec": 177.78,
+      "text": "Learning the smallest nuances helps with another topic we speak about down the line, which is exponential bet sizing, a crucial factor for maximizing P&L in the long run.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 178.21,
+      "end_sec": 185.14,
+      "text": "There are many ways to make this concept your own, regardless of whether you follow my template or choose to do things your way.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 185.45,
+      "end_sec": 194.34,
+      "text": "The non-negotiable is that you build a database similar to this that houses the charts in an organized manner for all your different types of trade categories.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 194.73,
+      "end_sec": 205.25,
+      "text": "You can certainly personalize this, but I think it is critical to make sure you have a system for defining your trades and developing what the best and worst setups of each play look like.",
+      "confidence": 0.993
+    }
+  ],
+  "title": "06 The Playbook",
+  "video_id": "lanceb_vid_course_lesson_magnum_opus-06-the-playbook-mp4"
+}

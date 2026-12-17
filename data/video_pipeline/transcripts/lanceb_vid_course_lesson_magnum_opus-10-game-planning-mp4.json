@@ -1,0 +1,436 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "7b1390c0ce205ed7d5fc6e7524d1ab6c",
+  "covered_sec": 441,
+  "duration_sec": 447.68,
+  "fetched_at": "2026-12-16T16:30:31.237Z",
+  "kind": "course_lesson",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 70,
+  "segments": [
+    {
+      "start_sec": 5.86,
+      "end_sec": 11.206,
+      "text": "A lot of traders know how hard it is to be in the trading seat making decisions in real time.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 11.206,
+      "end_sec": 14.709,
+      "text": "There's so many factors we need to be processing at once.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 14.709,
+      "end_sec": 16.493,
+      "text": "What is the daily chart like?",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 16.493,
+      "end_sec": 17.78,
+      "text": "The intraday chart?",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 17.78,
+      "end_sec": 19.307,
+      "text": "How does the Level 2 look?",
+      "confidence": 0.947
+    },
+    {
+      "start_sec": 19.307,
+      "end_sec": 21.79,
+      "text": "What do I hope to see unfold?",
+      "confidence": 1
+    },
+    {
+      "start_sec": 22.26,
+      "end_sec": 32.43,
+      "text": "Oftentimes, we end up making our decisions on the fly, Many of them full-heartedly, only for us to look back at the end of the day wondering what the hell happened.",
+      "confidence": 0.957
+    },
+    {
+      "start_sec": 33.04,
+      "end_sec": 45.79,
+      "text": "While a lot of decisions will inevitably need to be made in real time, it is still favorable to do as much planning and prep as possible before the market is open and our adrenaline and emotions are biasing our decisions.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 46.16,
+      "end_sec": 48.51,
+      "text": "This is where game planning comes in.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 49.54,
+      "end_sec": 54.51,
+      "text": "A tweet from trader Tom Dante highlighted what it was like being on a prop desk.",
+      "confidence": 0.949
+    },
+    {
+      "start_sec": 54.85,
+      "end_sec": 62.98,
+      "text": "If you've been studying a setup that you anticipate might happen, have you asked yourself the right questions to be as prepared as possible for when it does?",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 63.97,
+      "end_sec": 74.26,
+      "text": "Think about the extra level of preparedness you get from being peppered with questions by a colleague or risk manager, and the importance of having all of your what-if scenarios planned out.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 74.75,
+      "end_sec": 80.66,
+      "text": "Sure, that experience can be anxiety-ridden, but that is really what makes good traders.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 81.05,
+      "end_sec": 83.26,
+      "text": "If A happens, then I'm doing B.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 83.26,
+      "end_sec": 85.9,
+      "text": "If C appears, then and I'm pivoting to D.",
+      "confidence": 0.886
+    },
+    {
+      "start_sec": 86.33,
+      "end_sec": 88.94,
+      "text": "You need to be prepared for as many outcomes as possible.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 89.45,
+      "end_sec": 95.651,
+      "text": "Having a game plan and mentally rehearsing or writing the answers to various what-if scenarios has numerous benefits.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 95.651,
+      "end_sec": 101.18,
+      "text": "First and foremost, game planning reduces stress and allows us to make less emotional decisions.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 102.39,
+      "end_sec": 109.74,
+      "text": "Knowing what setups, entries, and exits you're looking for simplifies your decision-making when the emotions and adrenaline are running high.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 110.54,
+      "end_sec": 115.19,
+      "text": "So often we can get sucked into suboptimal setups when we don't have a plan.",
+      "confidence": 0.964
+    },
+    {
+      "start_sec": 115.82,
+      "end_sec": 118.87,
+      "text": "Proactively laying out what you need to see helps prevent that.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 119.64,
+      "end_sec": 123.99,
+      "text": "Rehearsing something in your head allows you to cut down on your mental processing speed.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 124.61,
+      "end_sec": 130.39,
+      "text": "This allows you to strike when the iron is hot, which brings me to my next point: faster execution.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 130.86,
+      "end_sec": 133.67,
+      "text": "Every second counts in a volatile market.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 134.06,
+      "end_sec": 141.44,
+      "text": "By having a predetermined course of action, you can react swiftly and capitalize on opportunities or minimize losses.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 142.88,
+      "end_sec": 148.68,
+      "text": "Think about the following scenario: there is a widely expected court ruling within the weed sector coming up.",
+      "confidence": 0.949
+    },
+    {
+      "start_sec": 149.49,
+      "end_sec": 155.12,
+      "text": "The exact date of the decision is unknown, but it is anticipated to happen within the next couple of months.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 155.59,
+      "end_sec": 157.12,
+      "text": "Which trader will perform better?",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 157.38,
+      "end_sec": 183.61,
+      "text": "Trader A, who knows the ruling is a big deal and plans to just wing it, or Trader B, who does the following: reviews which weed stocks are most liquid, most volatile, most prone to moving on the court ruling, and then creates a list of which tickers he plans to execute on, with how much sizing, including what-if scenarios, and rehearses the various paths this trade could go in his head over and over and over.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 184.9,
+      "end_sec": 193.45,
+      "text": "It's clear that when the opportunity presents itself, Trader B will be light-years ahead of Trader A with the execution and speed due to his planning and readiness.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 193.95,
+      "end_sec": 197.87,
+      "text": "Having a plan also allows you to objectively judge one's performance.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 198.26,
+      "end_sec": 203.63,
+      "text": "So often at the end of the day, we don't know whether we executed our playbook well or poorly.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 204.19,
+      "end_sec": 213.07,
+      "text": "The nice part about writing out an explicit game plan for the day is you can then objectively judge your day based on how well you stuck to what you set out to do.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 213.57,
+      "end_sec": 217.87,
+      "text": "How can you judge yourself on how you traded something if you didn't make a plan in the first place?",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 218.52,
+      "end_sec": 220.99,
+      "text": "So how do you get started with game planning?",
+      "confidence": 0.951
+    },
+    {
+      "start_sec": 221.39,
+      "end_sec": 224.35,
+      "text": "What are the most important things to creating a successful game plan?",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 224.74,
+      "end_sec": 229.15,
+      "text": "First, identify the in-play stocks with the highest probability of success.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 229.8,
+      "end_sec": 235.15,
+      "text": "Through experience, you start to get a feel for which stocks might provide the best opportunity during the trading day.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 235.93,
+      "end_sec": 243.15,
+      "text": "For example, certain stocks might be moving on big pieces of news or setting up with interesting patterns from a technical perspective.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 243.46,
+      "end_sec": 247.846,
+      "text": "The first step of game planning is recognizing the stocks you want to be most focused on.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 247.846,
+      "end_sec": 259.59,
+      "text": "This can be due to a variety of reasons, but some to consider would be liquidity, volatility, the daily chart, the intraday chart, correlations to a certain sector, and even price.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 260.33,
+      "end_sec": 264.37,
+      "text": "Keep in mind, you can create a watchlist that is sectioned off into tiers.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 265.17,
+      "end_sec": 270.31,
+      "text": "Tier A: stocks I really want to pay attention to that I think have the highest expected value.",
+      "confidence": 0.956
+    },
+    {
+      "start_sec": 271.54,
+      "end_sec": 276.31,
+      "text": "Tier B: stocks with lower expected value but still worth paying some attention to.",
+      "confidence": 0.953
+    },
+    {
+      "start_sec": 276.62,
+      "end_sec": 282.46,
+      "text": "And Tier C: stocks that are unlikely to do anything but are still correlated and worth keeping an eye on.",
+      "confidence": 0.919
+    },
+    {
+      "start_sec": 283.33,
+      "end_sec": 285.26,
+      "text": "Second, identify your setups.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 285.67,
+      "end_sec": 293.1,
+      "text": "With the above watchlist of stocks created, you want to focus on asking yourself how they might set up within your playbook where you can trade with edge.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 293.68,
+      "end_sec": 300.74,
+      "text": "Perhaps you need a support or resistance level to set up intraday, or some break of a prior bar lows or highs on the daily chart.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 301.72,
+      "end_sec": 307.74,
+      "text": "Focus on what gives you edge within your playbook and then seek that out and be patient for it to happen within your watchlist.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 308.84,
+      "end_sec": 315.38,
+      "text": "Remember, just because something was on your Tier C list doesn't mean a setup with high expected value can't evolve.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 315.84,
+      "end_sec": 320.02,
+      "text": "That's why we jump into third: consider what-if scenarios.",
+      "confidence": 0.89
+    },
+    {
+      "start_sec": 320.84,
+      "end_sec": 325.85,
+      "text": "You want to write out what your entries, exits, and stops should be under various scenarios.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 326.33,
+      "end_sec": 331.78,
+      "text": "Similarly, you also want to think about how much you would risk and size in each case.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 332.13,
+      "end_sec": 335.7,
+      "text": "There's an endless number of what-if scenarios you can play out in your head.",
+      "confidence": 0.962
+    },
+    {
+      "start_sec": 336.3,
+      "end_sec": 343.94,
+      "text": "Try to focus on what is most likely to happen, what is possible, and maybe even just one black swan worst-case scenario.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 344.29,
+      "end_sec": 346.9,
+      "text": "You always want to be prepared if it's a big opportunity.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 347.72,
+      "end_sec": 358.42,
+      "text": "Finally, it is useful to think about what could occur that should cause you to make an audible and adjust on the fly, like getting out of your position entirely, doubling down, or even switching tickers.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 359.08,
+      "end_sec": 364.18,
+      "text": "There will always be situations where something happens that didn't cross your mind prior to it happening.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 364.75,
+      "end_sec": 366.84,
+      "text": "Fourth, review and adapt.",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 367.38,
+      "end_sec": 369.56,
+      "text": "Game planning is a skill like anything else.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 369.9,
+      "end_sec": 378.92,
+      "text": "Regularly review your plans at the end of the trading day and see what tweaks or adjustments you could have made to make them more powerful for the future.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 379.15,
+      "end_sec": 382.6,
+      "text": "Remember, game planning isn't about predicting the future.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 382.99,
+      "end_sec": 389.24,
+      "text": "It's about preparing yourself to react decisively when scenarios you're hoping to see happen.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 389.55,
+      "end_sec": 392.41,
+      "text": "Ultimately, That is what game planning is all about.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 392.73,
+      "end_sec": 403.77,
+      "text": "By taking time to think through these scenarios beforehand, you'll be better equipped to navigate market chaos and make the right intentional decision rather than one out of emotional reactivity.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 404.55,
+      "end_sec": 414.89,
+      "text": "Each time you run it through your head beforehand, you save yourself a second of mental processing in the heat of the moment when every single second counts.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 415.48,
+      "end_sec": 425.06,
+      "text": "This is a tactic we always employed in the office I ran, but particularly so on the big days or big opportunities and is great for reviewing with your fellow traders.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 425.5,
+      "end_sec": 430.22,
+      "text": "Traders I mentor, like those at SMB Capital, utilize these tools as well.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 430.397,
+      "end_sec": 436.23,
+      "text": "You can always hear them on their Discord calls running through all the various if-then scenarios.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 436.6,
+      "end_sec": 441,
+      "text": "If the pros are doing it, let me tell ya, you should be doing it too.",
+      "confidence": 0.966
+    }
+  ],
+  "title": "10 Game Planning",
+  "video_id": "lanceb_vid_course_lesson_magnum_opus-10-game-planning-mp4"
+}

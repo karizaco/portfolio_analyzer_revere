@@ -1,0 +1,556 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "4b62a651d0f4a871b811debb9c5d862d",
+  "covered_sec": 636,
+  "duration_sec": 637.06,
+  "fetched_at": "2026-12-16T17:16:20.790Z",
+  "kind": "trade_review",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 90,
+  "segments": [
+    {
+      "start_sec": 1.06,
+      "end_sec": 2.19,
+      "text": "What is up everybody?",
+      "confidence": 0.928
+    },
+    {
+      "start_sec": 2.36,
+      "end_sec": 16.91,
+      "text": "Today we are going to go over HUBS, uh, special request from a couple traders, and I wanted to share my thoughts a little bit more on how I think about M&A and then go over the play that happened on July 10th, I believe it was.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 17.33,
+      "end_sec": 23.87,
+      "text": "Okay, so to start off for this, we want to highlight the importance of having very good symbol notes.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 24.14,
+      "end_sec": 27.98,
+      "text": "And so you always want to be really tuned in to what's going on in M&A world.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 27.98,
+      "end_sec": 41.97,
+      "text": "You want to have good notes on, on your software for each ticker, and then even it doesn't to have a spreadsheet with all the companies in active M&A talks, or really just any type of- really just a master M&A spreadsheet is something I recommend a lot of people have.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 42.45,
+      "end_sec": 51.54,
+      "text": "And if you take good notes, you'll know that really this saga kind of started on 6- uh sorry, 4-4, um April 4th.",
+      "confidence": 0.929
+    },
+    {
+      "start_sec": 51.56,
+      "end_sec": 58.81,
+      "text": "And it was that a headline came through, I think it was a Reuters headline, that Google was in talks to potentially buy HubSpot.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 59.22,
+      "end_sec": 62.361,
+      "text": "And I think talks were still pretty early.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 62.361,
+      "end_sec": 70.02,
+      "text": "I'd have to look at the exact details, but what we want to do is we want to go back and look at what happened as far as the trading action on this specific day.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 70.14,
+      "end_sec": 76.93,
+      "text": "And not just this day, but also I'm gonna even use that next day as another potential indicator.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 77.024,
+      "end_sec": 95.84,
+      "text": "So what I want to do is I want to now go to, let's see, 4-4 and 4-5, and I'm gonna make it apparent why this is so important and how I kind of think about how does one actually um calculate how much a stock was up on a specific headline.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 96.86,
+      "end_sec": 100.42,
+      "text": "So pretty much off the open, uh we weren't really doing anything.",
+      "confidence": 0.958
+    },
+    {
+      "start_sec": 100.6,
+      "end_sec": 108.34,
+      "text": "Then then shortly thereafter, we do um have the headline come out and we immediately go halted, limit up.",
+      "confidence": 0.928
+    },
+    {
+      "start_sec": 109.18,
+      "end_sec": 117.13,
+      "text": "And so one question is, is what price do we use for our notes as far as how high uh the headline moved the stock?",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 117.49,
+      "end_sec": 123.17,
+      "text": "And we don't want to use the high because sometimes that's just a very reactionary price where we touch it, we come off.",
+      "confidence": 0.937
+    },
+    {
+      "start_sec": 123.33,
+      "end_sec": 127.9,
+      "text": "And, uh, so what, what is the right price?",
+      "confidence": 0.949
+    },
+    {
+      "start_sec": 128.8,
+      "end_sec": 133.24,
+      "text": "So generally I tend to look for some type of equilibrium once we've kind of been trading.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 133.65,
+      "end_sec": 146.09,
+      "text": "And this, this isn't so perfect, but what I would say is based on this price action later in the day, I would say 6.75 is maybe the equilibrium.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 146.42,
+      "end_sec": 153.07,
+      "text": "But then the next day we were pretty solid at around 680, like just totally dead, dead set there.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 153.35,
+      "end_sec": 157.93,
+      "text": "So I would, I would pretty much say 650 to, to, or sorry, 675 to 680.",
+      "confidence": 0.931
+    },
+    {
+      "start_sec": 158.16,
+      "end_sec": 160.19,
+      "text": "We started pretty much 630.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 160.48,
+      "end_sec": 166.11,
+      "text": "So if you were to ask me, I would say that this, this went up probably, I don't know, call it 7, 8%.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 166.58,
+      "end_sec": 179.8,
+      "text": "And so what I would do in my notes is, uh, Google, uh, interested in in buying HubSpot, any other details as far as timing, price, whatever it might have been in the article, then I'll write just +7, +8%, something like that, and I'll have the date.",
+      "confidence": 0.944
+    },
+    {
+      "start_sec": 181.05,
+      "end_sec": 183.12,
+      "text": "And so why is that relevant?",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 183.23,
+      "end_sec": 191.92,
+      "text": "Okay, fast forward now a couple months later, a lot of people have already forgotten the headline and all the details.",
+      "confidence": 0.938
+    },
+    {
+      "start_sec": 191.92,
+      "end_sec": 198.64,
+      "text": "And what happens is it comes out on 7/10 that, uh, Google is no longer interested.",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 198.79,
+      "end_sec": 201.28,
+      "text": "And so there's a couple things we need to think about.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 201.62,
+      "end_sec": 207.51,
+      "text": "So first of all, like, yes, we're way lower already than where we were before.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 207.87,
+      "end_sec": 218.548,
+      "text": "And the thing is though, you can't just take like, oh my God, like, this was coming from- you can't just blindly say this was coming from 6:30, therefore this shouldn't have any effect, because you don't know.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 218.548,
+      "end_sec": 235.48,
+      "text": "Like, this is still new incremental news, and whatever was weighing on this, this pricing, like, it's sometimes hard to know if it's more beta and just the market had, had been doing one thing, or if the um the pullback in the shares over this time was expectations that this deal wouldn't happen.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 235.81,
+      "end_sec": 240.84,
+      "text": "And so some other tricks to kind of decipher that, we can go to potentially some comparables.",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 241.1,
+      "end_sec": 243.733,
+      "text": "I don't think HubSpot has like a ton of comparables.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 243.733,
+      "end_sec": 245.96,
+      "text": "I mean, I think like CRM is potentially one.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 246.32,
+      "end_sec": 251.16,
+      "text": "So CRM definitely has had trouble over that period uh because we were talking about April 4th.",
+      "confidence": 0.919
+    },
+    {
+      "start_sec": 251.66,
+      "end_sec": 255.32,
+      "text": "Um so that's that's pulled back a fair amount.",
+      "confidence": 0.946
+    },
+    {
+      "start_sec": 255.59,
+      "end_sec": 270.86,
+      "text": "Uh the more close competitors you have, the more you can get a gauge for how much of this pullback to 550 is kind of uh the market versus how much is that, that headline um being almost anticipated and and front run.",
+      "confidence": 0.945
+    },
+    {
+      "start_sec": 271.52,
+      "end_sec": 275.52,
+      "text": "But regardless, you don't want to make too many assumptions.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 275.75,
+      "end_sec": 284.83,
+      "text": "And when this headline is up uh 7-8%, it's so much like, there's a lot of factors that move share prices.",
+      "confidence": 0.964
+    },
+    {
+      "start_sec": 284.84,
+      "end_sec": 289.45,
+      "text": "So the same way that I just don't want to be like, oh my god, we're at 560 now.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 289.6,
+      "end_sec": 292.93,
+      "text": "This is already priced in and that's part of why we came off.",
+      "confidence": 0.946
+    },
+    {
+      "start_sec": 292.93,
+      "end_sec": 295.847,
+      "text": "I don't necessarily want to make that assumption and vice versa though.",
+      "confidence": 0.882
+    },
+    {
+      "start_sec": 295.847,
+      "end_sec": 304.27,
+      "text": "I don't want to make the other assumption and say, oh, just because we went up 7, 8% this time means we need to go down exactly 7%, 8% that time.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 304.27,
+      "end_sec": 309.03,
+      "text": "So now let's go to 7-10 and and we'll look a little bit more closely at everything.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 310.22,
+      "end_sec": 312.31,
+      "text": "7-10.",
+      "confidence": 0.869
+    },
+    {
+      "start_sec": 313.43,
+      "end_sec": 314.03,
+      "text": "Oops.",
+      "confidence": 0.948
+    },
+    {
+      "start_sec": 316.49,
+      "end_sec": 324.24,
+      "text": "Okay, okay, so the headline kind of came, came out later in the day.",
+      "confidence": 0.949
+    },
+    {
+      "start_sec": 324.59,
+      "end_sec": 340.7,
+      "text": "And so first things first, like, if you're really on top of the context for all this M&A, the second that headline comes out, like, no thinking, you- if you can get good prints, you just need to short that when it's up so, so much on the initial headline.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 340.82,
+      "end_sec": 348.41,
+      "text": "This is at least going to get some type of reaction if this is the first time we're getting that totally new rebuttal that, okay, deal talks are off.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 348.88,
+      "end_sec": 356.5,
+      "text": "And so I think this is why it's so important- it's so important to have a lens for how price action moves.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 356.52,
+      "end_sec": 361.09,
+      "text": "But then most important, and more important than any view, is you have a system, right?",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 361.36,
+      "end_sec": 371.33,
+      "text": "So let's say you're the type of person that thinks, oh my God, this stock is already down from where it was on the original headline, this headline shouldn't be moving at all.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 371.64,
+      "end_sec": 373.97,
+      "text": "That doesn't mean you want to blindly fade this.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 374.31,
+      "end_sec": 379.23,
+      "text": "Like, a system is what allows you to execute a view without getting yourself into trouble.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 379.61,
+      "end_sec": 386.59,
+      "text": "So even if I think this shouldn't be going down a ton, I might think this is really, really juicy, but I still want to wait for that turn.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 386.82,
+      "end_sec": 390.789,
+      "text": "And based on my system, I'm probably not getting long until, I don't know, 480-ish.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 391.25,
+      "end_sec": 393.71,
+      "text": "And you could argue, oh my God, you're missing a ton of points.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 394.06,
+      "end_sec": 397.71,
+      "text": "That's okay, um, because that's really the safe way to play.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 398.06,
+      "end_sec": 399.83,
+      "text": "Now there's a few other ways to play this.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 399.83,
+      "end_sec": 408.89,
+      "text": "So first, like, just based on the short, like, without a doubt, the short is an amazing, amazing opportunity if you can get prints lot of meat on that bone.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 409.06,
+      "end_sec": 417.53,
+      "text": "If you hold it to the 2-minute trailing bar stops, no analysis, no deep thinking needed, just following the pure system, that is a really, really nice chop.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 417.91,
+      "end_sec": 431.85,
+      "text": "So I think a lot of people were interested in this long, in which it's, it's like, even if you have the view that this shouldn't be going down that much, because even if we factor the 7% or whatever, this is down a huge amount more than that.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 432.24,
+      "end_sec": 434.922,
+      "text": "Um, you know, this was down almost 20% at one time.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 435.38,
+      "end_sec": 441.41,
+      "text": "And so that is really appealing in theory, but you still need the system of how you're gonna go about trading this.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 441.8,
+      "end_sec": 453.17,
+      "text": "And, um, ideally you're not just like- right, if you're like, oh my God, 7% and we already were down, you don't want to just be blindly long from like 510, 505, 500, because what are you gonna do when it just keeps going?",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 453.49,
+      "end_sec": 467.834,
+      "text": "And so what I would say is when we're approaching down probably like 15% or so, whatever this is here, that is starting to get extremely, extremely appealing based on everything, but you still want to be careful.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 467.834,
+      "end_sec": 476.89,
+      "text": "I've seen so many M&A moves where a stock might have only been up X amount on the initial headline, but then it goes down much further.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 477.04,
+      "end_sec": 480.37,
+      "text": "And oftentimes there's other read-throughs that can happen.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 480.59,
+      "end_sec": 483.73,
+      "text": "And a lot of times these situations are more complex.",
+      "confidence": 0.928
+    },
+    {
+      "start_sec": 484.15,
+      "end_sec": 488.05,
+      "text": "Um, so you need to be you need to be careful of that.",
+      "confidence": 0.962
+    },
+    {
+      "start_sec": 488.42,
+      "end_sec": 495.73,
+      "text": "And like I don't mind buying small into this move, but really like it's not enough to just have the view.",
+      "confidence": 0.952
+    },
+    {
+      "start_sec": 496.2,
+      "end_sec": 499.676,
+      "text": "Uh, you really need the system to safely capture it.",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 499.68,
+      "end_sec": 506.66,
+      "text": "And so I probably would have been buying some small size into this, especially as we're really getting that, that nice volume spike there.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 507.04,
+      "end_sec": 510.42,
+      "text": "Um, then, then the way to do it is just to add on, on that turn.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 510.65,
+      "end_sec": 517.14,
+      "text": "And even using just, again, simple systems of those prior bar lows, this ends up working pretty, pretty darn well.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 517.42,
+      "end_sec": 519.943,
+      "text": "Getting out at 490 is, is good.",
+      "confidence": 0.926
+    },
+    {
+      "start_sec": 519.943,
+      "end_sec": 534.42,
+      "text": "I don't think this is some home run Um, but I guess at, at the minimum, like, the whole point of this is like to show my thinking of how I interpret some of these M&As, the things that are- I'm factoring in as far as some of the percentage moves.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 534.57,
+      "end_sec": 539.65,
+      "text": "And then overall, that no matter how confident I am, I still ultimately rely on a system.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 539.97,
+      "end_sec": 542.56,
+      "text": "There's gonna be many ways to trade this overall though.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 542.608,
+      "end_sec": 551.84,
+      "text": "Like, there's certain times where I might have a very strong view and feel that especially if there's potentially one buyer driving this stock or one seller driving the stock.",
+      "confidence": 0.954
+    },
+    {
+      "start_sec": 551.84,
+      "end_sec": 562.39,
+      "text": "Like, if there's some seller that's responsible for this down move, and I think on a percentage basis it's just way overdone, that might make me more willing to get a little bit more aggressive on the front side.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 562.64,
+      "end_sec": 572.87,
+      "text": "Um, but then I really want to just be patient for those ads, um, because even getting a price at 4.80, that's still better than if you're just like mathematically blindly, blindly averaging into this.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 573.34,
+      "end_sec": 586.24,
+      "text": "But what I would say is, is especially given the volume, this is starting to get pretty darn juicy where I probably would be- I don't know, maybe even medium-sized on the front side given the context of this, and, and then just really adding on that break.",
+      "confidence": 0.959
+    },
+    {
+      "start_sec": 586.88,
+      "end_sec": 591.385,
+      "text": "And I think there's a lot of different ways to trade this stuff.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 591.385,
+      "end_sec": 594.8,
+      "text": "There's a lot of different expertise and data you can bring to the table.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 594.97,
+      "end_sec": 603.52,
+      "text": "But I think most important is no matter what you're bringing to the table, you need a system that's going to keep you safe for when things extend further than you might imagine.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 603.72,
+      "end_sec": 614.06,
+      "text": "If we look back and take that Sam headline, uh the Boston Beer on the the Suntory um approach, that headline went so much further than I ever would have imagined.",
+      "confidence": 0.936
+    },
+    {
+      "start_sec": 614.38,
+      "end_sec": 623.58,
+      "text": "And you need to be able to survive um if you do have a view so that you're in a position that you can capture it positively when things do revert.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 624.01,
+      "end_sec": 625.839,
+      "text": "So let me know if you guys have any questions.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 625.839,
+      "end_sec": 634.818,
+      "text": "I hope this helps, and I'm gonna try and do more of these granular ones on M&A to help you guys see how I interpret these headlines, what I think of this stuff, and some of those nuances.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 634.93,
+      "end_sec": 635.67,
+      "text": "Thanks so much.",
+      "confidence": 0.984
+    }
+  ],
+  "title": "HUBS 7⧸10⧸24 M&A Move Dissected",
+  "video_id": "lanceb_vid_trade_review_hubs-7-10-24-m-a-move-dissected-mkv"
+}

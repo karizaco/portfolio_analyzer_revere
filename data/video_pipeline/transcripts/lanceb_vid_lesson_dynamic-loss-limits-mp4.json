@@ -1,0 +1,322 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "42ae5ef69c3f4b61398442e312ef5b51",
+  "covered_sec": 382,
+  "duration_sec": 388.44,
+  "fetched_at": "2026-12-16T16:06:33.873Z",
+  "kind": "lesson",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 51,
+  "segments": [
+    {
+      "start_sec": 7.7,
+      "end_sec": 11.501,
+      "text": "This topic is for intermediate and advanced traders only.",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 11.501,
+      "end_sec": 14.51,
+      "text": "Sorry to exclude all the newbies out there.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 14.9,
+      "end_sec": 20.27,
+      "text": "Dynamic loss limits represent a more sophisticated approach to risk management.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 20.82,
+      "end_sec": 33.77,
+      "text": "Unlike static loss limits, which remain constant regardless of circumstances and market environment, Dynamic loss limits adjust based on a trader's mental readiness and the prevailing market conditions.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 35.47,
+      "end_sec": 40.35,
+      "text": "Probably the first 4-5 years of my career, I had a set daily loss limit.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 41.25,
+      "end_sec": 45.52,
+      "text": "While it grew over time as I progressed, it largely didn't deviate day-to-day.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 46.8,
+      "end_sec": 56.89,
+      "text": "However, all the years that came after, I used a dynamic loss limit that I determined pre-market each day as part of my daily report card temp check.",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 57.68,
+      "end_sec": 69.93,
+      "text": "In this video, we will explore how and why to do this and emphasize the most important part: that these adjustments are predetermined and not made impulsively or while on tilt and biased.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 71.91,
+      "end_sec": 84.04,
+      "text": "Dynamic loss limits provide a flexible framework that adjusts your allowed risk based on specific criteria such as market volatility, personal performance trends, and psychological readiness.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 84.97,
+      "end_sec": 95.56,
+      "text": "This approach helps traders maximize their efficiency by pushing their risk when their mental state aligns with the market's opportunity set and reducing it when it doesn't.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 95.95,
+      "end_sec": 107.87,
+      "text": "This will shock most people to hear, but even as an 8-figure trader, on a normal day, my loss limit that I was okay losing was often defaulted to $20,000.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 108.24,
+      "end_sec": 109.22,
+      "text": "That's it.",
+      "confidence": 0.838
+    },
+    {
+      "start_sec": 109.61,
+      "end_sec": 116.49,
+      "text": "And if I was tired or hungover, that limit might even be as low as $5,000 or $0.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 116.95,
+      "end_sec": 122.5,
+      "text": "In other words, a research and development day to review my trading or develop new strategies.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 122.87,
+      "end_sec": 128.01,
+      "text": "Here are the different variables I would consider when dynamically adjusting my risk limits.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 128.56,
+      "end_sec": 130.73,
+      "text": "The first one is mental readiness.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 131.59,
+      "end_sec": 135.37,
+      "text": "Mental readiness refers to a trader's psychological and emotional state.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 136.28,
+      "end_sec": 142.54,
+      "text": "As you all know from my daily report card, my sleep score was an essential input in how much I would risk each day.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 143.72,
+      "end_sec": 152.06,
+      "text": "Traders should assess factors like sleep, stress levels, focus, and overall well-being to decide on their loss limits for the day.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 152.85,
+      "end_sec": 163.26,
+      "text": "For example, if a trader is well-rested, focused, and in a good mental state, they might increase their loss limit to capitalize on their sharper decision-making skills.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 164.64,
+      "end_sec": 166.49,
+      "text": "Number 2 is opportunity set.",
+      "confidence": 0.921
+    },
+    {
+      "start_sec": 167.68,
+      "end_sec": 175.53,
+      "text": "Opportunity set refers to the quality and quantity of trading opportunities available, often influenced by market conditions.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 176.8,
+      "end_sec": 185.76,
+      "text": "On days when the market is particularly volatile and presenting clear opportunities, a trader might expand their loss limits to take advantage of the favorable hands being dealt.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 186.67,
+      "end_sec": 195.34,
+      "text": "Conversely, on slower, quieter days, why the hell would you want to risk the same amount as an active opportunistic day?",
+      "confidence": 0.958
+    },
+    {
+      "start_sec": 195.73,
+      "end_sec": 200.78,
+      "text": "That's like betting the same amount in poker regardless of what pocket cards you were dealt.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 202.45,
+      "end_sec": 204.3,
+      "text": "Number 3: Performance feedback.",
+      "confidence": 0.76
+    },
+    {
+      "start_sec": 205.57,
+      "end_sec": 211.96,
+      "text": "Incorporating performance feedback allows traders to adjust their loss limits based on recent trading results.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 212.21,
+      "end_sec": 224.59,
+      "text": "For instance, if a trader is on a winning streak, leveraging a portion of the profits to increase one's loss limit can be a smart strategic move as long as the opportunity set is still lucrative.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 225.6,
+      "end_sec": 234.84,
+      "text": "On the other end, if one's performance has been poor, reducing risk by tightening the loss limits can help preserve capital during times of struggle.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 235.31,
+      "end_sec": 244.2,
+      "text": "The key here that you need to be careful of is most people press on the jets following a win streak, even as the opportunity set often slows down.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 244.8,
+      "end_sec": 251.96,
+      "text": "You need to be so careful of that and make sure you're staying objective rather than adopting a mindset of playing with house money.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 252.55,
+      "end_sec": 254.88,
+      "text": "There is no such thing as house money.",
+      "confidence": 0.931
+    },
+    {
+      "start_sec": 255.17,
+      "end_sec": 256.24,
+      "text": "That is your money.",
+      "confidence": 0.955
+    },
+    {
+      "start_sec": 257.03,
+      "end_sec": 261.04,
+      "text": "If the opportunity set is slowing down, you need to pull back as well.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 261.75,
+      "end_sec": 266.8,
+      "text": "So, with that covered, here are the key principles for implementing dynamic loss limits.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 267.83,
+      "end_sec": 269.92,
+      "text": "First, you want predefined rules.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 270.47,
+      "end_sec": 275.76,
+      "text": "The cornerstone of effective dynamic loss limits is setting these adjustments in advance.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 276.68,
+      "end_sec": 281.1,
+      "text": "Decisions made during trading can be clouded by emotions and biases.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 282.26,
+      "end_sec": 293.08,
+      "text": "By establishing clear criteria for when and how to adjust loss limits before trading begins, traders can ensure that their decisions are objective and conducive to long-term success.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 293.63,
+      "end_sec": 299.16,
+      "text": "As mentioned, I would always set my risk limit pre-market after doing my temp check.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 299.63,
+      "end_sec": 301.8,
+      "text": "Number 2: Regular review.",
+      "confidence": 0.773
+    },
+    {
+      "start_sec": 302.62,
+      "end_sec": 308.2,
+      "text": "Dynamic loss limits should be reviewed regularly, ideally as part of a daily or weekly routine.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 309.03,
+      "end_sec": 317.89,
+      "text": "This review process should examine the effectiveness of the limits and the criteria used to set them, ensuring they remain as effective as possible.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 319.16,
+      "end_sec": 321.96,
+      "text": "Number 3: Consistency in application.",
+      "confidence": 0.842
+    },
+    {
+      "start_sec": 322.55,
+      "end_sec": 325.73,
+      "text": "Consistency is crucial, even with dynamic limits.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 326.56,
+      "end_sec": 332.76,
+      "text": "Traders should apply their predefined adjustments consistently and avoid the temptation to deviate from their rules on a whim.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 333.64,
+      "end_sec": 338.45,
+      "text": "Situations like this are where having a risk manager or accountability buddy can be critical.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 339.29,
+      "end_sec": 344.6,
+      "text": "This is another added value of working as part of a trading pod like we discussed earlier in this course.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 345.95,
+      "end_sec": 358.12,
+      "text": "In conclusion, dynamic loss limits are a powerful tool for intermediate and advanced traders who are ready to tailor their risk management strategies to better fit their mental state and the market's conditions.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 358.66,
+      "end_sec": 370.1,
+      "text": "By setting these limits in advance and sticking to a disciplined review process, traders can enhance their ability to capitalize on opportunities while protecting themselves from unnecessary losses.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 370.68,
+      "end_sec": 381.91,
+      "text": "Dynamic loss limits help you maximize the biggest opportunities when you are trading at your best and minimize the damage done when markets are slower or you are trading at your worst.",
+      "confidence": 0.973
+    }
+  ],
+  "title": "Dynamic Loss Limits",
+  "video_id": "lanceb_vid_lesson_dynamic-loss-limits-mp4"
+}

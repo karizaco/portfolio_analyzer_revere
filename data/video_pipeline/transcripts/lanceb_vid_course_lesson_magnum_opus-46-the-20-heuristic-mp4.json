@@ -1,0 +1,94 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "ac46041b8881f773495ff075f4db7c7d",
+  "covered_sec": 123,
+  "duration_sec": 130.11,
+  "fetched_at": "2026-12-16T14:27:13.259Z",
+  "kind": "course_lesson",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 13,
+  "segments": [
+    {
+      "start_sec": 6.42,
+      "end_sec": 12.26,
+      "text": "In the world of trading, decision-making is often clouded by biases and uncertainties.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 12.5,
+      "end_sec": 18.74,
+      "text": "The 20% heuristic presents a very unique approach to counteract these challenges.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 18.82,
+      "end_sec": 25.07,
+      "text": "This heuristic involves adjusting your trading assumptions to include a 20% margin of error.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 25.07,
+      "end_sec": 30.31,
+      "text": "For instance, If you estimate a trade's win rate, consider it to be 20% lower.",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 30.92,
+      "end_sec": 37.51,
+      "text": "Alternatively, you can try adjusting your reward expectations 20% down and your risk 20% up.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 38.23,
+      "end_sec": 45.07,
+      "text": "This method can even be applied in investing, where you might wait for an additional 20% drop before purchasing a stock.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 45.38,
+      "end_sec": 55.15,
+      "text": "The rationale behind the 20% heuristic is that it effectively makes traders more selective in their decisions and conservative in their estimation of expected value.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 55.49,
+      "end_sec": 65.46,
+      "text": "This selectivity is crucial in balancing out the often overlooked factors like spreads, transaction fees, and a misestimation of market conditions.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 66.25,
+      "end_sec": 76.83,
+      "text": "Traders typically perceive certain trades as slightly positive in expected value, but in reality, they might be slightly negative expected value due to those overlooked elements.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 77.2,
+      "end_sec": 89.333,
+      "text": "I've worked with a lot of traders, and even in my own trading, it is so common to find through data that the marginally positive trades we take are actually net negative over time.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 89.333,
+      "end_sec": 99.48,
+      "text": "By applying this heuristic, traders can shift their strategy in a way that resembles moving from a pink to light green zone in a poker hand selectivity chart.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 100.19,
+      "end_sec": 113.46,
+      "text": "In essence, the 20% heuristic serves as a practical tool for traders to be more selective when applying their strategies, making the trader more resistant to the inherent biases and uncertainties of trading markets.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 114.59,
+      "end_sec": 123.32,
+      "text": "By incorporating this margin of error into their analysis, traders can often achieve more consistent results and end up building more positive feedback loops.",
+      "confidence": 0.999
+    }
+  ],
+  "title": "46 The 20 Heuristic",
+  "video_id": "lanceb_vid_course_lesson_magnum_opus-46-the-20-heuristic-mp4"
+}

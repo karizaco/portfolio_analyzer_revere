@@ -1,0 +1,814 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "4875a02edfb8dd2e4372e8325e725e03",
+  "covered_sec": 912,
+  "duration_sec": 917.25,
+  "fetched_at": "2026-12-16T17:45:29.219Z",
+  "kind": "trade_review",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 133,
+  "segments": [
+    {
+      "start_sec": 7.38,
+      "end_sec": 8.704,
+      "text": "What is up everyone?",
+      "confidence": 0.915
+    },
+    {
+      "start_sec": 8.704,
+      "end_sec": 16.935,
+      "text": "Today we are going to be dissecting GME and particularly my exchange on Twitter with David Hanlon.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 16.935,
+      "end_sec": 19.19,
+      "text": "David is a super nice, awesome guy.",
+      "confidence": 0.962
+    },
+    {
+      "start_sec": 19.19,
+      "end_sec": 21.85,
+      "text": "He is the laptop legend.",
+      "confidence": 0.935
+    },
+    {
+      "start_sec": 21.85,
+      "end_sec": 27.99,
+      "text": "Uh, you never want to mess with someone that is a legend, especially if he has his laptop in hand, but we're going to do just that.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 27.99,
+      "end_sec": 40.81,
+      "text": "And so what happened was David had an original post that that he had kind of chopped himself up in GME off off the open on 5-9, and then he ended up sitting out for the real breakout.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 41.15,
+      "end_sec": 52.73,
+      "text": "And I commented that this is, in in according to me and and my framework, that he was trading in no man's land, and avoiding that can really help you stick around for the real move.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 53.14,
+      "end_sec": 61.21,
+      "text": "David had a very thoughtful response back explaining how he traded and his reasoning, and I think we're going to dive a little bit deeper into that.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 61.63,
+      "end_sec": 72.79,
+      "text": "And so what David said is I almost always position into breakouts during consolidation when I'm pretty convicted in a big move because I can't get size when the risk level is almost 4 times as wide.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 73.11,
+      "end_sec": 82.066,
+      "text": "So just stopping to break down that sentence, I would say with with this stuff, the the devil is really in in the details.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 82.066,
+      "end_sec": 84.77,
+      "text": "Um for anyone that knows me, like the nuances always matter.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 84.9,
+      "end_sec": 91.054,
+      "text": "It's really hard to have too many hard, fast rules because uh the the situation really, really matters.",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 91.054,
+      "end_sec": 95.35,
+      "text": "And so I almost always position into breakouts during consolidation.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 95.7,
+      "end_sec": 107.46,
+      "text": "And so I would say just on that, like, I'm not necessarily opposed to this, but it really depends the quality of the setup, the quality of the consolidation, what the liquidity looks like.",
+      "confidence": 0.959
+    },
+    {
+      "start_sec": 107.7,
+      "end_sec": 113.38,
+      "text": "Um, will I not be able to get the liquidity that I'd otherwise want when it does break?",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 113.66,
+      "end_sec": 127.13,
+      "text": "And the other thing to keep in mind, and this will come, come out a lot when I go deeper into this video, is a lot really depends what time frame you're operating on and through kind of what system you're using to capture the right risk-reward.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 127.31,
+      "end_sec": 138.13,
+      "text": "Because there are times when it sets up properly and, and well, for at least my system, like intraday, you can get some super incredible asymmetric uh risk-rewards, and you don't need to risk 4 times as wide.",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 139.04,
+      "end_sec": 152.37,
+      "text": "So David goes on to say, on GME, buying opening- excuse me- opening range high breaks this morning, I think there was a reasonable chance of catching the breakout and a move to $20 with about 50 cents of risk low of day.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 152.58,
+      "end_sec": 156.38,
+      "text": "If I'm buying 1730s to 1750s when it finally breaks the no man's range.",
+      "confidence": 0.932
+    },
+    {
+      "start_sec": 156.543,
+      "end_sec": 159.43,
+      "text": "I have nearly $1.50 to $2 per share of risk.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 159.5,
+      "end_sec": 164.51,
+      "text": "He prefers the tighter risk-reward and the worse win rate, especially when the level can be stuffed.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 165.02,
+      "end_sec": 167.51,
+      "text": "So let's dive into this a little bit.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 167.55,
+      "end_sec": 171.43,
+      "text": "So first, I always like to start with the daily chart and provide some context.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 172.59,
+      "end_sec": 175.51,
+      "text": "So GME kind of perked up on 5-2.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 175.67,
+      "end_sec": 196.49,
+      "text": "We then had a really big day, almost somewhat blow-off intraday on 5-3, and then we proceeded to form inside bar after inside bar after inside bar, which pretty much turned into a traditional kind of wedge flag pattern where, uh, the, the bars were holding prior day lows as well as prior day highs.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 196.56,
+      "end_sec": 206.89,
+      "text": "And so I argued that as far as avoiding no man's land in general on basic technical analysis, I want to be short if we break to the downside of this wedge.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 206.96,
+      "end_sec": 210.01,
+      "text": "I want to technically be long if we break above that wedge.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 210.43,
+      "end_sec": 216.03,
+      "text": "And so again, that's at least just the potential for me to position.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 216.69,
+      "end_sec": 219.478,
+      "text": "Even like, I'm not going to blindly just do that.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 219.478,
+      "end_sec": 222.83,
+      "text": "There's so many more nuances on the quality of the setup, which we'll get into.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 223.18,
+      "end_sec": 232.63,
+      "text": "But, but for now, I just want to point out like 1530 or so was the lows here, and, um, 1725 or so was the highs of that bar.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 233.02,
+      "end_sec": 234.83,
+      "text": "So, so those levels will become important.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 235.07,
+      "end_sec": 240.86,
+      "text": "And now let's jump into the actual intraday action on 5-9.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 241.73,
+      "end_sec": 245.39,
+      "text": "So I will be making some assumptions about David's trading.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 245.71,
+      "end_sec": 250.203,
+      "text": "Um, he, he gave me some details, but obviously, like, it's not as if I'm looking at his chart.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 250.203,
+      "end_sec": 255.18,
+      "text": "Like, this wasn't super granular, so, um, you know, I, I could be wrong on this.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 255.53,
+      "end_sec": 259.74,
+      "text": "So my understanding is he said buying the break of opening range highs.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 259.76,
+      "end_sec": 270.381,
+      "text": "I, I would assume when he said risking $0.50 in doing that, I assume he means he's buying 1610 or so here and giving to these lows, um, it adds up mathematically.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 270.381,
+      "end_sec": 272.537,
+      "text": "And I- that's just my best case, but I'm not certain.",
+      "confidence": 0.948
+    },
+    {
+      "start_sec": 272.537,
+      "end_sec": 274.11,
+      "text": "So if if I'm wrong, you know, so be it.",
+      "confidence": 0.956
+    },
+    {
+      "start_sec": 274.42,
+      "end_sec": 279.59,
+      "text": "I would also then guess what that means is he got stopped out, uh, here at around 11:30.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 279.85,
+      "end_sec": 282.994,
+      "text": "Again, I'm I'm not, not super certain, but, but that's kind of what it sounded like.",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 283.43,
+      "end_sec": 289.19,
+      "text": "And so he argues that giving this 50 cents, there's a chance you can capture a 20-plus move.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 289.59,
+      "end_sec": 307.15,
+      "text": "And so what I would also point out though is buying at 16.10, that saves you essentially an extra dollar of reward against the otherwise, you know, daily breakout to the upside, and that lowers your risk from $0.50 to, to much lower depending how you structure it.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 307.62,
+      "end_sec": 322.763,
+      "text": "And so my issue though is I would argue that even though you get a better risk-reward, buying smack dab in no man's land lowers your win rate to the fact that, like, I'm not surprised that he did kind of eventually get stopped out.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 322.763,
+      "end_sec": 325.62,
+      "text": "Like, I'm not so surprised that this that this didn't break at this time.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 326,
+      "end_sec": 335.7,
+      "text": "Um, what I would really say though is it's really hard for me to handicap the probability of of this trade working.",
+      "confidence": 0.95
+    },
+    {
+      "start_sec": 335.97,
+      "end_sec": 346.82,
+      "text": "And and when you get some of those more skewed risk-rewards, like if you say something is okay, I'm risking $0.50 and I can make, you know, 20 plus, so maybe I make um 8 to 1 risk-reward or something like that.",
+      "confidence": 0.929
+    },
+    {
+      "start_sec": 347.2,
+      "end_sec": 352.66,
+      "text": "So 8 to 1 risk-reward, that's going to break even at roughly a 15% win rate.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 353.17,
+      "end_sec": 361.93,
+      "text": "But like once we start to talk about some of those extreme cases, like for that to be a break-even trade, it's it's kind of really hard to handicap this.",
+      "confidence": 0.957
+    },
+    {
+      "start_sec": 361.93,
+      "end_sec": 365.41,
+      "text": "Like how many times will you get stopped out and lose the 50 cents versus otherwise?",
+      "confidence": 0.963
+    },
+    {
+      "start_sec": 366.52,
+      "end_sec": 380.98,
+      "text": "I I kind of suspect it's it's maybe marginally positive expected value, um but I'm gonna get into some further points about why I think it's so marginal as well as um some other implications though of this trade.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 381.36,
+      "end_sec": 390.74,
+      "text": "And so the biggest point I want to make, and I think is most important for David, because, right, if if he has a system that that works, that's great.",
+      "confidence": 0.949
+    },
+    {
+      "start_sec": 391.93,
+      "end_sec": 414.94,
+      "text": "The biggest thing and the most important point of no man's land and the video I made, which I'll post when I post this video, the point I make is that so many traders end up chopping themselves up in no man's land where it's lower probability that when the actual break comes, they either have very minimal size or no size and kind of miss the actual trade that they were positioned for.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 414.986,
+      "end_sec": 416.727,
+      "text": "And I've seen it happen so many times.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 416.727,
+      "end_sec": 418.16,
+      "text": "I've made that mistake so many times.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 418.41,
+      "end_sec": 427.09,
+      "text": "And I would argue to David that like, okay, let's say you're right and this is positive expected value.",
+      "confidence": 0.948
+    },
+    {
+      "start_sec": 427.67,
+      "end_sec": 435.26,
+      "text": "I would still argue then, like, if you're- if you're taking yourself out of the game before it actually breaks, then you were probably oversized here.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 435.42,
+      "end_sec": 440.187,
+      "text": "So if you must do this trade, I would argue the big lesson is just exercising, um, right?",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 440.187,
+      "end_sec": 450.78,
+      "text": "Because again, if if we're saying that this is, in my opinion, not super probable that it trades cleanly, you need to give yourself a couple, um, a couple bullets, a couple strikes.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 451.18,
+      "end_sec": 457.3,
+      "text": "And at the least, you always want to keep that one in the tank so that when the true break does happen, you're you're there for it.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 457.76,
+      "end_sec": 464.292,
+      "text": "So David had also gone on to ask me, um, what level would I have been buying?",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 464.292,
+      "end_sec": 470.906,
+      "text": "Like, if you do the, the prior bar break on my 2-minute bars, it would have gotten stopped out anyways.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 470.906,
+      "end_sec": 473.201,
+      "text": "So kind of like, hey Lance, like, what's, what's the deal here?",
+      "confidence": 0.955
+    },
+    {
+      "start_sec": 473.201,
+      "end_sec": 475.51,
+      "text": "How how would you have done it, um, if you think there's a better way?",
+      "confidence": 0.937
+    },
+    {
+      "start_sec": 475.9,
+      "end_sec": 486.33,
+      "text": "And so one thing that I think is important is you want to segregate- at least the way I do it is my intraday trading is different from my swing trading.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 486.38,
+      "end_sec": 489.834,
+      "text": "Ideally, the intraday and swing trading aligns.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 489.88,
+      "end_sec": 493.07,
+      "text": "Those tend to be the best setups where the intraday and the daily align so well.",
+      "confidence": 0.956
+    },
+    {
+      "start_sec": 493.29,
+      "end_sec": 502.26,
+      "text": "So like I argued, I want to see a break of 17.25, but you could even argue 17.50 for the true break of, of, of that, that daily range.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 502.57,
+      "end_sec": 514.26,
+      "text": "And so here's my issue: by the time we actually break 17.25, I would argue this intraday didn't set up that, that great against 17.25 or 17.50, right?",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 514.57,
+      "end_sec": 522.26,
+      "text": "The, the equilibrium price throughout this whole day is about $16, and the intraday breakout is what, like 16.50-ish?",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 523.13,
+      "end_sec": 524.58,
+      "text": "So 16.60 or so.",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 524.93,
+      "end_sec": 531.28,
+      "text": "So we have actually already covered a fair amount of distance and done a pretty fair amount of volume into that.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 531.77,
+      "end_sec": 537.241,
+      "text": "And so like, this intraday isn't actually that enticing for me.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 537.241,
+      "end_sec": 539.04,
+      "text": "I wouldn't have sized that that big.",
+      "confidence": 0.931
+    },
+    {
+      "start_sec": 539.21,
+      "end_sec": 545.6,
+      "text": "So yes, it does stop me out on the 2-minute bar chart, but I wouldn't have really necessarily loved this.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 545.6,
+      "end_sec": 548.24,
+      "text": "Like, even if I would have gone for it, it would have been smaller size.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 548.62,
+      "end_sec": 552.08,
+      "text": "The other thing too is I think how you structure this is kind of important.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 552.43,
+      "end_sec": 570.68,
+      "text": "Where it's one of those things where, because this could have large asymmetry, yes, the calls are jacked up, but it's worth considering if you're going- if the setup isn't that great and you're otherwise gonna take a couple paper cuts, maybe you do just want to risk a certain amount of premium into the options.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 570.84,
+      "end_sec": 592.37,
+      "text": "Like, I would, I would almost argue for, for David, rather than taking this trade with, with the $0.50 stop, I almost wonder would it have been better to put a couple grand into call options while volatility isn't super, super insane and just given that to the proper daily stop of of 1530 or whatever it was?",
+      "confidence": 0.947
+    },
+    {
+      "start_sec": 592.76,
+      "end_sec": 601.73,
+      "text": "Um, that's, that's one thought to consider just because I think you get much better asymmetry to justify the low win rate.",
+      "confidence": 0.956
+    },
+    {
+      "start_sec": 602.18,
+      "end_sec": 608.22,
+      "text": "And, and even when that breaks on on this intraday, I think that's worth considering.",
+      "confidence": 0.95
+    },
+    {
+      "start_sec": 608.47,
+      "end_sec": 613.02,
+      "text": "But so the overall point I would make is this didn't set up that well for me.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 613.23,
+      "end_sec": 618.627,
+      "text": "And so what I would have really liked to see is almost like the VVOS, uh, intraday consolidation.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 618.627,
+      "end_sec": 622.78,
+      "text": "Like, I would have loved to see this run from 16 to 17.25 or so.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 623.15,
+      "end_sec": 627.7,
+      "text": "We then consolidate all day, we start to pull in, we get tighter, boom, then we break.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 628.05,
+      "end_sec": 634.8,
+      "text": "And so the beauty of that, when it sets up really nice intraday that's where you can define your, your risk so, so, so, so tight.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 634.86,
+      "end_sec": 639.06,
+      "text": "And I don't need to risk to the bottom of that bar because I'm making an intraday setup trade.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 639.33,
+      "end_sec": 641.46,
+      "text": "For me though, there was no intraday setup here.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 641.78,
+      "end_sec": 646.42,
+      "text": "Um, so that then begs the question, okay, Lance, like, what about a daily setup?",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 647.44,
+      "end_sec": 653.3,
+      "text": "And so I think it's totally okay to buy this break as, as a daily setup.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 654.06,
+      "end_sec": 656.082,
+      "text": "I don't love it because the risk is pretty big.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 656.082,
+      "end_sec": 664.88,
+      "text": "And so here's, here's some points I'll bring up for the daily, and that's going to also bring back to David's original trade, which- and why I think it's kind of wishy-washy.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 665.47,
+      "end_sec": 678.48,
+      "text": "And so if we look at this, this setup, in true technical analysis principles, which I think largely for the most part hold true, we want to buy close to support, right?",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 678.75,
+      "end_sec": 684.8,
+      "text": "And so in this wedge, these, these prior bar lows are support and the prior bar highs are resistance.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 685.08,
+      "end_sec": 689.8,
+      "text": "So in theory, we want to buy as close to support as possible.",
+      "confidence": 0.958
+    },
+    {
+      "start_sec": 690.01,
+      "end_sec": 696.44,
+      "text": "We want to sell into resistance, and we want to buy back above the resistance if it breaks.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 696.86,
+      "end_sec": 701.4,
+      "text": "And let's say this range was simply $10 to $11.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 701.98,
+      "end_sec": 703.83,
+      "text": "You don't want to buy 10.50, right?",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 703.83,
+      "end_sec": 705.92,
+      "text": "It's just- it's smack dab in no man's land.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 706.15,
+      "end_sec": 725.54,
+      "text": "And so where, where he ended up buying, like that 16.10, I would argue it's just a little bit too close into the middle of this range of the bar where like your, your stop is- your, your daily support is a little bit less than a dollar away and the daily resistance is a little bit more than a dollar away.",
+      "confidence": 0.948
+    },
+    {
+      "start_sec": 725.86,
+      "end_sec": 731.38,
+      "text": "So from, from even a daily swing, I don't really- it's just too in the middle of the bar.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 731.61,
+      "end_sec": 736.26,
+      "text": "And that's why I think the probabilities are kind of just too wishy-washy for me.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 737.05,
+      "end_sec": 742.53,
+      "text": "The best, the best analogy I would give So like, well, let me, let me take a step back.",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 742.53,
+      "end_sec": 752.049,
+      "text": "So even on the daily perspective, like, if I buy this break, if I'm doing a daily swing trade, I need to generally give it to those lows, which, which is about $2 of risk.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 753.28,
+      "end_sec": 756.33,
+      "text": "Yes, this could go $4, $6, $8.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 757.6,
+      "end_sec": 760.061,
+      "text": "I think the odds are like somewhat okay, right?",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 760.061,
+      "end_sec": 767.93,
+      "text": "We did reach 20 and had kind of a hard reversal, but I don't, I don't- because even the $2 of risk, I don't love this so, so much.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 768.19,
+      "end_sec": 772.41,
+      "text": "So even from the intraday, which I definitely didn't love, but it's maybe worth a small stab.",
+      "confidence": 0.951
+    },
+    {
+      "start_sec": 772.71,
+      "end_sec": 780.81,
+      "text": "I I feel kind of the same way about the daily swing where it's like if if I was short and this breaks, I'm definitely covering that.",
+      "confidence": 0.942
+    },
+    {
+      "start_sec": 780.96,
+      "end_sec": 783.61,
+      "text": "But do I want to long this against those lows?",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 784.48,
+      "end_sec": 787.21,
+      "text": "Uh I I don't love it either.",
+      "confidence": 0.943
+    },
+    {
+      "start_sec": 787.48,
+      "end_sec": 794.74,
+      "text": "And so now let me jump quickly back to this intraday kind of for my final analogy.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 802.08,
+      "end_sec": 808.96,
+      "text": "And so what I would say with all this is this is the equivalent- like, I do think this setup had a lot of potential.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 809.11,
+      "end_sec": 819.37,
+      "text": "I think it's almost like you get in poker ace-king, but it's, it's not so much just the potential of the setup so much as then how does that hand actually unfold.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 819.42,
+      "end_sec": 821.29,
+      "text": "Fold and all the nuances around it.",
+      "confidence": 0.848
+    },
+    {
+      "start_sec": 821.57,
+      "end_sec": 822.838,
+      "text": "Like, what position are you in?",
+      "confidence": 0.952
+    },
+    {
+      "start_sec": 822.838,
+      "end_sec": 823.71,
+      "text": "What chip stack?",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 823.71,
+      "end_sec": 825.45,
+      "text": "How have- how has everyone else been playing?",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 825.72,
+      "end_sec": 837.61,
+      "text": "And I would argue that the way this actually set up, despite the potential, it's like you have ace-king, but then the poker hand, uh, the flop happens, and on the board is like 9-7-6 suited.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 838.05,
+      "end_sec": 842.97,
+      "text": "All of a sudden, your ace-king that had a lot of potential ends up not so good, and you need to adapt to that.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 843.34,
+      "end_sec": 848.291,
+      "text": "And so the way I view this is like, this daily setup had a lot of potential.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 848.291,
+      "end_sec": 852.775,
+      "text": "I was definitely watching it, but like from an intraday perspective, it didn't set up so great for me.",
+      "confidence": 0.964
+    },
+    {
+      "start_sec": 852.775,
+      "end_sec": 857.17,
+      "text": "I I don't really like, especially this part, how we fail and go to lows and everything.",
+      "confidence": 0.962
+    },
+    {
+      "start_sec": 857.68,
+      "end_sec": 863.65,
+      "text": "And then even from a daily perspective, it really wasn't so, so tight or so, so beautiful anywhere.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 863.95,
+      "end_sec": 866.303,
+      "text": "So a lot of this ended up being a no trade.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 866.303,
+      "end_sec": 870.13,
+      "text": "Like, I actually didn't take uh any trade for this either way.",
+      "confidence": 0.95
+    },
+    {
+      "start_sec": 870.63,
+      "end_sec": 888.48,
+      "text": "And that's why I think though, for, for David's case Like, if I could just impart one lesson overall, it's not- I don't have any strong view on- I, I don't think this trade was great, I don't think it was bad, um, but the bigger point is regardless, you don't want to knock yourself out of the game for the actual break.",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 888.73,
+      "end_sec": 897.55,
+      "text": "Like, if this setup super, super well, which again I don't think it did, but if it did, you can't afford to let these paper cuts let you miss the super good setup.",
+      "confidence": 0.963
+    },
+    {
+      "start_sec": 897.61,
+      "end_sec": 902.57,
+      "text": "And this is a point I demonstrate really well in the um SMB Capital video that I'm gonna post.",
+      "confidence": 0.951
+    },
+    {
+      "start_sec": 902.88,
+      "end_sec": 905.21,
+      "text": "I hope this overall explained my thoughts.",
+      "confidence": 0.958
+    },
+    {
+      "start_sec": 905.51,
+      "end_sec": 907.91,
+      "text": "And um yeah, any questions, let me know.",
+      "confidence": 0.939
+    },
+    {
+      "start_sec": 907.91,
+      "end_sec": 911.59,
+      "text": "Help- hope it helped, and uh happy trading, all.",
+      "confidence": 0.854
+    }
+  ],
+  "title": "GME No Mans Land Debate 51224",
+  "video_id": "lanceb_vid_trade_review_magnum_opus-gme-no-mans-land-debate-51224-mp4"
+}

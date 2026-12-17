@@ -1,0 +1,244 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "f56b37ab72a8bc1d3277551d85e6864c",
+  "covered_sec": 293,
+  "duration_sec": 299.33,
+  "fetched_at": "2026-12-16T15:34:25.759Z",
+  "kind": "course_lesson",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 38,
+  "segments": [
+    {
+      "start_sec": 6.13,
+      "end_sec": 13.23,
+      "text": "In the prior video, we went over some basic trading stats that allow us to analyze our trading data and strategies.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 13.86,
+      "end_sec": 20.03,
+      "text": "Now, as an exercise, we are going to dissect the trading stats of one trader that reached out to me seeking help.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 20.68,
+      "end_sec": 25.55,
+      "text": "Fortunately for him, he has some great trading stats, so we won't be putting him on blast.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 26.02,
+      "end_sec": 30.755,
+      "text": "My immediate reaction is that I love to see such a robust amount of data.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 30.755,
+      "end_sec": 41.09,
+      "text": "Four hundred 48 trades are likely to have strong statistical significance and are far more data points than I am often provided with when working with traders.",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 42.46,
+      "end_sec": 51.49,
+      "text": "As a reminder, there is no ideal number because it depends on the variance of the strategy and the confidence level you desire, but more is always better.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 51.91,
+      "end_sec": 58.12,
+      "text": "I often prefer to see greater than 25 data points to develop a reasonably high sense of confidence.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 58.48,
+      "end_sec": 65.48,
+      "text": "The second reaction I have is that the fees incurred make up a high percentage of profits in the overall account.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 66.16,
+      "end_sec": 73.88,
+      "text": "That's not necessarily a bad thing, as some strategies, like scalping in particular, will inevitably be fee-intensive.",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 74.57,
+      "end_sec": 86.63,
+      "text": "What that does mean though is there could be some huge opportunity in finding ways to reduce these costs, potentially through optimizing ECN routing or working with your broker to get volume discounts.",
+      "confidence": 0.959
+    },
+    {
+      "start_sec": 87.19,
+      "end_sec": 98.15,
+      "text": "Especially if you are working with brokerages geared towards trading, it never hurts to ask and see how you can reduce these fees or at least better educate yourself on them.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 98.54,
+      "end_sec": 103.27,
+      "text": "If you can make this adjustment, this is the lowest hanging fruit possible.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 103.74,
+      "end_sec": 109.35,
+      "text": "If you're able to get a discount from your brokerage, you immediately have money back in your pocket.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 110.74,
+      "end_sec": 121.1,
+      "text": "One aspect of this dataset that really made me smile, knowing that I'd provide a good teaching moment, is that this strategy loses 60% of the time.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 121.83,
+      "end_sec": 127.43,
+      "text": "Take that to the people who skipped over or didn't properly study the videos I made on expected value.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 128.39,
+      "end_sec": 139.83,
+      "text": "It is such a common and wrong fallacy to think that you need a greater than 50% win rate to succeed, or some magical 3:1 reward to risk, or or something like that.",
+      "confidence": 0.951
+    },
+    {
+      "start_sec": 140.85,
+      "end_sec": 149.51,
+      "text": "It is the interplay of win rate and reward to risk that are critical to expected value, not just one or the other.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 150.07,
+      "end_sec": 153.99,
+      "text": "Overall, this data is very strong and convincing.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 154.59,
+      "end_sec": 162.07,
+      "text": "The only main area for concern is the max drawdown, which probably needs to be thought about but doesn't overly concern me.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 162.62,
+      "end_sec": 166.68,
+      "text": "I would assume it was largely a result of the 11-trade losing streak.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 167.49,
+      "end_sec": 175.01,
+      "text": "That means you might want to crunch some math or run some scenarios to identify ideal sizing based on your personal tolerances.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 175.83,
+      "end_sec": 182.85,
+      "text": "As part of looking into that drawdown period, I'd be asking myself whether there was anything different in the market that led to this.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 183.48,
+      "end_sec": 185.89,
+      "text": "Could that drawdown somehow be avoided?",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 186.57,
+      "end_sec": 193.87,
+      "text": "Perhaps the VIX was above or below a certain level, or a fundamental event or macroeconomic factor changed something in the market.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 194.97,
+      "end_sec": 202.01,
+      "text": "For additional research, I'd be challenging myself to see whether we are able to further refine this setup for specific variables.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 202.87,
+      "end_sec": 208.98,
+      "text": "Perhaps our best trades occur in stocks breaking out on the daily or having high short interest, or who knows what.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 209.69,
+      "end_sec": 214.02,
+      "text": "Or maybe our worst trades occur in illiquid names due to slippage.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 214.65,
+      "end_sec": 224.82,
+      "text": "If you are able to identify the variables that make a trade better or worse, I'd begin to create rules to help start to size proportionally based on that.",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 225.7,
+      "end_sec": 230.11,
+      "text": "I'd also prudently be adding size where scalable.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 230.66,
+      "end_sec": 237.39,
+      "text": "I'd identify the liquidity on most of these trades and see how much size would begin to affect the expected value.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 238.18,
+      "end_sec": 249.68,
+      "text": "Assuming zero to minimal slippage, I'd be trying to increase the size of the strategy by about 5 to 10% every couple of weeks because the data really is fairly impressive for this strategy.",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 250.46,
+      "end_sec": 259.57,
+      "text": "Another advanced train of thought to pursue is asking whether there are other ways to replicate this strategy or find more setups similar to these.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 260.39,
+      "end_sec": 266.07,
+      "text": "If a specific chart pattern, maybe these setups occur in other stocks or in futures or crypto.",
+      "confidence": 0.943
+    },
+    {
+      "start_sec": 266.62,
+      "end_sec": 269.91,
+      "text": "Are there scanners you can use to never ever miss some of these?",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 270.66,
+      "end_sec": 277.27,
+      "text": "Finally, I'd reflect on why this edge works and journal on it as the basis for potential new strategies and edges.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 277.94,
+      "end_sec": 281.22,
+      "text": "My overall message to this trader: well done!",
+      "confidence": 0.922
+    },
+    {
+      "start_sec": 281.22,
+      "end_sec": 288.1,
+      "text": "You've found an awesome strategy, and now it is all about executing, refining, and scaling over time.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 288.478,
+      "end_sec": 292.82,
+      "text": "I appreciate you sharing your case study that we all got a chance to learn from.",
+      "confidence": 0.996
+    }
+  ],
+  "title": "34 Dissecting Trade Stats Case Study",
+  "video_id": "lanceb_vid_course_lesson_magnum_opus-34-dissecting-trade-stats-case-study-mp4"
+}

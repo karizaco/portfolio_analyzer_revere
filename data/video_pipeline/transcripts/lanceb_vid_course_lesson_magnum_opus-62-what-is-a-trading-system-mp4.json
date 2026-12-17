@@ -1,0 +1,214 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "b4de36bc5bdf0eb6b58c717a2f027d58",
+  "covered_sec": 250,
+  "duration_sec": 257.66,
+  "fetched_at": "2026-12-16T15:17:12.528Z",
+  "kind": "course_lesson",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 33,
+  "segments": [
+    {
+      "start_sec": 7.44,
+      "end_sec": 14.11,
+      "text": "If you have been following my content, odds are that you have heard me refer to trading systems in some manner.",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 14.26,
+      "end_sec": 16.35,
+      "text": "What do I really mean by that?",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 16.5,
+      "end_sec": 21.39,
+      "text": "After all, I wasn't using algorithms or automation to enter my trades.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 21.78,
+      "end_sec": 26.28,
+      "text": "Every trade I placed was old school, me clacking away on the keys.",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 26.93,
+      "end_sec": 31.73,
+      "text": "Yet, I practiced and taught a very systemized approach to trading.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 32.55,
+      "end_sec": 41.01,
+      "text": "At its core, a trading system is a structured method designed to minimize guesswork and emotional decision-making from our trading.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 41.32,
+      "end_sec": 53.44,
+      "text": "A trading system is a set of rules that guides traders on which stocks to trade, when to enter or exit a trade, what positions to take, how to manage them, and even how to manage one's risk.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 54.55,
+      "end_sec": 65.2,
+      "text": "By defining specific criteria for trade entries, exits, and position sizes, these systems aim to make trading a more disciplined and systematic process.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 66.1,
+      "end_sec": 70.24,
+      "text": "That doesn't mean there isn't still tons of discretion and subjectivity involved.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 70.76,
+      "end_sec": 76.08,
+      "text": "There definitely is, and that is what made my discretionary trading both an art and a science.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 76.87,
+      "end_sec": 88.53,
+      "text": "Probably the first thing that is beneficial to be systematic about is taking the time to define exactly what types of stocks qualify as in-play for you and your strategies.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 89.48,
+      "end_sec": 107.06,
+      "text": "For example, a very basic filter to apply is to say, \"I will only play stocks that have fresh news on them.\" Or another filter would be to say that your system is to only trade broken slot machine stocks that match certain criteria you've already laid out.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 108.11,
+      "end_sec": 112.7,
+      "text": "You are predefining the universe of where you suspect you might have edge.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 114.21,
+      "end_sec": 125.66,
+      "text": "Maybe the stock needs to be up a certain amount in a given number of days, or maybe it needs to have consolidated for a breakout in a certain manner, or be doing a certain level of volume versus its historical average.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 126.57,
+      "end_sec": 134.74,
+      "text": "The more we can define what stocks we are looking for, the easier it is to avoid stocks that do not meet our criteria to trade.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 136.2,
+      "end_sec": 142.36,
+      "text": "The next part of developing a system is to define what setups you'll be looking for within those tickers.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 143.03,
+      "end_sec": 149.61,
+      "text": "You can then work on explicitly laying out rules for entry, exit, sizing, and more.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 150.21,
+      "end_sec": 151.17,
+      "text": "Entry rules.",
+      "confidence": 0.783
+    },
+    {
+      "start_sec": 151.17,
+      "end_sec": 156.15,
+      "text": "These rules define the specific conditions under which a trader will enter a position.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 156.78,
+      "end_sec": 161.4,
+      "text": "It could be based on technical indicators, price patterns, or even news events.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 162.65,
+      "end_sec": 171.94,
+      "text": "Exit rules: Just as crucial as knowing when to enter, exit rules determine when to close a position, either to take profit or to cut losses.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 173.23,
+      "end_sec": 179.42,
+      "text": "Risk management: This involves determining the size of each trade or the amount of capital at risk.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 180.13,
+      "end_sec": 186.79,
+      "text": "Proper risk management can be the difference between a sustainable trading strategy and one prone to significant losses.",
+      "confidence": 1
+    },
+    {
+      "start_sec": 188.06,
+      "end_sec": 195.43,
+      "text": "Finally, most systems have explicit rules for how you'll manage risk on a daily basis and a broader basis.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 196.76,
+      "end_sec": 203.82,
+      "text": "It is worth formalizing rules about when you will allow yourself to add risk or size up, or when you must pull back.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 205.24,
+      "end_sec": 209.34,
+      "text": "Under what conditions do you need to cut yourself off or take a break from trading?",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 210.3,
+      "end_sec": 213.19,
+      "text": "A trading system is more than just a set of rules.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 213.57,
+      "end_sec": 215.87,
+      "text": "It's a comprehensive approach to markets.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 216.74,
+      "end_sec": 224.52,
+      "text": "For those that have followed the course in a linear fashion, this all might sound very familiar and like it overlaps with the development of your trading playbook.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 225.17,
+      "end_sec": 229.82,
+      "text": "Well, it does, and that is exactly why I push everyone to make their playbook.",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 230.5,
+      "end_sec": 235.5,
+      "text": "So that you have a clearly defined set of rules for where and how you engage in the market.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 236.41,
+      "end_sec": 243.86,
+      "text": "Whether you knew it at the time or not, if you took those steps to make your playbook, Congrats, you are following a trading system.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 244.52,
+      "end_sec": 249.81,
+      "text": "Now you sound infinitely more legitimate and don't need to be so embarrassed at the family dinners.",
+      "confidence": 0.989
+    }
+  ],
+  "title": "62 What is a Trading System",
+  "video_id": "lanceb_vid_course_lesson_magnum_opus-62-what-is-a-trading-system-mp4"
+}

@@ -31,6 +31,7 @@ const LANGUAGE = 'en';
 function parseArgs(argv) {
   return {
     dryRun: argv.includes('--dry-run'),
+    force: argv.includes('--force'),
     keepAudio: argv.includes('--keep-audio'),
     limit: Number(readFlag(argv, '--limit')) || 0,
     onlyIds: String(readFlag(argv, '--only-ids') || '').split(',').map((id) => id.trim()).filter(Boolean),
@@ -49,7 +50,8 @@ function listVideos(db, options) {
   const wanted = new Set(options.onlyIds);
   const missing = options.onlyIds.filter((id) => !rows.some((row) => row.video_id === id));
   if (missing.length) throw new Error(`Unknown video id(s): ${missing.join(', ')}`);
-  const selected = wanted.size ? rows.filter((row) => wanted.has(row.video_id)) : rows;
+  const selected = (wanted.size ? rows.filter((row) => wanted.has(row.video_id)) : rows)
+    .filter((row) => options.force || !fs.existsSync(path.join(TRANSCRIPTS_DIR, `${row.video_id}.json`)));
   return options.limit > 0 ? selected.slice(0, options.limit) : selected;
 }
 

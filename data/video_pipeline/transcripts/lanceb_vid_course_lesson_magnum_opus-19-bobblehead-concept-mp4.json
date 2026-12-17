@@ -1,0 +1,676 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "05541fe0cb5ece69064090575eab4001",
+  "covered_sec": 617,
+  "duration_sec": 623.25,
+  "fetched_at": "2026-12-16T17:14:09.377Z",
+  "kind": "course_lesson",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 110,
+  "segments": [
+    {
+      "start_sec": 6.5,
+      "end_sec": 11.79,
+      "text": "You've heard me discuss it on podcasts and on YouTube videos: the Bobblehead Concept.",
+      "confidence": 0.941
+    },
+    {
+      "start_sec": 12.1,
+      "end_sec": 18.99,
+      "text": "The Bobblehead Concept is trademarked and not to be used without written permission of Magnum Opus Training LLC, or else ninjas will hunt you down and end you while leaving no trace.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 19.14,
+      "end_sec": 26.11,
+      "text": "The Bobblehead Concept is a fun mental visualization technique that helps you focus on what matters and forget about what doesn't.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 26.34,
+      "end_sec": 33.79,
+      "text": "Plus, best of all, once you master it, you get your very own bobblehead figurine and can prove to your friends how legit you are now.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 34.5,
+      "end_sec": 36.59,
+      "text": "So, what does this concept really mean?",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 37.3,
+      "end_sec": 41.95,
+      "text": "If you're like most traders, you have an obsession about your daily P&L.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 42.5,
+      "end_sec": 43.537,
+      "text": "Were you green today?",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 43.537,
+      "end_sec": 44.47,
+      "text": "Were you red?",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 44.75,
+      "end_sec": 46.83,
+      "text": "What did everyone else in your pod put up that day?",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 47.38,
+      "end_sec": 50.51,
+      "text": "The list can be endless about what traders choose to obsess over.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 50.9,
+      "end_sec": 52.97,
+      "text": "Regardless of what it is, it isn't healthy.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 53.13,
+      "end_sec": 54.2,
+      "text": "It's demotivating.",
+      "confidence": 0.843
+    },
+    {
+      "start_sec": 54.67,
+      "end_sec": 57.32,
+      "text": "If you have a bad day, you think you did something wrong.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 57.8,
+      "end_sec": 61.4,
+      "text": "By default, you think you failed or aren't a successful trader.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 61.98,
+      "end_sec": 67.56,
+      "text": "Well, that's not necessarily true, especially in a game as probabilistic as trading.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 68.11,
+      "end_sec": 76.6,
+      "text": "So often, your actual performance has nothing to do with whether you were red or green on the day, and more simply with the way the market happened to unfold.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 77.55,
+      "end_sec": 80.72,
+      "text": "Obsessing about P&L doesn't normalize for the opportunity set.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 81.37,
+      "end_sec": 83.99,
+      "text": "Is $200 on the day considered good?",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 84.56,
+      "end_sec": 85.26,
+      "text": "Well, I don't know.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 85.61,
+      "end_sec": 92.23,
+      "text": "If it was a very difficult, tricky day filled with traps and everybody else lost money, maybe you traded very well.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 93.22,
+      "end_sec": 100.189,
+      "text": "But if you put up $200 on one of the biggest days of the year and everybody else put up 10 grand, then maybe you didn't perform so well.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 100.76,
+      "end_sec": 103.67,
+      "text": "At the end of the day, P&L doesn't tell the whole story.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 104.21,
+      "end_sec": 109.24,
+      "text": "Like I mentioned before, trading is so probabilistic that negative days are inevitable.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 109.63,
+      "end_sec": 112.92,
+      "text": "It's something we must all learn to accept as part of this job.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 113.61,
+      "end_sec": 118.21,
+      "text": "I get asked all the time, \"But Lance, how do you deal with negative streaks?",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 118.58,
+      "end_sec": 125.96,
+      "text": "How do you get through tough periods?\" Negative days and even negative streaks are just a core fundamental part of this job.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 126.51,
+      "end_sec": 133.63,
+      "text": "The paradox of focusing on P&L is the more you grow as a trader, inevitably the larger your negative days become.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 134.3,
+      "end_sec": 141.11,
+      "text": "If you ask any top trader at any firm in the country who has the biggest negative days, it's probably them.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 141.9,
+      "end_sec": 143.99,
+      "text": "That doesn't mean they're doing anything wrong.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 144.46,
+      "end_sec": 146.36,
+      "text": "Realistically, it doesn't mean anything, right?",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 146.51,
+      "end_sec": 148.55,
+      "text": "It's just not the appropriate indicator.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 149.58,
+      "end_sec": 155.75,
+      "text": "In an ideal world, what we really want is to focus on our expected value and to obsess with this and this alone.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 156.14,
+      "end_sec": 159.017,
+      "text": "The way I do that is the bobblehead concept.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 159.017,
+      "end_sec": 170.82,
+      "text": "If you take a chart where on one axis it's your daily expected value and on the other axis it's time, As you progress, all you want to do is steadily increase your little bobblehead and imagine your head shifting higher.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 172.37,
+      "end_sec": 182.26,
+      "text": "Maybe if you're a trainee, your expected value each day might be negative $50, but after a couple of months you reach that break-even point where on the average day you're now a positive trader.",
+      "confidence": 0.957
+    },
+    {
+      "start_sec": 183.72,
+      "end_sec": 191.51,
+      "text": "Maybe you're approaching being consistently positive, and from here you try to grow and improve not just by the number of days you're green, but also the size of them.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 192.3,
+      "end_sec": 199.27,
+      "text": "Essentially, it boils down to figuring out how you can make your time in front of that computer worth more and more with each day that goes on.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 200.22,
+      "end_sec": 206.15,
+      "text": "Every time I talk about this concept, I try to shift the mentality from P&L to what is your expected value each day.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 207.04,
+      "end_sec": 212.03,
+      "text": "What this does is it makes you agnostic to the actual daily performance or the opportunity set.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 212.94,
+      "end_sec": 217.83,
+      "text": "It doesn't matter if the market was easy, if the day was considered good or bad.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 218.22,
+      "end_sec": 221.91,
+      "text": "You want to be able to win the day based on your standards and the bar you set.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 222.36,
+      "end_sec": 225.25,
+      "text": "So you're able to win every day regardless of what it looks like.",
+      "confidence": 0.946
+    },
+    {
+      "start_sec": 225.64,
+      "end_sec": 232.05,
+      "text": "If you have a P&L obsession, your negative day might snowball into frustration that leads to leaving early for the day.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 232.76,
+      "end_sec": 237.25,
+      "text": "Maybe it makes you skip your daily write-ups, report card, or any other important practice.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 238.15,
+      "end_sec": 241.41,
+      "text": "Our P&L that day stated we failed, so that is how we feel.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 242.44,
+      "end_sec": 247.89,
+      "text": "Now shift that perspective and obsession into expected value of what you could be doing better.",
+      "confidence": 0.964
+    },
+    {
+      "start_sec": 248.52,
+      "end_sec": 252.58,
+      "text": "Instead of being angry over a negative day, you ask yourself, how can I improve?",
+      "confidence": 0.963
+    },
+    {
+      "start_sec": 253.03,
+      "end_sec": 255.31,
+      "text": "How could I have made more or lost less?",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 255.71,
+      "end_sec": 256.99,
+      "text": "What could have been done differently?",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 257.44,
+      "end_sec": 259.55,
+      "text": "The questions you can reflect on are endless here.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 260.02,
+      "end_sec": 266.43,
+      "text": "Mindset coach Ben Crowe, who is the coach behind one of the best female tennis players in the world, says it best.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 266.74,
+      "end_sec": 270.42,
+      "text": "There's two expectations that are kind of killing performance all over the world.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 270.86,
+      "end_sec": 272.51,
+      "text": "In fact, they're probably killing the world.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 273.18,
+      "end_sec": 279.98,
+      "text": "One is expectation of outcome, which you can't control, and the other one is the expectation of others, which you also can't control.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 280.73,
+      "end_sec": 288.94,
+      "text": "Focusing on something you can't control but wanting to control it is the definition of anxiety or stress or pressure or worry.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 289.61,
+      "end_sec": 305.42,
+      "text": "The process is about accepting the things you can't control and letting them go and getting them out of your psychology and focusing your attention back on the only thing you can control, which is how hard you train and your intention and also the words that represent the best version of you.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 305.89,
+      "end_sec": 311.49,
+      "text": "To quote Ben, \"She can accept the things she can't control and have confidence in herself.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 311.82,
+      "end_sec": 314.06,
+      "text": "That's the only expectation she can put on herself.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 314.63,
+      "end_sec": 323.02,
+      "text": "The goal- her goals and her dreams, and she's spoken publicly about her goals and her dreams, and she's put that out in the universe, and she's going after them as hard as she can.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 323.31,
+      "end_sec": 331.55,
+      "text": "That's just called living.\" What Ben's talking about there is you can't allow these external measures or the external expectations to affect your performance.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 331.87,
+      "end_sec": 334.52,
+      "text": "All you can focus on is what you can control each day.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 335.29,
+      "end_sec": 337.76,
+      "text": "Now here's one of the best parts about this mindset shift.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 338.43,
+      "end_sec": 348.2,
+      "text": "What people don't realize is on those losing days, especially those really, really bad days, whatever that might mean for you, it could make it feel like a terrible day.",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 348.71,
+      "end_sec": 355.39,
+      "text": "But if you truly internalize this mindset, what you'll eventually realize is this is a great thing for you and your trading.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 355.64,
+      "end_sec": 359.96,
+      "text": "This is an opportunity because the market just revealed a flaw in your system.",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 360.35,
+      "end_sec": 363.25,
+      "text": "And a flaw in your trading that you can now fix.",
+      "confidence": 0.937
+    },
+    {
+      "start_sec": 364.33,
+      "end_sec": 373.89,
+      "text": "When you're able to learn and take lessons and fix those issues, these opportunities actually provide the best times for you to increase the expected value of your bobblehead.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 374.6,
+      "end_sec": 377.21,
+      "text": "Let's say there's a market that punishes overtrading.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 377.91,
+      "end_sec": 383.09,
+      "text": "Due to these losses, you learn how to counteract that with how to be more disciplined and more selective.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 383.96,
+      "end_sec": 387.09,
+      "text": "Those losses are actually increasing your long-term P&L.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 387.33,
+      "end_sec": 389.61,
+      "text": "It's making you more adaptable across markets.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 389.77,
+      "end_sec": 394.06,
+      "text": "It's making you a more resilient and a more mentally robust trader.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 394.77,
+      "end_sec": 397.42,
+      "text": "It's allowing you to keep the big picture in mind, right?",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 398.13,
+      "end_sec": 402.94,
+      "text": "We don't want to focus on our P&L over the next day, the next 2 days, or even the next 5 days.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 403.28,
+      "end_sec": 406.94,
+      "text": "We want to focus on the next 5 years or even the next 10.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 407.86,
+      "end_sec": 414.56,
+      "text": "What this allows you to do is progress every single day and raise your expected value with with the big picture in mind.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 416.23,
+      "end_sec": 421.11,
+      "text": "As counterintuitive as it seems, your lifetime P&L is really only two variables.",
+      "confidence": 0.937
+    },
+    {
+      "start_sec": 421.67,
+      "end_sec": 426.88,
+      "text": "One, what's your average daily expected value, and two, the number of days traded.",
+      "confidence": 0.957
+    },
+    {
+      "start_sec": 428.12,
+      "end_sec": 437.44,
+      "text": "If you truly focus on just increasing your bobblehead each day, you're maximizing the expected value of your time in that seat, but in a much more sustainable manner.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 439.71,
+      "end_sec": 449.72,
+      "text": "You're removing your frustrations, you're minimizing your stress, and you're focusing on the journey and process rather than having to live with the ups and downs that are dictated by a P&L swing.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 450.63,
+      "end_sec": 452.36,
+      "text": "So what does this mean in practical application?",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 452.67,
+      "end_sec": 460.84,
+      "text": "It means that in the daily life of running an office, I would always say, hey guys, let's stop comparing P&L and let's go back to moving our bobblehead higher.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 461.33,
+      "end_sec": 466.09,
+      "text": "So much time after the market close is spent asking, oh, what P&L did you put up?",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 466.49,
+      "end_sec": 468.17,
+      "text": "Or what did you make in XYZ?",
+      "confidence": 0.861
+    },
+    {
+      "start_sec": 468.93,
+      "end_sec": 470.15,
+      "text": "You know my answer by now.",
+      "confidence": 0.94
+    },
+    {
+      "start_sec": 470.18,
+      "end_sec": 472.28,
+      "text": "It's not about that P&L, right?",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 472.58,
+      "end_sec": 477.38,
+      "text": "It's really about what can I learn from what I did today, or what can I learn about the opportunities?",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 477.81,
+      "end_sec": 486.26,
+      "text": "And the more time we can move away from asking or caring about P&L and more about what we can learn, the more effective we will become.",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 487.05,
+      "end_sec": 490.38,
+      "text": "It can always be so defeating and so depressing when you take some big rip.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 491.41,
+      "end_sec": 496.76,
+      "text": "But what if instead we just said, this is an opportunity that's going to make me better in the long run.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 497.84,
+      "end_sec": 498.29,
+      "text": "Why?",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 498.49,
+      "end_sec": 500.24,
+      "text": "Because I don't care about the here and now.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 500.51,
+      "end_sec": 503.64,
+      "text": "I care about where I'm gonna be in 5 years or 10 years from now.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 504.26,
+      "end_sec": 508.6,
+      "text": "Following this methodology will allow me to be the best version of myself.",
+      "confidence": 1
+    },
+    {
+      "start_sec": 509.43,
+      "end_sec": 512.12,
+      "text": "Think about how much this can impact your psychological stress.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 512.62,
+      "end_sec": 517,
+      "text": "Recently, I helped a trader at SMB who had experienced his first major drawdown.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 517.78,
+      "end_sec": 520.52,
+      "text": "In a monthly meeting, he said something that was so important to me.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 521.07,
+      "end_sec": 527.42,
+      "text": "He recognized how this process was helping him to become a more robust, well-diversified trader.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 528.11,
+      "end_sec": 535.82,
+      "text": "Regardless of whether it takes him a day, a week, or a month, going through this is something that's giving him skill sets to succeed for the rest of his life.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 536.42,
+      "end_sec": 544.06,
+      "text": "When you focus solely on the process and your expected value, it allows you to remove limiting beliefs to see what your true potential can be.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 545.49,
+      "end_sec": 561.11,
+      "text": "I still remember when Mike Bellafiore of SMB Capital told me, you know, Lance, You have a lot of talent, and sometimes if you're comparing P&Ls solely to those around you, you're never allowing yourself to separate from the pack and really reach the maximum of your potential.",
+      "confidence": 0.962
+    },
+    {
+      "start_sec": 561.62,
+      "end_sec": 568.15,
+      "text": "That proved to be so true because all I needed to do was just focus on getting better every single day, and that's exactly what I did.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 568.74,
+      "end_sec": 578.71,
+      "text": "For some final closing thoughts, I'll finish with one of my favorite quotes from Mariko Yagita, a female marathoner who became the world record-setting woman after age 50.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 579.27,
+      "end_sec": 583.862,
+      "text": "She ended up doing family, kids, and other obligations during her younger days prior to this.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 583.862,
+      "end_sec": 589.05,
+      "text": "And a quote that stuck with me was, \"It's a waste of time to think about days gone by.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 589.36,
+      "end_sec": 592.09,
+      "text": "What's important is the here, now, and the future.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 592.76,
+      "end_sec": 600.09,
+      "text": "How can you improve yourself in the days to come?\" That quote encapsulates everything about the bobblehead concept.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 600.67,
+      "end_sec": 605.57,
+      "text": "The more you can remove yourself from obsessing over your P&L, the more you can focus on what matters.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 606.13,
+      "end_sec": 611.19,
+      "text": "Getting better each and every single day and viewing adversity as an opportunity to get better.",
+      "confidence": 0.948
+    },
+    {
+      "start_sec": 611.49,
+      "end_sec": 617.27,
+      "text": "Not just for now and not just relevant to trading, but for a lifetime of growth and improving yourself each day.",
+      "confidence": 0.983
+    }
+  ],
+  "title": "19 Bobblehead Concept",
+  "video_id": "lanceb_vid_course_lesson_magnum_opus-19-bobblehead-concept-mp4"
+}

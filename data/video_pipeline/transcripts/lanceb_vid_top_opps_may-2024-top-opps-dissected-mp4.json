@@ -1,0 +1,982 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "16d240f3276e1e3c8b49b38230b3b66f",
+  "covered_sec": 777,
+  "duration_sec": 786.47,
+  "fetched_at": "2026-12-16T17:21:43.801Z",
+  "kind": "top_opps",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 161,
+  "segments": [
+    {
+      "start_sec": 6.34,
+      "end_sec": 7.316,
+      "text": "What is up everybody?",
+      "confidence": 0.902
+    },
+    {
+      "start_sec": 7.316,
+      "end_sec": 11.67,
+      "text": "Today we are going to be going over the May 24th Top Ops Dissected.",
+      "confidence": 0.945
+    },
+    {
+      "start_sec": 11.67,
+      "end_sec": 17.99,
+      "text": "And so as I tweeted out, May was another really incredible month of trading, really thanks to Roaring Kitty.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 17.99,
+      "end_sec": 26.523,
+      "text": "There were some huge opportunities in GME, AMC, and the craziness in those really is what set off FFIE, which made its own epic move.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 26.523,
+      "end_sec": 32.951,
+      "text": "As I said in my tweet, GME, AMC continues to cement their spot in June as the greatest trading tickers ever.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 32.951,
+      "end_sec": 39.412,
+      "text": "I don't know any tickers that are as active and opportunistic as these have been over the last couple years.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 39.44,
+      "end_sec": 42.096,
+      "text": "They are probably gonna be the GOATs for quite some time.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 42.096,
+      "end_sec": 49.51,
+      "text": "As far as these top ops go, I actually ended up crossing out this MNDR because it's one of those Chinese tickers that, that did implode.",
+      "confidence": 0.963
+    },
+    {
+      "start_sec": 49.51,
+      "end_sec": 56.27,
+      "text": "But I mean, this was on my list, and my list starts off pretty big, and I probably should have ended up crossing it out to begin with.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 56.42,
+      "end_sec": 63.9,
+      "text": "But instead, I wanted to cover the SMMT on 5-30, the, the Summit, uh, biotech news that happened.",
+      "confidence": 0.916
+    },
+    {
+      "start_sec": 63.95,
+      "end_sec": 68.237,
+      "text": "That's what we're gonna do instead, because really some of these Chinese tickers, they can have some, some fakeouts.",
+      "confidence": 0.95
+    },
+    {
+      "start_sec": 68.237,
+      "end_sec": 69.49,
+      "text": "Some of them bounce, some of them don't.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 69.49,
+      "end_sec": 71.597,
+      "text": "We saw the tail risk in ZJYL.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 71.65,
+      "end_sec": 73.169,
+      "text": "So nevertheless, we're doing a switcheroo.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 73.28,
+      "end_sec": 74.32,
+      "text": "Now let's dive into it.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 74.32,
+      "end_sec": 78.7,
+      "text": "GME and AMC, those were active the whole month.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 78.71,
+      "end_sec": 82.05,
+      "text": "I ended up doing a super long 3-hour deep dive.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 82.05,
+      "end_sec": 83.61,
+      "text": "We're going nuts over here, guys.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 83.68,
+      "end_sec": 86.416,
+      "text": "This, this is probably worth a short as well.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 86.416,
+      "end_sec": 89.21,
+      "text": "And again, you know, same system using prior bar highs.",
+      "confidence": 0.942
+    },
+    {
+      "start_sec": 89.57,
+      "end_sec": 94.02,
+      "text": "So at least for the month of May, I don't have anything more to add.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 94.02,
+      "end_sec": 101.864,
+      "text": "I'll cover these tickers again for the month of June just because these have been active again, and but ultimately refer to that for those.",
+      "confidence": 0.959
+    },
+    {
+      "start_sec": 101.864,
+      "end_sec": 113.58,
+      "text": "So what I will touch on is Oracle on May 14th, and what ended up happening was the information came out with a headline that Oracle had a $10 billion deal with Musk's xAI.",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 113.58,
+      "end_sec": 118.476,
+      "text": "The reason why I wanted to cover this is because one, the information is a great source of news.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 118.476,
+      "end_sec": 122.612,
+      "text": "I know we've seen a couple headlines from them and we've covered covered a couple of those before.",
+      "confidence": 0.954
+    },
+    {
+      "start_sec": 122.612,
+      "end_sec": 129.8,
+      "text": "I think most notable on the top of my mind is that there was that uh PDD Pinduoduo headline a couple months ago.",
+      "confidence": 0.962
+    },
+    {
+      "start_sec": 129.8,
+      "end_sec": 131.92,
+      "text": "So this was another one that ended up moving the stock.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 131.94,
+      "end_sec": 145.448,
+      "text": "Obviously AI is hot right now, big multi-billion dollar deals are hot right now, and this is the type of headline that you really want to go for, especially because Oracle really isn't- it's not as if it's the top ticker that comes to mind as far as the AI craze.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 145.51,
+      "end_sec": 150.248,
+      "text": "So when you hear that they're starting to really get big deals like that, okay, that is a good headline.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 150.248,
+      "end_sec": 154.774,
+      "text": "As usual, I really push the concept that simple systems work very, very well.",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 154.774,
+      "end_sec": 156.74,
+      "text": "And there's a couple things I would point out.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 156.74,
+      "end_sec": 160.391,
+      "text": "So first of all, prior bar lows held exceptionally well.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 160.391,
+      "end_sec": 162.34,
+      "text": "Amazing, amazing, amazing move.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 162.34,
+      "end_sec": 168.01,
+      "text": "Then the other thing is, look at the volume that occurred exactly as this headline came out.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 168.03,
+      "end_sec": 171.26,
+      "text": "That volume is massive, massive, massive.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 171.37,
+      "end_sec": 174.763,
+      "text": "It totally dwarfs all the other bars prior that day.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 174.763,
+      "end_sec": 177.3,
+      "text": "Like, literally, you can't even see the volume before them.",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 177.3,
+      "end_sec": 182.02,
+      "text": "That alone is such a massive tell that this headline is big.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 182.02,
+      "end_sec": 185,
+      "text": "Generally, Oracle is not that volatile of a stock.",
+      "confidence": 0.964
+    },
+    {
+      "start_sec": 185.07,
+      "end_sec": 193.62,
+      "text": "For this to shoot up about 2 points in the first bar and do that kind of volume, that is all the the tell you need to really kind of go for this one.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 193.66,
+      "end_sec": 196.66,
+      "text": "The reason why I wanted to cover this is is a lot.",
+      "confidence": 0.941
+    },
+    {
+      "start_sec": 196.66,
+      "end_sec": 198.42,
+      "text": "You know, the information strikes again.",
+      "confidence": 0.931
+    },
+    {
+      "start_sec": 198.42,
+      "end_sec": 200.243,
+      "text": "It's a good source worth paying attention to.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 200.243,
+      "end_sec": 204.014,
+      "text": "Prior bar lows is a simple system that works very well.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 204.014,
+      "end_sec": 206.252,
+      "text": "The volume on this was insane.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 206.252,
+      "end_sec": 211,
+      "text": "When it has that kind of reaction, that is something you, you want to even just size up in.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 211,
+      "end_sec": 216.36,
+      "text": "So now we will go to PARA, uh Paramount, P-A-R-A, on 5-14.",
+      "confidence": 0.944
+    },
+    {
+      "start_sec": 216.36,
+      "end_sec": 218.232,
+      "text": "And so why am I bringing up this one?",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 218.232,
+      "end_sec": 222.052,
+      "text": "So this ticker had been having, uh, all sorts of merger headlines.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 222.052,
+      "end_sec": 226.728,
+      "text": "Essentially Sony and Apollo were interested in making a bid for, for the company.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 226.728,
+      "end_sec": 239.058,
+      "text": "One thing that hasn't come up so much is CNBC's David Faber tends to break a, a large amount of news, all of which has led to what I am told is at least quote, a rethinking of the Paramount bid.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 239.058,
+      "end_sec": 241.1,
+      "text": "It's something you really want to pay attention to.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 241.1,
+      "end_sec": 243.637,
+      "text": "There's different speed feeds out there.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 243.637,
+      "end_sec": 246.69,
+      "text": "Like if you're watching on TV, TV is exceptionally delayed.",
+      "confidence": 0.953
+    },
+    {
+      "start_sec": 246.69,
+      "end_sec": 252.503,
+      "text": "I I don't really know what's the fastest source for this anymore because I've I've been out of the the lightning fast game.",
+      "confidence": 0.919
+    },
+    {
+      "start_sec": 252.503,
+      "end_sec": 255.737,
+      "text": "Um but a lot of people try and get the fastest source for this.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 255.75,
+      "end_sec": 262.306,
+      "text": "Yeah, ultimately though, even even if you're you're late, ultimately this held prior bar highs pretty well and and was a nice move.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 262.306,
+      "end_sec": 273.369,
+      "text": "And I'd also say that this is highlighting the importance of taking really good notes as far as what is moving these tickers and all the M&A- not MMA, although that would be fun- updates on these things.",
+      "confidence": 0.956
+    },
+    {
+      "start_sec": 273.369,
+      "end_sec": 275.87,
+      "text": "Reasons why I'm bringing this up: simple system works.",
+      "confidence": 0.867
+    },
+    {
+      "start_sec": 275.87,
+      "end_sec": 282.04,
+      "text": "David Faber of CNBC is also important, and important to keep notes on the context behind some of these headlines.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 282.05,
+      "end_sec": 285.84,
+      "text": "FFIE, extensively addressed in this GME AMC video.",
+      "confidence": 0.926
+    },
+    {
+      "start_sec": 285.84,
+      "end_sec": 287.89,
+      "text": "If you did not see it, it is towards the end.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 287.89,
+      "end_sec": 290.35,
+      "text": "And now this is where I'm starting to think game on.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 290.5,
+      "end_sec": 292.336,
+      "text": "I think I might have timestamped the video.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 292.336,
+      "end_sec": 294.756,
+      "text": "I don't I don't really recall, but definitely check that out.",
+      "confidence": 0.951
+    },
+    {
+      "start_sec": 294.756,
+      "end_sec": 298.97,
+      "text": "That was pretty good coverage in there, and it was also a really, really big opportunity.",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 299.02,
+      "end_sec": 305.179,
+      "text": "But again, I did a deep dive on these, you know, so it's like, it's well worth the deep dive on tickers like GME, AMC, and FFIE.",
+      "confidence": 0.959
+    },
+    {
+      "start_sec": 305.179,
+      "end_sec": 315.943,
+      "text": "These trades had huge opportunities multiple times and they're complex enough that it's not gonna do it justice if I do just a 3-4 minute overview, which is why I did a 3-hour deep dive.",
+      "confidence": 0.963
+    },
+    {
+      "start_sec": 315.943,
+      "end_sec": 317.15,
+      "text": "So definitely just go to that.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 317.16,
+      "end_sec": 320.726,
+      "text": "Okay, so GTBP, this is interesting for a couple reasons.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 320.726,
+      "end_sec": 323.119,
+      "text": "This is on 5/21.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 323.119,
+      "end_sec": 324.939,
+      "text": "Interesting for a couple reasons.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 324.939,
+      "end_sec": 327.341,
+      "text": "So first of all, this stock had run up the prior day.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 327.341,
+      "end_sec": 328.87,
+      "text": "This is a low float float runner.",
+      "confidence": 0.912
+    },
+    {
+      "start_sec": 328.89,
+      "end_sec": 335.684,
+      "text": "And so then we ended up having an offering early in the morning as this was ripping, kind of about 15 minutes before the open.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 335.73,
+      "end_sec": 337.32,
+      "text": "And so a couple details.",
+      "confidence": 0.9
+    },
+    {
+      "start_sec": 337.36,
+      "end_sec": 342.484,
+      "text": "So first of all, this was a 740,000-share offering priced at 4.35.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 342.484,
+      "end_sec": 344.562,
+      "text": "That offering is massive.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 344.562,
+      "end_sec": 351.88,
+      "text": "I don't have the exact numbers anymore just because obviously they changed and everything else, but I believe that was on something like a 700,000-share float.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 351.94,
+      "end_sec": 357.307,
+      "text": "Essentially, they offered up more than the existing float, and the price they did it at is really, really low.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 357.33,
+      "end_sec": 368.356,
+      "text": "I'm still going to listen to my power bar stop from, from the simple system, but as I'm gonna get to in, in this next chart, it's really worth thinking about this as potentially a swing as well.",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 368.356,
+      "end_sec": 374.67,
+      "text": "Because so often, like, an offering of that magnitude and price that shitty, that can really crush stocks like this.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 374.67,
+      "end_sec": 377.44,
+      "text": "I mean, you're essentially doubling the float, if I'm not mistaken, somewhere.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 377.44,
+      "end_sec": 384.467,
+      "text": "The other thing I would say is, like, that's another- I don't use Dilution Tracker, but it is very highly regarded, and I think it can be helpful full.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 384.467,
+      "end_sec": 393.216,
+      "text": "And a lot of this stuff, once you have an offering like that, this is a stock that it's the likelihood that this thing just gets absolutely crushed back to where it came from is very, very high for me.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 393.216,
+      "end_sec": 396.63,
+      "text": "And I think that's where you can consider swinging some stock in a couple of ways.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 396.67,
+      "end_sec": 405.4,
+      "text": "One, you can potentially use the break of prior bar lows on the daily, or you can, on the headline, just short and do big picture prior day highs or something.",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 405.4,
+      "end_sec": 411.703,
+      "text": "And essentially, I want to point out that this stock on the daily ended up holding prior bar highs very, very, very well.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 411.703,
+      "end_sec": 415.25,
+      "text": "So again, simple systems do work when we're applying them to the right places.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 415.26,
+      "end_sec": 419.513,
+      "text": "And not that I want to interpret news, but that offering was very, very, very big.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 419.513,
+      "end_sec": 423.21,
+      "text": "Okay, so now we're going to touch, uh, Summit.",
+      "confidence": 0.964
+    },
+    {
+      "start_sec": 423.32,
+      "end_sec": 429.67,
+      "text": "And this was, you know, really kind of, um, I was convinced to do this by, um, Neil Trades on on Twitter.",
+      "confidence": 0.926
+    },
+    {
+      "start_sec": 429.67,
+      "end_sec": 438.96,
+      "text": "I do think this is kind of a better choice than that Chinese piece of crap, just because there's points to be made here and teaching lessons that I haven't covered in other places.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 438.97,
+      "end_sec": 439.931,
+      "text": "So what happened here?",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 439.931,
+      "end_sec": 443.68,
+      "text": "So SMMT Summit, they do a cancer drug.",
+      "confidence": 0.926
+    },
+    {
+      "start_sec": 443.68,
+      "end_sec": 444.954,
+      "text": "They were expecting data.",
+      "confidence": 0.927
+    },
+    {
+      "start_sec": 444.954,
+      "end_sec": 448.328,
+      "text": "And so this drug competes with Merck's Keytruda.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 448.33,
+      "end_sec": 450.013,
+      "text": "So this ended up getting halted.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 450.013,
+      "end_sec": 455.08,
+      "text": "You can't really see the halt on the chart unless you look down at the time, but this stock was halted.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 455.08,
+      "end_sec": 466.39,
+      "text": "And so what happens is this stock halts, but then now knowing that Merck has Keytruda, which is a similar drug, what's so interesting is we're gonna jump to this this chart of Merck.",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 466.51,
+      "end_sec": 470.227,
+      "text": "Merck was melting on that headline about this, this data.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 470.227,
+      "end_sec": 471.68,
+      "text": "So why is that important?",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 471.91,
+      "end_sec": 473.92,
+      "text": "Because Summit is halted, right?",
+      "confidence": 0.931
+    },
+    {
+      "start_sec": 473.92,
+      "end_sec": 477.708,
+      "text": "The only thing traders can do to express their view is, is trade Merck.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 477.708,
+      "end_sec": 481.36,
+      "text": "And so generally, Merck has a market cap of 300 billion.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 481.51,
+      "end_sec": 484.46,
+      "text": "It is a massive, massive, massive large pharma.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 484.48,
+      "end_sec": 492.33,
+      "text": "This $300 billion stock is melting a couple percent, you know, really more- I mean, I think we were down probably even close to- that looks like 3-4%.",
+      "confidence": 0.952
+    },
+    {
+      "start_sec": 492.5,
+      "end_sec": 497.56,
+      "text": "For a stock of, of that size, that is a huge move, and that is real deal volume.",
+      "confidence": 0.964
+    },
+    {
+      "start_sec": 497.61,
+      "end_sec": 504.759,
+      "text": "So one way to think of this, which is not really a perfect way, but it's worth at least, um, using it as a hack, right?",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 504.759,
+      "end_sec": 509.642,
+      "text": "So if Merck is down, call it 2% to be conservative, you know, let's just call it 2%.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 509.642,
+      "end_sec": 513.341,
+      "text": "That is a $6 billion market cap hit.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 513.37,
+      "end_sec": 517.739,
+      "text": "When Summit was halted at a $2 billion market cap before that halt.",
+      "confidence": 0.964
+    },
+    {
+      "start_sec": 517.889,
+      "end_sec": 526.128,
+      "text": "So when that comes in, you can do some simple back-of-the-envelope math and say, holy shit, this stock could really, really have some legs.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 526.169,
+      "end_sec": 534.099,
+      "text": "And we, we do open around 6, and then we just immediately go limit up and keep going to, um, close to $10, and then we even rally into the close.",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 534.219,
+      "end_sec": 547.47,
+      "text": "The main point I want to use is simply that we can use Merck there as a proxy and do some type of napkin, uh, market cap math And that, that makes kind of this, the summit post-halt, pretty interesting as a buy.",
+      "confidence": 0.951
+    },
+    {
+      "start_sec": 547.47,
+      "end_sec": 552,
+      "text": "That's kind of something we've never really talked about on any of these before, and that's why I felt it was so important.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 552,
+      "end_sec": 553.56,
+      "text": "I don't think this was some crazy op.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 553.56,
+      "end_sec": 554.422,
+      "text": "I think it was a good op.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 554.44,
+      "end_sec": 559.55,
+      "text": "Um, it kind of takes a little bit of a leap of faith, but nevertheless, um, wanted to bring that up here.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 559.55,
+      "end_sec": 566.68,
+      "text": "Okay, so now we're gonna go to Caesar on May 31st, and this was, uh, kind of a two-for-one that I wanted to bring up.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 566.68,
+      "end_sec": 572.721,
+      "text": "So news comes out at around 11 Eastern that Icahn takes a stake in the company.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 572.75,
+      "end_sec": 576.05,
+      "text": "So Icahn, of course, is a famous activist hedge fund investor.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 576.06,
+      "end_sec": 589.157,
+      "text": "So there's some activist investors where when they take stakes, the stock essentially will go up much more than otherwise because a lot of people believe that these activist investors can stir things up and unlock volume, and a lot of people want to chase them into that.",
+      "confidence": 0.978
+    },
+    {
+      "start_sec": 589.157,
+      "end_sec": 591.644,
+      "text": "Um, Nelson Peltz is another one that comes to mind.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 591.644,
+      "end_sec": 603.1,
+      "text": "And so what you want to do is you want to be aware of who the major hedge fund players are, or who, if they take a stake, has the ability to really move some of these these stocks.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 603.25,
+      "end_sec": 605.06,
+      "text": "Obviously, Buffett will move stocks.",
+      "confidence": 0.915
+    },
+    {
+      "start_sec": 605.06,
+      "end_sec": 608.66,
+      "text": "Ackman, Einhorn, Icahn, Peltz, those are some to name a few.",
+      "confidence": 0.964
+    },
+    {
+      "start_sec": 608.66,
+      "end_sec": 612.14,
+      "text": "There's there's probably a couple more than that, but you want to start databasing those.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 612.15,
+      "end_sec": 617.247,
+      "text": "And so Icahn going potentially activist on a a ticker is a big deal and definitely does move it.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 617.247,
+      "end_sec": 619.322,
+      "text": "This stock ended up taking off like a rocket.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 619.322,
+      "end_sec": 621.97,
+      "text": "Prior bar at Lowe's did work very well.",
+      "confidence": 0.915
+    },
+    {
+      "start_sec": 621.97,
+      "end_sec": 631.15,
+      "text": "So with someone like Icahn, who is a renowned activist investor, it is kind of assumed generally when he takes these stakes that he is looking to stir things up and unlock value.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 631.15,
+      "end_sec": 642.264,
+      "text": "And so what ended up happening later on is- again, CNBC for the win- uh, it comes out on CNBC that Icahn took this stake, but he did not have any, uh, activist intentions.",
+      "confidence": 0.945
+    },
+    {
+      "start_sec": 642.264,
+      "end_sec": 651.13,
+      "text": "But he made it clear that he likes the management, he likes the CEO, and that at least today, um, that there are no plans for activism in this name.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 651.13,
+      "end_sec": 653.9,
+      "text": "So that is a good short if you can be early to it.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 653.94,
+      "end_sec": 666.621,
+      "text": "That doesn't mean this is going to go all the way back, because again, it's still bullish that Icahn took a, a large stake in it, but it essentially lost some of the- that premium for the fact that he's not going to go activist.",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 666.621,
+      "end_sec": 671.53,
+      "text": "And that isn't kind of the specialty of what Icahn normally does, or sorry, the activism is.",
+      "confidence": 0.952
+    },
+    {
+      "start_sec": 671.53,
+      "end_sec": 676.789,
+      "text": "So when you, when you find out that it's not activism for the state, um it tends to pare some of those gains.",
+      "confidence": 0.931
+    },
+    {
+      "start_sec": 676.82,
+      "end_sec": 679.4,
+      "text": "So that's kind of two points I wanted to raise there.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 679.41,
+      "end_sec": 684.215,
+      "text": "So then the final one I wanted to touch on is this Sam uh Boston Beer Company.",
+      "confidence": 0.892
+    },
+    {
+      "start_sec": 684.215,
+      "end_sec": 685.627,
+      "text": "Couple points to make on this.",
+      "confidence": 0.892
+    },
+    {
+      "start_sec": 685.627,
+      "end_sec": 692.76,
+      "text": "So headline comes out, Suntory, which is uh Japanese alcohol conglomerate, essentially early-stage talks to buy.",
+      "confidence": 0.921
+    },
+    {
+      "start_sec": 692.89,
+      "end_sec": 696.24,
+      "text": "This stock went super, super high to the limit up.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 696.24,
+      "end_sec": 701.53,
+      "text": "So in general, I wouldn't think this would have have gone so far, but it did.",
+      "confidence": 0.953
+    },
+    {
+      "start_sec": 701.53,
+      "end_sec": 704.41,
+      "text": "It was hard to get stock before the, the halt.",
+      "confidence": 0.955
+    },
+    {
+      "start_sec": 704.44,
+      "end_sec": 709.77,
+      "text": "Then after, like, when this is opening up at above 300, that's like a 10% plus move.",
+      "confidence": 0.946
+    },
+    {
+      "start_sec": 709.77,
+      "end_sec": 714.152,
+      "text": "Like, I personally don't have much interest in buying there at that point.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 714.152,
+      "end_sec": 716.63,
+      "text": "Like, that's just a really damn big move.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 716.69,
+      "end_sec": 729.723,
+      "text": "And especially- not that I've delved too deep into this and parsed too much of these headlines for you all, but when, like, Boston Beer is not a tech company, it's not a biotech, it's not something super sexy, and Suntory is in early-stage talks.",
+      "confidence": 0.954
+    },
+    {
+      "start_sec": 729.723,
+      "end_sec": 733.34,
+      "text": "Like, that was a hell of a damn move it made, so I do not want to chase this one.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 733.38,
+      "end_sec": 737.63,
+      "text": "The other thing that's interesting though that I will touch on is reading the box is important.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 737.63,
+      "end_sec": 744.51,
+      "text": "I know some people say that um there's no edge in the box or or reading the tape and all that, um but there is essentially a BATS buyer driving this thing.",
+      "confidence": 0.949
+    },
+    {
+      "start_sec": 744.51,
+      "end_sec": 748.51,
+      "text": "And so that's that's kind of why I think this stock went as far as as it did.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 748.64,
+      "end_sec": 753.326,
+      "text": "So nevertheless, um the point with this is you know, big, big headline.",
+      "confidence": 0.928
+    },
+    {
+      "start_sec": 753.326,
+      "end_sec": 755.783,
+      "text": "I do not want to chase that long post, post that halt.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 755.783,
+      "end_sec": 759,
+      "text": "Yes, it did work, but like, um, that's a pretty damn big move for this.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 759.13,
+      "end_sec": 766.773,
+      "text": "So yeah, we're going to keep this video fairly brief just because I did, uh, such a large GME, AMC, FFIE review.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 766.773,
+      "end_sec": 771.253,
+      "text": "I've got some other great content, uh, coming up and some big stuff being released.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 771.29,
+      "end_sec": 773.013,
+      "text": "Full speed ahead on Magnum Opus.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 773.013,
+      "end_sec": 773.96,
+      "text": "So thank you all.",
+      "confidence": 0.957
+    },
+    {
+      "start_sec": 773.96,
+      "end_sec": 776.84,
+      "text": "Let me know if any questions, and appreciate the support.",
+      "confidence": 0.953
+    }
+  ],
+  "title": "May 2024 - Top Opps Dissected",
+  "video_id": "lanceb_vid_top_opps_may-2024-top-opps-dissected-mp4"
+}

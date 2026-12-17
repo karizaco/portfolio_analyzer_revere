@@ -1,0 +1,280 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "b72bc215b5685d9ceccabcedfcdea60e",
+  "covered_sec": 373,
+  "duration_sec": 379.16,
+  "fetched_at": "2026-12-16T16:06:00.434Z",
+  "kind": "lesson",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 44,
+  "segments": [
+    {
+      "start_sec": 7.7,
+      "end_sec": 14.83,
+      "text": "The Pendulum Concept is an important framework to develop regardless of whether you are a mean reversion or continuation trader.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 15.14,
+      "end_sec": 23.4,
+      "text": "In these case studies, I am going to show you some examples to better understand my framework for parsing and interpreting different stock charts from this lens.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 24.18,
+      "end_sec": 30.43,
+      "text": "I want to emphasize that the Pendulum Concept does not mean that any stock can't go further in a direction.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 30.81,
+      "end_sec": 41.06,
+      "text": "But ultimately, in situations where there is not fresh news, you tend to always get some level of countertrend that either takes the form of consolidation or more often a pullback.",
+      "confidence": 0.964
+    },
+    {
+      "start_sec": 42.52,
+      "end_sec": 45.31,
+      "text": "The first example is a daily chart of ARM.",
+      "confidence": 0.962
+    },
+    {
+      "start_sec": 46.32,
+      "end_sec": 52.27,
+      "text": "On February 8th, 2024, we had an epic breakout on earnings during AI mania.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 53.02,
+      "end_sec": 62.72,
+      "text": "Because that move was on a fundamental news catalyst, earnings, I very rarely will want to short on day 1 unless the intraday is absolutely incredible.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 63.55,
+      "end_sec": 72.6,
+      "text": "The next day is an inside bar, meaning the high and low of the bar are within the prior day's high and low, which is often a sign of price acceptance.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 74,
+      "end_sec": 79.48,
+      "text": "Day 3, we explode higher again and the rubber band starts to get stretched upwards.",
+      "confidence": 0.951
+    },
+    {
+      "start_sec": 80.54,
+      "end_sec": 90.35,
+      "text": "Because this day's move is isn't on fresh fundamental news and we stretch far from the earnings range, I'm more open to shorting day 3 than I was on day 1.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 92.16,
+      "end_sec": 96.69,
+      "text": "We do end up pulling back and we end up finding a trading range around $130.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 97.61,
+      "end_sec": 106.04,
+      "text": "The more we consolidate in a range, that is a new equilibrium being formed and the rubber band or pendulum is no longer being stretched.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 107.03,
+      "end_sec": 111.88,
+      "text": "Essentially, this range develops as roughly $120 by 150.",
+      "confidence": 0.968
+    },
+    {
+      "start_sec": 113.07,
+      "end_sec": 117.33,
+      "text": "We break below the equilibrium range and drop $30 very fast.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 118.1,
+      "end_sec": 126.32,
+      "text": "Because this isn't on fresh news, this is something I view as a stretching of the pendulum, and I'll be open to the idea of reversion towards the equilibrium range.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 127.22,
+      "end_sec": 129.27,
+      "text": "Let's now dissect an intraday chart.",
+      "confidence": 0.945
+    },
+    {
+      "start_sec": 129.61,
+      "end_sec": 132.35,
+      "text": "GME on May 14th, 2024.",
+      "confidence": 0.955
+    },
+    {
+      "start_sec": 132.9,
+      "end_sec": 136.5,
+      "text": "This was when Roaring Kitty came back and sent the stock to the moon again.",
+      "confidence": 0.992
+    },
+    {
+      "start_sec": 137.35,
+      "end_sec": 148.8,
+      "text": "We had some wild pre-market action this morning, and because we are steadily trading in the 40s, I would call $45 roughly the early pre-market equilibrium before we break higher.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 150.4,
+      "end_sec": 158.37,
+      "text": "Because we're breaking higher so sharply and making such an enormous move, I am viewing that as a stretching of the pendulum.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 159.36,
+      "end_sec": 171.85,
+      "text": "Given just how huge that move is and how sharp it is, I would say we were approaching a +8 on the overextended pendulum if +10 on the scale is insane capitulatory euphoria.",
+      "confidence": 0.976
+    },
+    {
+      "start_sec": 173,
+      "end_sec": 180.73,
+      "text": "We then revert sharply and retrace about 50% before we find more of a new equilibrium around $65.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 182.48,
+      "end_sec": 192.75,
+      "text": "Off the open, we crack lower, retracing the whole pre-market move at a sharpness that I would rate a -7 or so, if -10 is peak waterfall panic.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 194.28,
+      "end_sec": 202.82,
+      "text": "The more recent the price data, the more time spent, the more volume done in an area, the more it tends to take precedence.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 203.53,
+      "end_sec": 207.7,
+      "text": "I kind of view it as some weird weighted average across all those variables.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 208.9,
+      "end_sec": 218.88,
+      "text": "After that attempt, we consolidated and found a new range of roughly $45 by 5750, with an equilibrium of around $50 or so.",
+      "confidence": 0.959
+    },
+    {
+      "start_sec": 220.3,
+      "end_sec": 230.08,
+      "text": "When we break below $45 in a very sharp, severe move lower, that then qualifies as a stretching of the pendulum where I'd expect some type of reversion.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 232.15,
+      "end_sec": 236.87,
+      "text": "Now, let's take a look at my actual executions from how I traded GME that day.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 237.98,
+      "end_sec": 244.88,
+      "text": "While many would imagine I have one magical entry and exit, notice my actual executions reflect the pendulum.",
+      "confidence": 0.994
+    },
+    {
+      "start_sec": 245.11,
+      "end_sec": 252.62,
+      "text": "I am shorting on the upper ends of the ranges and covering or flipping long as the pendulum swings the other direction.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 254.29,
+      "end_sec": 266.06,
+      "text": "The consistent theme though is that the red arrows, for shorts or sells, are always on the higher end of the ranges, whereas the blue arrows are as we are sharply dropping and towards the lower end of the ranges.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 266.73,
+      "end_sec": 272.75,
+      "text": "What those arrows are demonstrating is my trading around a core position utilizing the pendulum concept.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 274.45,
+      "end_sec": 276.65,
+      "text": "The third example is an important one.",
+      "confidence": 0.928
+    },
+    {
+      "start_sec": 277.43,
+      "end_sec": 282.71,
+      "text": "ASTS is a stock that has absolutely exploded over the last 6 months or so.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 283.02,
+      "end_sec": 291.35,
+      "text": "What makes this chart so interesting is how extremely sustainable it has been, except for the most recent move higher at the time of this recording.",
+      "confidence": 0.986
+    },
+    {
+      "start_sec": 292.91,
+      "end_sec": 301.03,
+      "text": "Anytime we had a decent-sized up bar, we would immediately consolidate across and then start to gradually grind higher.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 301.82,
+      "end_sec": 309.96,
+      "text": "For the majority of this move, from $2.50 to $22.50, we really weren't that stretched at all.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 310.76,
+      "end_sec": 314.14,
+      "text": "At no point would I have been interested in mean reverting it.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 315.71,
+      "end_sec": 325.43,
+      "text": "It wasn't until August 15th and 16th that we started to get overextended, during which it offered a really nice intraday mean reversion short on August 16th.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 327.28,
+      "end_sec": 339.32,
+      "text": "Slope and rate of change are everything, and almost all of this daily chart, except for the last couple of days, we were sustainably increasing, and in my lens, the pendulum was not stretched at all.",
+      "confidence": 0.942
+    },
+    {
+      "start_sec": 340.91,
+      "end_sec": 346.92,
+      "text": "I understand that this concept will still seem a little ephemeral even after these 3 examples.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 347.71,
+      "end_sec": 358.2,
+      "text": "Admittedly, applying this concept is much more art than science and takes some time to get a feel for how stocks move in response to different continuation setups and reversion setups.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 359.15,
+      "end_sec": 369.46,
+      "text": "Nevertheless, because this broader concept is important to my understanding of price action and what I commonly refer to, it is important for me to try to flesh it out here.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 369.855,
+      "end_sec": 372.68,
+      "text": "I will continue to build on examples over time.",
+      "confidence": 0.996
+    }
+  ],
+  "title": "Case Study The Pendulum Concept",
+  "video_id": "lanceb_vid_lesson_magnum_opus-case-study-the-pendulum-concept-mp4"
+}

@@ -1,0 +1,604 @@
+{
+  "channel": "lancebreitstein",
+  "checksum": "62acdc7e48d80769f24d1a0c7ef5a216",
+  "covered_sec": 434,
+  "duration_sec": 439.7,
+  "fetched_at": "2026-12-16T16:24:23.937Z",
+  "kind": "trade_review",
+  "language": "en",
+  "model": "assemblyai-stt-3-7",
+  "provider": "assemblyai",
+  "segment_count": 98,
+  "segments": [
+    {
+      "start_sec": 7.06,
+      "end_sec": 8.11,
+      "text": "What up, Trader Gang?",
+      "confidence": 0.861
+    },
+    {
+      "start_sec": 8.11,
+      "end_sec": 15.4,
+      "text": "We're going to do a very quick compare and contrast versus the ARM daily chart and Palantir daily chart.",
+      "confidence": 0.967
+    },
+    {
+      "start_sec": 15.4,
+      "end_sec": 24.237,
+      "text": "And nuances are everything in this game, so we're going to look at why I was so interested in ARM and why I had no interest in Palantir.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 24.27,
+      "end_sec": 27.81,
+      "text": "And sure enough ARM melted the whole day actually.",
+      "confidence": 0.905
+    },
+    {
+      "start_sec": 28.17,
+      "end_sec": 33.68,
+      "text": "Uh, Palantir did not, and this, this play actually worked really, really well.",
+      "confidence": 0.952
+    },
+    {
+      "start_sec": 33.76,
+      "end_sec": 43.92,
+      "text": "So things that I really love is, so first of all, this stock, like, fair value-wise, uh, equilibrium, like, we mostly spent many months at $60.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 44.27,
+      "end_sec": 54.38,
+      "text": "We kind of have the blowout earnings that occurred on 2/8, February 8th, and then we had that super, super euphoric mega blowout day.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 54.61,
+      "end_sec": 57.753,
+      "text": "And so after this, this was post-capitulation.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 57.753,
+      "end_sec": 62.06,
+      "text": "Anything after that I kind of consider backside unless we get above those highs.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 62.44,
+      "end_sec": 67.277,
+      "text": "And really all of this was pretty weak.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 67.28,
+      "end_sec": 74.3,
+      "text": "And so the thing I would point out is like, especially when tickers like- so this, this happened on 2/12.",
+      "confidence": 0.971
+    },
+    {
+      "start_sec": 74.87,
+      "end_sec": 78.46,
+      "text": "And so meanwhile, look what Nvidia is doing after that.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 78.76,
+      "end_sec": 84.68,
+      "text": "So Nvidia then goes on to have like another massive, massive leg where it goes up like 30% plus.",
+      "confidence": 0.989
+    },
+    {
+      "start_sec": 85.04,
+      "end_sec": 89,
+      "text": "Um, SMCI has had its times where- so 2-12.",
+      "confidence": 0.896
+    },
+    {
+      "start_sec": 89.27,
+      "end_sec": 90.902,
+      "text": "So SMCI had a major run.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 90.902,
+      "end_sec": 91.654,
+      "text": "This went to highs.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 91.654,
+      "end_sec": 92.56,
+      "text": "SMCI is much higher.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 92.96,
+      "end_sec": 95.32,
+      "text": "So everything has settled in higher.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 95.48,
+      "end_sec": 104.03,
+      "text": "Nvidia, which is really the semiconductor leader, had been exploding higher, and this stock really couldn't go anywhere on a fundamental basis.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 104.03,
+      "end_sec": 105.44,
+      "text": "Not that I put too much weight onto that.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 105.6,
+      "end_sec": 108.76,
+      "text": "This is by far the most expensive semiconductor out there.",
+      "confidence": 1
+    },
+    {
+      "start_sec": 108.97,
+      "end_sec": 115.244,
+      "text": "It had a lot of float locked up, but there was a lockup expiration for SoftBank, but they're not seemingly selling too much.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 115.244,
+      "end_sec": 126.52,
+      "text": "But anywho, so one of the big factors is this had the biggest capitulation ever, uh, after a huge move up from a really much lower equilibrium.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 126.82,
+      "end_sec": 131.65,
+      "text": "Then as we zoom in here, what we had is we had just subsequent lower highs.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 131.95,
+      "end_sec": 138.05,
+      "text": "So we've got a lower high at 150, then like the next high is lower, the next high is lower, the next high is lower, the next high is lower.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 138.19,
+      "end_sec": 140.7,
+      "text": "And we even had some news on 4/9.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 140.7,
+      "end_sec": 146.107,
+      "text": "I don't remember what this was, um, maybe it was rumors, I don't remember off my head.",
+      "confidence": 0.924
+    },
+    {
+      "start_sec": 146.107,
+      "end_sec": 149.4,
+      "text": "I think it was rumors that somebody was using the Arm chips for something.",
+      "confidence": 0.947
+    },
+    {
+      "start_sec": 149.52,
+      "end_sec": 151.12,
+      "text": "Maybe it was, I don't, I don't remember.",
+      "confidence": 0.906
+    },
+    {
+      "start_sec": 151.25,
+      "end_sec": 158.19,
+      "text": "But anywho, it got faded super, super hard, and the stock has been really pressing down on a very clear support level.",
+      "confidence": 0.98
+    },
+    {
+      "start_sec": 158.19,
+      "end_sec": 159.904,
+      "text": "That's what I also like about this.",
+      "confidence": 0.984
+    },
+    {
+      "start_sec": 159.904,
+      "end_sec": 163.12,
+      "text": "And even the subsequent little bouncer, it's getting weaker.",
+      "confidence": 0.951
+    },
+    {
+      "start_sec": 163.98,
+      "end_sec": 170.96,
+      "text": "So we have a stock that is relatively weak versus the sector It is backside post-capitulation.",
+      "confidence": 0.962
+    },
+    {
+      "start_sec": 171,
+      "end_sec": 174.29,
+      "text": "It has a very clear support level.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 174.57,
+      "end_sec": 183.639,
+      "text": "And even interesting as well is the prior day, Nvidia- so SMCI yesterday was really strong, right?",
+      "confidence": 0.94
+    },
+    {
+      "start_sec": 183.639,
+      "end_sec": 184.58,
+      "text": "We can see that there.",
+      "confidence": 0.983
+    },
+    {
+      "start_sec": 184.9,
+      "end_sec": 188.6,
+      "text": "Nvidia itself was up nothing crazy, I don't know, a percent or two.",
+      "confidence": 0.895
+    },
+    {
+      "start_sec": 189.04,
+      "end_sec": 192.503,
+      "text": "And, and ARM really has not been able to go anywhere.",
+      "confidence": 0.952
+    },
+    {
+      "start_sec": 192.503,
+      "end_sec": 195.475,
+      "text": "We're really sitting tight onto that support.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 195.49,
+      "end_sec": 197.94,
+      "text": "That is a really, really small tiny bar against that.",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 198,
+      "end_sec": 203.53,
+      "text": "We've had a lot of time consolidating up here So those are all things that I really, really like.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 203.77,
+      "end_sec": 208.353,
+      "text": "Then also we have a potential catalyst in that ASML was getting owned today.",
+      "confidence": 0.972
+    },
+    {
+      "start_sec": 208.353,
+      "end_sec": 213.506,
+      "text": "I kind of think this, this ARM was ready to break anyways, but that certainly adds to some of the jitters.",
+      "confidence": 0.96
+    },
+    {
+      "start_sec": 213.56,
+      "end_sec": 217.11,
+      "text": "So all these things made ARM very compelling.",
+      "confidence": 0.961
+    },
+    {
+      "start_sec": 217.19,
+      "end_sec": 223.78,
+      "text": "So then on the Palantir side of things, so this, this stock really didn't capitulate.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 223.8,
+      "end_sec": 226.99,
+      "text": "Like, if anything, this is just a strong stock.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 227.03,
+      "end_sec": 230.163,
+      "text": "Uh, it's, it's been steady strong most of last year.",
+      "confidence": 0.943
+    },
+    {
+      "start_sec": 230.163,
+      "end_sec": 231.54,
+      "text": "It's been strong most of this year.",
+      "confidence": 0.998
+    },
+    {
+      "start_sec": 231.7,
+      "end_sec": 233.3,
+      "text": "We did have a big earnings day.",
+      "confidence": 0.963
+    },
+    {
+      "start_sec": 233.62,
+      "end_sec": 237.22,
+      "text": "We had some follow-through, but I wouldn't really describe these as capitulatory.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 237.47,
+      "end_sec": 243.237,
+      "text": "If anything, this day is just kind of day one of the breakout and nothing that nuts.",
+      "confidence": 0.949
+    },
+    {
+      "start_sec": 243.237,
+      "end_sec": 244.58,
+      "text": "It's not capitulatory.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 244.69,
+      "end_sec": 246.02,
+      "text": "We steadily go higher.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 246.34,
+      "end_sec": 247.884,
+      "text": "There's no big down days.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 247.884,
+      "end_sec": 249.22,
+      "text": "There's no blow-off tops.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 249.35,
+      "end_sec": 253.7,
+      "text": "This stock is just a strong stock, nothing euphoric about it.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 254.84,
+      "end_sec": 260.381,
+      "text": "Certainly we did get some, some volume capitulation, but again, this, this was, this was just earnings.",
+      "confidence": 0.932
+    },
+    {
+      "start_sec": 260.381,
+      "end_sec": 262.943,
+      "text": "And, and so it's just, it's just day one earnings.",
+      "confidence": 0.944
+    },
+    {
+      "start_sec": 263,
+      "end_sec": 265.9,
+      "text": "Then we had strong follow-through, zero capitulation.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 265.9,
+      "end_sec": 268.03,
+      "text": "I wouldn't say we got extended anywhere.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 268.56,
+      "end_sec": 277.01,
+      "text": "And then we proceed to make highs above that, that whole breakout range.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 277.29,
+      "end_sec": 278.03,
+      "text": "We go higher.",
+      "confidence": 0.987
+    },
+    {
+      "start_sec": 278.26,
+      "end_sec": 294.22,
+      "text": "And so yes, this stock is rolling over, but there also isn't- we're kind of just back in, if anything, we're below kind of the recent equilibrium of the last few months on, on just what's been a steady, strong stock.",
+      "confidence": 0.959
+    },
+    {
+      "start_sec": 294.55,
+      "end_sec": 297.34,
+      "text": "It's not really having capitulation.",
+      "confidence": 0.969
+    },
+    {
+      "start_sec": 297.7,
+      "end_sec": 306.77,
+      "text": "Uh, we're pulling back in towards this gap level to begin with, so maybe some people that missed out on the earnings buys are looking to buy into that gap.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 307.21,
+      "end_sec": 308.81,
+      "text": "Uh, sorry, into that pullback.",
+      "confidence": 0.937
+    },
+    {
+      "start_sec": 309.25,
+      "end_sec": 314.77,
+      "text": "So I can't really make the same arguments in Palantir that I can in, in ARM.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 314.96,
+      "end_sec": 318.77,
+      "text": "In fact, I view a lot of this consolidation as just super noisy in general.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 318.89,
+      "end_sec": 323.25,
+      "text": "Yes, we're making some lower highs here, but there's no just super tight level.",
+      "confidence": 0.996
+    },
+    {
+      "start_sec": 323.44,
+      "end_sec": 325.03,
+      "text": "This prior day was, was kind of weak.",
+      "confidence": 0.953
+    },
+    {
+      "start_sec": 325.23,
+      "end_sec": 328.45,
+      "text": "And again, I just don't think there's much meat on the bone anyways.",
+      "confidence": 0.999
+    },
+    {
+      "start_sec": 328.76,
+      "end_sec": 335.98,
+      "text": "And to again just contrast that with, with ARM, this, this had an equilibrium for a while, all the way back here.",
+      "confidence": 0.936
+    },
+    {
+      "start_sec": 336.09,
+      "end_sec": 339.229,
+      "text": "Super big euphoric, uh, oopsies.",
+      "confidence": 0.905
+    },
+    {
+      "start_sec": 339.229,
+      "end_sec": 339.65,
+      "text": "Ah, crap.",
+      "confidence": 0.824
+    },
+    {
+      "start_sec": 340.04,
+      "end_sec": 340.61,
+      "text": "Oh boy.",
+      "confidence": 0.977
+    },
+    {
+      "start_sec": 340.8,
+      "end_sec": 342.14,
+      "text": "Oh God, it's all falling apart.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 342.32,
+      "end_sec": 343.67,
+      "text": "Oh no, it did it again.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 344.82,
+      "end_sec": 347.06,
+      "text": "Okay, we almost had a crisis there, folks.",
+      "confidence": 0.99
+    },
+    {
+      "start_sec": 347.47,
+      "end_sec": 348.53,
+      "text": "Almost had a crisis.",
+      "confidence": 0.981
+    },
+    {
+      "start_sec": 348.94,
+      "end_sec": 358.73,
+      "text": "Um, so really, post-blow-off, we kind of held in the upper end of the range, and you could really see this start to fill back towards there.",
+      "confidence": 0.975
+    },
+    {
+      "start_sec": 359.25,
+      "end_sec": 361.42,
+      "text": "And, and that is essentially kind of what we did today.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 361.62,
+      "end_sec": 366.46,
+      "text": "So some people might be wondering how to trade this, uh, obviously short 120.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 366.89,
+      "end_sec": 370.19,
+      "text": "And if you're doing a swing trade, you can give it prior bar highs.",
+      "confidence": 0.991
+    },
+    {
+      "start_sec": 370.21,
+      "end_sec": 376.46,
+      "text": "Now you would just be giving it to the highs of today, which were a around 122.60, 70.",
+      "confidence": 0.939
+    },
+    {
+      "start_sec": 376.78,
+      "end_sec": 379.1,
+      "text": "Or you could just simply give to the 120 level in general.",
+      "confidence": 0.997
+    },
+    {
+      "start_sec": 379.43,
+      "end_sec": 386.86,
+      "text": "And another way to do that as an intraday trade- that's the beauty of this as well today, is even, even the intraday kind of set up nice.",
+      "confidence": 0.965
+    },
+    {
+      "start_sec": 387.2,
+      "end_sec": 389.96,
+      "text": "Where we were, we were weak into 120-ish.",
+      "confidence": 0.917
+    },
+    {
+      "start_sec": 390.18,
+      "end_sec": 392.21,
+      "text": "We then roll over, we break into that level.",
+      "confidence": 0.97
+    },
+    {
+      "start_sec": 392.37,
+      "end_sec": 407.71,
+      "text": "And yes, it's kind of a little bit of a, of a chase to short that 120, but this is such a big level on the daily where, where I don't, I don't even mind necessarily potentially just giving this to, to high of day, even, even beyond the, the break of prior highs.",
+      "confidence": 0.982
+    },
+    {
+      "start_sec": 408.06,
+      "end_sec": 411.38,
+      "text": "Um, it really depends how you want to structure this, but there's a lot of ways to play it.",
+      "confidence": 0.995
+    },
+    {
+      "start_sec": 411.94,
+      "end_sec": 413.55,
+      "text": "Nothing, uh, so crazy.",
+      "confidence": 0.988
+    },
+    {
+      "start_sec": 413.55,
+      "end_sec": 420.9,
+      "text": "I don't think this was some incredible amazing op, but I just think for swing trading, it's, it's quite an interesting daily setup.",
+      "confidence": 0.966
+    },
+    {
+      "start_sec": 421.26,
+      "end_sec": 423.494,
+      "text": "That's kind of how I structure this.",
+      "confidence": 0.973
+    },
+    {
+      "start_sec": 423.494,
+      "end_sec": 425.27,
+      "text": "I wasn't doing anything intraday or anything.",
+      "confidence": 0.979
+    },
+    {
+      "start_sec": 425.64,
+      "end_sec": 428.47,
+      "text": "And yeah, just food for thought.",
+      "confidence": 0.974
+    },
+    {
+      "start_sec": 428.47,
+      "end_sec": 431.5,
+      "text": "Those nuances matter, and that's kind of how I dissect these charts.",
+      "confidence": 0.985
+    },
+    {
+      "start_sec": 431.89,
+      "end_sec": 433.09,
+      "text": "Hope it helps.",
+      "confidence": 0.993
+    },
+    {
+      "start_sec": 433.09,
+      "end_sec": 434.13,
+      "text": "Thank you.",
+      "confidence": 0.996
+    }
+  ],
+  "title": "ARM vs PLTR Daily Chart Comparison Nuances Matter 41724",
+  "video_id": "lanceb_vid_trade_review_magnum_opus-arm-vs-pltr-daily-chart-comparison-nuances-matter-41724-mp4"
+}
