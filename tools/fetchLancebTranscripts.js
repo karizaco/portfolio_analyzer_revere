@@ -71,36 +71,14 @@ async function transcribeVideo(video, options, sttState) {
       state: sttState,
     });
     if (!result.ok) return { ok: false, video_id: video.video_id, error: result.error, stopRun: Boolean(result.allExhausted) };
-    if (!result.segments.length) {
-      return { ok: false, video_id: video.video_id, error: `no segments from ${result.provider}` };
-    }
 
+    // Whether this is a transcript at all is decided by the chain
+    // (src/transcript/stt: coverage and density), so every source gets it.
     const covered = result.segments.reduce((max, segment) => Math.max(max, Number(segment.end_sec) || 0), 0);
-    const duration = Number(video.duration_sec || 0);
-    // A transcript that covers a sliver of the video is a failed request,
-    // not a result: Speechmatics returned 5 seconds of a 3-hour stream.
-    if (duration > 0 && covered < duration * 0.9) {
-      return {
-        error: `${result.provider} covered ${Math.round(covered)}s of ${Math.round(duration)}s`,
-        ok: false,
-        video_id: video.video_id,
-      };
-    }
-    // Coverage is the TIME SPAN, so ten words spread over ten minutes would
-    // pass it. Density is the second check: the lowest rate in the corpus is
-    // 113 words a minute, and speech under 60 a minute is a failed request.
     const words = result.segments.reduce(
       (count, segment) => count + String(segment.text || '').split(/\s+/).filter(Boolean).length,
       0,
     );
-    const wordsPerMinute = duration > 0 ? words / (duration / 60) : 0;
-    if (duration > 0 && wordsPerMinute < 60) {
-      return {
-        error: `${result.provider} returned ${words} words for ${Math.round(duration / 60)} minutes`,
-        ok: false,
-        video_id: video.video_id,
-      };
-    }
     const record = {
       channel: 'lancebreitstein',
       checksum: transcriptChecksum(result.segments),

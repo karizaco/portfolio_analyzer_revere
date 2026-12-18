@@ -58,13 +58,65 @@ function json(status, value) {
   return new Response(JSON.stringify(value), { status, headers: { 'content-type': 'application/json' } });
 }
 
-/** A fake AssemblyAI that transcribes "Ahoj." */
+/** A fake AssemblyAI that transcribes a minute of speech: 90 utterances over 58 s. */
 function assemblyOk(call) {
   if (call.url.endsWith('/v2/upload')) return json(200, { upload_url: 'u' });
   if (call.method === 'POST') return json(200, { id: 't1' });
+  const utterances = Array.from({ length: 90 }, (_, i) => ({
+    speaker: 'A',
+    start: Math.round((i * 58000) / 90),
+    end: Math.round(((i + 1) * 58000) / 90),
+    text: 'Ahoj.',
+    confidence: 0.9,
+  }));
+  return json(200, { id: 't1', status: 'completed', audio_url: 'u', words: [], utterances });
+}
+
+/** What Speechmatics answered for a three-hour stream on 2026-12-16: two sentences in 5 s. */
+function assemblyTruncated(call) {
+  if (call.url.endsWith('/v2/upload')) return json(200, { upload_url: 'u' });
+  if (call.method === 'POST') return json(200, { id: 't1' });
   return json(200, {
-    id: 't1', status: 'completed', audio_url: 'u', words: [], utterances: [{ speaker: 'A', start: 0, end: 900, text: 'Ahoj.', confidence: 0.9 }],
+    id: 't1',
+    status: 'completed',
+    audio_url: 'u',
+    words: [],
+    utterances: [
+      { speaker: 'A', start: 40, end: 900, text: 'Night for this.', confidence: 0.9 },
+      { speaker: 'A', start: 1240, end: 5000, text: 'Um, so any final questions.', confidence: 0.9 },
+    ],
   });
+}
+
+/** The time span is covered, but one word is not a minute of speech. */
+function assemblySparse(call) {
+  if (call.url.endsWith('/v2/upload')) return json(200, { upload_url: 'u' });
+  if (call.method === 'POST') return json(200, { id: 't1' });
+  return json(200, {
+    id: 't1',
+    status: 'completed',
+    audio_url: 'u',
+    words: [],
+    utterances: [{ speaker: 'A', start: 0, end: 58000, text: 'Ahoj.', confidence: 0.9 }],
+  });
+}
+
+function assemblyEmpty(call) {
+  if (call.url.endsWith('/v2/upload')) return json(200, { upload_url: 'u' });
+  if (call.method === 'POST') return json(200, { id: 't1' });
+  return json(200, { id: 't1', status: 'completed', audio_url: 'u', words: [], utterances: [] });
+}
+
+/** A fake Deepgram that transcribes the same minute of speech. */
+function deepgramOk() {
+  const utterances = Array.from({ length: 90 }, (_, i) => ({
+    start: (i * 58) / 90,
+    end: ((i + 1) * 58) / 90,
+    transcript: 'Ahoj.',
+    confidence: 0.9,
+    speaker: 0,
+  }));
+  return json(200, { results: { utterances } });
 }
 
 test('the order: the tool asks, else STT_PROVIDERS, else the default; a provider with no key is skipped', () => {
@@ -108,7 +160,8 @@ test('an exhausted provider hands the file to the next one, and is not asked aga
     assert.equal(first.ok, true);
     assert.equal(first.provider, 'assemblyai');
     assert.equal(first.model, 'universal-2');
-    assert.deepEqual(first.segments.map((s) => s.text), ['Ahoj.']);
+    assert.equal(first.segments.length, 90);
+    assert.ok(first.segments.every((s) => s.text === 'Ahoj.'));
     assert.equal(calls.filter((c) => c.url.includes('deepgram.com')).length, 2, 'both Deepgram accounts were tried once');
     assert.ok(state.exhaustedProviders.has('deepgram'));
 
@@ -167,6 +220,39 @@ test('a run that needs speakers never sends the audio to Whisper', async () => {
   });
 });
 
+test('an answer that is not a transcript goes to the next provider, which is not marked exhausted', async () => {
+  const env = { ASSEMBLYAI_API_KEY: 'aai', DEEPGRAM_API_KEY: 'dg', STT_PROVIDERS: 'assemblyai,deepgram' };
+  const lines = [];
+  const state = createRunState((line) => lines.push(line));
+  await withFetch((call) => (call.url.includes('assemblyai') ? assemblyTruncated(call) : deepgramOk()), async () => {
+    const result = await transcribe(AUDIO, { ...FAST, env, state, language: 'cs' });
+    assert.equal(result.ok, true);
+    assert.equal(result.provider, 'deepgram');
+    assert.equal(result.segments.length, 90);
+    assert.equal(state.exhaustedProviders.has('assemblyai'), false);
+  });
+  assert.match(lines.join('\n'), /unusable transcript \(covers 5s of 60s\)/);
+});
+
+test('ten words spread over a minute is not a transcript either', async () => {
+  const env = { ASSEMBLYAI_API_KEY: 'aai', STT_PROVIDERS: 'assemblyai' };
+  await withFetch(assemblySparse, async () => {
+    const result = await transcribe(AUDIO, { ...FAST, env, state: createRunState(), language: 'cs' });
+    assert.equal(result.ok, false);
+    assert.equal(result.allExhausted, false, 'a bad transcript is not an empty account');
+    assert.match(result.error, /unusable transcript: 1 words in 60s/);
+  });
+});
+
+test('an empty answer is refused even when the duration is unknown', async () => {
+  const env = { ASSEMBLYAI_API_KEY: 'aai', STT_PROVIDERS: 'assemblyai' };
+  await withFetch(assemblyEmpty, async () => {
+    const result = await transcribe(AUDIO, { ...FAST, durationSec: null, env, state: createRunState(), language: 'cs' });
+    assert.equal(result.ok, false);
+    assert.match(result.error, /unusable transcript: no segments/);
+  });
+});
+
 /** ffmpeg, when this machine has one. */
 function ffmpegOrNull() {
   try {
@@ -188,10 +274,15 @@ test('long audio is cut into chunks, and every chunk lands on the original clock
     assert.equal(made.status, 0, made.stderr);
 
     const env = { CLOUDFLARE_API_TOKEN: 'cf', CLOUDFLARE_ACCOUNT_ID: 'acc', CLOUDFLARE_STT_CHUNK_SECONDS: '30', STT_PROVIDERS: 'cloudflare' };
-    await withFetch(() => json(200, {
-      success: true,
-      result: { text: 'tón.', transcription_info: { duration: 30 }, segments: [{ start: 1, end: 2, text: 'tón.' }] },
-    }), async (calls) => {
+    await withFetch((call, calls) => {
+      // The last chunk is the 10 s tail of a 70 s file; the others are 30 s.
+      const tail = calls.length === 3;
+      const text = Array.from({ length: tail ? 20 : 60 }, () => 'tón').join(' ');
+      return json(200, {
+        success: true,
+        result: { text, transcription_info: { duration: tail ? 10 : 30 }, segments: [{ start: 1, end: tail ? 9 : 29, text }] },
+      });
+    }, async (calls) => {
       const result = await transcribe(long, { ...FAST, durationSec: undefined, env, language: 'cs' });
       assert.equal(result.ok, true, result.error);
       assert.equal(result.provider, 'cloudflare');

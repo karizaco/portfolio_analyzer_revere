@@ -21,6 +21,7 @@
 //   the service failed (5xx, 429,    -> next provider for this file (the provider is NOT
 //     timeout, transport), after        marked exhausted: the next file tries it again)
 //     its own retries
+//   the answer is not a transcript   -> next provider for this file (see MIN_COVERAGE)
 //   the request failed (400, 422,    -> returned for this file. Another provider's credit
 //     a rejected job)                   is not spent on audio one provider already refused.
 //
@@ -61,6 +62,45 @@ const {
 
 /** The numbering gap between two chunks' speakers. */
 const CHUNK_SPEAKER_STRIDE = 1000;
+
+// A provider can answer 200 OK with something that is not a transcript.
+// Measured on 2026-12-16: Speechmatics returned two sentences (5 s) for a
+// three-hour stream, and once no segments at all, both after AssemblyAI had
+// failed on the same file. A tool that stored either would have published
+// the video as transcribed with almost none of its speech in it.
+//
+// So a result has to reach the END of the audio and carry SPEECH at a
+// plausible rate. Coverage alone is not enough: ten words spread over ten
+// minutes passes a time-span check, which is why density is here too. The
+// lowest rate in the 108 Lance transcripts is 113 words a minute.
+const MIN_COVERAGE = 0.9;
+const MIN_WORDS_PER_MINUTE = 60;
+
+/**
+ * Why a transcript is not usable, or null when it is.
+ *
+ * An unknown duration (no ffprobe) cannot be judged, so only the empty case
+ * is refused there.
+ *
+ * @param {Array<{end_sec?: number, text?: string}>} segments
+ * @param {number|null} durationSec
+ * @returns {string|null}
+ */
+function transcriptShortfall(segments, durationSec) {
+  if (!Array.isArray(segments) || !segments.length) return 'no segments';
+  const duration = Number(durationSec);
+  if (!Number.isFinite(duration) || duration <= 0) return null;
+  const covered = segments.reduce((max, segment) => Math.max(max, Number(segment.end_sec) || 0), 0);
+  if (covered < duration * MIN_COVERAGE) return `covers ${Math.round(covered)}s of ${Math.round(duration)}s`;
+  const words = segments.reduce(
+    (count, segment) => count + String(segment.text || '').split(/\s+/).filter(Boolean).length,
+    0,
+  );
+  if (words / (duration / 60) < MIN_WORDS_PER_MINUTE) {
+    return `${words} words in ${Math.round(duration)}s`;
+  }
+  return null;
+}
 
 /**
  * A fresh run state: which accounts and providers are known to be empty.
@@ -223,8 +263,21 @@ async function transcribe(audioPath, options = {}) {
     );
 
     if (result.ok) {
-      Object.values(caches).forEach((cache) => removeChunks(cache.split));
-      return { ...result, provider: name, tried };
+      const shortfall = transcriptShortfall(result.segments, durationSec);
+      if (!shortfall) {
+        Object.values(caches).forEach((cache) => removeChunks(cache.split));
+        return { ...result, provider: name, tried };
+      }
+      // The provider answered, but not with a transcript. The next provider
+      // gets the file; this one is not marked exhausted.
+      log(`${adapter.label} returned an unusable transcript (${shortfall}); trying the next provider for this file`);
+      last = {
+        ok: false,
+        transient: true,
+        error: `${adapter.label} returned an unusable transcript: ${shortfall}`,
+        provider: name,
+      };
+      continue;
     }
     last = { ...result, provider: name };
     if (result.allExhausted) {
@@ -270,6 +323,8 @@ module.exports = {
   APPROX_USD_PER_HOUR,
   CHUNK_SPEAKER_STRIDE,
   DEFAULT_ORDER,
+  MIN_COVERAGE,
+  MIN_WORDS_PER_MINUTE,
   STT_PROVIDERS,
   TRANSCRIPT_PROVIDERS,
   adapterFor,
@@ -281,4 +336,5 @@ module.exports = {
   resolveProviderChain,
   shiftChunkSegments,
   transcribe,
+  transcriptShortfall,
 };
