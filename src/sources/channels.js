@@ -83,8 +83,8 @@ const CHANNELS = {
     handle: '@revereasset',
     platform: 'youtube',
     sourceUrls: ['https://www.youtube.com/@revereasset/videos'],
-    transcript: null,
-    note: 'An OCR channel: the whiteboard. It has no module of its own yet -- these facts are the only copy outside the Python worker.',
+    transcript: { subLangs: 'en', sttLanguage: 'en', vttSuffix: '' },
+    note: 'An OCR channel: the whiteboard. It has no module of its own yet -- these facts are the only copy outside the Python worker. Its transcripts are English.',
   },
   qullamaggie: {
     inferPatterns: ['@qullamaggie', '/qullamaggie'],

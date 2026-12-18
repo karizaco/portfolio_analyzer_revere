@@ -6,12 +6,16 @@
     "sourceUrls": [
       "https://www.youtube.com/@revereasset/videos"
     ],
-    "transcript": null,
+    "transcript": {
+      "subLangs": "en",
+      "sttLanguage": "en",
+      "vttSuffix": ""
+    },
     "inferPatterns": [
       "@revereasset",
       "/revereasset"
     ],
-    "note": "An OCR channel: the whiteboard. It has no module of its own yet -- these facts are the only copy outside the Python worker."
+    "note": "An OCR channel: the whiteboard. It has no module of its own yet -- these facts are the only copy outside the Python worker. Its transcripts are English."
   },
   "qullamaggie": {
     "channel": "qullamaggie",
