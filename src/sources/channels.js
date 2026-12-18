@@ -92,8 +92,8 @@ const CHANNELS = {
     handle: '@Qullamaggie',
     platform: 'youtube',
     sourceUrls: ['https://www.youtube.com/@Qullamaggie/videos'],
-    transcript: null,
-    note: 'An OCR channel: the chart stream. Same as revere -- no module of its own yet.',
+    transcript: { subLangs: 'en', sttLanguage: 'en', vttSuffix: '' },
+    note: 'An OCR channel: the chart stream. Same as revere -- no module of its own yet. Its transcripts are English, measured on 2026-12-17: 16 of 20 sampled videos carry YouTube automatic captions.',
   },
   davidsevcik: {
     channel: SEVCIK.SEVCIK_CHANNEL,

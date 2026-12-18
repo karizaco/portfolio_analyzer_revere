@@ -132,7 +132,7 @@ function parseChunkOutput(output) {
   return { fetched, noCaptions, noCaptionsByReason, quarantined, otherFailures, rateLimited };
 }
 
-function readFlag(name, fallback = '') { return readFlagFrom(argv, name, fallback); }
+function readFlag(args, name, fallback = '') { return readFlagFrom(args, name, fallback); }
 
 
 function readIds(file) {
