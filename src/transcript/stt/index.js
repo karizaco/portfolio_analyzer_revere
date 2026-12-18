@@ -69,12 +69,21 @@ const CHUNK_SPEAKER_STRIDE = 1000;
 // failed on the same file. A tool that stored either would have published
 // the video as transcribed with almost none of its speech in it.
 //
-// So a result has to reach the END of the audio and carry SPEECH at a
-// plausible rate. Coverage alone is not enough: ten words spread over ten
-// minutes passes a time-span check, which is why density is here too. The
-// lowest rate in the 108 Lance transcripts is 113 words a minute.
+// So a result has to reach the END of the audio and carry SOME speech.
+// Coverage alone is not enough: ten words spread over ten minutes passes a
+// time-span check, which is why density is here too.
+//
+// THE FLOOR IS LOW ON PURPOSE. It is there to refuse an answer of a handful
+// of words, not to judge how talkative a video is. Measured rates:
+//   Lance, 108 transcripts              lowest 113 words a minute
+//   Qullamaggie captions, 471 of them   lowest 65, median 154
+//   Qullamaggie, two videos YouTube has no captions for: 17.7 and 28.3 a
+//     minute, and Speechmatics agreed with AssemblyAI to within 3.5 % --
+//     sparse speech is what a caption-less screen recording looks like.
+// A floor of 60, set from the Lance corpus alone, refused both of those on
+// every provider and would have refused the whole channel.
 const MIN_COVERAGE = 0.9;
-const MIN_WORDS_PER_MINUTE = 60;
+const MIN_WORDS_PER_MINUTE = 5;
 
 /**
  * Why a transcript is not usable, or null when it is.

@@ -244,6 +244,24 @@ test('ten words spread over a minute is not a transcript either', async () => {
   });
 });
 
+test('sparse speech is still speech: 18 words a minute, as a caption-less screen recording has', async () => {
+  const env = { ASSEMBLYAI_API_KEY: 'aai', STT_PROVIDERS: 'assemblyai' };
+  await withFetch((call) => {
+    if (call.url.endsWith('/v2/upload')) return json(200, { upload_url: 'u' });
+    if (call.method === 'POST') return json(200, { id: 't1' });
+    return json(200, {
+      id: 't1',
+      status: 'completed',
+      audio_url: 'u',
+      words: [],
+      utterances: [{ speaker: 'A', start: 0, end: 58000, text: Array.from({ length: 18 }, () => 'slovo').join(' '), confidence: 0.9 }],
+    });
+  }, async () => {
+    const result = await transcribe(AUDIO, { ...FAST, env, state: createRunState(), language: 'cs' });
+    assert.equal(result.ok, true, result.error);
+  });
+});
+
 test('an empty answer is refused even when the duration is unknown', async () => {
   const env = { ASSEMBLYAI_API_KEY: 'aai', STT_PROVIDERS: 'assemblyai' };
   await withFetch(assemblyEmpty, async () => {
