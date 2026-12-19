@@ -182,6 +182,7 @@ Read these only when the task needs them. `docs/README.md` lists every doc.
 | tests and the test runner | `docs/infra/testing.md` |
 | processes, the guards, scan safety | `docs/infra/processes.md` |
 | registering a channel | `docs/infra/channel-registry.md` |
+| adding a data source | `docs/infra/source-onboarding.md`, `docs/infra/channel-registry.md` |
 | finding a file | `docs/codebase-map.md` |
 | working beside another session; pulling into the shared checkout | `docs/runbooks/parallel-sessions.md` |
 | what is still open | `docs/TODO.md` |

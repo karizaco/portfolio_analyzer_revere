@@ -2635,6 +2635,7 @@ CREATE TABLE IF NOT EXISTS pavelhala_research_runs (
     articles_saved INTEGER NOT NULL DEFAULT 0,
     details_fetched INTEGER NOT NULL DEFAULT 0,
     details_failed INTEGER NOT NULL DEFAULT 0,
+    readings_extracted INTEGER NOT NULL DEFAULT 0,
     last_page INTEGER NOT NULL DEFAULT 0,
     truncated INTEGER NOT NULL DEFAULT 0,
     error_text TEXT NOT NULL DEFAULT '',
@@ -2667,3 +2668,26 @@ CREATE INDEX IF NOT EXISTS idx_pavelhala_articles_date
     ON pavelhala_articles(date, article_id);
 CREATE INDEX IF NOT EXISTS idx_pavelhala_articles_detail
     ON pavelhala_articles(detail_status, date);
+
+-- Conservative, non-ticker observations from Pavel Hala's public article
+-- prose. These remain evidence records until a separate review promotes a
+-- supported reading to the shared call ledger.
+CREATE TABLE IF NOT EXISTS pavelhala_article_readings (
+    reading_key TEXT PRIMARY KEY,
+    article_id TEXT NOT NULL,
+    article_date TEXT NOT NULL,
+    sentence_index INTEGER NOT NULL,
+    subject TEXT NOT NULL,
+    subject_kind TEXT NOT NULL,
+    direction TEXT NOT NULL CHECK (direction IN ('bullish', 'bearish', 'neutral', 'mixed')),
+    reading_kind TEXT NOT NULL CHECK (reading_kind IN ('explicit_stance', 'model_reading', 'forecast', 'risk_assessment')),
+    claim_timing TEXT NOT NULL CHECK (claim_timing IN ('current', 'reported', 'retrospective', 'forward', 'conditional')),
+    horizon_text TEXT NOT NULL DEFAULT '',
+    evidence_text TEXT NOT NULL,
+    parser_version TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_pavelhala_article_readings_date
+    ON pavelhala_article_readings(article_date, subject, direction);
+CREATE INDEX IF NOT EXISTS idx_pavelhala_article_readings_article
+    ON pavelhala_article_readings(article_id);

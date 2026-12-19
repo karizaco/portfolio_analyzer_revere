@@ -4,7 +4,7 @@
     "application_id": 0,
     "user_version": 0
   },
-  "schema_sha256": "d455686945f740be82c6472fbf74b924e233b55f8c6b817fae52e7441b581f19",
+  "schema_sha256": "53fe0ac3215efbbbfc1effac13bc55e77b01e0a7b8e451b2ec2b0031e7041386",
   "sqlite_sequence": {
     "asym_articles": 42,
     "asym_frames": 192,
@@ -48,6 +48,7 @@
     "oconnell_readings": 0,
     "oconnell_setups": 6,
     "oconnell_snapshots": 887,
+    "pavelhala_research_runs": 2,
     "rdt_live_trades": 154,
     "regime_book_days": 128,
     "sam_swing_trades": 98,
@@ -357,6 +358,21 @@
       "file": "oconnell_snapshots.jsonl",
       "rows": 229,
       "sha256": "28cccb087f7ca378dab1e8a0a649df9cb289c59a4760d6610d81e88c7307ea9a"
+    },
+    "pavelhala_article_readings": {
+      "file": "pavelhala_article_readings.jsonl",
+      "rows": 16,
+      "sha256": "df6b9746a94531aacd7a4a61459c3e7ec9559d3bc41270677c960857010b4a97"
+    },
+    "pavelhala_articles": {
+      "file": "pavelhala_articles.jsonl",
+      "rows": 79,
+      "sha256": "5f46ef94f82c107f47a715af18a17111b5a3044e8edad5becad7011c3010590d"
+    },
+    "pavelhala_research_runs": {
+      "file": "pavelhala_research_runs.jsonl",
+      "rows": 2,
+      "sha256": "3e64f6faf07aa753abf496af0a3e066f8d67a87bd19e9e657544fe7b53066c4e"
     },
     "podcast_claims": {
       "file": "podcast_claims.jsonl",

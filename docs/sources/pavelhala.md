@@ -21,9 +21,21 @@ articles missing from a later listing are retained in the archive.
 
 The importer writes to the derived store. Its source tables are declared in
 `data/db/schema_derived.sql` and recorded under `data/derived/` after a production import is exported.
-The article source is catalogued for evidence, but its prose is not yet projected into calls. Tickers
-and macro subjects often appear in chart images or historical reviews, so article mentions need a
-source-specific extraction audit before they can enter the shared call ledger.
+When public article text is fetched, `src/pavelhala/articleReadings.js` extracts explicit author
+stances, stated model readings, forward forecasts and risk assessments into
+`pavelhala_article_readings`. Each row retains its complete source sentence, subject label, direction,
+claim timing, reading kind and parser version. Subjects are plain labels such as `Gold`, `Markets` and
+`S&P 500`; the extractor does not invent proxy tickers. These interpretations are evidence-only and
+do not enter the shared call ledger or consensus scoring.
+
+On 2026-12-19, the production import fetched all 79 listed articles across five pages, with 79 detail
+responses, zero errors, 58 public premium gates, and 288 embedded chart images omitted. The run was
+complete and not truncated. Parser version 2 emitted 16 reading rows across 14 articles. Manual review
+found 16/16 rows supported by their cited sentences. The review removed question-based, hypothetical
+and near-miss signals, and corrected a stale-signal ordering problem from the first parser version.
+This is observed candidate precision for the imported public excerpts only. Recall and channel-wide
+quality are not measured. Focused tests cover these edge cases, negation, conditional forecasts,
+retrospective holdings and subject scope.
 
 ## YouTube and transcripts
 
@@ -48,7 +60,7 @@ this channel; annotate a representative sample before citing its precision or sc
 | layer | implementation |
 | --- | --- |
 | research identity and public API | `src/pavelhala/source.js`, `src/pavelhala/client.js` |
-| article import and run audit | `src/pavelhala/store.js`, `tools/fetchPavelHalaResearch.js` |
+| article import, readings and run audit | `src/pavelhala/store.js`, `src/pavelhala/articleReadings.js`, `tools/fetchPavelHalaResearch.js` |
 | YouTube identity, transcript defaults and English signal profile | `src/pavelhala/channel.js`, `src/pavelhala/signalExtractor.js`, `src/sources/channels.js` |
 | source family and transcript ledger entry | `src/sources/registry.js` |
 | derived schema | `data/db/schema_derived.sql`, `src/db/derivedStore.js` |

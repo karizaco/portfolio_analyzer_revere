@@ -349,6 +349,24 @@
  },
  {
   "type": "table",
+  "name": "pavelhala_article_readings",
+  "tbl_name": "pavelhala_article_readings",
+  "sql": "CREATE TABLE pavelhala_article_readings (\r\n    reading_key TEXT PRIMARY KEY,\r\n    article_id TEXT NOT NULL,\r\n    article_date TEXT NOT NULL,\r\n    sentence_index INTEGER NOT NULL,\r\n    subject TEXT NOT NULL,\r\n    subject_kind TEXT NOT NULL,\r\n    direction TEXT NOT NULL CHECK (direction IN ('bullish', 'bearish', 'neutral', 'mixed')),\r\n    reading_kind TEXT NOT NULL CHECK (reading_kind IN ('explicit_stance', 'model_reading', 'forecast', 'risk_assessment')),\r\n    claim_timing TEXT NOT NULL CHECK (claim_timing IN ('current', 'reported', 'retrospective', 'forward', 'conditional')),\r\n    horizon_text TEXT NOT NULL DEFAULT '',\r\n    evidence_text TEXT NOT NULL,\r\n    parser_version TEXT NOT NULL,\r\n    created_at TEXT NOT NULL DEFAULT (datetime('now'))\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "pavelhala_articles",
+  "tbl_name": "pavelhala_articles",
+  "sql": "CREATE TABLE pavelhala_articles (\r\n    article_id TEXT PRIMARY KEY,\r\n    date TEXT NOT NULL,\r\n    title TEXT NOT NULL,\r\n    slug TEXT NOT NULL,\r\n    article_url TEXT NOT NULL,\r\n    description TEXT NOT NULL DEFAULT '',\r\n    tags_json TEXT NOT NULL DEFAULT '{}',\r\n    public_text TEXT NOT NULL DEFAULT '',\r\n    text_sha256 TEXT NOT NULL DEFAULT '',\r\n    detail_status TEXT NOT NULL DEFAULT 'not_fetched',\r\n    access_status TEXT NOT NULL DEFAULT 'not_fetched',\r\n    paywall_gate INTEGER NOT NULL DEFAULT 0,\r\n    chart_image_count INTEGER NOT NULL DEFAULT 0,\r\n    image_alt_json TEXT NOT NULL DEFAULT '[]',\r\n    detail_error TEXT NOT NULL DEFAULT '',\r\n    listing_page INTEGER NOT NULL DEFAULT 0,\r\n    first_seen_run_id INTEGER NOT NULL,\r\n    last_seen_run_id INTEGER NOT NULL,\r\n    fetched_at TEXT NOT NULL,\r\n    parser_version TEXT NOT NULL\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "pavelhala_research_runs",
+  "tbl_name": "pavelhala_research_runs",
+  "sql": "CREATE TABLE pavelhala_research_runs (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    started_at TEXT NOT NULL,\r\n    completed_at TEXT NOT NULL DEFAULT '',\r\n    status TEXT NOT NULL DEFAULT 'running',\r\n    pages_fetched INTEGER NOT NULL DEFAULT 0,\r\n    articles_listed INTEGER NOT NULL DEFAULT 0,\r\n    articles_saved INTEGER NOT NULL DEFAULT 0,\r\n    details_fetched INTEGER NOT NULL DEFAULT 0,\r\n    details_failed INTEGER NOT NULL DEFAULT 0,\r\n    readings_extracted INTEGER NOT NULL DEFAULT 0,\r\n    last_page INTEGER NOT NULL DEFAULT 0,\r\n    truncated INTEGER NOT NULL DEFAULT 0,\r\n    error_text TEXT NOT NULL DEFAULT '',\r\n    parser_version TEXT NOT NULL\r\n)"
+ },
+ {
+  "type": "table",
   "name": "podcast_claims",
   "tbl_name": "podcast_claims",
   "sql": "CREATE TABLE podcast_claims (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    parser_version TEXT NOT NULL,\n    show_key TEXT NOT NULL,\n    episode_guid TEXT NOT NULL DEFAULT '',\n    episode_id TEXT NOT NULL DEFAULT '',\n    call_date TEXT NOT NULL DEFAULT '',\n    ticker TEXT NOT NULL DEFAULT '',\n    direction TEXT NOT NULL DEFAULT '',\n    action TEXT NOT NULL DEFAULT '',\n    confidence REAL,\n    claim_kind TEXT NOT NULL DEFAULT 'forward',\n    person TEXT NOT NULL DEFAULT '',\n    evidence_text TEXT NOT NULL DEFAULT '',\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\n    UNIQUE(show_key, episode_guid, ticker, direction, action, evidence_text, parser_version)\n)"
@@ -1018,6 +1036,30 @@
   "name": "idx_oconnell_setups_ticker",
   "tbl_name": "oconnell_setups",
   "sql": "CREATE INDEX idx_oconnell_setups_ticker ON oconnell_setups(ticker)"
+ },
+ {
+  "type": "index",
+  "name": "idx_pavelhala_article_readings_article",
+  "tbl_name": "pavelhala_article_readings",
+  "sql": "CREATE INDEX idx_pavelhala_article_readings_article\r\n    ON pavelhala_article_readings(article_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_pavelhala_article_readings_date",
+  "tbl_name": "pavelhala_article_readings",
+  "sql": "CREATE INDEX idx_pavelhala_article_readings_date\r\n    ON pavelhala_article_readings(article_date, subject, direction)"
+ },
+ {
+  "type": "index",
+  "name": "idx_pavelhala_articles_date",
+  "tbl_name": "pavelhala_articles",
+  "sql": "CREATE INDEX idx_pavelhala_articles_date\r\n    ON pavelhala_articles(date, article_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_pavelhala_articles_detail",
+  "tbl_name": "pavelhala_articles",
+  "sql": "CREATE INDEX idx_pavelhala_articles_detail\r\n    ON pavelhala_articles(detail_status, date)"
  },
  {
   "type": "index",

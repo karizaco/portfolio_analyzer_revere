@@ -59,6 +59,8 @@ async function requestData(payload, options = {}) {
     headers: {
       'content-type': 'application/json',
       accept: 'application/json',
+      origin: 'https://app.spreadcharts.com',
+      referer: 'https://app.spreadcharts.com/research',
       'user-agent': USER_AGENT,
     },
     body: JSON.stringify(payload),
@@ -69,7 +71,9 @@ async function requestData(payload, options = {}) {
   }
   const contentType = response.headers && response.headers.get
     ? String(response.headers.get('content-type') || '').toLowerCase() : '';
-  if (contentType && !contentType.includes('application/json')) {
+  // SpreadCharts currently labels its JSON API response as text/html.
+  // Accept that known response type, then validate the JSON shape below.
+  if (contentType && !contentType.includes('application/json') && !contentType.includes('text/html')) {
     throw new Error(`SpreadCharts returned ${contentType}, expected JSON`);
   }
   const text = await readBoundedBody(response, options.maxResponseBytes || MAX_RESPONSE_BYTES);
@@ -77,7 +81,7 @@ async function requestData(payload, options = {}) {
   try {
     json = JSON.parse(text);
   } catch (_) {
-    throw new Error('SpreadCharts returned invalid JSON');
+    throw new Error(`SpreadCharts returned invalid JSON (${contentType || 'unknown content type'})`);
   }
   if (json.check !== true || !json.data || typeof json.data !== 'object') {
     throw new Error('SpreadCharts API response did not contain the expected public data');

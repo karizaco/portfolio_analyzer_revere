@@ -3,6 +3,7 @@
 const path = require('node:path');
 const { openCatalog } = require('../src/db/catalog');
 const { fetchResearchArticle, fetchResearchPage } = require('../src/pavelhala/client');
+const { extractArticleReadings } = require('../src/pavelhala/articleReadings');
 const { PARSER_VERSION, RESEARCH_URL, SOURCE_ID } = require('../src/pavelhala/source');
 const {
   beginResearchRun,
@@ -59,6 +60,7 @@ async function collectResearch(options = {}) {
     articles_saved: 0,
     details_fetched: 0,
     details_failed: 0,
+    readings_extracted: 0,
     paywalled: 0,
     charts_omitted: 0,
     truncated: false,
@@ -107,7 +109,9 @@ async function collectResearch(options = {}) {
             listing_page: page,
             detail_status: detail.access_status,
           };
+          article.readings = extractArticleReadings(article);
           summary.details_fetched += 1;
+          summary.readings_extracted += article.readings.length;
           if (detail.access_status === 'paywalled') summary.paywalled += 1;
           summary.charts_omitted += detail.chart_image_count;
         } catch (error) {
@@ -138,7 +142,7 @@ async function main() {
   const articleLimit = boundedInteger('--article-limit', MAX_ARTICLES, MAX_ARTICLES);
   let db = null;
   let runId = null;
-  const runStats = { pages_fetched: 0, articles_listed: 0, articles_saved: 0, details_fetched: 0, details_failed: 0, last_page: 0, truncated: false };
+  const runStats = { pages_fetched: 0, articles_listed: 0, articles_saved: 0, details_fetched: 0, details_failed: 0, readings_extracted: 0, last_page: 0, truncated: false };
 
   try {
     if (!dryRun) {
@@ -164,7 +168,7 @@ async function main() {
     }
     if (argv.includes('--json')) console.log(JSON.stringify(summary, null, 2));
     else {
-      console.log(`pavelhala articles=${summary.articles_saved} pages=${summary.pages_fetched} details=${summary.details_fetched} detail_errors=${summary.details_failed} paywalled=${summary.paywalled} chart_images_omitted=${summary.charts_omitted}`);
+      console.log(`pavelhala articles=${summary.articles_saved} pages=${summary.pages_fetched} details=${summary.details_fetched} readings=${summary.readings_extracted} detail_errors=${summary.details_failed} paywalled=${summary.paywalled} chart_images_omitted=${summary.charts_omitted}`);
       if (summary.truncated) console.log('(run reached an import limit; rerun with a higher limit to continue)');
       if (dryRun) console.log('(dry-run: nothing written)');
     }

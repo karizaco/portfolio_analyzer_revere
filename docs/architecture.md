@@ -68,7 +68,7 @@ has one writer: `docs/infra/data-layout.md`, and the one-time steps on the other
 | Lance Breitstein | paid course corpus (daily report cards) | `src/lancebreitstein/` | `docs/sources/lancebreitstein.md`, `docs/lancebreitstein-source-plan.md` |
 | Sam Swing Trades | a published trade table | `src/samSwingTrades/` | `docs/sam-swing-trades-source.md` |
 | Ivanhoff Trades | one published multi-sheet closed-trade workbook | `src/ivanhoff/`, `tools/fetchIvanhoff.js` | `docs/sources/ivanhoff.md` |
-| Pavel Hala / SpreadCharts | public research articles and a YouTube transcript channel | `src/pavelhala/`, `tools/fetchPavelHalaResearch.js` | `docs/sources/pavelhala.md` |
+| Pavel Hala / SpreadCharts | public research articles with evidence-only readings, and a YouTube transcript channel | `src/pavelhala/`, `tools/fetchPavelHalaResearch.js` | `docs/sources/pavelhala.md` |
 
 ## The shared layers
 

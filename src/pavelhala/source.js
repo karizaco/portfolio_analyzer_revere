@@ -8,7 +8,7 @@ const PERSON = 'pavelhala';
 const RESEARCH_URL = 'https://app.spreadcharts.com/research';
 const API_URL = 'https://app.spreadcharts.com/api';
 const LANGUAGE = 'en';
-const PARSER_VERSION = 'pavelhala-research-1';
+const PARSER_VERSION = 'pavelhala-research-2';
 
 module.exports = {
   API_URL,

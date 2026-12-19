@@ -32,6 +32,7 @@ when a tracked doc is missing from this page.
 | `docs/infra/signal-extraction.md` | the shared transcript extractor: runs, roles, confidence, the tables |
 | `docs/infra/confirmed-names.md` | the confirmed spoken-names table and its audits |
 | `docs/infra/channel-registry.md` | registering a channel in one place |
+| `docs/infra/source-onboarding.md` | a checklist for adding, measuring and operating a data source |
 | `docs/media-roots.md` | configuring the media folders per machine (`media_roots.json`) |
 
 ## OCR — `docs/ocr/`

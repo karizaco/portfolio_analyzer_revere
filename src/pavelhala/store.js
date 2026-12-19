@@ -2,6 +2,7 @@
 
 const { ensureDerivedTable } = require('../db/derivedStore');
 const { PARSER_VERSION, RESEARCH_URL } = require('./source');
+const { extractArticleReadings } = require('./articleReadings');
 
 const RUN_SCHEMA = `CREATE TABLE IF NOT EXISTS pavelhala_research_runs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -13,6 +14,7 @@ const RUN_SCHEMA = `CREATE TABLE IF NOT EXISTS pavelhala_research_runs (
   articles_saved INTEGER NOT NULL DEFAULT 0,
   details_fetched INTEGER NOT NULL DEFAULT 0,
   details_failed INTEGER NOT NULL DEFAULT 0,
+  readings_extracted INTEGER NOT NULL DEFAULT 0,
   last_page INTEGER NOT NULL DEFAULT 0,
   truncated INTEGER NOT NULL DEFAULT 0,
   error_text TEXT NOT NULL DEFAULT '',
@@ -49,9 +51,35 @@ CREATE INDEX IF NOT EXISTS idx_pavelhala_articles_date
 CREATE INDEX IF NOT EXISTS idx_pavelhala_articles_detail
   ON pavelhala_articles(detail_status, date);`;
 
+const READINGS_SCHEMA = `CREATE TABLE IF NOT EXISTS pavelhala_article_readings (
+  reading_key TEXT PRIMARY KEY,
+  article_id TEXT NOT NULL,
+  article_date TEXT NOT NULL,
+  sentence_index INTEGER NOT NULL,
+  subject TEXT NOT NULL,
+  subject_kind TEXT NOT NULL,
+  direction TEXT NOT NULL CHECK (direction IN ('bullish', 'bearish', 'neutral', 'mixed')),
+  reading_kind TEXT NOT NULL CHECK (reading_kind IN ('explicit_stance', 'model_reading', 'forecast', 'risk_assessment')),
+  claim_timing TEXT NOT NULL CHECK (claim_timing IN ('current', 'reported', 'retrospective', 'forward', 'conditional')),
+  horizon_text TEXT NOT NULL DEFAULT '',
+  evidence_text TEXT NOT NULL,
+  parser_version TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_pavelhala_article_readings_date
+  ON pavelhala_article_readings(article_date, subject, direction);
+CREATE INDEX IF NOT EXISTS idx_pavelhala_article_readings_article
+  ON pavelhala_article_readings(article_id);`;
+
 function ensureSchema(db) {
   const home = ensureDerivedTable(db, 'pavelhala_research_runs', RUN_SCHEMA);
+  const runColumns = db.prepare(`PRAGMA ${home}.table_info(pavelhala_research_runs)`).all();
+  if (!runColumns.some((column) => column.name === 'readings_extracted')) {
+    db.exec(`ALTER TABLE ${scope(home)}pavelhala_research_runs
+      ADD COLUMN readings_extracted INTEGER NOT NULL DEFAULT 0`);
+  }
   ensureDerivedTable(db, 'pavelhala_articles', ARTICLE_SCHEMA);
+  ensureDerivedTable(db, 'pavelhala_article_readings', READINGS_SCHEMA);
   return home;
 }
 
@@ -75,6 +103,7 @@ function beginResearchRun(db, startedAt = new Date().toISOString()) {
 function saveResearchPage(db, pageArticles, runId, fetchedAt = new Date().toISOString()) {
   const home = ensureSchema(db);
   const table = `${scope(home)}pavelhala_articles`;
+  const readingsTable = `${scope(home)}pavelhala_article_readings`;
   const upsert = db.prepare(`
     INSERT INTO ${table} (
       article_id, date, title, slug, article_url, description, tags_json,
@@ -116,14 +145,25 @@ function saveResearchPage(db, pageArticles, runId, fetchedAt = new Date().toISOS
       fetched_at = excluded.fetched_at,
       parser_version = excluded.parser_version
   `);
+  const deleteReadings = db.prepare(`DELETE FROM ${readingsTable} WHERE article_id = ?`);
+  const insertReading = db.prepare(`
+    INSERT INTO ${readingsTable} (
+      reading_key, article_id, article_date, sentence_index, subject, subject_kind,
+      direction, reading_kind, claim_timing, horizon_text, evidence_text, parser_version
+    ) VALUES (
+      @reading_key, @article_id, @article_date, @sentence_index, @subject, @subject_kind,
+      @direction, @reading_kind, @claim_timing, @horizon_text, @evidence_text, @parser_version
+    )
+  `);
 
   db.exec('BEGIN IMMEDIATE');
   try {
     for (const article of pageArticles || []) {
+      const { readings: suppliedReadings, ...articleRow } = article;
       const detailStatus = ['public', 'paywalled', 'error'].includes(article.detail_status)
         ? article.detail_status : 'not_fetched';
       upsert.run({
-        ...article,
+        ...articleRow,
         article_url: articleUrl(article.article_id, article.slug),
         public_text: article.public_text || '',
         text_sha256: article.text_sha256 || '',
@@ -137,6 +177,11 @@ function saveResearchPage(db, pageArticles, runId, fetchedAt = new Date().toISOS
         fetched_at: fetchedAt,
         parser_version: PARSER_VERSION,
       });
+      if (detailStatus === 'public' || detailStatus === 'paywalled') {
+        deleteReadings.run(article.article_id);
+        const readings = Array.isArray(suppliedReadings) ? suppliedReadings : extractArticleReadings(article);
+        for (const reading of readings) insertReading.run(reading);
+      }
     }
     db.exec('COMMIT');
   } catch (error) {
@@ -157,6 +202,7 @@ function finishResearchRun(db, runId, result) {
       articles_saved = @articles_saved,
       details_fetched = @details_fetched,
       details_failed = @details_failed,
+      readings_extracted = @readings_extracted,
       last_page = @last_page,
       truncated = @truncated,
       error_text = @error_text
@@ -170,6 +216,7 @@ function finishResearchRun(db, runId, result) {
     articles_saved: Number(result.articles_saved || 0),
     details_fetched: Number(result.details_fetched || 0),
     details_failed: Number(result.details_failed || 0),
+    readings_extracted: Number(result.readings_extracted || 0),
     last_page: Number(result.last_page || 0),
     truncated: result.truncated ? 1 : 0,
     error_text: String(result.error_text || '').slice(0, 2000),
@@ -179,6 +226,7 @@ function finishResearchRun(db, runId, result) {
 module.exports = {
   RUN_SCHEMA,
   ARTICLE_SCHEMA,
+  READINGS_SCHEMA,
   articleUrl,
   beginResearchRun,
   ensureSchema,
