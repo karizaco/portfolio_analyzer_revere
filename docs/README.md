@@ -97,6 +97,7 @@ when a tracked doc is missing from this page.
 | `docs/lancebreitstein-source-plan.md` | the Lance Breitstein plan and measurements |
 | `docs/sam-swing-trades-source.md` | Sam Swing Trades |
 | `docs/sources/ivanhoff.md` | Ivanhoff's published multi-sheet trade workbook |
+| `docs/sources/pavelhala.md` | Pavel Hala's SpreadCharts Research archive and YouTube channel |
 
 ## Analysis and dashboards
 

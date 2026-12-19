@@ -104,6 +104,14 @@
 - `tools/fetchIvanhoff.js` — `--dry-run`, `--json`, `--sheet` and `--limit` importer CLI
 - `test/ivanhoff.test.js` — workbook discovery/fetch, parser, storage idempotency and ledger adapter tests
 
+### Pavel Hala / SpreadCharts
+- `src/pavelhala/source.js` / `client.js` — author identity, public paginated API, article detail parsing and premium-gate handling
+- `src/pavelhala/store.js` — idempotent article archive and research run audit tables
+- `src/pavelhala/channel.js` — `@spreadcharts` YouTube identity and English transcript defaults
+- `src/pavelhala/signalExtractor.js` / `tools/extractPavelHalaSignals.js` — English transcript profile and source-specific signal runner
+- `tools/fetchPavelHalaResearch.js` — article importer; metadata by default, public text with `--include-details`
+- `src/sources/channels.js` / `src/sources/registry.js` — generated channel registration and transcript source family
+
 ### The shared transcript runner
 - `src/transcript/extractRunner.js` — the ONE runner behind every source's extractor: register the transcripts on disk, select the videos, read the segments, extract, and **always** replace a video's rows. Two defects came from the copies it replaced: a video whose calls went to zero kept its old rows, and a quarantined video's rows were never cleared at all.
 

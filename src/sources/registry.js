@@ -78,7 +78,7 @@ const { CLAIM_KIND_MAP: IVANHOFF_CLAIM_KINDS } = require('../ivanhoff/claims');
  * exact thing the family rule exists to prevent.
  */
 
-const PARSER_VERSION = 'source-registry-2';
+const PARSER_VERSION = 'source-registry-3';
 
 /**
  * The independence families.
@@ -146,6 +146,10 @@ const FAMILIES = {
   ivanhoff: {
     label: 'Ivanhoff Trades',
     reason: 'STATED: one person, one published trade workbook. The year tabs are parts of the same author record, not independent voices.',
+  },
+  pavelhala: {
+    label: 'Pavel Hala / SpreadCharts',
+    reason: 'STATED by the user as one author across SpreadCharts Research and @spreadcharts; the public archive also has an exact title/date overlap with the YouTube channel.',
   },
   x: {
     label: 'X accounts',
@@ -273,6 +277,11 @@ const SOURCES = {
     adapter: 'ivanhoff', table: 'ivanhoff_trade_legs', channel: '',
     claimKinds: IVANHOFF_CLAIM_KINDS,
     note: 'One published workbook with year tabs. Dated, directionally resolved entries map from reported_trade to reported; exits and results remain source evidence and do not determine the call.',
+  },
+  'transcript:spreadcharts': {
+    family: 'pavelhala', label: 'SpreadCharts / Pavel Hala (YouTube)', platform: 'youtube', person: 'pavelhala',
+    adapter: 'transcript', table: 'trade_signals', channel: 'spreadcharts',
+    note: 'Secondary source for the primary SpreadCharts Research archive. Research articles are catalogued separately; only YouTube transcript signals enter the call ledger until article claim extraction is measured.',
   },
     'x:keithmccullough': {
     family: 'mccullough', label: 'Keith McCullough (X)', platform: 'x', person: 'mccullough',

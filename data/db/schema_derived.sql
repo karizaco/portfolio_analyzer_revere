@@ -2621,3 +2621,49 @@ CREATE TABLE IF NOT EXISTS lanceb_video_dates (
     reader_version TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'current'   -- current | stale
 );
+
+-- Pavel Hala's public SpreadCharts research archive. The article body is
+-- plain public text only; chart image payloads and anything after the
+-- premium continuation gate are not stored.
+CREATE TABLE IF NOT EXISTS pavelhala_research_runs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    started_at TEXT NOT NULL,
+    completed_at TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'running',
+    pages_fetched INTEGER NOT NULL DEFAULT 0,
+    articles_listed INTEGER NOT NULL DEFAULT 0,
+    articles_saved INTEGER NOT NULL DEFAULT 0,
+    details_fetched INTEGER NOT NULL DEFAULT 0,
+    details_failed INTEGER NOT NULL DEFAULT 0,
+    last_page INTEGER NOT NULL DEFAULT 0,
+    truncated INTEGER NOT NULL DEFAULT 0,
+    error_text TEXT NOT NULL DEFAULT '',
+    parser_version TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS pavelhala_articles (
+    article_id TEXT PRIMARY KEY,
+    date TEXT NOT NULL,
+    title TEXT NOT NULL,
+    slug TEXT NOT NULL,
+    article_url TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    tags_json TEXT NOT NULL DEFAULT '{}',
+    public_text TEXT NOT NULL DEFAULT '',
+    text_sha256 TEXT NOT NULL DEFAULT '',
+    detail_status TEXT NOT NULL DEFAULT 'not_fetched',
+    access_status TEXT NOT NULL DEFAULT 'not_fetched',
+    paywall_gate INTEGER NOT NULL DEFAULT 0,
+    chart_image_count INTEGER NOT NULL DEFAULT 0,
+    image_alt_json TEXT NOT NULL DEFAULT '[]',
+    detail_error TEXT NOT NULL DEFAULT '',
+    listing_page INTEGER NOT NULL DEFAULT 0,
+    first_seen_run_id INTEGER NOT NULL,
+    last_seen_run_id INTEGER NOT NULL,
+    fetched_at TEXT NOT NULL,
+    parser_version TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_pavelhala_articles_date
+    ON pavelhala_articles(date, article_id);
+CREATE INDEX IF NOT EXISTS idx_pavelhala_articles_detail
+    ON pavelhala_articles(detail_status, date);

@@ -41,6 +41,7 @@ const KRYPTOSPACE = require('../kryptospace/channel');
 const HEDGEYE = require('../hedgeye/channel');
 const TELEGRAM = require('../telegram/channel');
 const TRADECZ = require('../tradecz/channel');
+const PAVELHALA = require('../pavelhala/channel');
 
 /**
  * The listings of a channel, as a list.
@@ -169,6 +170,16 @@ const CHANNELS = {
     transcript: HEDGEYE.TRANSCRIPT_DEFAULTS,
     infer: HEDGEYE.channelFromSourceUrl,
     note: 'Keith McCullough\'s firm. Measured 2026-12-15: 4,059 videos on /videos (2013-07-23..2026-12-12), 73 livestreams on /streams (oldest 2014-10-17), and English auto-captions (`en`, `en-orig`) on 7 of 7 sampled videos from 2013 to 2026. The SAME episodes as the podcast feed, so the same person and the same family.',
+  },
+  spreadcharts: {
+    channel: PAVELHALA.PAVELHALA_CHANNEL,
+    handle: PAVELHALA.PAVELHALA_HANDLE,
+    platform: 'youtube',
+    sourceUrls: toUrlList(PAVELHALA.PAVELHALA_SOURCE_URLS),
+    transcript: PAVELHALA.TRANSCRIPT_DEFAULTS,
+    inferPatterns: ['@spreadcharts'],
+    infer: PAVELHALA.channelFromSourceUrl,
+    note: 'Pavel Hala’s secondary YouTube source. His primary source is SpreadCharts Research; both belong to one author family.',
   },
   telegram: {
     channel: TELEGRAM.CHANEL_HANDLES ? 'telegram' : 'telegram',

@@ -180,6 +180,23 @@
     ],
     "note": "Keith McCullough's firm. Measured 2026-12-15: 4,059 videos on /videos (2013-07-23..2026-12-12), 73 livestreams on /streams (oldest 2014-10-17), and English auto-captions (`en`, `en-orig`) on 7 of 7 sampled videos from 2013 to 2026. The SAME episodes as the podcast feed, so the same person and the same family."
   },
+  "spreadcharts": {
+    "channel": "spreadcharts",
+    "handle": "@spreadcharts",
+    "platform": "youtube",
+    "sourceUrls": [
+      "https://www.youtube.com/@spreadcharts/videos"
+    ],
+    "transcript": {
+      "subLangs": "en-orig,en",
+      "sttLanguage": "en",
+      "vttSuffix": "spreadcharts"
+    },
+    "inferPatterns": [
+      "@spreadcharts"
+    ],
+    "note": "Pavel Hala’s secondary YouTube source. His primary source is SpreadCharts Research; both belong to one author family."
+  },
   "telegram": {
     "channel": "telegram",
     "handle": "",
