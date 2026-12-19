@@ -21,6 +21,7 @@ const ADAPTERS = {
   komar: require('./komar').readKomarCalls,
   martinlukkt: require('./martinlukkt').readMartinLukktCalls,
   oconnell: require('./oconnell').readOconnellCalls,
+  ivanhoff: require('../../ivanhoff/adapter').readIvanhoffCalls,
   x: require('./x').readXCalls,
 };
 

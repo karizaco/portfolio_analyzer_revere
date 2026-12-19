@@ -257,6 +257,10 @@ data/video_pipeline/sheets_asym/
 data/asym_sector_outcomes.csv
 data/asym_sector_outcome_summary.json
 
+# Ivanhoff's public workbook CSVs are regenerable from the published URL.
+# The normalized trade legs and sheet metadata are the derived record.
+data/ivanhoff/
+
 # The O'Connell source. The rule is the OPPOSITE of the other sources, and
 # the reason is the corpus: the newsletter is PAID and its PDFs live OUTSIDE
 # this repository, so a fresh clone cannot re-derive a single record from

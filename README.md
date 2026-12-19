@@ -7,7 +7,8 @@ call, and scores the calls against the market and against the same call on SPY.
 It began as OCR of two YouTube channels: Qullamaggie's chart-stream overlay and Revere's whiteboard.
 It has since grown into transcript sources (Sevcik, T3Live, Benzinga, FundedMind, MartinLukkt, TradeCZ,
 KryptoSpace and other podcasts), post sources (X, Discord traders, Telegram, StockTwits, eToro) and
-document sources (AsymTrading, Seeking Alpha, O'Connell, Komar, Lance Breitstein). A cross-source
+document sources (AsymTrading, Seeking Alpha, O'Connell, Komar, Lance Breitstein), and a published
+multi-sheet trade workbook (Ivanhoff). A cross-source
 consensus ledger and a unified positions desk put them side by side.
 
 - **How it fits together**: `docs/architecture.md`
@@ -34,7 +35,8 @@ The tooling is Windows-first (Git Bash, PowerShell helpers).
 ## Everyday use
 
 - **A source's pipeline**: each source has npm scripts named after it (`npm run sevcik:...`,
-  `npm run benzinga:...`, `npm run komar:...`, `npm run x:help`), described in its doc under
+  `npm run benzinga:...`, `npm run komar:...`, `npm run ivanhoff:fetch:dry`, `npm run x:help`),
+  described in its doc under
   `docs/sources/`.
 - **Catalog a YouTube channel**:
   `node tools/runWhiteboardWorker.js catalog --channel <name> --source-url <url>`.
@@ -57,6 +59,7 @@ The tooling is Windows-first (Git Bash, PowerShell helpers).
 | `data/video_pipeline/state.sqlite` | the catalog (tracked) |
 | `data/derived/` | the record of the interpretations; `derived.sqlite` is built from it |
 | `data/video_pipeline/transcripts/`, `data/x_pipeline/archive/`, `data/seekingalpha/`, `data/discord_pipeline/raw/` | tracked text records |
+| `data/ivanhoff/` | ignored, regenerable raw CSV snapshots; normalized rows are in the derived record |
 | `config/` | lexicons, OCR confusion tables, confirmed names, `channels.json` |
 | `docs/` | everything else (`docs/README.md`) |
 

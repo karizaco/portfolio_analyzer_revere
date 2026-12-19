@@ -133,6 +133,18 @@
  },
  {
   "type": "table",
+  "name": "ivanhoff_sheet_runs",
+  "tbl_name": "ivanhoff_sheet_runs",
+  "sql": "CREATE TABLE ivanhoff_sheet_runs (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    sheet_name TEXT NOT NULL UNIQUE,\r\n    sheet_gid TEXT NOT NULL,\r\n    sheet_kind TEXT NOT NULL DEFAULT 'trades',\r\n    source_url TEXT NOT NULL,\r\n    csv_url TEXT NOT NULL,\r\n    raw_path TEXT NOT NULL DEFAULT '',\r\n    csv_sha256 TEXT NOT NULL,\r\n    file_bytes INTEGER NOT NULL DEFAULT 0,\r\n    row_count INTEGER NOT NULL DEFAULT 0,\r\n    parsed_count INTEGER NOT NULL DEFAULT 0,\r\n    rejected_count INTEGER NOT NULL DEFAULT 0,\r\n    warnings_json TEXT NOT NULL DEFAULT '[]',\r\n    first_date TEXT NOT NULL DEFAULT '',\r\n    last_date TEXT NOT NULL DEFAULT '',\r\n    fetched_at TEXT NOT NULL,\r\n    parser_version TEXT NOT NULL\r\n)"
+ },
+ {
+  "type": "table",
+  "name": "ivanhoff_trade_legs",
+  "tbl_name": "ivanhoff_trade_legs",
+  "sql": "CREATE TABLE ivanhoff_trade_legs (\r\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    row_key TEXT NOT NULL UNIQUE,\r\n    sheet_name TEXT NOT NULL,\r\n    sheet_gid TEXT NOT NULL,\r\n    source_row INTEGER NOT NULL,\r\n    raw_symbol TEXT NOT NULL,\r\n    ticker TEXT NOT NULL DEFAULT '',\r\n    instrument_kind TEXT NOT NULL DEFAULT 'unknown',\r\n    option_type TEXT NOT NULL DEFAULT '',\r\n    contract_text TEXT NOT NULL DEFAULT '',\r\n    expiry_text TEXT NOT NULL DEFAULT '',\r\n    strike_low REAL,\r\n    strike_high REAL,\r\n    entry_price REAL,\r\n    entry_price_raw TEXT NOT NULL DEFAULT '',\r\n    entry_date TEXT NOT NULL DEFAULT '',\r\n    entry_date_raw TEXT NOT NULL DEFAULT '',\r\n    exit_price REAL,\r\n    exit_price_raw TEXT NOT NULL DEFAULT '',\r\n    exit_date TEXT NOT NULL DEFAULT '',\r\n    exit_date_raw TEXT NOT NULL DEFAULT '',\r\n    result_pct REAL,\r\n    result_raw TEXT NOT NULL DEFAULT '',\r\n    comments TEXT NOT NULL DEFAULT '',\r\n    direction TEXT NOT NULL DEFAULT '',\r\n    parse_status TEXT NOT NULL DEFAULT 'ok',\r\n    parse_warnings_json TEXT NOT NULL DEFAULT '[]',\r\n    evidence_text TEXT NOT NULL DEFAULT '',\r\n    source_url TEXT NOT NULL DEFAULT '',\r\n    parser_version TEXT NOT NULL,\r\n    fetched_at TEXT NOT NULL,\r\n    created_at TEXT NOT NULL DEFAULT (datetime('now'))\r\n)"
+ },
+ {
+  "type": "table",
   "name": "komar_deck_notes",
   "tbl_name": "komar_deck_notes",
   "sql": "CREATE TABLE komar_deck_notes (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    doc_id TEXT NOT NULL,\n    page INTEGER NOT NULL DEFAULT 0,\n    heading TEXT NOT NULL DEFAULT '',\n    body_text TEXT NOT NULL DEFAULT '',\n    -- Open | Closed | Journaled (where present)\n    trade_state TEXT NOT NULL DEFAULT '',\n    -- parsed from \"4.5 stars\"\n    stars REAL,\n    -- A/B/C trade where present\n    trade_grade TEXT NOT NULL DEFAULT '',\n    quick_checklist_json TEXT NOT NULL DEFAULT '[]',\n    parser_version TEXT NOT NULL,\n    created_at TEXT NOT NULL DEFAULT (datetime('now')),\n    UNIQUE(doc_id, page)\n)"
@@ -670,6 +682,30 @@
   "name": "idx_fundedmind_setups_video",
   "tbl_name": "fundedmind_setups",
   "sql": "CREATE INDEX idx_fundedmind_setups_video\n    ON fundedmind_setups(video_id)"
+ },
+ {
+  "type": "index",
+  "name": "idx_ivanhoff_sheet_runs_gid",
+  "tbl_name": "ivanhoff_sheet_runs",
+  "sql": "CREATE INDEX idx_ivanhoff_sheet_runs_gid\r\n    ON ivanhoff_sheet_runs(sheet_gid)"
+ },
+ {
+  "type": "index",
+  "name": "idx_ivanhoff_trade_legs_entry_date",
+  "tbl_name": "ivanhoff_trade_legs",
+  "sql": "CREATE INDEX idx_ivanhoff_trade_legs_entry_date\r\n    ON ivanhoff_trade_legs(entry_date, ticker)"
+ },
+ {
+  "type": "index",
+  "name": "idx_ivanhoff_trade_legs_exit_date",
+  "tbl_name": "ivanhoff_trade_legs",
+  "sql": "CREATE INDEX idx_ivanhoff_trade_legs_exit_date\r\n    ON ivanhoff_trade_legs(exit_date, ticker)"
+ },
+ {
+  "type": "index",
+  "name": "idx_ivanhoff_trade_legs_ticker",
+  "tbl_name": "ivanhoff_trade_legs",
+  "sql": "CREATE INDEX idx_ivanhoff_trade_legs_ticker\r\n    ON ivanhoff_trade_legs(ticker, entry_date)"
  },
  {
   "type": "index",

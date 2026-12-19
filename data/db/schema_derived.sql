@@ -1614,6 +1614,79 @@ CREATE INDEX IF NOT EXISTS idx_sam_swing_trades_sold_date
 CREATE INDEX IF NOT EXISTS idx_sam_swing_trades_ticker
     ON sam_swing_trades(ticker, sold_date);
 
+-- Ivanhoff Trades published workbook -------------------------------------
+--
+-- The workbook is one source with several year tabs. Each published row is
+-- retained as a trade leg because the author records partial exits as
+-- separate rows. The result is source evidence, not an input to direction.
+
+CREATE TABLE IF NOT EXISTS ivanhoff_sheet_runs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sheet_name TEXT NOT NULL UNIQUE,
+    sheet_gid TEXT NOT NULL,
+    sheet_kind TEXT NOT NULL DEFAULT 'trades',
+    source_url TEXT NOT NULL,
+    csv_url TEXT NOT NULL,
+    raw_path TEXT NOT NULL DEFAULT '',
+    csv_sha256 TEXT NOT NULL,
+    file_bytes INTEGER NOT NULL DEFAULT 0,
+    row_count INTEGER NOT NULL DEFAULT 0,
+    parsed_count INTEGER NOT NULL DEFAULT 0,
+    rejected_count INTEGER NOT NULL DEFAULT 0,
+    warnings_json TEXT NOT NULL DEFAULT '[]',
+    first_date TEXT NOT NULL DEFAULT '',
+    last_date TEXT NOT NULL DEFAULT '',
+    fetched_at TEXT NOT NULL,
+    parser_version TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_ivanhoff_sheet_runs_gid
+    ON ivanhoff_sheet_runs(sheet_gid);
+
+CREATE TABLE IF NOT EXISTS ivanhoff_trade_legs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    row_key TEXT NOT NULL UNIQUE,
+    sheet_name TEXT NOT NULL,
+    sheet_gid TEXT NOT NULL,
+    source_row INTEGER NOT NULL,
+    raw_symbol TEXT NOT NULL,
+    ticker TEXT NOT NULL DEFAULT '',
+    instrument_kind TEXT NOT NULL DEFAULT 'unknown',
+    option_type TEXT NOT NULL DEFAULT '',
+    contract_text TEXT NOT NULL DEFAULT '',
+    expiry_text TEXT NOT NULL DEFAULT '',
+    strike_low REAL,
+    strike_high REAL,
+    entry_price REAL,
+    entry_price_raw TEXT NOT NULL DEFAULT '',
+    entry_date TEXT NOT NULL DEFAULT '',
+    entry_date_raw TEXT NOT NULL DEFAULT '',
+    exit_price REAL,
+    exit_price_raw TEXT NOT NULL DEFAULT '',
+    exit_date TEXT NOT NULL DEFAULT '',
+    exit_date_raw TEXT NOT NULL DEFAULT '',
+    result_pct REAL,
+    result_raw TEXT NOT NULL DEFAULT '',
+    comments TEXT NOT NULL DEFAULT '',
+    direction TEXT NOT NULL DEFAULT '',
+    parse_status TEXT NOT NULL DEFAULT 'ok',
+    parse_warnings_json TEXT NOT NULL DEFAULT '[]',
+    evidence_text TEXT NOT NULL DEFAULT '',
+    source_url TEXT NOT NULL DEFAULT '',
+    parser_version TEXT NOT NULL,
+    fetched_at TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_ivanhoff_trade_legs_entry_date
+    ON ivanhoff_trade_legs(entry_date, ticker);
+
+CREATE INDEX IF NOT EXISTS idx_ivanhoff_trade_legs_exit_date
+    ON ivanhoff_trade_legs(exit_date, ticker);
+
+CREATE INDEX IF NOT EXISTS idx_ivanhoff_trade_legs_ticker
+    ON ivanhoff_trade_legs(ticker, entry_date);
+
 -- Clement (cletibals) caption-derived posts and ideas.
 CREATE TABLE IF NOT EXISTS clement_posts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

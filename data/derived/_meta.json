@@ -4,7 +4,7 @@
     "application_id": 0,
     "user_version": 0
   },
-  "schema_sha256": "24004ee86ea007ff6a24f014ac9860e98364c03d30acc8f91d93eca6fc680898",
+  "schema_sha256": "d455686945f740be82c6472fbf74b924e233b55f8c6b817fae52e7441b581f19",
   "sqlite_sequence": {
     "asym_articles": 42,
     "asym_frames": 192,
@@ -25,6 +25,8 @@
     "discord_positions": 34286,
     "discord_trade_actions": 49175,
     "fundedmind_setups": 4820,
+    "ivanhoff_sheet_runs": 9,
+    "ivanhoff_trade_legs": 4128,
     "komar_deck_notes": 520,
     "komar_documents": 243,
     "komar_market_cards": 87,
@@ -52,7 +54,7 @@
     "sevcik_setups": 9483,
     "sevcik_ta_features": 14253,
     "sleepers_readings": 47,
-    "source_calls": 455469,
+    "source_calls": 480140,
     "stocktwits_readings": 92,
     "telegram_readings": 6,
     "telegram_signals": 783,
@@ -175,6 +177,16 @@
       "file": "fundedmind_setups.jsonl",
       "rows": 1205,
       "sha256": "ec562547e1528e803458354febc65a552416f6268753d7ff68a9d843b1b333cd"
+    },
+    "ivanhoff_sheet_runs": {
+      "file": "ivanhoff_sheet_runs.jsonl",
+      "rows": 9,
+      "sha256": "0b159cc24d03274eac2ddf1e97ea0b9fb99cbebdc35f5090b0b2782bdfb82aea"
+    },
+    "ivanhoff_trade_legs": {
+      "file": "ivanhoff_trade_legs.jsonl",
+      "rows": 4128,
+      "sha256": "302b6b3632b3058816bdcdf421682de091edda7ae37d53e798c08eed5c7c3c94"
     },
     "komar_deck_notes": {
       "file": "komar_deck_notes.jsonl",
@@ -383,8 +395,8 @@
     },
     "source_calls": {
       "file": "source_calls.jsonl",
-      "rows": 20701,
-      "sha256": "66ce056abcdcbe040e4f26f03cb7deea1b5e2f570734636567e7136ebb8b96bf"
+      "rows": 45372,
+      "sha256": "391bfa9287134548a7535f4613cf9ebd577db25534df7aa48039994e61f7e9fe"
     },
     "stocktwits_readings": {
       "file": "stocktwits_readings.jsonl",

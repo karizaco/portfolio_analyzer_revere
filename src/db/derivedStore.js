@@ -105,6 +105,8 @@ const DERIVED_TABLES = [
   'desk_holdings',
   'desk_trades',
   'sam_swing_trades',
+  'ivanhoff_sheet_runs',
+  'ivanhoff_trade_legs',
   'kryptospace_episodes',
   'kryptospace_speakers',
   'kryptospace_turns',

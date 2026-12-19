@@ -127,6 +127,8 @@
     "asym:sectors": "node tools/parseAsymSectors.js",
     "asym:sheets": "node tools/fetchAsymSheets.js",
     "asym:sectors:outcomes": "node tools/analyzeAsymSectorOutcomes.js",
+    "ivanhoff:fetch": "node tools/fetchIvanhoff.js",
+    "ivanhoff:fetch:dry": "node tools/fetchIvanhoff.js --dry-run",
     "oconnell:catalog": "node tools/catalogOconnell.js",
     "oconnell:positions": "node tools/extractOconnellPositions.js",
     "oconnell:setups": "node tools/extractOconnellSetups.js",

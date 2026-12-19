@@ -95,6 +95,15 @@
 - `src/kryptospace/turns.js` / `src/kryptospace/speakers.js` — turns, and who spoke each (per-person scoring)
 - `tools/catalogKryptospace.js`, `tools/matchKryptospaceYoutube.js`, `tools/fetchKryptospaceTranscripts.js` (speech-to-text, diarized, primary), `tools/fetchKryptospaceCaptions.js` (YouTube, fallback), `tools/measureKryptospaceSpeakers.js`
 
+### Ivanhoff (published workbook source — see `docs/sources/ivanhoff.md`)
+- `src/ivanhoff/source.js` — source identity, published URL, family and parser version
+- `src/ivanhoff/workbook.js` — discovers published tabs and fetches each tab's public CSV
+- `src/ivanhoff/parser.js` — parses the year-tab layouts, dates, instruments, direction and warnings
+- `src/ivanhoff/store.js` — idempotent writes to `ivanhoff_sheet_runs` and `ivanhoff_trade_legs`
+- `src/ivanhoff/adapter.js` / `src/ivanhoff/claims.js` — dated, directionally resolved trade legs into the shared call ledger
+- `tools/fetchIvanhoff.js` — `--dry-run`, `--json`, `--sheet` and `--limit` importer CLI
+- `test/ivanhoff.test.js` — workbook discovery/fetch, parser, storage idempotency and ledger adapter tests
+
 ### The shared transcript runner
 - `src/transcript/extractRunner.js` — the ONE runner behind every source's extractor: register the transcripts on disk, select the videos, read the segments, extract, and **always** replace a video's rows. Two defects came from the copies it replaced: a video whose calls went to zero kept its old rows, and a quarantined video's rows were never cleared at all.
 

@@ -36,6 +36,7 @@ shape they protect. Index of every doc: `docs/README.md`.
 | `data/video_pipeline/transcripts/` | yes | normalised transcripts (JSON; some channels also keep the caption VTT) | the transcript fetch tools | indexed by `video_transcripts`; the segment cache `data/video_pipeline/transcript_segments.sqlite` is untracked and rebuildable |
 | `data/x_pipeline/archive/<user_id>/<YYYY>/<YYYY-MM>.jsonl` | yes | X posts (`x-post-1` records) | the X importer (`src/x/importer.js`) | the index `data/x_pipeline/x_index.sqlite` is untracked and rebuilt |
 | `data/discord_pipeline/raw/<source>/<YYYY-MM>.jsonl` | yes | Discord message payloads | `tools/discord_pipeline/raw_store.py` | `createRawLookup()` (`src/discord/rawStore.js`) |
+| `data/ivanhoff/` | no, regenerable | raw CSV snapshots of the published workbook's sheets | `tools/fetchIvanhoff.js` | `src/ivanhoff/store.js` writes the derived projection |
 | `config/` | yes | lexicons, OCR confusion tables, confirmed names, `channels.json` (generated) | by hand; `npm run channels:export` | the tools |
 | the media | never | videos and audio, outside the repository | the downloaders | `mediaDirs()` (`tools/mediaRoot.js`) |
 
@@ -66,6 +67,7 @@ has one writer: `docs/infra/data-layout.md`, and the one-time steps on the other
 | Komar | paid membership: videos, documents, a trade log | `src/komar/` | `docs/sources/komar.md`, `docs/komar-source-plan.md` |
 | Lance Breitstein | paid course corpus (daily report cards) | `src/lancebreitstein/` | `docs/sources/lancebreitstein.md`, `docs/lancebreitstein-source-plan.md` |
 | Sam Swing Trades | a published trade table | `src/samSwingTrades/` | `docs/sam-swing-trades-source.md` |
+| Ivanhoff Trades | one published multi-sheet closed-trade workbook | `src/ivanhoff/`, `tools/fetchIvanhoff.js` | `docs/sources/ivanhoff.md` |
 
 ## The shared layers
 

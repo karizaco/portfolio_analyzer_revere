@@ -6,6 +6,7 @@ const { CLAIM_KIND_MAP: KRYPTOSPACE_CLAIM_KINDS } = require('../kryptospace/clai
 const { CLAIM_KIND_MAP: MARTINLUKKT_CLAIM_KINDS } = require('../martinlukkt/signalRows');
 const { CLAIM_KIND_MAP: TELEGRAM_CLAIM_KINDS } = require('../telegram/parser');
 const { CLAIM_KIND_MAP: TRADECZ_CLAIM_KINDS } = require('../tradecz/signalQuality');
+const { CLAIM_KIND_MAP: IVANHOFF_CLAIM_KINDS } = require('../ivanhoff/claims');
 
 /**
  * The source registry: every source the project reads, and the INDEPENDENCE
@@ -77,7 +78,7 @@ const { CLAIM_KIND_MAP: TRADECZ_CLAIM_KINDS } = require('../tradecz/signalQualit
  * exact thing the family rule exists to prevent.
  */
 
-const PARSER_VERSION = 'source-registry-1';
+const PARSER_VERSION = 'source-registry-2';
 
 /**
  * The independence families.
@@ -141,6 +142,10 @@ const FAMILIES = {
   oconnell: {
     label: "O'Connell",
     reason: 'STATED: one person, one newsletter.',
+  },
+  ivanhoff: {
+    label: 'Ivanhoff Trades',
+    reason: 'STATED: one person, one published trade workbook. The year tabs are parts of the same author record, not independent voices.',
   },
   x: {
     label: 'X accounts',
@@ -262,6 +267,12 @@ const SOURCES = {
     family: 'oconnell', label: "O'Connell", platform: 'web', person: 'oconnell',
     adapter: 'oconnell', table: 'oconnell_setups', channel: '',
     note: '3 setups and no date column, so they cannot enter a consensus. Registered so the table is complete, not so it counts.',
+  },
+  'web:ivanhoff': {
+    family: 'ivanhoff', label: 'Ivanhoff Trades', platform: 'web', person: 'ivanhoff',
+    adapter: 'ivanhoff', table: 'ivanhoff_trade_legs', channel: '',
+    claimKinds: IVANHOFF_CLAIM_KINDS,
+    note: 'One published workbook with year tabs. Dated, directionally resolved entries map from reported_trade to reported; exits and results remain source evidence and do not determine the call.',
   },
     'x:keithmccullough': {
     family: 'mccullough', label: 'Keith McCullough (X)', platform: 'x', person: 'mccullough',
